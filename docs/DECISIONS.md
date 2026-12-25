@@ -81,3 +81,4 @@
 | 2026-12-25 | A primeira vez que dois ponteiros fecham em você, o mundo para com a tecla de atravessar (`TempoDela.fecha`, `sabeFecha`) | Entre dois ponteiros só se sai por dentro, e quem não lembrava do pulo apanhava sem saber por quê |
 | 2026-12-25 | Quem zera gente fica com os botões, e o vidro cheio dá tinta | Escolher matar precisa render alguma coisa, senão não é escolha. O peso vem do desenho e do barulho, e não de um castigo |
 - Arte: cada cidade ganha um quadro de primeira vista (`desparelhaVista`, `parelhaVista`, `baixaVista`) na cena de chegada. Parelha é pintada em espelho perfeito em torno do meio da tela, menos os números das casas, que nunca espelham.
+| 2026-12-25 | Uma escolha só aceita a tecla depois que a mão descansa 0,28 s (`Dialogo._mao_parar`) | Quem passa falas depressa escolhia a primeira resposta sem ler, e há resposta que vira luta |

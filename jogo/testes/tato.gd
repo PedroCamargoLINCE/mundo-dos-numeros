@@ -4,7 +4,7 @@ extends SceneTree
 var pr: Principal
 var erros := 0
 var certas := 0
-const PARTES := ["cama_", "andar", "conversa", "aula", "mira", "pausar", "refazer", "rastro", "cama", "sinais", "conluio", "mesa", "vidro", "ponteiros", "patio", "dicas", "pegadas"]
+const PARTES := ["cama_", "andar", "conversa", "escolha", "aula", "mira", "pausar", "refazer", "rastro", "cama", "sinais", "conluio", "mesa", "vidro", "ponteiros", "patio", "dicas", "pegadas"]
 func _init() -> void: _ir.call_deferred()
 func e(cond: bool, t: String) -> void:
 	if cond: certas += 1
@@ -14,7 +14,7 @@ func foto(nome: String) -> void:
 	if not "fotos" in OS.get_cmdline_user_args(): return
 	await RenderingServer.frame_post_draw; root.get_texture().get_image().save_png("/tmp/t_%s.png" % nome)
 func aperta(a: String, sim: bool) -> void:
-	var ev := InputEventKey.new(); ev.physical_keycode = { "confirmar": KEY_Z, "voltar": KEY_X, "correr": KEY_SHIFT, "caderno": KEY_C, "esc": KEY_ESCAPE, "direita": KEY_RIGHT, "esquerda": KEY_LEFT, "cima": KEY_UP, "baixo": KEY_DOWN }[a]; ev.pressed = sim; Input.parse_input_event(ev)
+	var ev := InputEventKey.new(); ev.physical_keycode = { "confirmar": KEY_Z, "voltar": KEY_X, "correr": KEY_SHIFT, "caderno": KEY_C, "esc": KEY_ESCAPE, "direita": KEY_RIGHT, "esquerda": KEY_LEFT, "cima": KEY_UP, "baixo": KEY_DOWN }[a]; ev.keycode = ev.physical_keycode; ev.pressed = sim; Input.parse_input_event(ev)
 func toca(a: String) -> void: aperta(a, true); await q(2); aperta(a, false); await q(2)
 func entrar(mapa: String, marca: String, op := {}) -> void:
 	if pr.luta != null: # acaba com a luta do teste anterior
@@ -66,6 +66,16 @@ func conversa() -> void:
 		n += 1
 		if pr.fala_.ops.get_child_count(): pr.fala_.ops.get_child(1).pressed.emit(); await q(10)
 		else: await toca("confirmar")
+
+## Quem vem apertando depressa passa as falas, mas não escolhe sem querer.
+func escolha() -> void:
+	await entrar("vila", "a:b"); var r := [-2]
+	(func(): r[0] = await pr.fala_.escolher(null, "Uma pergunta curta.", ["Primeira", "Segunda"])).call()
+	for i in 20: await toca("confirmar"); await q(5)
+	e(r[0] == -2 and pr.fala_.ops.get_child_count() == 2, "apertar sem parar não escolhe"); await q(24)
+	await toca("baixo"); await toca("confirmar"); await q(4); e(r[0] == 1, "com a mão parada, escolhe o que quer (%d)" % r[0])
+	r[0] = -2; (func(): r[0] = await pr.fala_.escolher(null, "Outra.", ["Primeira", "Segunda"])).call(); await toca("confirmar"); await q(26)
+	await toca("confirmar"); await q(4); e(r[0] == 0, "e não espera quase nada"); await q(5)
 
 func na_caixa(op := {}) -> Caixa:
 	var n := 0
