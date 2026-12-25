@@ -45,6 +45,7 @@ func _ready() -> void:
 	falando = Estilo.rotulo("", 23, Estilo.TINTA, Estilo.texto(720)); falando.add_theme_stylebox_override("normal", Estilo.caixa(Estilo.PAPEL, 12, 4, 4, 10)); falando.visible = false; falando.z_index = 40; add_child(falando)
 	dica = Estilo.rotulo("↑ ↓ trocam de faixa     ← → adiantam e atrasam     passe pelas caixas certas", 21, Color.WHITE, Estilo.texto(760)); dica.add_theme_constant_override("outline_size", 9); dica.add_theme_color_override("font_outline_color", Color(p.tinta))
 	dica.position = Vector2(230, 684); dica.z_index = 41; add_child(dica)
+	create_tween().tween_property(dica, "modulate:a", 0.0, 0.8).set_delay(8.0) # ensina e sai da frente
 
 func ys(f: float) -> float: return Y0 + f * PASSO
 

@@ -9,7 +9,8 @@ const PARADO := 3.0 ## segundos sem andar até o painel inteiro voltar
 
 var cartao := PanelContainer.new()
 var nome := Estilo.rotulo("", 24, Estilo.TINTA, Estilo.titulo())
-var faccao := Estilo.rotulo("", 17, Estilo.TINTA_FRACA, Estilo.texto(650))
+var faccao := HBoxContainer.new() ## as facções de agora, cada uma na sua cor
+var _valor = null
 var selos := HBoxContainer.new()
 var dinheiro := Estilo.rotulo("", 19, Estilo.TINTA, Estilo.texto(750))
 var olho := Olho.new()
@@ -30,7 +31,7 @@ func _ready() -> void:
 	add_child(cartao); cartao.position = Vector2(20, 18); cartao.mouse_filter = MOUSE_FILTER_IGNORE
 	cartao.add_theme_stylebox_override("panel", Estilo.caixa(Estilo.PAPEL, 12, 5, 4, 12))
 	var v := VBoxContainer.new(); v.add_theme_constant_override("separation", 0); cartao.add_child(v)
-	v.add_child(nome); v.add_child(faccao)
+	v.add_child(nome); v.add_child(faccao); faccao.add_theme_constant_override("separation", 6); v.add_theme_constant_override("separation", 2)
 	add_child(selos); selos.add_theme_constant_override("separation", 10); selos.mouse_filter = MOUSE_FILTER_IGNORE
 	selo("bolso", [Moeda.new(), dinheiro], func(m: Mundo): return m.e.virgulas, func(m: Mundo): dinheiro.text = "%d vírgulas" % m.e.virgulas if m.e.virgulas != 1 else "1 vírgula")
 	selo("olho", [olho], func(m: Mundo): return m.e.vigilancia, func(m: Mundo): olho.nivel = m.e.vigilancia, func(m: Mundo): return m.e.vigilancia >= 50, 6.0) # perigo não se esconde
@@ -77,7 +78,11 @@ func mostrar(m: Mundo, livre: bool, eu := Vector2(-999, -999)) -> void:
 	var tudo: bool = sempre or _parado > PARADO
 	var no_tabuleiro: bool = m.patio != null and m.patio.numero(m.aqui()) > 0 # no Pátio, cada casa precisa aparecer
 	modulate.a = move_toward(modulate.a, 1.0 if livre else 0.0, d * 5.5)
-	nome.text = N.nome(m.e.valor); faccao.text = Estilo.faccao(m.e.valor)
+	nome.text = N.nome(m.e.valor)
+	if m.e.valor != _valor: # mudou de valor: as etiquetas de facção trocam
+		_valor = m.e.valor
+		for x in faccao.get_children(): faccao.remove_child(x); x.queue_free()
+		for x in Estilo.faccoes(m.e.valor).get_children(): x.get_parent().remove_child(x); faccao.add_child(x)
 	objetivo.text = o if o != "" else objetivo.text
 	selos.position = Vector2(22, cartao.position.y + cartao.size.y + 12)
 	caixa_obj.size = caixa_obj.get_combined_minimum_size(); caixa_obj.position = Vector2(20, size.y - caixa_obj.size.y - 22)
