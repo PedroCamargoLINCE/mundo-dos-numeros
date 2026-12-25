@@ -40,3 +40,12 @@ Para os momentos fortes. A cena escreve `quadro nome`, e a ilustração fica atr
 | `cartaLeilao` | ato 4, o último lote: a carta, com o + que virou gatinho no canto |
 | `tresBatidas` · `dezoito` | ato 4, o Menos Nove embaixo do assoalho da Vó, de dia e na noite em que ninguém bate |
 | `abracoOito` | ato 4, o Oito e o Menos Oito em cima da linha de giz |
+
+## Vida de cenário (`jogo/cena/vida.gd`)
+O que se mexe sozinho no mapa, sem ser jogo: não bloqueia, não informa e não pede atenção.
+- **Vento:** uma onda lenta atravessa o mapa e as árvores cedem uma depois da outra.
+- **Fumaça** nas chaminés das casas que não são velhas nem tortas.
+- **Passarinho de papel** em lugar aberto e de dia: cisca, e voa quando você chega perto. Não se pega e não vale nada.
+- **O ar da região**, na tabela `Vida.AR`: pólen na vila, folha no pomar, pó na estrada, confete em Desparelha, pétala em Parelha, vaga-lume de noite, cinza abaixo de zero, neve deitada na nevasca, boleto voando no Vermelho, e no avesso o pó sobe. Dentro de casa, só um pó leve.
+
+Região nova ganha ar com uma linha em `Vida.AR`. Árvore plantada por código entra no vento com `set_meta("arvore", true)`.
