@@ -99,6 +99,12 @@ func _ir() -> void:
 			await jogar(estado("vila", "8:b", { "vigilancia": 30, "virgulas": 12, "missoes": { "una": "procurar" }, "ordem_missoes": ["una"], "bandeiras": { "acordou": 1 } }))
 			await seg(11.0); await foto("painel_quieto"); pr.painel._parado = 9.0; await seg(0.6); await foto("painel_inteiro")
 			pr.m.e.virgulas += 5; pr.aviso("+5 vírgulas", Estilo.SOL); pr.aviso("Vestígio de 3", Estilo.FOCO); pr.aviso("Pão na chapa", Estilo.PAPEL, "Recupera 12 de integridade."); await seg(0.8); await foto("painel_ganho")
+		"caixa": # caixa [bicho@v,bicho@v] [grupo]: a vez deles, com a caixa de esquiva aberta
+			await jogar(estado("vila", "8:b", { "valor": "3", "sinais": ["+", "−"], "grupo": Array(a[2].split(",")) if a.size() > 2 else ["voce", "cinco"], "bandeiras": { "acordou": 1, "somou": 1 } }))
+			pr.m.batalhar(Array((a[1] if a.size() > 1 else "oito,resto@5").split(",")), {}); await seg(1.2)
+			for h in pr.luta.b.herois: h.agiu = true
+			for i in pr.luta.b.inimigos: i.perde_vez = false; if i.intencao.t != "atacar": i.intencao = { "t": "atacar", "alvo": "voce" }
+			pr.luta.escolheu.emit({ "t": "passar" }); await seg(1.75); await foto("caixa0"); await seg(0.95); await foto("caixa1"); await seg(6.0); await foto("caixa2")
 		"primeira": # a primeira luta do jogo: a mesa só com o que já foi ensinado
 			await jogar(estado("vila", "8:b", { "valor": "1", "sinais": ["−"] })); pr.m.batalhar(["resto@3"], { "tutorial": "menos" }); await seg(2.2); await foto("primeira")
 		"cheia": # a luta mais cheia que o jogo consegue montar: quatro contra quatro, bolso gordo
