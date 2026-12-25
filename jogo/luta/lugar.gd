@@ -70,7 +70,8 @@ func _draw() -> void:
 	elif luta.b.leva_baixa(dados, dados.valor): _texto("leva baixa", Vector2(0, 80), 18, Color.WHITE, Estilo.VERDE)
 	if previsao != "":
 		var t := previsao if perto or cheio or curta == "" else curta
-		if previsao_ok: _texto(t, Vector2(0, -alto - 78), 30 if perto or cheio else 26, Color.WHITE, Estilo.TINTA if not has_focus() else Estilo.CORAL, Estilo.titulo())
+		if t == "-": pass
+		elif previsao_ok: _texto(t, Vector2(0, -alto - 78), 30 if perto or cheio else 26, Color.WHITE, Estilo.TINTA if not has_focus() else Estilo.CORAL, Estilo.titulo())
 		else: _texto(t, Vector2(0, -alto - 78), 19, Color("#5a6390"), Color("#e4e8f4"), null, Color("#9aa5c8"))
 	if has_focus():
 		var y := 62 + sin(Time.get_ticks_msec() / 150.0) * 4
@@ -94,6 +95,7 @@ func selo() -> String:
 		"fechar": s = "fechado: %s" % dados.fechado
 		"sugar": s = "bebe tinta"
 		"chamar": s = "chama ajuda"
+		"fugir": s = "quer ir embora"
 		"copiar": s = "vai copiar"
 		"casar": s = "junta dois"
 		"virar": s = "vira %s" % N.texto(i.para) if i.has("para") else "vai mudar"
@@ -116,6 +118,7 @@ func _faz(i: Dictionary) -> String:
 		"fechar": return "fechado para %s" % dados.fechado
 		"sugar": return "vai beber sua tinta"
 		"chamar": return "vai chamar ajuda"
+		"fugir": return "quer ir embora daqui: deixe, e ele vai"
 		"copiar": return "vai copiar o último número que vocês usarem"
 		"casar": return "vai juntar os outros dois num só"
 		"virar": return i.get("aviso", "vai virar %s" % N.texto(i.para))
