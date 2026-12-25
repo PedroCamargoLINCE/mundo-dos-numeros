@@ -57,3 +57,4 @@ Cada conta que acerta ganha um recorte de papel com a cara do sinal: `+` solta c
 - Tudo dura menos de um segundo, entra com mola e sai seco, e se mede por `lugar.alto_()`, para não subir até as etiquetas em cima dos inimigos.
 - Efeito novo é um caso a mais no `match` de `Recorte._draw`, feito com `_traco` (linha com contorno) e `_forma` (recorte com a cor fora de registro).
 - Para ver todos: `tela telas efeitos` fotografa um por um em `/tmp/f_efeito_N.png`.
+- Luta de chefe (`chefe=1`) abre com `Efeitos.chefe`: uma tira de papel rasgado com o nome de quem chegou atravessa o chão, atrás de quem luta, e some em menos de um segundo. `tela telas chefe` fotografa.
