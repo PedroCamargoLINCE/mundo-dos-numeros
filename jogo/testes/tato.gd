@@ -1,0 +1,145 @@
+extends SceneTree
+## Confere a mão do jogo com teclas de verdade: arranque, freio, Z guardado, aula da esquiva, pausa e refazer.
+## godot --headless --fixed-fps 60 --path . -s testes/tato.gd      (com "-- fotos" e tela, guarda /tmp/t_*.png)
+var pr: Principal
+var erros := 0
+var certas := 0
+func _init() -> void: _ir.call_deferred()
+func e(cond: bool, t: String) -> void:
+	if cond: certas += 1
+	else: erros += 1; printerr("FALHOU  ", t)
+func q(n: int) -> void: for i in n: await process_frame
+func foto(nome: String) -> void:
+	if not "fotos" in OS.get_cmdline_user_args(): return
+	await RenderingServer.frame_post_draw; root.get_texture().get_image().save_png("/tmp/t_%s.png" % nome)
+func aperta(a: String, sim: bool) -> void:
+	var ev := InputEventKey.new(); ev.physical_keycode = { "confirmar": KEY_Z, "voltar": KEY_X, "correr": KEY_SHIFT, "caderno": KEY_C, "esc": KEY_ESCAPE, "direita": KEY_RIGHT, "esquerda": KEY_LEFT, "cima": KEY_UP, "baixo": KEY_DOWN }[a]; ev.pressed = sim; Input.parse_input_event(ev)
+func toca(a: String) -> void: aperta(a, true); await q(2); aperta(a, false); await q(2)
+func entrar(mapa: String, marca: String, op := {}) -> void:
+	if pr.luta != null: # acaba com a luta do teste anterior
+		pr.luta.b.fim = "fuga"
+		if pr.luta.modo != "": pr.luta.escolheu.emit({ "t": "passar" })
+		while pr.luta != null or pr.m.ocupado: await q(1)
+		await q(60)
+	var s := Estado.new(); s.mapa = mapa; s.bandeiras = { "acordou": 1, "falouVo": 1 }
+	for k in op: s.set(k, op[k])
+	for id in s.grupo: s.vida[id] = s.vida_max(id)
+	Mundo.new(null, s).por(marca); pr.mostrar_titulo(); await pr.jogar(3, s); await q(40)
+
+func _ir() -> void:
+	pr = load("res://cena/principal.tscn").instantiate(); root.add_child(pr); await q(5)
+	pr.ajustes = { "musica": 0.0, "efeitos": 0.0, "texto": 1.0, "cheia": false, "esquiva": true, "una": 1, "corre": false, "vibra": true }
+	await andar(); await conversa(); await aula(); await mira(); await pausar(); await refazer(); await rastro(); await cama()
+	print("tato: %d conferências certas, %d erradas" % [certas, erros]); quit(1 if erros else 0)
+
+func andar() -> void:
+	await entrar("vila", "a:b")
+	var eu := pr.palco.eu
+	e(not pr.m.v("sabeAndar"), "ninguém andou ainda"); await q(200)
+	e(pr.palco.ensino._tecla != null and pr.palco.ensino._tecla.acao == "andar", "quem fica parado vê as setas"); await foto("andar")
+	var x := eu.position.x; aperta("direita", true); await q(3)
+	var cedo := pr.palco._v.x; await q(8); e(cedo > 40 and pr.palco._v.x > Palco.VEL * 0.98, "arranca rápido e chega à velocidade cheia (%.0f, %.0f)" % [cedo, pr.palco._v.x])
+	aperta("direita", false); await q(1); var solto := eu.position.x; await q(12)
+	e(eu.position.x - solto < 16 and pr.palco._v == Vector2.ZERO and eu.position.x > x, "para quase na hora (%.1f)" % (eu.position.x - solto))
+	aperta("direita", true); aperta("correr", true); await q(20); e(pr.palco._v.x > Palco.VEL * 1.5, "corre"); await foto("corre"); aperta("direita", false); aperta("correr", false); await q(20)
+	e(pr.m.v("sabeCorrer") == 1, "aprendeu a correr sozinho")
+
+func conversa() -> void:
+	await entrar("vila", "a:b"); var m := pr.m; var c = m.coisa("Três")
+	# de lado, sem encarar: ainda dá para falar
+	m.e.x = c.x + 1; m.e.y = c.y; m.e.dir = "c"; pr.palco.eu.position = Palco.pe(m.e.x, m.e.y); await q(45); await foto("falar")
+	e(pr.palco.na_mao == c, "alcança quem está ao lado"); await toca("confirmar"); e(m.ocupado and m.e.dir == "e", "fala e vira para a pessoa")
+	aperta("voltar", true); var n := 0
+	while pr.fala_.visible and pr.fala_.ops.get_child_count() == 0 and n < 400: n += 1; await q(1)
+	aperta("voltar", false); e(n < 200, "segurar X passa depressa (%d quadros)" % n); await q(20)
+	pr.fala_.ops.get_child(1).pressed.emit(); await q(30)
+	while m.ocupado: await toca("confirmar")
+	await toca("confirmar"); e(not m.ocupado, "quem ainda está apertando não puxa a conversa de novo"); await q(30)
+	# Z guardado: aperta antes, chega depois
+	m.e.x = c.x + 2; m.e.dir = "e"; pr.palco.eu.position = Palco.pe(m.e.x, m.e.y) - Vector2(28, 0); aperta("esquerda", true); await q(2)
+	if pr.palco.ao_alcance() == null: aperta("confirmar", true); await q(1); aperta("confirmar", false)
+	await q(12); aperta("esquerda", false); e(m.ocupado, "o Z apertado cedo ainda vale")
+	n = 0
+	while m.ocupado and n < 100:
+		n += 1
+		if pr.fala_.ops.get_child_count(): pr.fala_.ops.get_child(1).pressed.emit(); await q(10)
+		else: await toca("confirmar")
+
+func na_caixa(op := {}) -> Caixa:
+	var n := 0
+	while pr.luta == null and n < 200: n += 1; await q(1)
+	await q(60)
+	if op.has("caiu"): pr.luta.op.caiu = op.caiu
+	for h in pr.luta.b.herois: h.agiu = true
+	for i in pr.luta.b.inimigos: i.perde_vez = false; i.intencao = { "t": "atacar", "alvo": "voce" }
+	pr.luta.escolheu.emit({ "t": "passar" }); n = 0
+	while n < 300:
+		n += 1; await q(1)
+		for f in pr.luta.get_children(): if f is Caixa: f.g.dado.seed = 5; return f
+	return null
+
+const LUTA := { "valor": "2", "sinais": ["+", "−"], "pode_igualar": true }
+func aula() -> void:
+	await entrar("vila", "a:b", LUTA); pr.m.batalhar(["resto@3"], {}); var c := await na_caixa()
+	e(c != null and c.dela.ensina, "a primeira esquiva é uma aula"); var n := 0
+	while c.dela.pede != "andar" and n < 400: n += 1; await q(1)
+	e(c.dela.pede == "andar" and c.g.ileso(), "o tempo para antes do primeiro golpe"); var t := c.g.tempo; await q(60); await foto("aula1"); e(c.g.tempo == t, "e espera")
+	var sai: String = { Vector2.LEFT: "esquerda", Vector2.RIGHT: "direita", Vector2.UP: "cima", Vector2.DOWN: "baixo" }[c.dela.saida]
+	aperta(sai, true); await q(12); aperta(sai, false); e(c.g.tempo > t, "andar solta o tempo"); e(c.g.ileso(), "e a seta que afunda é a que escapa (%s)" % sai); n = 0
+	while c.dela.pede != "confirmar" and n < 600: n += 1; await q(1)
+	e(c.dela.pede == "confirmar", "a parede sem vão pede o pulo"); await q(20); await foto("aula2"); var antes: int = c.g.acertos.values()[0]
+	await toca("confirmar"); await q(20); e(c.g.acertos.values()[0] == antes and c.dela.acabou(), "e o pulo atravessa")
+	while is_instance_valid(c): await q(1)
+	e(pr.m.v("sabeDesviar") == 1, "não ensina de novo")
+	# quem já caiu: a Una segura o tempo
+	pr.m.e.bandeiras.somou = 1; c = await na_caixa({ "caiu": 2 }); e(not c.dela.ensina and c.dela.ajudas == 2, "ela promete duas"); n = 0
+	while is_instance_valid(c) and c.dela.segurando <= 0 and n < 500: n += 1; await q(1)
+	await q(6); await foto("una"); e(n < 500, "e segura na hora do golpe")
+	while is_instance_valid(c): await q(1)
+
+func mira() -> void:
+	await entrar("vila", "a:b", LUTA); pr.m.batalhar(["resto@9"], {})
+	while pr.luta == null or pr.luta.modo == "": await q(1)
+	var antes := pr.luta.b.tinta; pr.luta.escolheu.emit({ "t": "operar", "sinal": "−" }); await q(140)
+	e(pr.luta.b.conta.moscas == 0 and pr.luta.modo == "", "o anel espera fechado"); await foto("mira"); await toca("confirmar"); await q(5)
+	e(pr.luta.b.conta.moscas == 1 and pr.luta.b.tinta == antes, "a primeira é sempre na mosca"); await q(60)
+
+func pausar() -> void:
+	while pr.luta.modo == "": await q(1)
+	var c := await na_caixa(); await q(40); var t := c.g.tempo; await toca("esc")
+	e(paused and pr.pausa != null, "Esc para tudo"); await q(30); await foto("pausa"); e(c.g.tempo - t < 0.12, "nada anda na pausa")
+	await toca("esc"); await q(90); e(not paused and pr.pausa == null, "e volta depois da contagem")
+	while is_instance_valid(c): await q(1)
+
+func refazer() -> void:
+	await entrar("vila", "a:b", LUTA.merged({ "virgulas": 40, "vestigios": { "3": 1 } })); pr.m.batalhar(["resto@3"], {}); var c := await na_caixa()
+	pr.luta.b.herois[0].vida = 1; pr.luta.b.vestigios = {}; c.dela.ensina = false; c.dela.pede = ""; c.g.acertos[c.g.fontes[0].uid] = 1; c.g.tempo = 90.0
+	var b1 := pr.luta.b; var n := 0
+	while pr.luta != null and pr.luta.b == b1 and n < 400: n += 1; await q(1)
+	await q(60); await foto("refazer"); await toca("confirmar"); await q(120)
+	e(pr.luta != null and pr.luta.b != b1, "refaz a luta na hora")
+	if pr.luta == null: return
+	e(pr.luta.op.caiu == 1 and pr.luta.b.herois[0].vida > 1 and pr.luta.b.vestigios.get("3", 0) == 1 and pr.m.e.virgulas == 40, "do jeito que entrou, sem perder nada")
+	e(pr.iris.material.get_shader_parameter("raio") > 1000.0, "e a tela está aberta")
+
+## A perseguição mexe com o coração e com a câmera, e tudo se acalma quando ninguém vê você.
+func rastro() -> void:
+	await entrar("fundos", "b:c", { "vencidos": { "fundos:1": 1, "fundos:2": 1, "fundos:3": 1, "fundos:4": 1, "fundos:5": 1, "fundos:6": 1 }, "bandeiras": { "entrouFundos": 1, "acordou": 1, "somou": 1 }, "valor": "3" }); var r := pr.palco.rastro_
+	for x in pr.m.coisas: if x.tipo == "bicho": x.pausa = 9999; x.viu = false
+	await q(120); e(r.medo < 0.05, "ninguém viu, ninguém corre"); var c = null
+	for x in pr.m.coisas: if x.id == "7": c = x
+	c.x = pr.m.e.x - 3; c.y = pr.m.e.y; c.viu = true; c.pausa = 0; pr.palco.nos[pr.m.coisas.find(c)].position = Palco.pe(c.x, c.y)
+	var z := pr.palco.camera.zoom.x; await q(14); e(r.medo > 0.2 or pr.luta != null, "o coração dispara (%.2f)" % r.medo); await foto("rastro")
+	e(pr.palco.camera.zoom.x < z or pr.luta != null, "a câmera se afasta"); c.pausa = 9999
+	if pr.luta == null: await q(120); e(r.medo < 0.1, "e se acalma")
+
+## Na fuga, soltar a tecla no meio do caminho termina de entrar na faixa.
+func cama() -> void:
+	var c := Corrida.new(Bichos.FUGA, 3); c.y = 1.0
+	for i in 5: c.passo(1 / 60.0, Vector2(0, 1))
+	var meio := c.y
+	for i in 20: c.passo(1 / 60.0, Vector2.ZERO)
+	e(meio < 1.6 and c.y == 2.0, "um toque troca de faixa inteira (%.2f, %.2f)" % [meio, c.y])
+	c.y = 2.1; c._rumo = 1.0
+	for i in 20: c.passo(1 / 60.0, Vector2.ZERO)
+	e(c.y == 2.0, "esbarrar na tecla não troca")

@@ -52,6 +52,16 @@ func _ready() -> void:
 	elif op.get("tutorial", "") == "igual": _dizer_dica("Você é *2*. Ele é *8*. Tire de dois em dois até ele ficar igual a você, e então mostre o *=*.")
 	_rodar.call_deferred()
 
+## Nada para apertar agora: só animação.
+func assistindo() -> bool: return modo == "" and not em_caixa and not mirando
+var mirando := false
+
+## Devolve o foco a um botão da mesa, depois de uma pausa.
+func focar() -> void:
+	if modo == "alvo":
+		for l in inim.values(): if l.focus_mode == FOCUS_ALL: l.grab_focus(); return
+	for x in linha_sinal.get_children(): if not x.disabled: x.grab_focus(); return
+
 func _dizer_dica(t: String) -> void: dica_t.text = Estilo.realce(t); dica.visible = true
 
 # ---------- montagem ----------
@@ -173,9 +183,12 @@ func _esquivar():
 	c.g = Golpes.new(at, 0, _dentro_da_caixa(alvo, c))
 	c.quem = Gente.HEROIS[alvo.id].merged({ "valor": alvo.valor }, true)
 	if "voce" in casa.m.e.grupo and casa.m.v("somou"): c.no_vidro = Gente.HEROIS.una
-	c.ensina = not casa.m.v("sabeDesviar"); casa.m.e.bandeiras["sabeDesviar"] = 1
+	c.ensina = not casa.m.v("sabeDesviar"); c.casa = casa
+	c.ajuda = [0, mini(3, op.get("caiu", 0)), 3][casa.ajustes.una]
+	if "una" in casa.m.e.grupo or casa.m.v("somou") and not casa.m.v("unaCalada"): c.una_cara = Gente.HEROIS.una
 	add_child(c); c.position = Vector2((size.x - c.size.x) / 2, size.y - c.size.y - 34)
 	await c.fim
+	if c.dela.acabou(): casa.m.e.bandeiras["sabeDesviar"] = 1
 	c.queue_free(); mesa.visible = true; em_caixa = false; _arrumar()
 	pegos = c.g.pegos
 	if pegos.size(): casa.m.e.bandeiras["conheceIgual"] = 1
@@ -457,17 +470,27 @@ func _voar(de: Lugar, para: Lugar, e: Dictionary) -> void:
 
 ## Um anel fecha em cima do alvo. Apertar quando ele encosta é acertar na mosca.
 func _mirar(para: Lugar, dura: float) -> void:
+	mirando = true
 	var m := Mira.new(); m.position = para.position + Vector2(0, -90); arena.add_child(m)
 	var t := 0.0; var nota := ""
+	# na primeira vez o tempo para no instante certo e espera a mão; na segunda, só passa devagar por ele
+	var ja: int = casa.m.e.bandeiras.get("sabeMirar", 0); var tecla: Tecla = null; var preso := 0.0
 	while t < dura + 0.09:
 		await get_tree().process_frame
-		t += get_process_delta_time(); m.falta = clampf(1 - t / dura, 0, 1)
-		if nota == "" and t > 0.14 and (Input.is_action_just_pressed("confirmar") or Input.is_action_just_pressed("ui_accept")):
+		var d := get_process_delta_time()
+		if ja == 0 and t + d >= dura and preso < 9.0:
+			preso += d; m.falta = 0.0
+			if tecla == null: tecla = Tecla.criar("confirmar", m.position + Vector2(0, -92)); arena.add_child(tecla)
+			if Input.is_action_just_pressed("confirmar") or Input.is_action_just_pressed("ui_accept") or Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT): t = dura; nota = "mosca"; break
+			continue
+		t += d * (0.4 if ja == 1 and absf(t - dura) < 0.14 else 1.0); m.falta = clampf(1 - t / dura, 0, 1)
+		if ja > 0 and nota == "" and t > 0.14 and (Input.is_action_just_pressed("confirmar") or Input.is_action_just_pressed("ui_accept")):
 			nota = "mosca" if absf(t - dura) < 0.085 else "cedo"; m.nota = nota
 			if nota == "mosca": break
-	m.queue_free()
+	mirando = false; m.queue_free(); casa.m.e.bandeiras["sabeMirar"] = mini(2, ja + 1)
+	if tecla != null: tecla.some = true
 	if nota == "mosca":
-		b.na_mosca(); tinta.tem = b.tinta; Som.toque("nota"); casa.tremer(5)
+		b.na_mosca(); tinta.tem = b.tinta; Som.toque("nota"); casa.tremer(5); Controle.vibrar(0.7, 0.3, 0.12); casa.golpe_seco(0.06)
 		para.avisar(["NA MOSCA!", "TOMA!", "ISSO, PORRA!", "NO MEIO!"].pick_random() + " +1 tinta", Estilo.SOL)
 class Mira extends Node2D:
 	var falta := 1.0; var nota := ""
