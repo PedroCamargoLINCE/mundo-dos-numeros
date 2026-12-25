@@ -76,3 +76,28 @@ cena retalho_seguranca
 
 cena retalho_falsoPrimo
   > Lenço com monograma. Desmancharam o monograma e bordaram um sete. Depois outro sete.
+
+# ---------- Abaixo de Zero ----------
+cena retalho_cobrador
+  > Couro de pasta. Do lado de dentro tem uma lista de nomes. O de vocês está escrito certo.
+
+cena retalho_boleto
+  > Um canhoto, com o picote inteiro. É a conta de luz dele. Está paga, e ele quis que alguém visse.
+
+cena retalho_bolaNeve
+  > Um pompom de gorro, num envelope enorme. No bilhete, um pedido: não deixar rolar.
+
+cena retalho_frenteFria
+  > Ponta de cachecol. Está quente. Melhor não espalhar.
+
+cena retalho_avaliador
+  > Veludo de porta-joias, com etiqueta de preço. Riscaram o preço e escreveram “não tem”.
+
+cena retalho_fiador
+  > Punho de camisa com uma assinatura bordada. Embaixo, miudinho: “agora eu leio antes”.
+
+cena retalho_devedor
+  > No lugar do retalho veio um bilhete: “fico devendo”. O bilhete é de pano.
+
+cena retalho_avesso
+  > Um retalho do avesso. Vocês viram. É do avesso dos dois lados.

@@ -320,6 +320,8 @@ func manias() -> void:
 	b = nova.call({}, [h("voce", 2).merged({ "vida": 10 }, true)], [2, 9]); b.igualar(1); ig([b.heroi("voce").vida, b.tinta], [15, 6], "olho no olho")
 	b = nova.call({}, [h("voce", 2)], [2, 9]); b.agir({ "heroi": "voce", "sinal": "−", "alvo": 1 }); ig([b.tinta, b.manias], [5, ["mao"]], "mão pesada")
 	b = nova.call({ "habitos": { "escudo": 3 }, "semente": 2 }, [h("treze", 13).merged({ "guarda": true }, true), h("a", 2).merged({ "vida": 3 }, true)], [20]); b.inimigo(1).intencao = { "t": "atacar", "alvo": "treze", "guarda": "a" }; b.passar(); ig([b.manias, b.heroi("treze").vida], [["escudo"], 30 - ceili(Batalha.dano_de(20) * 2 / 3.0)], "costas largas")
+	b = nova.call({ "habitos": { "baixa": 5 }, "tinta_max": 9 }, [h("menosQuatro", "-4").merged({ "vocacao": "baixa" }, true)], [3, 6, 40]); var t0 := b.tinta; b._fechar_rodada([]); ig([b.manias, b.vivos().size(), b.tinta - t0], [["baixa"], 2, 1], "carimbo próprio")
+	b.baixa = Batalha.BAIXA + Batente.VISTA; b._fechar_rodada([]); ig([b.vivos().size(), b.tinta - t0], [1, 2], "vista grossa chega a seis")
 	for id in Manias.TODAS: for f in Manias.TODAS[id].falas: e((f[0] == "una" or Gente.HEROIS.has(f[0])) and f[1].length() < 90, "fala da mania " + id)
 
 ## Fiado: a primeira vez é uma conversa, a dívida tem teto, cresce ao dormir e se paga sozinha com o que se ganha.
