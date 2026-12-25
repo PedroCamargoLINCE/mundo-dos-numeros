@@ -95,6 +95,8 @@ func _ir() -> void:
 			pr.luta.linha_sinal.get_child(1).grab_focus(); await seg(0.5); await foto("luta2")
 			pr.luta.escolheu.emit({ "t": "operar", "sinal": "−" }); await seg(0.3); pr.luta.escolheu.emit({ "t": "alvo", "uid": 1 }); await seg(0.55); await foto("luta3"); await seg(0.5); await foto("luta4"); await seg(1.2)
 			await foto("luta5")
+		"primeira": # a primeira luta do jogo: a mesa só com o que já foi ensinado
+			await jogar(estado("vila", "8:b", { "valor": "1", "sinais": ["−"] })); pr.m.batalhar(["resto@3"], { "tutorial": "menos" }); await seg(2.2); await foto("primeira")
 		"cheia": # a luta mais cheia que o jogo consegue montar: quatro contra quatro, bolso gordo
 			var e := estado("vila", "8:b", { "valor": "8", "nivel": 9, "sinais": ["+", "−", "×", "÷"], "pode_igualar": true, "pode_conluio": true, "grupo": ["voce", "cinco", "meia", "treze"], "vestigios": { "3": 2, "1": 1, "7": 1, "11": 3, "2": 1, "34": 1 }, "itens": { "pao": 2, "cafe": 1, "rapadura": 3, "boaIdeia": 1 }, "bandeiras": { "acordou": 1, "somou": 1 } })
 			await jogar(e); pr.m.batalhar(Array((a[1] if a.size() > 1 else "oito,resto@3,resto@12,resto@27").split(",")), {}); await seg(2.2); await foto("cheia1")
@@ -110,9 +112,10 @@ func _ir() -> void:
 			Cartoes.memoria(pr, "recado"); await seg(0.9); await foto("memoria"); await tecla("confirmar"); await seg(0.3)
 			Cartoes.soma(pr); await seg(3.2); await foto("soma1"); await seg(3.9); await foto("soma2")
 		"menus":
-			var e := estado("vila", "8:b", { "valor": "2", "sinais": ["+", "−"], "pode_igualar": true, "grupo": ["voce", "cinco"], "vestigios": { "3": 2, "1": 1, "8": 1 }, "itens": { "pao": 2, "caderno": 1 }, "virgulas": 34, "codice": { "resto": 3, "oito": 1 }, "memorias": ["altura", "recado"], "valores": ["1", "2"] })
+			var e := estado("vila", "8:b", { "valor": "2", "sinais": ["+", "−"], "pode_igualar": true, "grupo": ["voce", "cinco"], "vestigios": { "3": 2, "1": 1, "8": 1 }, "itens": { "pao": 2, "caderno": 1 }, "virgulas": 34, "codice": { "resto": 3, "oito": 1 }, "memorias": ["altura", "recado", "pomar"], "valores": ["1", "2"], "missoes": { "una": "sinais", "fila": "feita", "cartazes": "feita", "meia": "par", "quarenta": "achar" }, "ordem_missoes": ["una", "fila", "cartazes", "meia", "quarenta"], "nivel": 3, "xp": 17 })
+			e.vida.cinco = 6
 			await jogar(e); pr.abrir_caderno(); await seg(0.5); await foto("cad0")
-			for i in [1, 4, 5]: pr.aberto.botoes[i].grab_focus(); await seg(0.3); await foto("cad%d" % i)
+			for i in [1, 2, 3, 4, 5]: pr.aberto.botoes[i].grab_focus(); await seg(0.3); await foto("cad%d" % i)
 			pr.aberto.fechou.emit(); await seg(0.2); pr.mesa(); await seg(0.5); await foto("mesa"); pr.aberto.fechou.emit(); await seg(0.2)
 			pr.loja({ "nome": "Um da Padaria", "vende": "pao,cafe" }); await seg(0.5); await foto("loja")
 	quit()

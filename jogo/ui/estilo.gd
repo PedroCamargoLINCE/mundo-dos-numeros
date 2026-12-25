@@ -87,3 +87,28 @@ static func faccao(v) -> String:
 	var f := N.faccoes(v).filter(func(x): return x != "inteiros")
 	return " · ".join(f.map(func(x): return N.NOME_FACCAO[x]))
 const COR_FACCAO := { "primos": "#8a2be2", "pares": "#1f9e6d", "impares": "#e8552d", "quadrados": "#c08a00", "negativos": "#2456c9", "partidos": "#d6338a", "irracionais": "#00807a", "zero": "#555a70", "inteiros": "#17246b" }
+
+## As facções de um valor, cada uma com a sua cor.
+static func faccoes(v) -> HBoxContainer:
+	var h := HBoxContainer.new(); h.add_theme_constant_override("separation", 6); h.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	for f in N.faccoes(v).filter(func(x): return x != "inteiros"):
+		var l := rotulo(N.NOME_FACCAO[f], 17, Color.WHITE, texto(750)); l.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		var s := StyleBoxFlat.new(); s.bg_color = Color(COR_FACCAO.get(f, "#17246b")); s.set_corner_radius_all(9); s.content_margin_left = 9; s.content_margin_right = 9; s.content_margin_top = 0; s.content_margin_bottom = 1
+		l.add_theme_stylebox_override("normal", s); h.add_child(l)
+	return h
+
+## Barra de quanto: vida, experiência, o que vier. O texto vai por cima, no meio.
+class Barra extends Control:
+	var cheio := 1.0: set = _c
+	var cor := Color("#1f9e6d")
+	var texto := ""
+	var perigo := 0.35 ## abaixo disto a barra fica coral; 0 desliga
+	func _init() -> void: mouse_filter = MOUSE_FILTER_IGNORE
+	func _c(v: float) -> void: cheio = clampf(v, 0, 1); queue_redraw()
+	func _draw() -> void:
+		var r := Rect2(Vector2(2, 2), size - Vector2(4, 4)); var c: Color = Color("#ff5a47") if cor == Color("#1f9e6d") and cheio < perigo else cor
+		draw_rect(r, Color.WHITE); draw_rect(Rect2(r.position, Vector2(r.size.x * cheio, r.size.y)), c); draw_rect(r, Color("#17246b"), false, 3.4)
+		if texto != "":
+			var f := Estilo.texto(800); var tam := int(clampf(size.y - 9, 15, 19))
+			draw_string_outline(f, Vector2(0, size.y / 2 + tam * 0.36), texto, HORIZONTAL_ALIGNMENT_CENTER, size.x, tam, 5, Color.WHITE)
+			draw_string(f, Vector2(0, size.y / 2 + tam * 0.36), texto, HORIZONTAL_ALIGNMENT_CENTER, size.x, tam, Color("#17246b"))

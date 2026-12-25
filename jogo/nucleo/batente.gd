@@ -49,10 +49,10 @@ static func _opcao(e: Estado, id: String, m: Mundo) -> String:
 	var n: int = e.riscos.get(id, 0)
 	return "%s%s" % ["Você" if id == "voce" else Gente.HEROIS[id].nome, "" if n == 0 else ", %d %s" % [n, "risco" if n == 1 else "riscos"]]
 
-## Para o caderno: " · 3 riscos · Hora extra".
+## Para o caderno: "3 riscos · Hora extra".
 static func resumo(e: Estado, id: String) -> String:
 	var n: int = e.riscos.get(id, 0)
-	return ("" if n == 0 else " · 1 risco" if n == 1 else " · %d riscos" % n) + (" · " + DONS[id][0] if n >= DOM and DONS.has(id) else "")
+	return ("" if n == 0 else "1 risco" if n == 1 else "%d riscos" % n) + (" · " + DONS[id][0] if n >= DOM and DONS.has(id) else "")
 
 static func riscar(m: Mundo, id: String, conversa := true, adiantado := false) -> void:
 	var e := m.e
