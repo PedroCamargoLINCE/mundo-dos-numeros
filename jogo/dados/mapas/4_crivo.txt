@@ -60,7 +60,7 @@ g npc "Dezenove da Porta" cena=porteiroCrivo parado=1
 9 npc "Noventa e Nove" cena=noventaNove se="!peneirando"
 7 npc "Setenta e Sete" cena=setentaSete se="!amanheceu"
 6 npc "Sessenta e Três" cena=sessentaTres
-2 loja "Vinte e Um da Baixa" cena=vinteUmBaixa vende=pao,rapadura,cafe,documento,cachecol parado=1
+2 loja "Vinte e Um da Baixa" cena=vinteUmBaixa vende=pao,rapadura,cafe,documento,cachecol,paleto parado=1
 k objeto barraca
 Y objeto vassouras cena=vassourasFora se=trezeCela
 z npc "Duzentos e Noventa e Um" cena=cartaMae se="!amanheceu"
@@ -245,7 +245,7 @@ j marca chao=;
 a npc "Quinhentos e Sessenta e Um" cena=vendedorAtestado parado=1
 d npc "Dona Oitenta e Três" cena=oitentaTres chao=; parado=1 se="!pracaCrivo"
 e npc "Cinquenta e Sete" cena=cinquentaSete chao=; se="!pracaCrivo"
-B loja "Setenta e Um da Banca" cena=bancaSetentaUm vende=pao,cafe,rapadura,colete parado=1
+B loja "Setenta e Um da Banca" cena=bancaSetentaUm vende=pao,cafe,rapadura,colete,guardaChuva fiado=fiadoBanca parado=1
 J objeto barraca
 v item vestigio vestigio=7 texto="Um vestígio de *7*, jogado num lote vazio. No Crivo isto dá Pátio."
 y item vestigio vestigio=3 texto="Um vestígio de *3*, dentro de uma casinha de cachorro. O cachorro também foi riscado."

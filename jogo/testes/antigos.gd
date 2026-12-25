@@ -40,8 +40,9 @@ func _abrir(d: Dictionary, onde: String) -> void:
 	if r == null: e(false, onde + ": não abre"); return
 	_vivo(r.m, onde)
 	for id in r.m.e.grupo + r.m.e.reserva: e(Gente.HEROIS.has(id) and r.m.e.vida.has(id), "%s: herói %s" % [onde, id])
-	var teve := 16 + int(d.nivel) * 4 # a vida que o nível dava até a 0.4.0
-	if not d.has("riscos"): for id in r.m.e.grupo: e(r.m.e.vida_max(id) - r.m.e.passivo("vida") - Gente.HEROIS[id].vida >= teve, "%s: %s voltou mais fraco, %d de vida" % [onde, id, r.m.e.vida_max(id)])
+	var teve := 16 + int(d.nivel) * 4 # a vida que o nível dava até a 0.4.0, mais o que os adereços no bolso davam a cada um
+	for id in Vestir.ANTES: if d.itens.get(id, 0) > 0: teve += Vestir.ANTES[id]
+	if not d.has("riscos"): for id in r.m.e.grupo: e(r.m.e.vida_max(id) - Gente.HEROIS[id].vida >= teve, "%s: %s voltou mais fraco, %d de vida" % [onde, id, r.m.e.vida_max(id)])
 	for id in r.m.e.itens: e(Itens.TODOS.has(id), "%s: item %s não existe mais" % [onde, id])
 	for id in r.m.e.memorias: e(Memorias.TODAS.has(id), "%s: memória %s não existe mais" % [onde, id])
 	for id in r.m.e.codice: e(Bichos.TODOS.has(id), "%s: encontro %s não existe mais" % [onde, id])
