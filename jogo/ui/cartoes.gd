@@ -30,20 +30,16 @@ static func _centro(c: Control, t: String, y: float, tam: int, fonte: Font, cor 
 	c.add_child(l); l.set_anchors_and_offsets_preset(Control.PRESET_CENTER); l.offset_left = -430; l.offset_right = 430; l.offset_top = y; l.offset_bottom = y + tam * 2.6
 	return l
 
-const TEXTO_SINAL := {
-	"−": ["Menos", "Tira o seu valor do valor do outro."], "+": ["Mais", "Põe o seu valor no valor do outro. Serve para subir e para ajeitar."],
-	"×": ["Vezes", "Multiplica o valor do outro pelo seu."], "÷": ["Dividir", "Reparte o outro pelo seu valor. Se não fechar, sobra um Resto."],
-	"^": ["Potência", "Multiplica o outro por ele mesmo, tantas vezes quanto o seu valor."], "√": ["Raiz", "Procura de onde o outro veio."],
-	"=": ["Igual", "Quando alguém tiver o mesmo valor que você, mostre o =. A luta acaba e ninguém some."],
-	"conluio": ["Conluio", "Dois do grupo fazem uma conta entre si e usam o resultado juntos."],
-}
+const NOME_SINAL := { "−": "Menos", "+": "Mais", "×": "Vezes", "÷": "Dividir", "^": "Potência", "√": "Raiz", "=": "Igual", "conluio": "Conluio" }
+## O sinal novo não é explicado: aparece grande e, embaixo, você usa.
 static func aprendeu(casa: Principal, s: String) -> void:
 	Som.toque("sinal")
 	var c := _fundo(casa, Estilo.CORAL if s == "=" else Estilo.SOL)
 	var i := TextureRect.new(); i.texture = Arte.sinal(s, "#ff5a47" if s != "=" else "#ffc21f", "#17246b"); i.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; i.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	c.add_child(i); i.set_anchors_and_offsets_preset(Control.PRESET_CENTER); i.offset_left = -150; i.offset_right = 150; i.offset_top = -270; i.offset_bottom = 30; i.pivot_offset = Vector2(150, 150); i.scale = Vector2.ZERO
+	c.add_child(i); i.set_anchors_and_offsets_preset(Control.PRESET_CENTER); i.offset_left = -150; i.offset_right = 150; i.offset_top = -330; i.offset_bottom = -30; i.pivot_offset = Vector2(150, 150); i.scale = Vector2.ZERO
 	i.create_tween().tween_property(i, "scale", Vector2.ONE, 0.7).set_trans(Tween.TRANS_ELASTIC).set_ease(Tween.EASE_OUT)
-	_centro(c, TEXTO_SINAL[s][0], 36, 64, Estilo.titulo()); _centro(c, TEXTO_SINAL[s][1], 150, 27, Estilo.texto(650))
+	_centro(c, NOME_SINAL[s], -40, 60, Estilo.titulo())
+	var mo := Mostra.criar(s, casa.m.valor() if casa.m != null else N.de(2)); c.add_child(mo); mo.set_anchors_and_offsets_preset(Control.PRESET_CENTER); mo.position += Vector2(0, 268)
 	await _toque(casa); c.queue_free()
 
 static func mudou(casa: Principal, d: Dictionary) -> void:
@@ -77,7 +73,7 @@ static func mudou(casa: Principal, d: Dictionary) -> void:
 	await _toque(casa); c.queue_free()
 
 static func memoria(casa: Principal, id: String) -> void:
-	Som.toque("memoria")
+	var antes := Som.atual; Som.musica("lembranca", 0.6); Som.toque("memoria")
 	var c := _fundo(casa, Color("#f7a8b8"))
 	var f := Panel.new(); f.add_theme_stylebox_override("panel", Estilo.caixa(Estilo.PAPEL, 6, 9, 5)); c.add_child(f)
 	f.set_anchors_and_offsets_preset(Control.PRESET_CENTER); f.offset_left = -370; f.offset_right = 370; f.offset_top = -190; f.offset_bottom = 190; f.pivot_offset = Vector2(370, 190); f.rotation = -0.025
@@ -85,7 +81,7 @@ static func memoria(casa: Principal, id: String) -> void:
 	var a := Estilo.rotulo("Memória da Una", 20, Color("#c02a4a"), Estilo.texto(700)); f.add_child(a); a.position = Vector2(40, 30)
 	var b := Estilo.rotulo(m.titulo, 40, Estilo.TINTA, Estilo.titulo()); f.add_child(b); b.position = Vector2(40, 58)
 	var t := Estilo.rico(m.texto, 26); f.add_child(t); t.position = Vector2(40, 134); t.size = Vector2(660, 210)
-	await _toque(casa); c.queue_free()
+	await _toque(casa); c.queue_free(); Som.musica(antes, 1.6)
 
 static func caiu(casa: Principal, perde: int) -> void:
 	var c := _fundo(casa, Color("#3a4a8c"))

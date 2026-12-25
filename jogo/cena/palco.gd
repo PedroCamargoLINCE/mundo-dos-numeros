@@ -33,6 +33,7 @@ var travado := false
 var corre_sempre := false
 var poeira := Poeira.new()
 var ensino := Ensino.new()
+var pegadas := Pegadas.new()
 var rastro_ := Rastro.new() ## o medo de quem está sendo perseguido
 var zoom_base := 1.0
 var na_mao = null ## com o que Z mexe agora
@@ -50,7 +51,7 @@ signal pisou
 signal mexer(c)
 
 func _ready() -> void:
-	add_child(chao); add_child(pedras); pedras.z_index = -1; add_child(pilha); add_child(camera); add_child(balao); add_child(mao); mao.z_index = 51; add_child(clarao); clarao.z_index = 40; add_child(ensino); add_child(rastro_); rastro_.palco = self; ensino.palco = self; ensino.z_index = 51; add_child(poeira); poeira.z_index = -1
+	add_child(chao); add_child(pedras); pedras.z_index = -1; add_child(pilha); add_child(camera); add_child(balao); add_child(mao); mao.z_index = 51; add_child(clarao); clarao.z_index = 40; add_child(ensino); add_child(rastro_); rastro_.palco = self; ensino.palco = self; ensino.z_index = 51; add_child(poeira); poeira.z_index = -1; add_child(pegadas); pegadas.z_index = -1; pegadas.palco = self
 	pilha.y_sort_enabled = true
 	camera.position_smoothing_enabled = true; camera.position_smoothing_speed = 7.0
 	balao.z_index = 50; chao.z_index = -2 # tapetes de saída e chapas ficam em -1, entre o chão e os pés

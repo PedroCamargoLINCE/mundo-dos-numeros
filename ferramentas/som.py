@@ -1,15 +1,11 @@
 #!/usr/bin/env python3
-"""Gera toda a música e todos os efeitos do jogo, do zero, só com numpy.
+"""Os sons que só existem neste mundo (a régua na mesa, o lápis, o tique do relógio) e os efeitos de ruído e pancada, do zero, só com numpy.
 
-    python3 ferramentas/som.py            refaz tudo
-    python3 ferramentas/som.py vila luta  refaz só essas músicas
-    python3 ferramentas/som.py efeitos    refaz só os efeitos
+    python3 ferramentas/som.py            refaz esses efeitos
 
-As partituras ficam em musicas.py. Aqui ficam os instrumentos, a sala (eco) e os efeitos.
-O laço das músicas não tem emenda: tudo que passa do fim entra de volta pelo começo.
+As músicas ficam em ferramentas/musica/ (tocar.py) e os efeitos com instrumento gravado em ferramentas/musica/efeitos.py. Veja docs/SOM.md.
 """
-import subprocess, sys, wave
-from concurrent.futures import ProcessPoolExecutor
+import wave
 from pathlib import Path
 import numpy as np
 
@@ -207,61 +203,23 @@ def efeitos():
         t = tempo(d); grao = np.repeat(sorteio(s).uniform(0.2, 1, int(d * 160) + 2), SR // 160 + 1)[:len(t)]
         return filtro(sorteio(s + 1).normal(0, 1, len(t)), lo, hi) * grao * np.exp(-k * t) * envelope(len(t), 0.006, 0.05)
     E = {}
-    E["foco"] = lapis(0, 0) * 0.35
-    E["passa"] = juntar((0, lapis(0, 0), 0.4), (0.0, marimba(hz(79), 0.1)[:4000] * envelope(4000, 0.001, 0.05), 0.3))
-    E["confirma"] = notas(marimba, [72, 79], 0.055, 0.5)
-    E["nao"] = notas(marimba, [55, 54], 0.09, 0.6)
-    E["pagina"] = papel(0.32, 8) * 0.8
-    E["voz"] = clarinete(hz(67), 0.035) * 0.35
     E["passo"] = mesa(0, 0) * 0.45
-    E["encontro"] = juntar((0, papel(0.25, 6, s=24), 0.7), (0.02, regua(hz(45), 0.5), 0.6), (0.16, notas(marimba, [64, 70, 76], 0.05), 0.8), (0.32, prato(0, 0), 0.25))
-    E["tremor"] = juntar((0, filtro(g.normal(0, 1, SR), 25, 120) * envelope(SR, 0.08, 0.6) * 2.2, 1.0), (0.05, surdo(0, 0), 0.6), (0.35, surdo(0, 0), 0.5), (0.6, surdo(0, 0), 0.4))
-    E["pega"] = notas(marimba, [76, 83], 0.06, 0.55)
     E["rasga"] = juntar((0, papel(0.42, 3.5, 900, 11000, 30), 1.2), (0.25, papel(0.2, 10, 900, 11000, 33), 0.9))
-    E["grupo"] = juntar((0, notas(marimba, [60, 60, 62, 64, 67, 72], 0.09, 0.55), 1), (0.45, caixinha(hz(84), 1), 0.25))
-    E["missao"] = juntar((0, lapis(0, 0), 0.6), (0.06, notas(caixinha, [79, 84], 0.09, 0.32), 1))
-    E["nota"] = juntar((0, papel(0.12, 18, s=36), 0.5), (0.1, papel(0.14, 15, s=38), 0.5), (0.22, lapis(0, 0), 0.4))
-    E["vestigio"] = juntar((0, notas(caixinha, [71, 78, 83], 0.07, 0.3), 1), (0, desliza(300, 900, 0.22) * envelope(int(0.22 * SR), 0.05, 0.12), 0.18))
-    E["moeda"] = notas(caixinha, [88, 95], 0.05, 0.3)
-    E["nivel"] = juntar((0, notas(marimba, [60, 64, 67, 72, 76, 79, 84], 0.07, 0.5), 1), (0.42, caixinha(hz(96), 1), 0.22), (0.42, cama(hz(72), 0.5), 0.3))
-    E["sinal"] = juntar((0, notas(sino, [60, 67], 0.16, 0.45), 1), (0.32, notas(caixinha, [72, 76, 79, 84], 0.06, 0.28), 1))
-    E["mudou"] = juntar((0, desliza(180, 720, 0.5, 2) * envelope(int(0.5 * SR), 0.1, 0.05), 0.28), (0.48, notas(marimba, [60, 67, 74], 0.0, 0.4), 1), (0.48, bumbo(0, 0), 0.6), (0.5, caixinha(hz(86), 1), 0.25))
-    E["memoria"] = juntar((0, notas(caixinha, [67, 67, 69, 71, 74, 79], 0.2, 0.3), 1), (0, cama(hz(55), 1.3), 0.35))
     t = tempo(3.9); sobe = np.sin(TAU * np.cumsum(70 * 2 ** (t * 0.85)) / SR) * (t / 3.9) ** 1.6
     E["soma1"] = juntar((0, sobe * envelope(len(t), 0.2, 0.04), 0.35), (0, filtro(g.normal(0, 1, len(t)), 300, 4000) * (t / 3.9) ** 2.5 * envelope(len(t), 0.1, 0.03), 0.5), *[(3.9 - 3.9 * 0.82 ** k, surdo(0, 0), 0.2 + 0.03 * k) for k in range(12)])
     E["soma2"] = juntar((0, bumbo(0, 0), 1.0), (0, prato(0, 0), 0.6), (0, surdo(0, 0), 0.8), (0.02, notas(sino, [60, 67, 72, 76], 0.0, 0.32), 1), (0.05, coro(hz(60), 1.6), 0.5), (0.05, coro(hz(67), 1.6), 0.4))
-    E["dorme"] = notas(caixinha, [79, 76, 72, 67], 0.22, 0.3)
-    E["lanca"] = juntar((0, filtro(g.normal(0, 1, int(0.3 * SR)), 500, 3500) * np.sin(np.pi * np.linspace(0, 1, int(0.3 * SR))) ** 2, 0.55), (0, desliza(260, 620, 0.28) * envelope(int(0.28 * SR), 0.03, 0.1), 0.2))
-    E["acerta"] = juntar((0, mesa(0, 0), 0.9), (0, bumbo(0, 0), 0.65), (0.01, marimba(hz(50), 0.2), 0.5), (0.0, papel(0.1, 30, s=44), 0.6))
-    E["cresce"] = juntar((0, desliza(180, 560, 0.3, 1.4) * envelope(int(0.3 * SR), 0.02, 0.1), 0.35), (0.12, notas(marimba, [55, 62, 67], 0.05, 0.45), 1))
-    E["resto"] = juntar((0, notas(clarinete, [59, 65, 58], 0.075, 0.35, 0.06), 1), (0.22, lapis(0, 0), 0.6), (0.3, lapis(0, 0), 0.4))
-    E["crise"] = juntar((0, desliza(700, 160, 0.55) * (1 + 0.6 * seno(11, tempo(0.55))) * envelope(int(0.55 * SR), 0.01, 0.15), 0.3), (0.0, regua(hz(52), 0.5), 0.4), (0.4, regua(hz(47), 0.5), 0.4))
-    E["zerou"] = juntar((0, desliza(520, 60, 0.45, 0.7) * envelope(int(0.45 * SR), 0.005, 0.1), 0.4), (0.42, bumbo(0, 0), 0.7), (0.44, papel(0.3, 12, 500, 5000, 50), 0.5))
-    E["igualou"] = juntar((0, notas(caixinha, [72, 72], 0.17, 0.36), 1), (0.34, notas(sino, [60, 64, 67], 0.0, 0.3), 1), (0.34, coro(hz(60), 0.9), 0.35), (0.34, coro(hz(64), 0.9), 0.3))
     E["dano"] = juntar((0, mesa(0, 0), 1.0), (0, bumbo(0, 0), 0.7), (0.0, clarinete(hz(48), 0.07), 0.35))
-    E["caiu"] = notas(clarinete, [60, 57, 53, 48], 0.13, 0.4, 0.11)
-    E["suga"] = juntar(*[(i * 0.07, desliza(300 + 60 * i, 700 + 60 * i, 0.06) * envelope(int(0.06 * SR), 0.01, 0.02), 0.35) for i in range(5)])
-    E["respira"] = juntar((0, filtro(g.normal(0, 1, int(0.55 * SR)), 350, 2200) * np.sin(np.pi * np.linspace(0, 1, int(0.55 * SR))) ** 1.5, 0.45), (0.1, notas(marimba, [67, 72], 0.12, 0.3), 1))
     E["rodada"] = juntar((0, tique(0, 0), 0.4), (0.07, tique(0, 0), 0.3))
-    E["foge"] = juntar(*[(i * 0.075, mesa(0, 0), 0.55 - 0.05 * i) for i in range(7)], (0, desliza(500, 1100, 0.4) * envelope(int(0.4 * SR), 0.05, 0.2), 0.12))
     # os que a história pede pelo nome
-    E["carimbo"] = juntar((0, mesa(0, 0), 1.0), (0, bumbo(0, 0), 0.8), (0.12, papel(0.1, 25, s=60), 0.3))
-    E["porta"] = juntar((0, mesa(0, 0), 0.6), (0.1, desliza(210, 160, 0.16) * envelope(int(0.16 * SR), 0.03, 0.05), 0.12), (0.25, mesa(0, 0), 0.7))
-    E["portao"] = juntar((0, notas(regua, [50, 55], 0.09, 0.4), 1), (0.25, papel(0.3, 7, 300, 3000, 62), 0.6), (0.5, mesa(0, 0), 0.7))
-    E["sirene"] = juntar(*[(i * 0.28, clarinete(hz(74 if i % 2 else 69), 0.24), 0.35) for i in range(6)])
-    E["apito"] = juntar((0, (seno(2300, tempo(0.5)) + seno(2360, tempo(0.5))) * (1 + 0.5 * seno(32, tempo(0.5))) * envelope(int(0.5 * SR), 0.02, 0.08), 0.18))
     td = tempo(1.45); E["derivada"] = juntar((0, sum(seno(f, td) for f in (110, 110.8, 220.4)) * (td / 1.45) ** 3, 0.22), (0, desliza(200, 3800, 1.45, 3) * (td / 1.45) ** 2, 0.12), (1.45, filtro(g.normal(0, 1, int(1.6 * SR)), 60, 3500) * np.exp(-3 * tempo(1.6)), 0.9), (1.45, surdo(0, 0), 0.9), (1.47, desliza(900, 40, 1.4, 0.4) * np.exp(-2 * tempo(1.4)), 0.35))
     E["agua"] = filtro(g.normal(0, 1, int(1.0 * SR)), 250, 1800) * np.sin(np.pi * np.linspace(0, 1, SR)) ** 2 * 0.6
     E["vento"] = filtro(g.normal(0, 1, int(1.8 * SR)), 200, 900) * np.sin(np.pi * np.linspace(0, 1, int(1.8 * SR))) ** 2 * 0.8
-    E["sinal_longe"] = notas(sino, [48], 0.1, 0.7)
     # o Crivo
     E["crivo"] = juntar((0, filtro(g.normal(0, 1, int(0.5 * SR)), 180, 2600) * envelope(int(0.5 * SR), 0.3, 0.05), 0.35), (0.42, notas(sino, [43, 50], 0.0, 0.6, 0.9), 1), (0.42, bumbo(0, 0), 0.9), (0.44, caixa(0, 0), 0.4))
     E["cai"] = juntar((0, mesa(0, 0), 0.9), (0.03, papel(0.22, 10, 200, 2500, 70), 0.8), (0.1, desliza(260, 45, 0.4, 0.6) * envelope(int(0.4 * SR), 0.01, 0.15), 0.4))
     E["avisa"] = notas(regua, [62, 62], 0.1, 0.35, 0.12)
     E["vassoura"] = juntar((0, papel(0.3, 5, 1800, 9000, 72), 0.6), (0.42, papel(0.3, 5, 1800, 9000, 74), 0.5))
-    E["parede"] = juntar((0, bumbo(0, 0), 1.0), (0, surdo(0, 0), 0.9), (0, papel(0.9, 3, 80, 3000, 76), 1.0), *[(0.25 + 0.11 * i, mesa(0, 0), 0.7 - 0.09 * i) for i in range(6)])
     E["agulha"] = juntar((0, triabafado(0, 0), 0.5), (0.09, triabafado(0, 0), 0.4))
-    E["fichas"] = juntar(*[(i * 0.045, lapis(0, 0), 0.5 - 0.04 * i) for i in range(9)])
     # a perseguição: um coração, tum-tum
     E["coracao"] = juntar((0, surdo(0, 0)[: int(0.3 * SR)] * envelope(int(0.3 * SR), 0.004, 0.12), 0.9), (0.15, surdo(0, 0)[: int(0.3 * SR)] * envelope(int(0.3 * SR), 0.004, 0.14), 0.6))
     return E
@@ -275,12 +233,4 @@ def fazer_efeitos():
     return "efeitos"
 
 
-def main():
-    import musicas
-    SAIDA.mkdir(parents=True, exist_ok=True); pedidos = sys.argv[1:] or ["efeitos", *musicas.TODAS]
-    with ProcessPoolExecutor(3) as p:
-        fs = [p.submit(fazer_efeitos) if n == "efeitos" else p.submit(musicas.fazer, n) for n in pedidos]
-        for f in fs: print(f.result(), flush=True)
-
-
-if __name__ == "__main__": main()
+if __name__ == "__main__": print(fazer_efeitos())

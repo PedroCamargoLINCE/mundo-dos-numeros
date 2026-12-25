@@ -17,9 +17,10 @@ func _tudo() -> void:
 	Roteiro.carregar(); Mapas.carregar()
 	arquivos(); janela(); numeros(); batalha(); pares(); primos(); negativos(); levantar(); roteiros(); mapas(); salvar()
 	ConfereCombate.tudo(self)
-	await batente(); await fiado(); await vestir(); manias()
+	await batente(); await fiado(); await vestir(); await colcha(); manias()
 	await TesteMao.conferir(self)
 	TesteGelo.conferir(self)
+	rumo()
 	if not "regras" in OS.get_cmdline_user_args(): await historia()
 	for x in erros: printerr("FALHOU  ", x)
 	print("%d conferências certas, %d erradas" % [ok, erros.size()])
@@ -35,6 +36,19 @@ func arquivos(pasta := "res://") -> void:
 		var linhas := FileAccess.get_file_as_string(x).split("\n")
 		for i in linhas.size(): if linhas[i].begins_with("<<<<<<< ") or linhas[i].begins_with(">>>>>>> ") or linhas[i] == "=======": e(false, "%s:%d: sobrou marca de conflito" % [x, i + 1])
 		if f.get_extension() == "gd": var s = load(x); e(s is GDScript and s.can_instantiate(), "%s não compila" % x)
+
+## Quem se perde vê para onde ir: todo passo da história tem um alvo que existe e dá para alcançar.
+func rumo() -> void:
+	teste("rumo")
+	for k in Missoes.TODAS.una.passos: e(Rumo.PARA.has(k) or k in Rumo.SEM, "o passo “%s” não tem rumo em nucleo/rumo.gd" % k)
+	var de := "vila"
+	for k in Rumo.PARA:
+		var a: Array = Rumo.PARA[k]
+		if not Mapas.todos.has(a[0]): e(false, "%s: não há mapa %s" % [k, a[0]]); continue
+		e(Mapas.todos[a[0]].coisas.has(a[1]), "%s: não há %s em %s" % [k, a[1], a[0]])
+		e(de == a[0] or Rumo.proximo(de, a[0]) != "", "%s: não há portas de %s até %s" % [k, de, a[0]]); de = a[0]
+	var m := Mundo.new(Robo.new()); m.e.mapa = "vila"; m.e.missoes = { "una": "procurar" }; m.e.bandeiras.acordou = 1; m.por("a:b"); m.montar()
+	var c := Rumo.caminho(m); e(c.size() > 3, "da vila há caminho até o pomar (%d casas)" % c.size())
 
 func janela() -> void:
 	teste("janela")
@@ -236,7 +250,7 @@ func _cena(bloco: Array, nome: String) -> void:
 			"memoria": e(Memorias.TODAS.has(x.a[0]), "%s: memória %s" % [x.n, x.a])
 			"entra", "sai": e(Gente.HEROIS.has(x.a[0]), "%s: herói %s" % [x.n, x.a])
 			"luta": for i in x.a: e(Bichos.TODOS.has(i.get_slice("@", 0)), "%s: bicho %s" % [x.n, i])
-			"musica": e(x.a[0] == "silencio" or ResourceLoader.exists("res://som/m_%s.ogg" % x.a[0]), "%s: música %s" % [x.n, x.a])
+			"musica": e(Maestro.existe(x.a[0]), "%s: música %s" % [x.n, x.a])
 			"som": e(ResourceLoader.exists("res://som/e_%s.wav" % x.a[0]), "%s: som %s" % [x.n, x.a])
 			"vai": e(Mapas.todos.has(x.a[0]), "%s: mapa %s" % [x.n, x.a]); _pouso(x.a[0], x.a[1], x.n)
 ## Quem chega num mapa tem de cair num lugar onde dá para pisar.
@@ -254,15 +268,14 @@ func mapas() -> void:
 	for id in Mapas.todos:
 		var m: Dictionary = Mapas.todos[id]
 		e(m.nome != "" and m.regiao != "" and m.musica != "", "%s sem nome, região ou música" % id)
-		e(ResourceLoader.exists("res://som/m_%s.ogg" % m.musica), "%s: música %s" % [id, m.musica])
+		e(Maestro.existe(m.musica), "%s: música %s" % [id, m.musica])
 		if m.entrar != "": e(Roteiro.cenas.has(m.entrar), "%s: cena %s" % [id, m.entrar])
 		var tudo := "".join(m.grade)
 		var larg: int = m.grade[0].length()
 		for l in m.grade.size(): e(m.grade[l].length() == larg, "%s: linha %d da grade tem %d e a primeira %d" % [id, l + 1, m.grade[l].length(), larg])
 		for s in tudo: if s.is_valid_int() or s.to_upper() != s.to_lower(): e(m.coisas.has(s), "%s: símbolo %s sem definição" % [id, s])
-		for s in m.coisas:
-			var x: Dictionary = m.coisas[s]
-			e(tudo.contains(s), "%s não aparece na grade" % x.linha)
+		for s in m.coisas: e(tudo.contains(s), "%s não aparece na grade" % m.coisas[s].linha)
+		for x in m.coisas.values() + m.extras:
 			for k in ["cena", "trancada", "fiado"]: if x.has(k): e(Roteiro.cenas.has(x[k]), "%s: cena %s não existe" % [x.linha, x[k]])
 			if x.tipo == "porta": e(Mapas.todos.has(x.para[0]) and "".join(Mapas.todos[x.para[0]].grade).contains(x.para[1][0]), "%s: leva a %s" % [x.linha, x.para]); _pouso(x.para[0], x.para[1], x.linha)
 			if x.tipo == "bicho": for i in x.luta: e(Bichos.TODOS.has(i.get_slice("@", 0)), "%s: bicho %s" % [x.linha, i])
@@ -328,6 +341,8 @@ func manias() -> void:
 	b = nova.call({}, [h("voce", 2).merged({ "vida": 10 }, true)], [2, 9]); b.igualar(1); ig([b.heroi("voce").vida, b.tinta], [15, 6], "olho no olho")
 	b = nova.call({}, [h("voce", 2)], [2, 9]); b.agir({ "heroi": "voce", "sinal": "−", "alvo": 1 }); ig([b.tinta, b.manias], [5, ["mao"]], "mão pesada")
 	b = nova.call({ "habitos": { "escudo": 3 }, "semente": 2 }, [h("treze", 13).merged({ "guarda": true }, true), h("a", 2).merged({ "vida": 3 }, true)], [20]); b.inimigo(1).intencao = { "t": "atacar", "alvo": "treze", "guarda": "a" }; b.passar(); ig([b.manias, b.heroi("treze").vida], [["escudo"], 30 - ceili(Batalha.dano_de(20) * 2 / 3.0)], "costas largas")
+	b = nova.call({ "habitos": { "baixa": 5 }, "tinta_max": 9 }, [h("menosQuatro", "-4").merged({ "vocacao": "baixa" }, true)], [3, 6, 40]); var t0 := b.tinta; b._fechar_rodada([]); ig([b.manias, b.vivos().size(), b.tinta - t0], [["baixa"], 2, 1], "carimbo próprio")
+	b.baixa = Batalha.BAIXA + Batente.VISTA; b._fechar_rodada([]); ig([b.vivos().size(), b.tinta - t0], [1, 2], "vista grossa chega a seis")
 	for id in Manias.TODAS: for f in Manias.TODAS[id].falas: e((f[0] == "una" or Gente.HEROIS.has(f[0])) and f[1].length() < 90, "fala da mania " + id)
 
 ## Fiado: a primeira vez é uma conversa, a dívida tem teto, cresce ao dormir e se paga sozinha com o que se ganha.
@@ -362,7 +377,7 @@ func vestir() -> void:
 	a.virgulas = 999; e(not m.comprar({ "nome": "A" }, "gorro") and m.comprar({ "nome": "A" }, "guardaChuva"), "de cada adereço só existe um")
 	for id in Itens.TODOS:
 		if not Vestir.e_adereco(id): continue
-		var q: Dictionary = Vestir.de(id); e(q.lugar in ["cabeca", "rosto", "pescoco", "corpo", "mao"] and q.size() == 3, "adereço " + id); e(q.veste == "espelhados" or Arte.veste(q.veste, "#000").size() == 2, "falta o desenho de " + q.veste)
+		var q: Dictionary = Vestir.de(id); e(q.lugar in ["cabeca", "rosto", "pescoco", "corpo", "mao", "costas"] and q.size() == 3, "adereço " + id); e(q.veste in ["espelhados", "colcha"] or Arte.veste(q.veste, "#000").size() == 2, "falta o desenho de " + q.veste)
 	for q in Gente.HEROIS: if q != "una": e(Roteiro.cenas.has("vestir_" + q), "falta a fala de " + q)
 	var hs := [h("a", 2).merged({ "gratis": true, "vida": 5, "firme": true }, true), h("b", 3).merged({ "abafa": true, "vida": 20 }, true)]
 	var b := luta(hs, [40], { "tinta": 3 }); b.agir({ "heroi": "a", "sinal": "−", "alvo": 1 }); ig(b.tinta, 3, "a primeira conta sai de graça"); e(b.custo(b.heroi("a"), "−") > 0, "a segunda não")
@@ -370,6 +385,19 @@ func vestir() -> void:
 	var miras := { "a": 0, "b": 0 }
 	for s in 200: miras[luta([h("a", 2).merged({ "disfarce": true }, true), h("b", 3)], [9], { "semente": s }).inimigo(1).intencao.alvo] += 1
 	e(miras.a > 20 and miras.a < 80, "miram menos em quem usa os óculos: %s" % miras)
+
+## A colcha: quem foi embora inteiro manda um retalho, uma vez por tipo de gente.
+func colcha() -> void:
+	teste("colcha")
+	var a := Estado.new(); a.bandeiras = { "somou": 1 }; a.grupo = ["voce", "cinco"]; a.nivel = 4; var r := Robo.new(1, a); var m := r.m
+	var b := luta([h("voce", 9)], [9, 9, 9]); var tipos := ["fiscalTres", "resto", "dado"]
+	for i in 3: b.inimigos[i].tipo = tipos[i]
+	b.igualar(1); b.inimigos[1].vivo = false; b.inimigos[1].saida = "igualado"; b.inimigos[2].vivo = false; b.inimigos[2].saida = "zerado"
+	Colcha.anotar(a, b); Colcha.anotar(a, b); ig(a.poupados, ["fiscalTres"], "uma vez por tipo, sem resto e sem zerado")
+	await Colcha.noite(m); ig([a.retalhos, a.itens.has("colcha")], [1, false]); await Colcha.noite(m); ig(a.retalhos, 1, "sem gente nova, sem pano")
+	a.poupados.append_array(["dado", "relogio", "grude"]); r.respostas = { "Com quem fica": 1 }; await Colcha.noite(m); ig([a.retalhos, a.vestidos.get("colcha")], [3, "cinco"], "no terceiro vira colcha")
+	var antes := a.vida_max("cinco"); await Colcha.noite(m); ig([a.retalhos, a.vida_max("cinco") - antes], [4, Colcha.VIDA], "cresce com gente nova"); e(Vestir.heroi(a, "cinco").veste.contains("colcha4"), "e aparece no desenho")
+	for c in Roteiro.cenas: if c.begins_with("retalho_"): e(Bichos.TODOS.has(c.trim_prefix("retalho_")), "retalho de quem não existe: " + c)
 
 func salvar() -> void:
 	teste("salvar")

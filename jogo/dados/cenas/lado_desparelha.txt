@@ -1,0 +1,222 @@
+# Conteúdo paralelo de Desparelha e do portão. Desenho em docs/PARALELO.md. Tom: docs/TOM.md.
+
+# ---------- meia dúzia: o Emprestado do portão ----------
+cena ladoEmprestado
+  se virouSeis
+    rodizio
+      - Seis do Acampamento: Seis. Hoje eu sou Seis. Ontem também fui. O meu recorde é dois dias, então amanhã é final de campeonato.
+      - Seis do Acampamento: O Vinte não me vende mais. Eu fico olhando a carroça, a carroça fica olhando para mim. Por enquanto está empatado.
+      - Seis do Acampamento: Dobrei a roupa do acampamento inteiro. Ninguém pediu. Os pares adoraram, e é isso que mais me preocupa neles.
+    fim
+  se missao.duzia = "gole"
+    cena ladoGole
+    fim
+  cena emprestado
+  se missao.duzia != "" ou visto.emprestado < 2
+    fim
+  Emprestado: Você olha para os outros como quem repara. Repara em mim. Que número eu tenho cara de ser?
+  eu: Não dá para ler. Está borrado.
+  Emprestado: Pois é.
+  Emprestado: O primeiro eu comprei para passar naquele portão. Tinha uma casa lá dentro, com horta. Tinha gente na casa. Eu entrava, alguém dizia um número, e era comigo.
+  Emprestado: Se ainda lembrarem que número era, eu queria saber. Só saber. Não é para voltar.
+  missao duzia casa
+
+cena ladoGole
+  Emprestado: Tem um golinho aí? De qualquer um. Eu não sou exigente.
+  escolha : Ele estende a mão sem olhar para ela.
+    - [se vestigio.6 > 0] Dar um vestígio de 6
+      cena ladoViraSeis
+    - [se vestigio.7 > 0 e !goleSete] Dar um vestígio de 7
+      vestigio 7 -1
+      marca goleSete
+      > Ele vira de uma vez. As costas endireitam. Por um instante tem uma casa no rosto dele, com horta e tudo.
+      Emprestado: Sete. Este eu conheço. Este eu fui muito tempo.
+      > Passa. Ele murcha de volta para dentro do gorro.
+      Emprestado: Não era meu. Era a roupa que eu punha para ir lá.
+    - [se vestigio.1 > 0 e !goleUm] Dar um vestígio de 1
+      vestigio 1 -1
+      marca goleUm
+      > Ele vira e fica esperando, de mão no ar, como quem tomou só a metade.
+      Emprestado: Este é o do café da manhã. Sozinho não é ninguém. Faltou o que ia embaixo.
+    - Agora não
+      Emprestado: Sem pressa. Eu não vou a lugar nenhum. É o meu único talento.
+
+cena ladoViraSeis
+  vestigio 6 -1
+  > Ele vira de uma vez, de olho fechado, como sempre.
+  > Não acontece nada. Ele abre um olho. Sacode o papel vazio.
+  Emprestado: Este estava vencido. Não bateu.
+  eu: Bateu.
+  som mudou
+  > Ele olha para as mãos. Desta vez tem alguma coisa escrita nelas.
+  Seis do Acampamento: Seis.
+  Seis do Acampamento: A minha mãe me chamava de meia dúzia. “Meia dúzia, vem jantar.” Eu achava pouco.
+  > Em volta da fogueira os pares chegam para o lado. Sobra um lugar entre dois deles, do tamanho certo.
+  marca virouSeis
+  efeito conferir
+  Seis do Acampamento: Amanhã eu vou querer outro. Eu me conheço. Quer dizer: agora eu me conheço.
+  Seis do Acampamento: Avisa na casa da horta que o portão continua fechado para mim. Só que agora é pelo motivo certo.
+  missao duzia recado
+
+cena ladoHorta
+  se missao.duzia = ""
+    cena casaHorta
+    fim
+  vai hortaCasa s:c
+
+cena trintaSete
+  se missao.duzia = "recado"
+    cena trintaSeteRecado
+    fim
+  se missao.duzia = "gole"
+    Trinta e Sete: Um gole de um, toda manhã, antes do café. Era o que ele *tomava*. O que ele era eu nunca vi.
+    fim
+  Trinta e Sete: Leu a placa? A parte do “não perguntar”?
+  eu: Li. Tem um homem do lado de fora do portão que não lembra que número é.
+  > Ela continua debulhando ervilha. Uma. Outra. A terceira ela aperta demais.
+  Trinta e Sete: Morava um Sete aqui. Chegou num inverno, pediu um canto e foi ficando. Era um Sete esquisito. Dobrava a roupa. Cortava a sobremesa em partes iguais. Sete não faz isso.
+  Trinta e Sete: Toda manhã, antes do café, ele ia para os fundos tomar um golinho. “Para acordar.” Um dia o golinho acabou, o portão fechou com ele do lado de lá, e eu fiquei com o cachorro.
+  eu: Golinho de quê?
+  Trinta e Sete: De *um*. Sempre de um. Comprava de um caixeiro de carroça.
+  > O cachorro levanta a orelha que tem.
+  Trinta e Sete: Se ele perguntar, eu não mandei recado. Se não perguntar, também não.
+  missao duzia gole
+
+cena trintaSeteRecado
+  eu: Ele lembrou. É Seis.
+  > Ela para com a ervilha no ar.
+  Trinta e Sete: Seis.
+  Trinta e Sete: Esses anos todos eu achei que ele tinha enjoado de mim. E ele saía de casa toda manhã só para continuar *ímpar*.
+  eu: Mandou dizer que o portão continua fechado para ele. Agora pelo motivo certo.
+  Trinta e Sete: O portão fecha para quem entra. Para quem sai com uma panela, nunca fechou.
+  > Ela enche um pote para você, sem perguntar, e outro maior, que não é para você.
+  item ervilha 2
+  missao duzia feita
+  Trinta e Sete: Sobra! Passear.
+  marca duziaFora
+  anda "Trinta e Sete" some
+  anda Sobra some
+
+cena trintaSeteFora
+  rodizio
+    - Trinta e Sete: Não é visita. Eu trouxe ervilha.
+    - Trinta e Sete: Mudei a placa lá de casa. “Não perguntar pelo primeiro” virou “o primeiro manda lembranças”. O cachorro não notou a diferença. Eu ainda estou notando.
+    - Trinta e Sete: Eu comprava ovo de meia dúzia e ele ria sozinho na cozinha. Eu achava que era do ovo.
+
+cena sobraCao
+  rodizio
+    - > Um Resto, deitado. Alguém ensinou a sentar. Ele senta sempre em cima do que sobrou do jantar.
+    - > Ele cheira a sua mão. Depois a outra. Na segunda demora mais, e abana o que tem para abanar.
+    - > Na coleira, uma plaquinha: “SOBRA. Se achar, devolva. Se sobrar, fique.”
+
+cena noveHorta
+  se votou
+    Nove da Horta: …oito a sete… eu sabia… eu estava dormindo, mas eu sabia…
+    fim
+  rodizio
+    - > Ele dorme sentado, com o jornal aberto no colo. A manchete é do tempo em que o Onze ainda era candidato.
+    - Nove da Horta: …sete a sete… me acorda quando desempatar…
+
+cena hortaMesa
+  se duziaFora
+    > Um bilhete embaixo da tigela: “Fui levar ervilha lá fora. Não é visita. É ervilha.”
+    fim
+  > Uma tigela de ervilha debulhada e uma de casca. A de casca está ganhando.
+
+cena hortaCama
+  > Quatro camas para três. A do canto tem a colcha dobrada em seis, de um jeito que ninguém mais na casa sabe.
+
+cena hortaFogao
+  > Uma panela grande demais para três. Quem cozinha aqui ainda não acertou a conta para menos.
+
+# ---------- cheiro de bolo: a casa da mãe da Dezenove ----------
+cena ladoBolo
+  se valor = 19
+    se missao.bolo = "feita"
+      > O olho mágico gira, lê *Dezenove* e destranca sem perguntar.
+    senao
+      > O olho mágico gira e lê você: *Dezenove*. Três trancas se abrem depressa, como quem estava esperando atrás da porta.
+    vai casaBolo s:c
+    fim
+  se missao.bolo = "feita"
+    > Trancada. Lá dentro alguém cantarola e raspa uma forma.
+    fim
+  cena casaDezenove
+  se visto.casaDezenove < 2
+    fim
+  > O olho mágico gira e lê você: *{valor}*.
+  > “Você não é a minha filha. A minha filha é *Dezenove*, anda sumida, e quando vem não fala de política.”
+  missao bolo ser
+
+cena donaBolo
+  se missao.bolo = "feita"
+    rodizio
+      - Dona Noventa e Cinco: De novo? Duas visitas na mesma semana. Ou você está doente, ou está devendo.
+      - Dona Noventa e Cinco: Endireita o lenço. Lenço? Desde quando você usa lenço?
+    fim
+  Dona Noventa e Cinco: Dezenove! Nove dias! Entra, tira o sapato, que o bolo ainda está morno.
+  > Ela não enxerga rosto faz tempo. Enxerga o número, e o número é o da filha.
+  escolha : Ela já está cortando.
+    - Sentar e comer
+    - “Eu não sou a sua filha.”
+      Dona Noventa e Cinco: Você diz isso desde os quinze anos. Senta.
+  > É de fubá. Você come três fatias, porque duas ela não deixa, e quatro também não.
+  se votou
+    Dona Noventa e Cinco: Ouvi foguete. Então desempatou. Você votou como quis? Eu só não queria que tivesse sido por medo.
+  senao
+    Dona Noventa e Cinco: Ainda estão votando aquilo? Vota como quiser. Eu só não queria que fosse por medo.
+  Dona Noventa e Cinco: Você voltou outra daquele dia. O do céu. Entrou, parou bem aí, e me perguntou quem era a velha do retrato.
+  > Na parede tem o retrato de uma velha. Ela tem o nariz da casa.
+  Dona Noventa e Cinco: Eu disse que não sabia. E não sei mesmo, minha filha. Mas tiro o pó dela toda sexta, porque alguém tirava.
+  se unaVoz
+    Una: Fala para ela.
+    eu: Falar o quê?
+    Una: Não sei. Come mais uma.
+  > Ela embrulha o resto num pano de prato e põe no seu braço, do jeito que se entrega uma criança.
+  item bolo 2
+  Dona Noventa e Cinco: E bate a porta ao sair, que ela só tranca batendo.
+  missao bolo feita
+
+cena retratoBolo
+  > Uma velha de coque, em moldura boa. Ninguém na casa sabe o nome dela. Não tem um grão de pó.
+
+cena mesaBolo
+  se missao.bolo = "feita"
+    > Uma forma com três fatias a menos, coberta com um pano.
+    fim
+  > Um bolo inteiro, esfriando para alguém.
+
+cena ladoDezenove
+  se missao.bolo = "feita" e !dezenoveSoube
+    marca dezenoveSoube
+    Conselheira Dezenove: A vizinha veio me contar que eu passei em casa e comi três fatias de bolo.
+    se festa
+      Conselheira Dezenove: Eu fiquei nove dias naquela cadeira. Não passei em casa nenhuma.
+    senao
+      Conselheira Dezenove: Eu não levanto desta cadeira há nove dias.
+    > Ela olha para você por mais tempo do que a educação permite.
+    Conselheira Dezenove: Ela ficou contente?
+    eu: Ficou.
+    Conselheira Dezenove: Então eu passei lá.
+    fim
+  cena dezenove
+
+# ---------- zerinho ou um ----------
+cena ladoZerinho
+  se zerinho
+    rodizio
+      - > O menino continua ali, com um dedo de fora. Trocou de mão, para descansar a outra.
+      - Unzinho: Chamaram a Setinha e o Trezinho para dentro. Eu fico mais um pouco. Ele ficou.
+    fim
+  marca zerinho
+  Unzinho: Zerinho ou um?
+  escolha : Ele estende a mão fechada. Do outro lado, o braço do Sobrante continua esticado.
+    - Pôr um
+      > Um dedo seu, um dedo dele. A mão do Sobrante, fechada.
+      Unzinho: Ele pôs zero. Ele saiu.
+      Unzinho: Ele nunca saía. Quem saía era eu.
+    - Pôr zero
+      > A sua mão fechada, a do Sobrante fechada. O dedo do menino, sozinho no ar.
+      Unzinho: Saí eu.
+      Unzinho: Está certo. É justo. Eu acho.
+  > Ele guarda o dedo no bolso e fica onde está. Alguém tem de esperar a próxima rodada.

@@ -4,6 +4,7 @@ extends SceneTree
 var pr: Principal
 var erros := 0
 var certas := 0
+const PARTES := ["andar", "conversa", "aula", "mira", "pausar", "refazer", "rastro", "cama", "sinais", "conluio", "mesa", "vidro", "patio", "dicas", "pegadas"]
 func _init() -> void: _ir.call_deferred()
 func e(cond: bool, t: String) -> void:
 	if cond: certas += 1
@@ -29,7 +30,8 @@ func entrar(mapa: String, marca: String, op := {}) -> void:
 func _ir() -> void:
 	pr = load("res://cena/principal.tscn").instantiate(); root.add_child(pr); await q(5)
 	pr.ajustes = { "musica": 0.0, "efeitos": 0.0, "texto": 1.0, "cheia": false, "esquiva": true, "una": 1, "corre": false, "vibra": true }
-	await andar(); await conversa(); await aula(); await mira(); await pausar(); await refazer(); await rastro(); await cama()
+	var quais := Array(OS.get_cmdline_user_args()).filter(func(x): return x in PARTES)
+	for x in PARTES: if quais.is_empty() or x in quais: await call(x)
 	print("tato: %d conferências certas, %d erradas" % [certas, erros]); quit(1 if erros else 0)
 
 func andar() -> void:
@@ -143,3 +145,63 @@ func cama() -> void:
 	c.y = 2.1; c._rumo = 1.0
 	for i in 20: c.passo(1 / 60.0, Vector2.ZERO)
 	e(c.y == 2.0, "esbarrar na tecla não troca")
+
+## O cartão do sinal novo mostra uma conta certa, sem frase nenhuma.
+func sinais() -> void:
+	await entrar("vila", "a:b", { "valor": "2" })
+	for s in ["−", "+", "×", "÷", "=", "conluio", "^", "√"]:
+		var mo := Mostra.criar(s, N.de(2)); e(mo._fica.x > 0 and N.inteiro(mo._fica) and (mo._fica != mo._era or s == "="), "%s mostra uma conta que fecha (%s, %s)" % [s, N.texto(mo._era), N.texto(mo._fica)]); mo.free()
+	for s in ["−", "conluio", "="]:
+		Cartoes.aprendeu(pr, s); await q(62 if s != "=" else 75); await foto("sinal_" + ["menos", "conluio", "igual"][["−", "conluio", "="].find(s)]); await toca("confirmar"); await q(20)
+
+func conluio() -> void:
+	await entrar("vila", "a:b", LUTA.merged({ "grupo": ["voce", "cinco"], "pode_conluio": true, "pode_igualar": false })); pr.m.batalhar(["resto@9"], {})
+	while pr.luta == null or pr.luta.modo == "": await q(1)
+	await q(20); e(pr.luta.conta.has("parceiro"), "a mesa abre em cima de um conluio"); await foto("conluio"); e(pr.luta.arena.get_children().any(func(x): return x is Elo and x.visible), "e uma linha liga os dois")
+	await toca("confirmar"); await q(5); await toca("confirmar"); await q(150); await toca("confirmar"); await q(60); e(pr.m.v("sabeConluio") == 1, "fez, aprendeu")
+	var n := 0
+	while pr.luta != null and pr.luta.modo == "" and n < 900: n += 1; await q(1)
+
+func mesa() -> void:
+	await entrar("vila", "a:b", { "valor": "2", "sinais": ["+", "−"], "vestigios": { "3": 2 } }); pr.mesa(); await q(20)
+	for x in pr.aberto.corpo.get_children(): if x is Button and x.text == "Fazer a conta": x.grab_focus()
+	await foto("mesa0"); aperta("confirmar", true); await q(24); aperta("confirmar", false); await q(40); e(pr.m.e.valor == "2" and pr.m.e.contas == 0, "encostar a mão não faz a conta")
+	aperta("confirmar", true); await q(48); await foto("mesa1"); await q(24); aperta("confirmar", false); await q(20); e(pr.m.e.contas == 1 and pr.m.e.valor == "5", "segurar faz (%s)" % pr.m.e.valor)
+	for i in 8: await q(30); await toca("confirmar")
+	if pr.aberto != null: await toca("voltar"); await q(20)
+
+func vidro() -> void:
+	await entrar("vila", "a:b", LUTA.merged({ "bandeiras": { "acordou": 1, "falouVo": 1, "sabeDesviar": 1, "somou": 1 } })); pr.m.batalhar(["reflexo"], {}); var c := await na_caixa(); var n := 0
+	e(c != null and c.g.espelhada and c.dela.vidro, "a caixa com espelho ainda é novidade"); c.g.eu.x = 90
+	while is_instance_valid(c) and c.dela.pede == "" and n < 500: n += 1; await q(1)
+	if not is_instance_valid(c) or c.dela.pede == "": e(pr.m.v("sabeVidro") == 0, "ninguém mirou no reflexo: fica para a próxima"); return
+	e(c.dela.onde == c.g.reflexo() and c.g.ileso(), "o mundo para com a luz no reflexo"); await q(40); await foto("vidro")
+	var sai: String = { Vector2.LEFT: "esquerda", Vector2.RIGHT: "direita", Vector2.UP: "cima", Vector2.DOWN: "baixo" }[c.dela.saida]
+	aperta(sai, true); await q(12); aperta(sai, false); e(c.dela.aprendeu.has("vidro"), "e anda quando você anda")
+	while is_instance_valid(c): await q(1)
+	e(pr.m.v("sabeVidro") == 1, "não para de novo")
+
+func patio() -> void:
+	await entrar("patio1", "a:b", { "bandeiras": { "acordou": 1, "falouVo": 1, "somou": 1 } }); var m := pr.m; var n := 0
+	while m.patio.fase != "avisa" and n < 600: n += 1; await q(1); if m.ocupado: await toca("confirmar")
+	for k in range(4, 90): if Patio.derruba(k, m.patio.ks()) and m.livre(m.patio.casa(k)) and k % 10 > 3: m.e.x = m.patio.casa(k).x; m.e.y = m.patio.casa(k).y; pr.palco.eu.position = Palco.pe(m.e.x, m.e.y); break
+	while m.patio.quedas == 0 and n < 900: n += 1; await q(1)
+	e(m.patio.quedas == 1, "o chão cai"); await q(34); await foto("patio"); n = 0
+	while m.ocupado and n < 300: n += 1; await q(1); if n > 120: await toca("confirmar")
+	e(not m.ocupado, "e você volta logo")
+
+## As dicas falam a língua da mão: a tecla que a pessoa usa, as letras, o mouse ou o controle.
+func dicas() -> void:
+	Controle.esquecer(); e(Controle.nome("confirmar") == "Z" and Controle.nome("voltar") == "X", "sem saber, mostra Z e X")
+	for k in [KEY_SPACE, KEY_D]: var ev := InputEventKey.new(); ev.physical_keycode = k; ev.pressed = true; Controle.ouvir(ev)
+	e(Controle.nome("confirmar") == "Espaço" and Controle.letras, "quem usa WASD e Espaço vê WASD e Espaço")
+	var fundo := ColorRect.new(); fundo.color = Color("#bfe9fb"); fundo.size = Vector2(1280, 720); pr.frente.add_child(fundo); var x := 150.0
+	for a in ["andar", "confirmar", "voltar"]: fundo.add_child(Tecla.criar(a, Vector2(x, 120))); x += 160
+	await q(50); await foto("dicas1"); var mo := InputEventMouseButton.new(); mo.button_index = MOUSE_BUTTON_LEFT; mo.pressed = true; Controle.ouvir(mo); e(Controle.no_mouse, "quem clica vê o mouse"); await q(8); await foto("dicas2")
+	var j := InputEventJoypadButton.new(); j.pressed = true; Controle.ouvir(j); e(Controle.nome("confirmar") == "A" and not Controle.no_mouse, "quem pega o controle vê os botões"); await q(8); await foto("dicas3")
+	Controle.esquecer(); fundo.queue_free(); await q(2)
+
+func pegadas() -> void:
+	await entrar("vila", "a:b", { "missoes": { "una": "procurar" }, "ordem_missoes": ["una"] }); var g := pr.palco.pegadas
+	await q(20); e(g._pes.is_empty(), "quem acabou de chegar não vê nada"); g.perdido = Pegadas.PERDIDO; await q(75); e(g._pes.size() > 6, "quem se perdeu vê as pegadas"); await foto("pegadas")
+	pr.m.e.bandeiras.novidade = 1; await q(3); e(g._pes.is_empty() and g.perdido < 1, "e elas somem quando algo novo acontece")
