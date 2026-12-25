@@ -262,6 +262,8 @@ def efeitos():
     E["parede"] = juntar((0, bumbo(0, 0), 1.0), (0, surdo(0, 0), 0.9), (0, papel(0.9, 3, 80, 3000, 76), 1.0), *[(0.25 + 0.11 * i, mesa(0, 0), 0.7 - 0.09 * i) for i in range(6)])
     E["agulha"] = juntar((0, triabafado(0, 0), 0.5), (0.09, triabafado(0, 0), 0.4))
     E["fichas"] = juntar(*[(i * 0.045, lapis(0, 0), 0.5 - 0.04 * i) for i in range(9)])
+    # a perseguição: um coração, tum-tum
+    E["coracao"] = juntar((0, surdo(0, 0)[: int(0.3 * SR)] * envelope(int(0.3 * SR), 0.004, 0.12), 0.9), (0.15, surdo(0, 0)[: int(0.3 * SR)] * envelope(int(0.3 * SR), 0.004, 0.14), 0.6))
     return E
 
 

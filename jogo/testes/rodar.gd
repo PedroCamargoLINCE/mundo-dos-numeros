@@ -15,7 +15,7 @@ func _init() -> void: _tudo.call_deferred()
 
 func _tudo() -> void:
 	Roteiro.carregar(); Mapas.carregar()
-	numeros(); batalha(); pares(); primos(); negativos(); levantar(); roteiros(); mapas(); salvar()
+	arquivos(); numeros(); batalha(); pares(); primos(); negativos(); levantar(); roteiros(); mapas(); salvar()
 	ConfereCombate.tudo(self)
 	await batente()
 	await TesteMao.conferir(self)
@@ -24,6 +24,17 @@ func _tudo() -> void:
 	for x in erros: printerr("FALHOU  ", x)
 	print("%d conferências certas, %d erradas" % [ok, erros.size()])
 	quit(1 if erros.size() else 0)
+
+## Nenhum arquivo com marca de conflito do git, e todo roteiro compila, até os que esta bateria não usa (a tela de luta, por exemplo).
+func arquivos(pasta := "res://") -> void:
+	teste("arquivos")
+	for d in DirAccess.get_directories_at(pasta): if not d.begins_with("."): arquivos(pasta.path_join(d))
+	for f in DirAccess.get_files_at(pasta):
+		var x := pasta.path_join(f)
+		if not f.get_extension() in ["gd", "txt", "tscn", "gdshader", "godot"]: continue
+		var linhas := FileAccess.get_file_as_string(x).split("\n")
+		for i in linhas.size(): if linhas[i].begins_with("<<<<<<< ") or linhas[i].begins_with(">>>>>>> ") or linhas[i] == "=======": e(false, "%s:%d: sobrou marca de conflito" % [x, i + 1])
+		if f.get_extension() == "gd": var s = load(x); e(s is GDScript and s.can_instantiate(), "%s não compila" % x)
 
 func c(a, s, b, exata := false) -> String:
 	var r := N.operar(a, s, b, exata)
