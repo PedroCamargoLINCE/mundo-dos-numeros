@@ -44,9 +44,9 @@ Os trechos do robô estão em `jogo/testes/percurso.gd`. `ferramentas/preparar.s
 6. Traga a `main` para o seu ramo com `git merge` e rode o `tj` de novo antes de juntar. Os dicionários de `jogo/dados/*.gd` juntam sozinhos as linhas dos dois lados (veja `.gitattributes`).
 
 ## O que roda sozinho em cada pull request
-O GitHub confere três coisas em uns cinco minutos (`.github/workflows/testes.yml`): as regras e a história inteira em três partidas, o robô jogando todos os trechos pela tela, e o programa de Windows sendo gerado. **Só junte na `main` com tudo verde.** Erro de script no registro reprova, mesmo que o robô tenha chegado ao fim. O programa de cada pull request fica sete dias para baixar na página da checagem, em "Artifacts". Trecho novo em `percurso.gd` entra na conferência sozinho. Se a `main` quebrar, a frente de testes conserta ou devolve a mudança, e avisa a dona.
+O GitHub confere tudo em uns cinco minutos (`.github/workflows/testes.yml`): as regras e a história inteira em três partidas, os jogos salvos de todas as versões lançadas (`antigos`), o robô jogando todos os trechos pela tela, e o programa de Windows gerado e aberto num Windows de verdade. **Só junte na `main` com tudo verde.** Erro de script no registro reprova, mesmo que o robô tenha chegado ao fim. O programa de cada pull request fica sete dias para baixar na página da checagem, em "Artifacts". Trecho novo em `percurso.gd` entra na conferência sozinho. Se a `main` quebrar, a frente de testes conserta ou devolve a mudança, e avisa a dona.
 
-Publicar em Releases é só à mão, na aba Actions.
+Quando o número em `jogo/project.godot` muda na `main` e tudo passa, a versão sai sozinha em Releases, que é uma página aberta (o Pedro autorizou em 25/12/2026). Ao lançar uma versão: a nota em `docs/VERSOES.md`, e o jogo salvo dela com `godot --headless --path jogo -s testes/guardar_salvos.gd -- "$PWD/jogo/testes/salvos/X.Y.Z.jsonl"`.
 
 ## Como não pisar no pé dos outros
 - **Arquivo novo ganha de arquivo dividido.** Mapas e cenas são lidos de todos os `.txt` das pastas: crie `dados/cenas/x_suafrente_assunto.txt` em vez de acrescentar no fim do arquivo de um ato. Mecânica nova vai num arquivo próprio em `nucleo/` (como `patio.gd` e `corrida.gd`), e `mundo.gd` e `palco.gd` ganham só o gancho.
