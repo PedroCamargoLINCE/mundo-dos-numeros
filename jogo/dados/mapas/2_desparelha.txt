@@ -123,7 +123,7 @@ q npc "Quarenta e Dois" cena=quarentaDois se="missao.quarenta != 'feita'"
 b npc "Quarenta e Três" cena=quarentaTres se="missao.quarenta = 'feita'"
 f objeto fogueira cena=fogueira
 e npc Emprestado cena=emprestado
-K cama saco
+K cama saco batente="no poste da barraca"
 P cartaz texto="“ENTRADA: SÓ ÍMPARES. SAÍDA: SÓ PARES. DÚVIDAS: NÃO TENHA.” Assinado, Presidente Onze."
 
 mapa carroca
@@ -463,7 +463,7 @@ grade
 coisas
 s porta desparelha e:b saida
 D npc Dezessete cena=pensaoDona se="!festa"
-c cama preco=7 cor=cor1
+c cama preco=7 cor=cor1 batente="no batente torto da pensão"
 
 mapa casaQuinze
 nome Casa da Conselheira Quinze
@@ -577,7 +577,7 @@ t porta porao0 e:b
 2 npc Doze cena=dozeSomados
 0 npc Trinta cena=trintaSomados
 f objeto fogueira cena=fogueiraSomados chao=;
-c cama saco
+c cama saco batente="no cano da parede"
 X mesa
 1 goteira 1
 4 goteira 4
@@ -642,7 +642,7 @@ X mesa
 k goteira 6
 d bicho relogio@6 dado dado@6
 c bicho relogio@11 fiscalNove
-f cama banco cena=bancoTorre
+f cama banco cena=bancoTorre batente="na caixa do relógio"
 
 mapa torre3
 nome Atrás do mostrador
