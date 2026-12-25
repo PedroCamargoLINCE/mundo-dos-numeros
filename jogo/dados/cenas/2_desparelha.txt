@@ -280,6 +280,12 @@ cena trintaTres
     - “Que indecência.”
       Trinta e Três: Eu sei! EU SEI!
 
+cena alfaiateFesta
+  se derivou
+    Alfaiate Vinte e Um: Eu fiz aquele chapéu. Fiz um só. Ele disse que um só estava ótimo.
+    fim
+  Alfaiate Vinte e Um: Três bolos, sete fatias, nenhum resto. Eu cortei. Tesoura também serve para isso.
+
 cena alfaiate
   se par
     Alfaiate Vinte e Um: Para o senhor, {valor}, é o dobro. Não é preconceito. É que o senhor vai querer comprar duas.
@@ -697,8 +703,13 @@ cena festaNaPraca
   > Cinco olha para a viola. Respira. E toca uma valsa.
   marca tocouValsa
   musica valsa
-  espera 2
+  danca sim
+  espera 3
   > Um, dois, três. A cidade inteira, que nunca acertou um passo, acerta.
+  espera 3
+  Sobrante: Olha só. Não está sobrando ninguém.
+  espera 2.5
+  danca nao
   musica silencio
   som sinal_longe
   espera 1
@@ -707,17 +718,27 @@ cena festaNaPraca
   efeito conferir
   som sirene
   musica perigo
+  camera 0 4 0.8
+  anda J 0 -3
   Alto-falante: Atenção, Desparelha. O Pacto não foi assinado. A Régua lamenta e procede à *demonstração*.
-  anda J 0 -5
-  > Pelo portão do sul entra uma carroça sem cavalo. Em cima dela, um cano comprido e duas letras que não dizem nada a ninguém: *d/dx*.
+  > Pelo portão do sul entrou uma carroça sem cavalo. Em cima dela, um cano comprido e duas letras que não dizem nada a ninguém: *d/dx*.
   Alto-falante: A Derivada mede o quanto uma coisa *muda*. Um número sozinho, no seu lugar, não muda. Logo, a derivada de um número é…
   Dona Vinte e Cinco: TODO MUNDO PARA O CHÃO!
+  Unzinho: Que carro engraçado!
   Sobrante: Ei. Ei! Vocês três, saiam da frente disso!
-  > Ele empurra você. É um empurrão pequeno, de Um.
+  anda Sobrante 0 1
+  anda Setinha -1 0
+  anda Unzinho 1 -1
+  anda Trezinho 1 0
+  anda eu 0 -1
+  anda Sobrante 2 2
+  > Ele empurra as crianças. Depois empurra você. São empurrões pequenos, de Um.
+  Sobrante: Eu fico. Alguém sempre fica, não é? É até engraçado.
   efeito derivar
   marca derivou
   efeito conferir
   musica silencio
+  espera 1
   > Silêncio.
   > O Sobrante está de pé, no mesmo lugar, com o braço esticado. O chapéu continua na cabeça. No rosto não tem mais nada escrito.
   Cinco: Sobrante?
@@ -728,10 +749,12 @@ cena festaNaPraca
   marca maquina 0
   efeito conferir
   musica escola
+  camera 0 1 1.2
   Unzinho: Zerinho ou um?
   > Ninguém responde. O menino fica com a mão estendida, mostrando um dedo.
   marca maquinaFoi
   cena mais
+  camera 0 0 1.2
 
 cena sobranteZerado
   > O Sobrante. A mão dele está fria e leve, como uma casa com a luz apagada.

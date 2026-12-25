@@ -36,6 +36,7 @@ func batalha(b: Batalha, _op: Dictionary) -> void:
 			"igualar": r = b.igualar(j.alvo)
 			"operar": r = b.agir(j.acao)
 			"respirar": r = b.respirar(j.heroi)
+			"levantar": r = b.levantar(j.heroi, j.quem)
 			"passar": b.passar()
 		if not r.ok: falhas.append("jogada recusada: " + r.motivo); b.passar()
 	var l := { "nome": "+".join(b.inimigos.map(func(i): return "%s@%s" % [i.get("tipo", i.nome), N.chave(i.original)])), "rodadas": b.rodada, "fim": b.fim, "vida": b.herois.map(func(h): return "%d/%d" % [h.vida, h.vida_max]) }

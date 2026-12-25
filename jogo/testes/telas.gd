@@ -45,6 +45,18 @@ func _ir() -> void:
 				else: await seg(0.3)
 				await foto("e_" + arq.get_file().get_basename())
 				if d.has("luta"): break
+		"cena": # cena <estado.json> <mapa> <marca> <cena> <marcas,separadas> <cada quantos segundos> <quantas fotos>
+			var es := Estado.de_dados(JSON.parse_string(FileAccess.get_file_as_string(a[1])).estado); es.mapa = a[2]
+			for k in a[5].split(",", false): es.bandeiras[k] = 1
+			Mundo.new(null, es).por(a[3]); await jogar(es)
+			if not Roteiro.cenas.has(a[4]): print(">> não existe: ", Roteiro.erros); quit(1); return
+			var fim := [false]
+			pr.m.rodar(func(): await Roteiro.rodar(a[4], pr.m); fim[0] = true)
+			for i in int(a[7]):
+				var ate := Time.get_ticks_msec() + int(float(a[6]) * 1000)
+				while Time.get_ticks_msec() < ate: await seg(0.12); if pr.aberto == null and pr.luta == null: tecla("confirmar")
+				await foto("c_%s_%02d" % [a[4], i])
+				if fim[0]: break
 		"fala":
 			await jogar(estado("casaVo", "9:b", { "bandeiras": { "acordou": 1 } })); pr.palco.eu.position += Vector2(0, 0); pr.m.e.dir = "c"
 			tecla("confirmar"); await seg(1.6); await foto("fala")

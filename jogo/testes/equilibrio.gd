@@ -55,6 +55,7 @@ class Distraido extends Robo:
 				"igualar": b.igualar(j.alvo)
 				"operar": b.agir(j.acao)
 				"respirar": b.respirar(j.heroi)
+				"levantar": b.levantar(j.heroi, j.quem)
 				"passar": b.passar()
 	func _qualquer(b: Batalha, j: Dictionary) -> Dictionary:
 		var r := []

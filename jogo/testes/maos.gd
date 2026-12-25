@@ -93,6 +93,7 @@ func ate(id: String) -> void:
 			if c.id != id or not m.ativa(c): continue
 			var k = m.caminho(Vector2i(c.x, c.y))
 			if k != null and (melhor == null or k.size() < melhor.size()): melhor = k; alvo = c
+		if alvo == null and m.coisas.any(func(c): return c.id == id and c.tipo == "bicho" and not m.ativa(c)): return # já lutamos no caminho
 		if alvo == null: falhas.append("sem caminho até %s em %s saindo de %s" % [id, m.e.mapa, m.aqui()]); return
 		var onde := Palco.pe(alvo.x, alvo.y)
 		_mexeu = null

@@ -3,6 +3,7 @@ mapa estrada
 nome Estrada da Reta
 regiao estrada
 musica estrada
+abrigo
 base .
 grade
 ^^^^^^^^^^^^^^^^N^^^^^^^^^^^^^^^^^^^
@@ -81,6 +82,7 @@ mapa portaoDesparelha
 nome Portão de Desparelha
 regiao estrada
 musica estrada
+abrigo
 base .
 grade
 ^^^^^^^^^^^^^^^^^N^^^^^^^^^^^^^^^^^^
@@ -148,6 +150,7 @@ nome Desparelha
 regiao desparelha
 musica desparelha
 entrar entrarDesparelha
+abrigo
 base .
 grade
 ##################################################
@@ -167,16 +170,16 @@ grade
 ^^^..*:::::::::::::::::::::::::::::::::::::::..^^^
 ^^^...:..*....:.,...,...:..........:.u......:..^^^
 ^^....:.C....,:..*/;;;;;:;;;;;/..Q.:....R...:...^^
-^^...,:.......:...;;;;;;;;;;;;;....:.E......:...^^
-^^....:.......:...;;);;;0;;;);;....:........:..m^^
-^^....:.......:...;;;;5i;;;;;;;....:........:.,^^^
-^^....:....c..:.7.;;zZ;;;;;v;;;....:........:...^^
+^^...,:.......:...;;;;;;r;;;;;;....:.E......:...^^
+^^....:.......:...;;);;;;;;;);;....:........:..m^^
+^^....:.......:...;;;;5;;;;;;;;....:........:.,^^^
+^^....:....c..:.7.;;;;;;;;;;;;;....:........:...^^
 ^^^...:.......:::::;;;;;O;;;;;;:::::...e....:..^^^
-^^^^..:.......:...;;;;;;;;;;;;;....:......,.:...^^
-^^^...:....,..:,.,;;;;;;;;;X;;;...,:........:...^^
-^^....:,D.....:...;;);;;Ykl;;;;....:.F......:..^^^
-^^....:*......:...;;;;;;;w;;;;;....:........:.^^^^
-^^^x..:.......:.../;;;;;;;;;;;/....:........:..^^^
+^^^^..:.......:...;nK;;;;;;;Mo;....:......,.:...^^
+^^^...:....,..:,.,;;;;i;0;;;;;;...,:........:...^^
+^^....:,D.....:...;v);;;;;;;X;;....:.F......:..^^^
+^^....:*......:...;;;Z;;;k;Y;;;....:........:.^^^^
+^^^x..:.......:.../;;;;wz;l;;;/....:........:..^^^
 ^^^...:.......:,........:.........,:........:..^^^
 ^^^^..:.......:.U.......:..........:........:..^^^
 ^^^...:..d....:.........:.........,:.....f.,:...^^
@@ -219,9 +222,9 @@ O objeto estatuaResto cena=estatua chao=;
 k npc Unzinho cena=criancas chao=; se="!derivou"
 l npc Trezinho cena=criancas chao=; se="!derivou"
 w npc Setinha cena=criancas chao=; se="!derivou"
-7 npc Dezessete cena=dezessete chao=.
+7 npc Dezessete cena=dezessete chao=. se="!festa"
 g npc "Conselheiro Sete" cena=conselheiroSete
-u npc "Trinta e Três" cena=trintaTres
+u npc "Trinta e Três" cena=trintaTres se="!festa"
 P cartaz texto="“SOBROU? SOBRE BEM.” Campanha do Presidente Onze. O retrato é tão estreito que cabem dois."
 Q cartaz texto="“PACTO DA RÉGUA: ORDEM, MEDIDA E UMA MÁQUINA NOVA.” Alguém colou por cima um pedaço de jornal e o jornal também sumiu."
 R cartaz texto="“SOMAR DEIXA PAR.” O desenho mostra um Três chorando do lado de um Seis."
@@ -243,6 +246,11 @@ v npc "Conselheiro Nove" se="festa" cena=conselheiroNove chao=;
 0 marca chao=;
 i npc Sobrante se="festa e !derivou" cena=sobrante chao=;
 J objeto derivada se="maquina" chao=:
+K objeto mesa se="festa" chao=;
+M objeto mesa se="festa" chao=;
+n npc "Trinta e Três" cena=trintaTres se="festa" chao=;
+o npc "Alfaiate Vinte e Um" cena=alfaiateFesta se="festa" chao=;
+r objeto bandeirinhas se="festa" chao=; atravessa=1
 
 mapa taverna
 nome O Sobrante
@@ -420,6 +428,7 @@ nome Debaixo de Desparelha
 regiao porao
 musica porao
 dentro
+abrigo
 base _
 grade
 !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
@@ -492,8 +501,8 @@ grade
 !______;;;;f;;;;______!
 !__0___;;;;;;;;;___X__!
 !______;;;;;;;;;______!
-!_c_________________1_!
-!_____)________)____4_!
+!_c___________________!
+!_____)________)__1_4_!
 !_____________________!
 !!!!!!!!!!!s!!!!!!!!!!!
 coisas
@@ -514,6 +523,7 @@ nome Torre das Treze Horas
 regiao torre
 musica torre
 dentro
+abrigo
 base _
 grade
 !!!!!!!!!!!!!!!!!
@@ -553,7 +563,7 @@ grade
 !___!!!H!!!_____!
 !_____________4_!
 !_X_____f_______!
-!_7____________(!
+!___7__________(!
 !!!!!!!!s!!!!!!!!
 coisas
 s porta torre1 e:b saida
@@ -574,6 +584,7 @@ regiao torre
 musica torre
 dentro
 tapete 5 1 7 3 cor1
+abrigo
 base _
 grade
 !!!!!!!!!!!!!!!!!

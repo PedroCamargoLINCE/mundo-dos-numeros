@@ -216,6 +216,12 @@ static func objeto(nome: String, p: Dictionary, op_ := {}) -> Dictionary:
 		"mesaConta":
 			c = Rect2(-52, -72, 104, 80)
 			s = el(0, 0, 44, 9, t).replace("/>", ' opacity="0.2"/>') + re(-27, -26, 54, 25, 5, "#7c8bab", t, 4.5) + el(0, -35, 45, 21, "#c6d2ea", t, 5) + el(-24, -36, 11, 7, "#8fa0c6", t, 3) + el(24, -36, 11, 7, "#8fa0c6", t, 3) + li("M0 -44 V-28 M-9 -36 H9", t, 10) + li("M0 -44 V-28 M-9 -36 H9", p.cor1, 5)
+		"bandeirinhas":
+			c = Rect2(-420, -190, 840, 120)
+			for q in 2:
+				var x0 := -400.0 + q * 400
+				s += li("M%s -176 Q%s -104 %s -176" % [x0, x0 + 200, x0 + 400], t, 4)
+				for i in range(1, 10): s += fo("M%s %s h26 l-3 32 l-10 -10 l-10 10 z" % [x0 + i * 40 - 13, -176 + 72 * 2 * (i / 10.0) * (1 - i / 10.0)], [p.cor1, p.cor2, p.cor3][(i + q) % 3], t, 3)
 		"mesaQuebrada":
 			c = Rect2(-52, -72, 104, 80)
 			s = el(0, 0, 44, 9, t).replace("/>", ' opacity="0.2"/>') + fo("M-46 -24 Q-44 -46 -8 -48 L-14 -36 L-4 -30 L-12 -16 Q-40 -12 -46 -24 Z", "#c6d2ea", t, 4.5) + g("rotate(16 26 -20)", fo("M6 -46 Q42 -44 46 -26 Q42 -12 8 -14 L16 -26 L6 -34 Z", "#c6d2ea", t, 4.5)) + fo("M-34 -14 L-30 0 H-10 L-12 -13 Z M12 -10 L14 0 H34 L36 -6 Z", "#7c8bab", t, 4)

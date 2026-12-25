@@ -16,6 +16,7 @@ var t := randf() * 10.0
 var estica := Vector2.ONE ## para pulos e pancadas
 var sombra := true
 var vira := 1.0
+var danca := false ## balança no um, dois, três
 var brilho := 0.0 ## clarão branco (0 a 1)
 var _f: Dictionary
 
@@ -55,7 +56,11 @@ func _draw() -> void:
 		draw_circle(Vector2.ZERO, _f.larg * e * 0.5 + 6, Color(tinta, 0.17))
 	var resp := sin(t * 2.4 + _f.larg) * 0.012
 	var esc := Vector2(e * (1 - resp) * estica.x, e * (1 + resp) * estica.y)
-	var base := Transform2D(s * 0.05, Vector2(0, -absf(s) * altura * 0.05)) * Transform2D(0, esc, 0, Vector2.ZERO) * Transform2D(0, Vector2(-_f.larg / 2, -121 if not resto else -106))
+	var giro := 0.0; var pulo := 0.0
+	if danca:
+		var c := Time.get_ticks_msec() / 1000.0 * 132.0 / 60.0; var tempo := fmod(c, 3.0)
+		giro = 0.16 * sin(TAU * c / 6.0); pulo = altura * (0.16 if tempo < 1.0 else 0.06) * absf(sin(PI * tempo))
+	var base := Transform2D(giro, Vector2(giro * 40, -pulo)) * Transform2D(s * 0.05, Vector2(0, -absf(s) * altura * 0.05)) * Transform2D(0, esc, 0, Vector2.ZERO) * Transform2D(0, Vector2(-_f.larg / 2, -121 if not resto else -106))
 	draw_set_transform_matrix(base)
 	var papel := Color.WHITE; var ink := Color(tinta)
 	var olhos: Array = _f.olhos

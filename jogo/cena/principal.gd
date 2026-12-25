@@ -144,7 +144,7 @@ func batalha(b: Batalha, op: Dictionary) -> void:
 	Som.toque("encontro")
 	Som.musica(op.get("musica", "luta"), 0.25)
 	await _piscar()
-	luta = Luta.new(); luta.b = b; luta.op = op; luta.p = palco.p; luta.casa = self
+	luta = Luta.new(); luta.b = b; luta.op = op.merged({ "regiao": m.mapa().regiao, "dentro": m.mapa().dentro }); luta.p = palco.p; luta.casa = self
 	camada_luta.add_child(luta); palco.visible = false; painel.visible = false
 	await luta.acabou
 	await _iris(0.0, 0.45)
@@ -233,7 +233,10 @@ func efeito(nome: String, d: Dictionary) -> void:
 			Som.toque("dorme"); await _iris(0.0, 0.8); await espera(0.9); _iris(1700.0, 0.8)
 		"caiu":
 			await espera(0.3); await Cartoes.caiu(self, d.perde)
-		"camera": pass
+		"camera": await palco.olhar_para(float(d.a[0]), float(d.a[1]), float(d.a[2]) if d.a.size() > 2 else 1.0)
+		"danca": palco.dancar(d.a[0] == "sim")
+		"andaeu":
+			var t := create_tween(); palco.eu.andando = true; t.tween_property(palco.eu, "position", Palco.pe(m.e.x, m.e.y), 0.35); await t.finished; palco.eu.andando = false
 		"conferir": palco.conferir()
 		"derivar": await Cartoes.derivar(self)
 		_: push_warning("efeito sem tela: " + nome)

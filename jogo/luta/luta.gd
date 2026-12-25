@@ -26,10 +26,12 @@ var conta := {} ## operando escolhido
 var foco_sinal := ""
 var modo := "" ## "" animando, "acao" escolhendo sinal, "alvo" escolhendo inimigo
 var robo := false ## joga sozinha (testes de tela)
+var alvo_robo := 0
 
 func _ready() -> void:
 	set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	fundo.p = p; fundo.set_anchors_and_offsets_preset(PRESET_FULL_RECT); add_child(fundo)
+	var ce := Cenario.new(); ce.p = p; ce.regiao = op.get("regiao", ""); ce.dentro = op.get("dentro", false); ce.set_anchors_and_offsets_preset(PRESET_FULL_RECT); fundo.add_child(ce)
 	arena.set_anchors_and_offsets_preset(PRESET_FULL_RECT); arena.mouse_filter = MOUSE_FILTER_IGNORE; add_child(arena)
 	_montar_mesa()
 	add_child(faixa); faixa.set_anchors_and_offsets_preset(PRESET_CENTER_TOP); faixa.grow_horizontal = GROW_DIRECTION_BOTH; faixa.offset_top = 34; faixa.modulate.a = 0; faixa.pivot_offset = Vector2(0, 40)
@@ -71,7 +73,7 @@ func _por_inimigo(i: Dictionary) -> void:
 
 func _arrumar(anima := true) -> void:
 	var w := size.x if size.x > 0 else 1280.0
-	var base := (size.y if size.y > 0 else 720.0) - 320.0
+	var base := (size.y if size.y > 0 else 720.0) - maxf(320.0, mesa.get_combined_minimum_size().y + 124)
 	var v := inim.values().filter(func(l): return l.dados.vivo)
 	var xs: Array = [[0.28], [0.18, 0.4], [0.12, 0.28, 0.44], [0.09, 0.21, 0.33, 0.45]][clampi(v.size() - 1, 0, 3)]
 	for k in v.size(): v[k].mover(Vector2(w * xs[k], base - (34 if k % 2 else 0)), anima)
@@ -126,6 +128,7 @@ func _vez_do_grupo() -> void:
 					if uid < 0: continue
 				res = b.igualar(uid)
 			"respirar": res = b.respirar(atual)
+			"levantar": res = b.levantar(atual, r.quem)
 			"item": res = b.usar(atual, r.id, Itens.TODOS[r.id])
 			"trocar":
 				var livres := b.de_pe().filter(func(x): return not x.agiu); var k := 0
@@ -146,15 +149,16 @@ func _pedir() -> Dictionary:
 func _pedir_robo() -> Dictionary:
 	await casa.espera(0.05)
 	var j := b.melhor_jogada()
+	alvo_robo = j.get("alvo", j.get("acao", {}).get("alvo", 0))
 	if j.t == "operar":
 		conta = { "heroi": j.acao.heroi }
 		for k in ["vestigio", "parceiro", "interno", "una"]: if j.acao.has(k): conta[k] = j.acao[k]
 		return { "t": "operar", "sinal": j.acao.sinal }
-	if j.t == "respirar": atual = j.heroi
+	if j.t in ["respirar", "levantar"]: atual = j.heroi
 	return j
 
 func _escolher_alvo(lista: Array) -> int:
-	if robo: return lista[0].uid
+	if robo: return alvo_robo
 	modo = "alvo"
 	var bs := []
 	for i in lista: var l: Lugar = inim[i.uid]; l.focus_mode = FOCUS_ALL; l.disabled = false; bs.append(l)
@@ -183,11 +187,15 @@ func _encher() -> void:
 	quem.text = h.nome
 	tinta.max_ = b.tinta_max; tinta.tem = b.tinta; tinta.gasta = 0
 	for id in her: her[id].da_vez = id == atual
+	var bolso := false
 	for o in b.operandos(atual):
+		if o.has("vestigio") and not bolso:
+			bolso = true
+			var r := Label.new(); r.text = "vestígios"; r.add_theme_font_size_override("font_size", 19); r.add_theme_color_override("font_color", Color(Estilo.TINTA, 0.7)); r.custom_minimum_size.y = 34; r.vertical_alignment = VERTICAL_ALIGNMENT_CENTER; linha_op.add_child(r)
 		var k: Dictionary = { "heroi": atual }
 		for q in ["vestigio", "parceiro", "interno", "una"]: if o.has(q): k[q] = o[q]
 		var bt := Estilo.botao("", 21)
-		bt.text = "%s = %s" % [o.rotulo, N.texto(o.valor)] if o.has("parceiro") else "a Una, 1" if o.has("una") else ("vestígio %s%s" % [N.texto(o.valor), " ×%d" % o.quantos if o.quantos > 1 else ""] if o.has("vestigio") else "com %s" % N.texto(o.valor))
+		bt.text = "%s = %s" % [o.rotulo, N.texto(o.valor)] if o.has("parceiro") else "a Una, 1" if o.has("una") else ("%s%s" % [N.texto(o.valor), " ×%d" % o.quantos if o.quantos > 1 else ""] if o.has("vestigio") else "com %s" % N.texto(o.valor))
 		bt.set_meta("conta", k)
 		bt.pressed.connect(func(): conta = k; Som.toque("confirma"); _marcar_conta(); _custos(); if linha_sinal.get_child_count(): linha_sinal.get_child(0).grab_focus())
 		bt.focus_entered.connect(func(): conta = k; _marcar_conta(); _custos(); _prever(foco_sinal if foco_sinal in b.sinais else b.sinais[0]))
@@ -201,6 +209,7 @@ func _encher() -> void:
 		bs.disabled = not bs.aceso
 		bs.pressed.connect(func(): escolheu.emit({ "t": "igualar" })); bs.focus_entered.connect(func(): foco_sinal = "="; _prever("="))
 	_mais("Respirar", "+2 de tinta e metade do dano", { "t": "respirar" })
+	for q in b.caidos(): _mais("Levantar %s (2)" % q.nome, "Gasta 2 de tinta. Volta com um terço da integridade.", { "t": "levantar", "quem": q.id })
 	for id in b.itens: if b.itens[id] > 0 and (Itens.TODOS[id].has("cura") or Itens.TODOS[id].has("tinta")): _mais("%s ×%d" % [Itens.TODOS[id].nome, b.itens[id]], Itens.TODOS[id].sobre, { "t": "item", "id": id })
 	if b.de_pe().filter(func(x): return not x.agiu).size() > 1: _mais("Trocar (Q)", "Passa a vez para outro do grupo", { "t": "trocar" })
 	if b.pode_fugir: _mais("Fugir", "", { "t": "fugir" })
@@ -210,13 +219,14 @@ func _encher() -> void:
 	if aceso == null: for x in linha_sinal.get_children(): if x.sinal == foco_sinal and not x.disabled: aceso = x
 	if aceso == null and linha_sinal.get_child_count(): aceso = linha_sinal.get_child(0)
 	if not robo and aceso != null: aceso.grab_focus()
+	_arrumar()
 
 func _mais(t: String, sub: String, r: Dictionary) -> void:
 	var x := Estilo.botao(t, 20); x.tooltip_text = sub; x.pressed.connect(func(): escolheu.emit(r)); linha_mais.add_child(x)
 	x.focus_entered.connect(func(): foco_sinal = ""; _prever(""); tinta.gasta = -2 if r.t == "respirar" else 0)
 func _marcar_conta() -> void:
-	for x in linha_op.get_children():
-		x.add_theme_stylebox_override("normal", Estilo.caixa(Color("#bfe9fb") if x.get_meta("conta") == conta else Estilo.PAPEL, 11, 4, 4, 9))
+	for x in linha_op.get_children(): if x is Button:
+		x.add_theme_stylebox_override("normal", Estilo.caixa(Color("#bfe9fb") if x.get_meta("conta") == conta else (Color("#fff0b8") if x.get_meta("conta").has("vestigio") else Estilo.PAPEL), 11, 4, 4, 9))
 func _custos() -> void:
 	for x in linha_sinal.get_children():
 		if x.sinal == "=": continue
@@ -288,6 +298,7 @@ func _animar(ev: Array) -> void:
 			"disse": await inim[e.uid].dizer(e.texto, robo)
 			"perdeu_vez": inim[e.uid].avisar("Ainda não sabe quem é", Color("#8a2be2")); await casa.espera(0.7)
 			"respirou": Som.toque("respira"); her[e.heroi].avisar("+2 de tinta", Color("#2456c9")); tinta.tem = b.tinta; await casa.espera(0.35)
+			"levantou": her[e.quem].gente.humor = ""; tinta.tem = b.tinta; Som.toque("respira"); her[e.quem].avisar("De pé! +%d" % e.cura, Estilo.VERDE); await casa.espera(0.5)
 			"usou": Som.toque("pega"); her[e.heroi].avisar("+%d" % e.cura if e.cura else "+%d de tinta" % e.tinta, Estilo.VERDE); tinta.tem = b.tinta; await casa.espera(0.4)
 			"chamou": _por_inimigo(b.inimigo(e.novo)); inim[e.novo].position = Vector2(-200, 300); _arrumar(); Som.toque("resto"); await casa.espera(0.5)
 			"esperou": await casa.espera(0.25)

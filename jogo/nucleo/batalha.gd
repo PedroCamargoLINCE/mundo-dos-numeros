@@ -205,6 +205,16 @@ func respirar(id: String) -> Dictionary:
 	tinta = mini(tinta_max, tinta + 2)
 	return { "ok": true, "eventos": [{ "t": "respirou", "heroi": id }] }
 
+## Quem está de pé gasta a vez e 2 de tinta para levantar alguém com um terço da integridade.
+func caidos() -> Array: return herois.filter(func(h): return h.vida <= 0)
+func levantar(id: String, quem: String) -> Dictionary:
+	var h = heroi(id); var q = heroi(quem)
+	if h == null or q == null or h.vida <= 0 or h.agiu or q.vida > 0 or fim != "": return _nao("Agora não.")
+	if tinta < 2: return _nao("Falta tinta: custa 2.")
+	tinta -= 2; h.agiu = true; q.agiu = true
+	q.vida = ceili(q.vida_max / 3.0)
+	return { "ok": true, "eventos": [{ "t": "levantou", "heroi": id, "quem": quem, "cura": q.vida }] }
+
 ## Usa um item do bolso: { cura } ou { tinta }. Gasta a vez do herói.
 func usar(id: String, item: String, def: Dictionary) -> Dictionary:
 	var h = heroi(id)
@@ -310,9 +320,11 @@ func melhor_jogada(prefere_igual := true) -> Dictionary:
 			if iguais(i.uid).size(): return { "t": "igualar", "alvo": i.uid }
 	var livres := de_pe().filter(func(h): return not h.agiu)
 	if livres.is_empty(): return { "t": "passar" }
+	if caidos().size() and tinta >= 2: return { "t": "levantar", "heroi": livres[0].id, "quem": caidos()[0].id }
 	var valores := de_pe().map(func(h): return h.valor)
 	var melhor := {}
 	var nota := -INF
+	var parado := -INF
 	for h in livres:
 		for op in operandos(h.id):
 			for s in sinais:
@@ -329,15 +341,17 @@ func melhor_jogada(prefere_igual := true) -> Dictionary:
 					if i.regras.get("nao_zera", false) and N.zero(p.valor): n -= 90
 					if _nota(i.valor, valores, prefere_igual, i) >= 40: n -= 30
 					if n > nota:
-						nota = n; melhor = { "t": "operar", "acao": a, "prev": p }
-	var pior := INF
-	for i in vivos(): pior = minf(pior, absf(N.real(i.valor)))
-	if melhor.is_empty() or (nota < -pior - 1 and tinta < tinta_max): return { "t": "respirar", "heroi": livres[0].id }
+						nota = n; melhor = { "t": "operar", "acao": a, "prev": p }; parado = _nota(i.valor, valores, prefere_igual, i)
+	# mexer por mexer só piora: melhor tomar fôlego
+	if melhor.is_empty() or nota < parado - (1 if tinta < tinta_max else 3): return { "t": "respirar", "heroi": livres[0].id }
 	return melhor
 
 func _nota(v: Vector3i, valores: Array, prefere: bool, i: Dictionary) -> float:
 	if i.regras.get("gemeo", false):
-		for o in vivos(): if o.uid != i.uid and o.regras.get("gemeo", false): return 110.0 if o.valor == v else -absf(N.real(v) - N.real(o.valor))
+		for o in vivos(): if o.uid != i.uid and o.regras.get("gemeo", false):
+			if o.valor == v: return 110
+			var falta := absf(N.real(v) - N.real(o.valor))
+			return 40 if (valores + ([N.de(1)] if pode_una else [])).any(func(h): return absf(N.real(h)) == falta) else -falta
 	if N.zero(v): return 100
 	var igualavel: bool = pode_igualar and not i.resto and not i.regras.get("sem_igual", false)
 	if igualavel and v in valores: return 110 if prefere else 95

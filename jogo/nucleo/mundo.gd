@@ -175,6 +175,7 @@ func ir(id: String, marca: String) -> void:
 	e.mapa = id; por(marca); montar()
 	ui.mudou_mapa()
 	await ui.efeito("entrar", {})
+	if mapa().abrigo: marcar_descanso()
 	if mapa().entrar != "": await Roteiro.rodar(mapa().entrar, self)
 	elif e.vigilancia >= 80 and not mapa().dentro and Roteiro.cenas.has("blitz"): await Roteiro.rodar("blitz", self)
 	ui.salvar()
@@ -323,6 +324,7 @@ func comando(c: String, a: Array, op: Dictionary) -> void:
 			elif a[0] == "eu": e.dir = a[1]
 		"anda":
 			# anda Nome dx dy  (em casas, a partir de onde está) · anda Nome some
+			if a[0] == "eu": e.x += int(a[1]); e.y += int(a[2]); await ui.efeito("andaeu", {}); return
 			var n = coisa(a[0])
 			if n == null: return
 			if a[1] == "some":

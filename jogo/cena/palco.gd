@@ -12,6 +12,8 @@ var p: Dictionary
 var chao := Chao.new()
 var pilha := Node2D.new()
 var camera := Camera2D.new()
+var desvio := Vector2.ZERO ## quanto a câmera olha para fora de você, nas cenas
+var danca := false
 var balao := Balao.new()
 var eu: Pessoa
 var atras: Array[Pessoa] = []
@@ -38,7 +40,7 @@ func montar(mundo: Mundo) -> void:
 	m = mundo; p = Paletas.de(m.mapa())
 	RenderingServer.set_default_clear_color(Color(p.fora))
 	for f in pilha.get_children(): f.queue_free()
-	nos = {}; rota = []; alvo = null
+	nos = {}; rota = []; alvo = null; desvio = Vector2.ZERO; danca = false
 	chao.preparar(m, p)
 	var g: Array = m.mapa().grade
 	for y in g.size(): for x in g[y].length():
@@ -170,7 +172,7 @@ func _process(d: float) -> void:
 		_tique += d
 		if _tique > 0.42: _tique = 0.0; m.tique()
 	_andar(d)
-	camera.position = eu.position + Vector2(0, -24)
+	camera.position = eu.position + Vector2(0, -24) + desvio
 	_dica()
 
 func _portoes() -> void:
@@ -301,3 +303,11 @@ class Balao extends Node2D:
 			draw_colored_polygon(PackedVector2Array([o + Vector2(-8, k[0] - 5), o + Vector2(8, k[0] - 5), o + Vector2(0, k[0] + 9 - (4 if k[1] == Color.WHITE else 0))]), k[1])
 		if tipo == "fala": for i in 3: draw_circle(o + Vector2(-8 + i * 8, 0), 2.8, tinta, true, -1, true)
 		else: draw_arc(o + Vector2(-2, -2), 6, 0, TAU, 20, tinta, 3, true); draw_line(o + Vector2(3, 3), o + Vector2(8, 8), tinta, 4, true)
+
+## Olha para dx, dy casas de distância de você; 0 0 volta.
+func olhar_para(dx: float, dy: float, tempo := 1.0) -> void:
+	var t := create_tween(); t.tween_property(self, "desvio", Vector2(dx, dy) * T, tempo).set_trans(Tween.TRANS_SINE); await t.finished
+
+func dancar(sim: bool) -> void:
+	danca = sim
+	for n in pilha.get_children(): if n is Pessoa: n.danca = sim

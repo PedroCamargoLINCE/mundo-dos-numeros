@@ -15,7 +15,7 @@ func _init() -> void: _tudo.call_deferred()
 
 func _tudo() -> void:
 	Roteiro.carregar(); Mapas.carregar()
-	numeros(); batalha(); roteiros(); mapas(); salvar()
+	numeros(); batalha(); levantar(); roteiros(); mapas(); salvar()
 	await historia()
 	for x in erros: printerr("FALHOU  ", x)
 	print("%d conferências certas, %d erradas" % [ok, erros.size()])
@@ -72,6 +72,12 @@ func batalha() -> void:
 	b.tinta = 1; e(b.prever(a).motivo.contains("tinta"), "falta tinta"); b.tinta = 9; b.agir(a); ig(b.fim, "vitoria")
 	teste("do avesso")
 	b = luta([h("a", 5)], [3]); b.agir({ "heroi": "a", "sinal": "−", "alvo": b.vivos()[0].uid }); ig([N.chave(b.vivos()[0].valor), b.fim], ["-2", ""])
+
+func levantar() -> void:
+	teste("levantar")
+	var b := Batalha.new([{ "id": "a", "nome": "A", "valor": "2", "vida": 0, "vida_max": 30 }, { "id": "b", "nome": "B", "valor": "5", "vida": 9, "vida_max": 30 }], [{ "nome": "X", "valor": "9" }], { "tinta": 3, "semente": 1 })
+	e(b.levantar("b", "b").ok == false, "não se levanta quem está de pé")
+	e(b.levantar("b", "a").ok, "levanta"); ig([b.tinta, b.heroi("a").vida, b.todos_agiram()], [1, 10, true])
 
 func roteiros() -> void:
 	teste("cenas")
@@ -162,7 +168,7 @@ func historia() -> void:
 		for l in r.lutas: e(l.fim == "vitoria", str(l))
 		teste("Desparelha, semente %d" % semente)
 		r.lutas = []
-		await Percurso.desparelha(r)
+		for t in ["desparelha", "porao", "torre"]: await Percurso.trecho(r, t)
 		for f in r.falhas: e(false, f)
 		ig(r.m.e.mapa, "estradaPares", "saiu pelo sul"); e(bool(r.m.v("derivou")) and "cinco" in r.m.e.grupo, "ato completo"); ig(r.m.e.memorias.size(), 6, "memórias")
 		for q in ["quarenta", "meia", "racha"]: ig(r.m.e.missoes.get(q), "feita", "missão " + q)

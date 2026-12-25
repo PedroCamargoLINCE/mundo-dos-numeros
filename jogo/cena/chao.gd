@@ -145,9 +145,15 @@ func _parede(x: int, y: int, o: Vector2, ink: Color) -> void:
 		var a := o + Vector2(16 + i * 32, -4)
 		draw_line(a + Vector2(-5, 0), a + Vector2(5, 0), c.darkened(0.16), 3.4); draw_line(a + Vector2(0, -5), a + Vector2(0, 5), c.darkened(0.16), 3.4)
 		draw_line(a + Vector2(11, 26), a + Vector2(21, 26), c.darkened(0.16), 3.4)
-	if baixo == "_" and x % 4 == 2: _na_parede(o + Vector2(32, 10), acaso(x, y, 3), c, ink)
+	if baixo == "_" and x % 4 == 2 and m.mapa().regiao != "porao" and not _perto_de_portao(x, y): _na_parede(o + Vector2(32, 10), acaso(x, y, 3), c, ink)
 	draw_rect(Rect2(o + Vector2(0, 48), Vector2(T, 16)), c.darkened(0.3)); draw_line(o + Vector2(0, 48), o + Vector2(T, 48), ink, 3.4)
 	draw_line(o + Vector2(0, T), o + Vector2(T, T), ink, 5); draw_line(o + Vector2(0, -30), o + Vector2(T, -30), ink, 6)
+
+func _perto_de_portao(x: int, y: int) -> bool:
+	for k in range(-2, 3):
+		var s := (m.mapa().grade[y] as String).substr(maxi(x + k, 0), 1)
+		if m.mapa().coisas.get(s, {}).get("tipo", "") == "portao": return true
+	return false
 
 func _na_parede(o: Vector2, qual: int, c: Color, ink: Color) -> void:
 	if qual == 0: # quadro com uma conta que ninguém comenta
