@@ -1,0 +1,10 @@
+#!/bin/bash
+# _vigia REGISTRO SEGUNDOS comando… : roda, para cedo se não compilar e nunca passa do tempo
+LOG=$1; T=$2; shift 2; : > "$LOG"
+setsid "$@" > "$LOG" 2>&1 & P=$!
+for i in $(seq 1 $((T * 4))); do
+	sleep 0.25
+	kill -0 $P 2> /dev/null || { wait $P; exit $?; }
+	if grep -qE "Parse Error|Compile Error|Failed to load script" "$LOG"; then sleep 0.5; kill -- -$P 2> /dev/null; exit 99; fi
+done
+kill -- -$P 2> /dev/null; exit 124

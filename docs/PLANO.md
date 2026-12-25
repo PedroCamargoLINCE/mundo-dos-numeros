@@ -3,8 +3,8 @@
 RPG para Windows, em português, feito na Godot 4.7.2. Não é de navegador, a pedido do Pedro. Sem servidor, sem internet, sem gastos.
 
 ## Como retomar sem conversa anterior
-1. Leia `docs/STATUS.md` (onde parou), este plano, `docs/MUNDO.md` (enredo), `docs/TOM.md` (humor e voz, leia antes de escrever qualquer fala), `docs/ROTEIRO.md` (formato dos dados) e `docs/DECISIONS.md`.
-2. Tenha a Godot 4.7.2 no caminho com o nome `godot`: https://github.com/godotengine/godot-builds/releases/tag/4.7.2-stable. Para exportar, os modelos (`export_templates`) vão em `~/.local/share/godot/export_templates/4.7.2.stable/`.
+1. Leia `docs/STATUS.md` (onde parou), este plano, `docs/FRENTES.md` (quem cuida de quê e como trabalhar em paralelo), `docs/MUNDO.md` (enredo), `docs/TOM.md` (humor e voz, leia antes de escrever qualquer fala), `docs/ROTEIRO.md` (formato dos dados) e `docs/DECISIONS.md`.
+2. `ferramentas/preparar.sh` baixa a Godot e deixa tudo pronto, e `ferramentas/bin/` tem atalhos para os testes abaixo (`tj`, `jg`, `eq`, `tela`). À mão: tenha a Godot 4.7.2 no caminho com o nome `godot`: https://github.com/godotengine/godot-builds/releases/tag/4.7.2-stable. Para exportar, os modelos (`export_templates`) vão em `~/.local/share/godot/export_templates/4.7.2.stable/`.
 3. Dentro de `jogo/`:
    - `godot --headless --path . --import` depois de criar arquivos novos
    - `godot --headless --path . -s testes/rodar.gd` confere regras, mapas, cenas e joga a história sem tela

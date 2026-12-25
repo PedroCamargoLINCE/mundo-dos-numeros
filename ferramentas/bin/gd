@@ -1,0 +1,5 @@
+#!/bin/bash
+# gd roteiro [args] : roda testes/<roteiro>.gd sem tela (esquiva, fuga, trecho…)
+A=$(cd "$(dirname "$(readlink -f "$0")")" && pwd); cd "$A/../../jogo"; S=$1; shift; G=/tmp/gd_$S$$.log
+"$A/_vigia" $G ${T:-50} godot --headless --path . -s testes/$S.gd -- "$@"; r=$?
+grep -vE "^Godot|^$|backtrace|leaked|still in use|resource.cpp|object.cpp" $G | head -${L:-45}; echo "saida $r"; exit $r
