@@ -38,6 +38,7 @@ const PESSOAS := {
 	"Dezessete": { "valor": "17", "cor": "cor1", "veste": "flor" },
 	"Vinte e Sete": { "valor": "27", "cor": "cor2", "veste": "turbante" },
 	"Dona Vinte e Nove": { "valor": "29", "cor": "cor3", "veste": "coque" },
+	"Emprestado": { "valor": "?", "cor": "cor3", "veste": "gorro" },
 	"Unzinho": { "valor": "1", "cor": "cor1", "veste": "gorro", "crianca": true },
 	"Trezinho": { "valor": "3", "cor": "cor2", "crianca": true },
 	"Setinha": { "valor": "7", "cor": "cor3", "veste": "laco", "crianca": true },

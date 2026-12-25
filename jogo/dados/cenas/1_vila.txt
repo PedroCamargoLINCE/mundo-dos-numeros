@@ -1,118 +1,129 @@
-# Prólogo. Como escrever: docs/ROTEIRO.md
+# Prólogo. Como escrever: docs/ROTEIRO.md. Em que tom: docs/TOM.md
 
 cena acordar
   se acordou
     fim
   marca acordou
-  > Na Vila da Unidade todo mundo sabe o seu lugar. É fácil: está escrito em você.
-  > Você é Um. Mora no começo da Reta, na primeira casa à direita do nada.
-  > Hoje é dia de Contagem. A cama da Una já está vazia.
+  > Na Vila da Unidade todo mundo sabe o seu lugar. É fácil: está escrito na sua cara.
+  > Você é Um. Mora no cu da Reta, na primeira casa à direita do nada.
+  > Hoje é dia de Contagem. Ontem foi véspera de Contagem, e a sua cabeça está cobrando com juros.
+  > A cama da Una já está vazia.
   missao una falarVo
 
 cena camaUna
   se somou
     > A cama da Una. Você põe a mão no travesseiro, e a mão sabe onde ficava o rosto dela.
   senao
-    > A cama da Una. Arrumada, o que é suspeito.
+    > A cama da Una. Arrumada. Em vinte e três anos a Una nunca arrumou a porra da cama.
 
 cena escrivaninha
-  > A escrivaninha de vocês. Alguém riscou um + no tampo e depois tentou transformar num gatinho.
+  rodizio
+    - > Alguém riscou um + no tampo e depois tentou transformar num gatinho. O gatinho tem cara de quem vai preso.
+    - > Na gaveta, uma garrafa de cachaça Cinquenta e Um pela metade. A outra metade está dentro de você.
 
 cena batente
   > No batente há dois riscos para cada ano, sempre na mesma altura.
   memoria altura
 
 cena pomarAinda
-  eu: O pomar. Antes é melhor falar com a Vó.
+  eu: O pomar. Se eu for sem falar com a Vó, ela me arranca a perna. E um Um sem perna é só um risco no chão.
 
 cena correio
-  > Na porta do correio: “Fechado para a Contagem. Cartas para endereços negativos não serão entregues.”
+  > Na porta do correio: “Fechado para a Contagem. Cartas para endereços negativos serão queimadas com carinho.”
 
 cena poco
   rodizio
-    - Você grita “Um!” no poço. O poço responde “Um!”. Dois. Você olha em volta, com medo de alguém ter contado.
-    - Dizem que o fundo do poço é o Zero. Dizem também para não debruçar.
+    - > Você grita “UM!” no poço. O poço responde “UM!”. Dá dois. Você olha em volta, com medo de alguém ter somado essa merda.
+    - > Dizem que o fundo do poço é o Zero. O marido da Dona Quatro desceu para conferir. Faz onze anos.
+    - > Você cospe no poço e espera. Nada. Nem o poço quer nada com você hoje.
 
 cena mesaPraca
-  > Uma mesa de pedra partida ao meio, no centro da praça. A placa diz: “Aqui se fazia o que não se faz mais.”
+  > Uma mesa de pedra partida ao meio, no centro da praça. A placa diz: “Aqui se fazia o que não se faz mais.” Embaixo, a carvão: “saudade”.
   se caderno
-    > No caderno da Una há um desenho desta mesa inteira. Embaixo: “todo mundo em volta, rindo”.
+    > No caderno da Una há um desenho desta mesa inteira. Gente em volta, copo na mão, uma mulher rindo com a cabeça jogada para trás. Ela se parece com a Vó.
 
 cena primeiroVestigio
-  > É um *vestígio*: o que fica quando alguém opera. Aqui, na vila?
+  > É um *vestígio*: o que escorre de uma pessoa quando ela opera. Aqui na vila? Tem gente fazendo conta escondido.
+  > Na cidade cheiram isso. Você guarda no bolso. Para nada. Para jogar fora depois.
 
 cena portaoPonte
-  > O portão da ponte lê você: *Um*. Na placa, “só pares”. A tranca nem se mexe.
+  > O portão da ponte lê você: *Um*. Na placa, “só pares”. A tranca nem se dá ao trabalho.
 
 cena seuSete
   se missao.fila = "entregar"
-    Seu Sete: Meu tracinho! Sem ele todo mundo me confunde com um Um muito inclinado.
+    Seu Sete: MEU TRACINHO! Vem cá, seu safado. Ai. Encaixou. Ai, que delícia.
     item tracinho -1
-    Seu Sete: Toma. É um vestígio meu. Não pergunte como um velho honesto tem um.
+    Seu Sete: Toma. É um vestígio meu, dos bons. Não pergunte como um velho honesto arruma um. O velho não é honesto.
     missao fila feita
     fim
   se missao.fila = "feita"
     se somou
-      Seu Sete: Dois, é? Conheci um Dois. Dançava muito. Sempre acompanhado.
+      Seu Sete: Dois, é? Conheci uma Dois. Dançava muito. Bebia mais. Me largou por um par de Cincos.
     senao
-      Seu Sete: Fila boa é fila em que eu já estou sentado.
+      Seu Sete: Fila boa é fila em que eu já estou sentado e alguém já está chorando.
     fim
   se missao.fila = "achar"
-    Seu Sete: Deve ter caído no pomar, perto das pedras. É um tracinho deste tamanho. Do meu tamanho, quer dizer.
+    Seu Sete: Deve ter caído no pomar, perto das pedras. É um tracinho deste tamanho. Não, maior. Fala para todo mundo que é maior.
     fim
-  Seu Sete: Estou na fila da Contagem desde ontem. Sou primo, sabia? Na cidade morrem de medo de primo. Aqui só me pedem para segurar a escada.
-  Seu Sete: E perdi o meu tracinho, este do meio. Sem ele o fiscal vai achar que sou Um.
-  escolha Seu Sete: Você, que tem perna boa, não quer procurar no pomar para mim?
-    - Procuro, sim
+  Seu Sete: Estou nesta fila desde ontem, meu filho. Já mijei três vezes naquele arbusto. O arbusto já me trata por você.
+  Seu Sete: Eu sou primo, sabia? Na cidade se cagam de medo de primo. Aqui me pedem para segurar a escada.
+  Seu Sete: E perdi o meu tracinho, este do meio. Sem ele eu pareço um Um bêbado. Que é o que eu sou, mas não precisa estar escrito.
+  escolha Seu Sete: Você, que tem perna boa, não quer ir buscar a minha dignidade no pomar?
+    - Vou lá
       marca procuraTracinho
       missao fila achar
     - Agora não
-      Seu Sete: Não tem pressa. A fila também não tem.
+      Seu Sete: Sem pressa. Estou velho, mole e em pé. Uma dessas três coisas se resolve sozinha.
 
 cena umCorreio
   se somou
     Um do Correio: Bom dia. Dois, não é? Perdão, não conheço nenhum Dois com esse lenço.
-    > Vocês almoçaram juntos ontem.
+    > Vocês encheram a cara juntos ontem. Ele vomitou no seu sapato.
     fim
-  Um do Correio: Eu sou o Um do Correio. Não confunda com o Um da Padaria, nem com você, nem com a Una.
-  Um do Correio: Falando nisso, chegou carta para “Um”. Entreguei para onze pessoas e nenhuma era.
+  rodizio
+    - Um do Correio: Eu sou o Um do Correio. Não confunda com o Um da Padaria, que é um babaca, nem com você, nem com a Una.
+      Um do Correio: Falando nisso, chegou carta para “Um”. Entreguei para onze pessoas e nenhuma era. Uma delas chorou mesmo assim.
+    - Um do Correio: A sua irmã anda escrevendo, hein? Três cartas este mês. Papel bom, selo caro. Se for namorado, é namorado rico.
 
 cena tres
   se missao.cartazes = "arrancar"
     se cartazes >= 3
-      Três: TODOS? Você arrancou TODOS?
-      Três: Toma, eu achei. Não conta para a minha mãe. Ela é Quatro e fica quadrada de raiva.
+      Três: TODOS? Você arrancou TODOS? Que FODA!
+      Três: Não conta que eu falei isso. Minha mãe é Quatro e fica quadrada de raiva.
+      Três: Toma, eu achei. Não vou dizer onde.
       missao cartazes feita
     senao
       Três: Ainda falta. Eu conto baixinho, porque contar alto é quase somar.
     fim
   se missao.cartazes = "feita"
-    Três: Quando eu crescer quero ser Quatro. Minha mãe disse para nunca falar isso na rua.
+    Três: Quando eu crescer quero ser Quatro. Minha mãe disse para nunca mais falar isso na rua e aí ficou me abraçando um tempão.
     fim
-  Três: Não gosto desses cartazes. O oito dormindo fica me olhando de olho fechado.
+  Três: Eu odeio esses cartazes. O oito dormindo fica me olhando de olho fechado.
   escolha Três: Você tem coragem de arrancar os três?
     - Tenho
       missao cartazes arrancar
-      Três: Tem um perto da sua casa, um perto da ponte e um lá do lado do correio.
+      Três: Tem um perto da sua casa, um perto da ponte e um do lado do correio. Se te pegarem, eu nunca te vi.
     - Melhor não
-      Três: Eu também não. Por isso perguntei.
+      Três: Eu também não. Por isso perguntei para um adulto. Grande merda, adulto.
 
 cena donaQuatro
   se somou
-    Dona Quatro: Você é de fora? Cuidado, hoje sumiram dois Uns. Dois de uma vez. Coitada da Nove.
+    Dona Quatro: Você é de fora? Cuidado. Hoje sumiram dois Uns. Dois de uma vez. Ficaram falando da Nove a manhã inteira, e ninguém foi lá bater na porta. Ninguém. Nem eu.
   senao
-    Dona Quatro: Endireite as costas. Na Contagem, quem fica torto conta como sete.
+    rodizio
+      - Dona Quatro: Endireita essas costas. Na Contagem, quem fica torto conta como sete, e já temos um. Um já é demais.
+      - Dona Quatro: E se ouvir alguém dizendo “o caralho a quatro”, me avisa quem foi. Eu quero saber de onde tiraram essa história.
 
 cena seis
   se somou
-    Seis: Par? Que alegria ver um par novo! Quer dizer. Que normal. Pares aparecem o tempo todo, do nada. Não aparecem?
+    Seis: Par? Que alegria ver um par novo! Quer dizer. Que normal. Par aparece assim, do nada, o tempo todo. Não aparece? Aparece. Eu não vi nada. Tenho família.
   senao
-    Seis: Dizem que na cidade dos pares ninguém dorme sozinho. Aqui eu divido a casa com um Resto. Ele não paga aluguel.
+    Seis: Dizem que na cidade dos pares ninguém dorme sozinho. Aqui eu divido a casa com um Resto. Ele não paga aluguel, come o reboco e me olha tomar banho.
 
 cena donaCinco
   se tem.cinco
     se missao.valsa = "feita"
-      Dona Cinco: Um, dois, três. Eu ainda estou rodando.
+      Dona Cinco: Um, dois, três. Porra, menino. Um, dois, três.
       fim
     se tocouValsa
       Cinco: Tia. Senta. Eu trouxe uma coisa.
@@ -120,39 +131,40 @@ cena donaCinco
       > Ele toca. A Dona Cinco não dança. Ela põe a mão na boca e conta baixinho: um, dois, três.
       espera 1
       Dona Cinco: Era a que a sua mãe cantava.
-      Cinco: Eu sei, tia. Por isso eu não tocava.
+      Cinco: Eu sei, tia. Por isso eu dizia que não sabia.
       missao valsa feita
       musica vila
       fim
-    Dona Cinco: CINCO! Você emagreceu. Está quase um Quatro e Meio.
-    Dona Cinco: Você aprendeu a valsa?
+    Dona Cinco: CINCO! Seu ingrato! Seis anos! Você emagreceu, está quase um Quatro e Meio! Está bebendo?
+    Cinco: Não, tia.
+    Dona Cinco: Está fedendo a mentira e a cachaça. Aprendeu a valsa?
     Cinco: Tia, na frente do {valor} não.
     missao valsa aprender
     fim
   se somou
-    Dona Cinco: O fiscal passou gritando que sumiram dois Uns. E ali na ponte, disse ele, só passa par.
+    Dona Cinco: O fiscal passou berrando que sumiram dois Uns. E disse que na ponte, hoje, só passa par. Cuidado com ele. Homem que passa a própria meia não bate bem.
   senao
-    Dona Cinco: Tenho um sobrinho violeiro em Desparelha. Cinco também. Se um dia for lá, diga que a tia pediu para ele aprender uma valsa.
+    Dona Cinco: Tenho um sobrinho violeiro em Desparelha. Cinco também. Um inútil. Se um dia for lá, diga que a tia mandou aprender uma valsa. E que eu morro de saudade daquele desgraçado.
 
 cena oitoContagem
-  Fiscal Oito: Um. Nascido Um, residente no lugar Um. Confere.
-  Fiscal Oito: Falta outra Um. Igual a você. Quando ela aparecer, diga que atraso também é uma forma de sair do lugar.
+  Fiscal Oito: Um. Nascido Um, residente no lugar Um. Hálito de Cinquenta e Um. Confere.
+  Fiscal Oito: Falta outra Um. Igual a você. Quando ela aparecer, diga que atraso também é uma forma de sair do lugar. Artigo nove.
 
 cena padeiro
   se somou
     Um da Padaria: Bem-vindo, visitante. Dois pães? Todo Dois pede dois pães.
   senao
-    Um da Padaria: Bom dia, Um! Um pão? Todo Um pede um pão.
+    Um da Padaria: Bom dia, Um! Um pão? Todo Um pede um pão. Ontem veio um e pediu dois. Chamei a Régua. Nunca mais vi.
 
 cena doisFregues
   se somou
-    Dois: Opa. Outro Dois. Que esquisito, me olhar assim de frente.
-    Dois: Você não tem uma sensação, às vezes, de estar acompanhado?
+    Dois: Opa. Outro Dois. Que esquisito, me olhar assim de frente. Eu sou mais bonito do que eu achava.
+    Dois: Vem cá, você não tem às vezes a sensação de estar… acompanhado?
     fim
-  Dois: Eu sou par e sou primo. O único. De um lado me chamam de traidor, do outro de vira-casaca. Aqui me chamam de freguês, então eu fico aqui.
+  Dois: Eu sou par e sou primo. O único. Para os pares eu sou traidor, para os primos eu sou piada. Aqui me chamam de freguês, então eu fico aqui, comendo pão e engordando.
 
 cena fogaoVo
-  > Uma panela de sopa de letrinhas. A Vó cata as letras e deixa os numerinhos.
+  > Uma panela de sopa de letrinhas. A Vó cata as letras e deixa os numerinhos. Hoje a sopa diz “PUT” e falta uma letra.
 
 cena mesaVo
   > Três pratos na mesa. Um deles já frio.
@@ -162,71 +174,77 @@ cena voNove
     se !falouVo
       marca falouVo
       abre vila:N
-      Vó Nove: Chegou um só. Cadê a outra?
+      Vó Nove: Olha a cara dele. Bebeu até a tinta da parede. Cadê a outra?
       eu: Achei que estivesse aqui.
-      Vó Nove: A Contagem é ao meio-dia. Se faltar um Um, a Régua revira esta vila casa por casa. E a minha tem gaveta que é melhor não abrir.
-      Vó Nove: Ela anda indo ao pomar. Acha que eu não vejo a barra da saia suja de tinta.
+      Vó Nove: Achou. Quem acha não procura. A Contagem é ao meio-dia, e se faltar um Um a Régua revira esta vila casa por casa.
+      Vó Nove: E a minha casa, meu amor, tem gaveta que se abrir dá prisão perpétua e um cagaço bonito em quem abriu.
+      Vó Nove: Ela anda indo ao pomar. Acha que eu sou cega. A barra da saia vem suja de tinta e ela me diz que é amora. É AGOSTO.
       missao una procurar
-      Vó Nove: Vá buscar aquela menina. E pise leve: tem Resto solto por lá.
+      Vó Nove: Vai buscar aquela menina. E pisa leve: tem Resto solto por lá. Se te morder, morde de volta.
       fim
-    Vó Nove: No pomar, ao norte. Siga a trilha, e não deixe a comida esfriar mais.
+    Vó Nove: No pomar, ao norte. Vai logo, caralho, a comida está esfriando.
     fim
   se !caderno
     cena voNoveSoma
     fim
   rodizio
-    - Vó Nove: A ponte fica ao sul. Se o fiscal estiver lá, lembre: ele também é filho de alguém. De dois Quatros, se bem me lembro.
-    - Vó Nove: Descanse na poltrona, se precisar. Ela já aguentou coisa pior.
-    - Vó Nove: Está comendo direito? Dois come por dois.
+    - Vó Nove: A ponte fica ao sul. Se o fiscal estiver lá, lembre que ele também é filho de alguém. De dois Quatros, se bem me lembro. Um casal insuportável.
+    - Vó Nove: Descansa na poltrona, se precisar. Ela já escondeu coisa pior que você.
+    - Vó Nove: Está comendo direito? Dois come por dois. Dois também caga por dois, então para antes da ponte.
 
 cena voNoveSoma
-  Vó Nove: Boa tarde. Perdão, não recebo visita hoje. Estou esperando dois…
+  Vó Nove: Seja quem for, dá meia-volta. Estou esperando dois, e estou com a panela quente na mão.
   eu: Vó. Sou eu.
   Vó Nove: …
   Vó Nove: Esse lenço fui eu que tricotei.
+  > A panela cai no chão. Ninguém olha para a panela.
   Vó Nove: Senta. Senta antes que eu caia.
   eu: A gente somou, Vó. O fiscal chegou, ela me deu a mão, e depois só tinha eu. A Una morreu?
-  Vó Nove: É o que eles ensinam. “Somou, sumiu.” Ouvi isso a vida inteira de gente que nunca abriu um número para olhar.
-  Vó Nove: Presta atenção. Eu sou Nove. Dentro de mim tem três vezes o Três. Tem um Oito e um Um. Ninguém sumiu. Está todo mundo aqui, apertado, dando palpite.
+  Vó Nove: É o que eles ensinam. “Somou, sumiu.” Ouvi essa merda a vida inteira, de gente que nunca abriu um número para ver o que tem dentro.
+  Vó Nove: Olha para mim. Eu sou Nove. Tem três Três aqui dentro, e um deles era o amor da minha vida. Tem um Oito e um Um. Ninguém sumiu. Está todo mundo aqui, apertado, dando palpite.
   eu: Então ela está aqui dentro.
-  Vó Nove: Está. O difícil é tirar um sem perder o outro. Menos é um sinal bruto: ele corta, não separa.
-  Vó Nove: No tempo da Tabuada havia uma conta para isso. Trazia de volta quem tinha sido desfeito. Chamavam de *Integral*. Se alguém ainda souber fazer, não mora em vila.
-  > A Vó abre a gaveta que era melhor não abrir. Dentro, o caderno da Una.
-  Vó Nove: Ela esqueceu aqui ontem. Ou deixou. Com aquela menina nunca se sabe.
+  Vó Nove: Está. E deve estar puta. O difícil é tirar um sem perder o outro. O menos é um sinal bruto: ele não separa, ele *corta*. Eu já vi. Não vou te contar.
+  Vó Nove: No tempo da Tabuada tinha uma conta para isso. Trazia de volta quem tinha sido desfeito. Chamavam de *Integral*. Se alguém ainda sabe fazer, não mora em vila.
+  > A Vó abre a gaveta que dá prisão perpétua. Dentro tem uma garrafa, uma faca sem cabo, uma foto virada para baixo e o caderno da Una.
+  Vó Nove: Ela esqueceu aqui ontem. Ou deixou. Com aquela filha da mãe nunca se sabe. E olha que a mãe sou eu.
   marca caderno
   item caderno
   Vó Nove: E tem um sinal que nem ela tinha. O mais proibido de todos. Dois riscos do mesmo tamanho, um em cima do outro.
-  Vó Nove: Somar é crime. Dizer que dois números são *iguais*, minha criança, é heresia. Porque aí, para que serve a fila?
+  Vó Nove: Somar dá cadeia. Dizer que dois números são *iguais* dá sumiço. Porque aí, me diz, para que serve a porra da fila?
   podeigualar
-  Vó Nove: Quando alguém na sua frente tiver o mesmo valor que você, não bata. Mostre o =. A pessoa se enxerga. Quase ninguém continua brigando depois de se enxergar.
+  Vó Nove: Quando o desgraçado na sua frente tiver o mesmo valor que você, não bata. Mostre o =. Ele se enxerga. Quase ninguém continua batendo depois de se enxergar. Os que continuam, aí sim, você arrebenta.
   vestigio 3
   vestigio 1
-  Vó Nove: A ponte só abre para par. Engraçado, não é? Fizeram a lei para ninguém virar outra coisa e puseram uma porta que só abre para quem virou.
-  Vó Nove: Vá para Desparelha. Pergunte pelos *Sinais*. E coma alguma coisa.
+  Vó Nove: A ponte só abre para par. Fizeram a lei para ninguém virar outra coisa e puseram uma porta que só abre para quem virou. São burros assim. É a nossa sorte e o nosso azar.
+  Vó Nove: Vai para Desparelha. Procura pelos *Sinais*. Diz que a Raiz de Nove mandou. Metade vai te abraçar e a outra metade vai lembrar que eu devo dinheiro.
   item pao 2
   missao una ponte
+  Vó Nove: E vem cá. Me dá um abraço. Nos dois.
 
 cena escolaAinda
-  > A escola velha. A porta está encostada, mas lá dentro alguma coisa range.
-  eu: Sem a Una, não entro.
+  > A escola velha. A porta está encostada, e lá dentro alguma coisa range no ritmo de quem está esperando.
+  eu: Sem a Una, nem fodendo.
 
 cena achouUna
   marca achouUna
-  > Alguma coisa se mexe na trilha. Parece um 1 que alguém começou a desenhar e largou no meio.
-  Una: Não corre! Resto sente cheiro de pressa.
-  > A Una desce de uma árvore com tinta até os cotovelos.
+  > Alguma coisa se mexe na trilha. Parece um 1 que alguém começou a desenhar e desistiu no meio.
+  Una: Não corre! Resto sente cheiro de cagaço, e você está uma loja de perfume!
+  > A Una pula de uma árvore com tinta até os cotovelos e um sorriso que nunca, na história, terminou bem.
   entra una
-  Una: Olha bem para ele. Quanto ele vale?
+  Una: Olha bem para o bicho. Quanto ele vale?
   eu: Um. Feito a gente.
   Una: Então faz assim com o dedo, no ar. Um risco deitado.
   aprende −
-  Una: Um *menos* um. Escolhe o sinal e aponta para ele. Confia.
+  Una: Um *menos* um. Aponta para ele e vai. Confia em mim.
+  eu: Da última vez que eu confiei em você, a gente botou fogo no galinheiro.
+  Una: E não foi LINDO?
   luta resto@1 fuga=nao tutorial=menos
-  eu: Una, isso é uma operação. Isso é CRIME.
-  Una: É. E você fez direitinho.
-  Una: Este mundo era cheio de sinais. A gente vive num caderno de onde apagaram as contas e deixaram só os números. Não te dá aflição?
-  eu: A Vó está chamando. Tem Contagem.
-  Una: Antes vem ver uma coisa. É na escola velha, no fundo do pomar. Cinco minutos.
+  eu: Una. Isso foi uma operação. Isso é CRIME.
+  Una: É. E você fez direitinho, seu bandido.
+  Una: Este mundo era cheio de sinais. A gente mora num caderno de onde arrancaram as contas e deixaram só os números, em fila, calados. Não te dá vontade de quebrar alguma coisa?
+  eu: Me dá vontade de almoçar. A Vó está puta. Tem Contagem.
+  Una: Antes vem ver uma coisa. Na escola velha, no fundo do pomar. Cinco minutos.
+  eu: “Cinco minutos”, disse ela, segurando a tocha, do lado do galinheiro.
   Una: E se aparecer um grandão, tem o outro sinal. Um risco em pé em cima do deitado.
   aprende +
   abre pomar:e
@@ -236,15 +254,15 @@ cena achouTracinho
   missao fila entregar
 
 cena aindaNaoViu
-  Una: Espera, você ainda não viu a mesa!
+  Una: Espera, porra, você ainda não viu a mesa!
 
 cena lousa
-  > Na lousa, meio apagado: “1 × 1 = 1”. “2 × 1 = 2”. “3 × 1 =”. A aula parou aí.
+  > Na lousa, meio apagado: “1 × 1 = 1”. “2 × 1 = 2”. “3 × 1 =”. A aula parou aí. Tem um buraco de bala no igual.
 
 cena carteira
   rodizio
-    - Uma carteira pequena, com o tampo riscado de contas. Alguém colou na prova. A cola estava certa.
-    - Embaixo do tampo, um chiclete com a tabuada do nove marcada em dentadas.
+    - > Uma carteira pequena, com o tampo riscado de contas. Alguém colou na prova. A cola estava errada.
+    - > Embaixo do tampo, um chiclete petrificado e a frase “a professora Seis bebe”, com três assinaturas de apoio. Uma delas é a da professora.
 
 cena carteiraRecado
   > Esta carteira tem um recado entalhado.
@@ -256,20 +274,25 @@ cena mesaDaEscola
     fim
   > No meio da sala, uma mesa de pedra inteira. No tampo, dois lugares para as mãos e, entre eles, um + gasto de tanto uso.
   Una: É uma mesa de conta. Uma de verdade. A última, eu acho.
+  eu: Una. Pelo amor de tudo. As pessoas são ENFORCADAS por ficar perto disso.
   Una: Sabe o que eu li? Que não sumia ninguém. Que as pessoas somavam e *continuavam*. Iam juntas para casa.
   eu: E quem escreveu isso?
   Una: Não sei. A assinatura era um sinal.
   musica perigo
   efeito tremor
-  Fiscal Oito: Pela Lei do Lugar! Dois Uns fora da fila e uma mesa em funcionamento. Ninguém se mexe. Ninguém se SOMA.
+  Fiscal Oito: PELA LEI DO LUGAR! Dois Uns fora da fila e uma mesa em funcionamento! Ninguém se mexe! Ninguém se SOMA!
+  eu: Merda. Merda, merda, merda.
   Una: A janela tem grade. A porta tem fiscal.
-  Una: Um. Olha para mim. Ele está procurando *dois Uns*.
-  escolha Una: Me dá a mão.
+  Una: Ei. Olha para mim. Ele está procurando *dois Uns*.
+  eu: Não.
+  Una: Dois.
+  eu: NÃO.
+  escolha Una: Me dá a mão, cagão.
     - Dar a mão
     - “E se a gente sumir?”
       marca hesitou
-      Una: Então some comigo. Melhor do que sumir de medo.
-      Una: Mas eu não acho que some. Acho que *soma*.
+      Una: Então some comigo. Melhor que sumir de medo, um por vez, a vida inteira, nesta vila de bosta.
+      Una: Mas eu não acho que some. Eu acho que *soma*.
   > Você põe a mão na pedra. Ela põe a dela. O + acende.
   musica silencio
   efeito soma
@@ -282,17 +305,19 @@ cena mesaDaEscola
   Fiscal Oito: Parados! Vocês d…
   Fiscal Oito: …
   Fiscal Oito: Quem é você?
+  > Ele confere a sala. Confere embaixo das carteiras. Confere o teto, o que é um pouco ofensivo.
   Fiscal Oito: Dois. Número par. Sem ocorrências.
   escolha Fiscal Oito: Viu passar dois Uns? Mais ou menos desta altura, juntos, com cara de crime?
     - “Não vi nenhum Um.”
-      Fiscal Oito: Nenhum. Estranho. Eu ouvi dois.
+      Fiscal Oito: Nenhum. Estranho. Eu ouvi dois. Um deles falava palavrão.
     - “Saíram pela janela.”
-      Fiscal Oito: Tem grade na janela. Devem ser finos. Uns são finos.
+      Fiscal Oito: Tem grade na janela. Devem ser finos. Uns são finos. É uma gente fina e baixa.
     - Ficar em silêncio
       Fiscal Oito: Está em choque. Compreensível. Uns causam isso.
   Fiscal Oito: Circulando. E parabéns por ser par. Mantenha-se assim.
   musica escola
   > Ele procura duas pessoas. Você é uma só. Pela primeira vez na vida, a lei funcionou a seu favor.
+  > A sua mão direita está tremendo. A esquerda, que era dela, está segurando a direita.
   abre escola:s
   missao una voltar
 
@@ -302,17 +327,18 @@ cena oitoPonte
     Fiscal Oito: Ah. O Dois da escola.
     Fiscal Oito: Fiquei pensando numa coisa. Entrei naquela sala atrás de um Um e de outro Um. E encontrei um Dois.
     eu: Coincidência.
-    Fiscal Oito: Fui até contar nos dedos. Escondido.
-    Fiscal Oito: Você está preso por ser um *resultado*.
+    Fiscal Oito: Fui até contar nos dedos. Escondido. No banheiro.
+    Fiscal Oito: Você está preso por ser um *resultado*. E eu peço desculpa pelo linguajar: puta que pariu.
   senao
     Fiscal Oito: De novo você. O regulamento permite que eu também tente de novo.
   luta oito chefe=1 musica=chefe tutorial=igual
   marca venceuOito
   Fiscal Oito: O que… o que foi isso? Por um instante eu olhei para você e era *eu*.
   Fiscal Oito: Eu tinha uma irmã. Não. *Você* é que tinha.
+  > Ele tira o quepe, olha dentro do quepe, põe o quepe do lado errado.
   Fiscal Oito: Isso não vai constar do relatório.
-  > O fiscal ajeita o quepe do lado errado e vai embora pela ponte, contando os próprios passos.
+  Fiscal Oito: Some da minha frente antes que eu me lembre de quem eu sou.
   missao una estrada
 
 cena placaEstrada
-  > “DESPARELHA, 3 léguas. PARELHA, 4 léguas. ABAIXO DE ZERO: não vá.”
+  > “DESPARELHA, 3 léguas. PARELHA, 4 léguas. ABAIXO DE ZERO: não vá.” Alguém completou a faca: “fui. é uma merda mesmo.”

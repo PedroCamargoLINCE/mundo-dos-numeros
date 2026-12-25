@@ -3,17 +3,17 @@
 cena blitz
   musica perigo
   som apito
-  > “BLITZ DA RÉGUA! Todo mundo parado no próprio lugar!”
-  Fiscal Seis: Andaram fazendo conta por aqui, e o cheiro de tinta vem de você. Documentos.
+  > “BLITZ DA RÉGUA! Mão na cabeça e todo mundo parado no próprio lugar!”
+  Fiscal Seis: Andaram fazendo conta por aqui, e o cheiro de tinta vem do seu sovaco. Documentos.
   escolha Fiscal Seis: Estou esperando.
     - [se item.documento > 0] Mostrar o documento
       item documento -1
-      Fiscal Seis: “Número Natural, residente e domiciliado em si mesmo.” Carimbado. Pode circular.
+      Fiscal Seis: “Número Natural, residente e domiciliado em si mesmo.” Carimbado. Atrás está escrito “falso”. Eu não virei. Circulando.
       > Ele fica com o documento. Eles sempre ficam.
     - [se virgulas >= 20] Deixar cair 20 vírgulas
       virgulas -20
-      Fiscal Seis: O senhor deixou cair isto. Não? Então deixou cair para mim.
-    - Não tenho lugar. Tenho pressa.
+      Fiscal Seis: O senhor deixou cair isto. Não? Que cidade honesta. Vou guardar para o dono, que sou eu.
+    - “Vai se dividir, meganha.”
       luta fiscalSeis fiscalTres fuga=nao
-      Fiscal Seis: Vou anotar que não vi vocês. Vocês também não me viram olhando para o =.
+      Fiscal Seis: Vou anotar que caí da escada. Vocês também não me viram olhando para o =.
   vigia -50

@@ -55,7 +55,7 @@ c porta toca s:c trancada=tocaFechada
 7 bicho fiscalTres fiscal=1
 m item memoria memoria=passagens
 r item vestigio vestigio=5 texto="Um vestígio de *5*, com marca de dentada. Resto não gosta de cinco."
-x item vestigio virgulas=7 texto="Sete vírgulas caídas de alguma frase comprida."
+x item vestigio virgulas=7 texto="Sete vírgulas caídas de alguma frase comprida. Provavelmente um discurso do Onze."
 
 mapa toca
 nome Toca da Estrada
@@ -98,7 +98,7 @@ grade
 ^^^....,..d.........:..........>.^^^
 ^^^^..4......*......:.....v....>.^^^
 ^^^.................:*......,.>..^^^
-^^......f.,*.....*..:...*.B,.....^^^
+^^....e.f.,*.....*..:...*.B,.....^^^
 ^^...*......,...:::::..,.........^^^
 ^^.....q.K.b....:....,............^^
 ^^^.............:.........,..,...^^^
@@ -122,6 +122,7 @@ d npc "Dona Dez" cena=donaDez
 q npc "Quarenta e Dois" cena=quarentaDois se="missao.quarenta != 'feita'"
 b npc "Quarenta e Três" cena=quarentaTres se="missao.quarenta = 'feita'"
 f objeto fogueira cena=fogueira
+e npc Emprestado cena=emprestado
 K cama saco
 P cartaz texto="“ENTRADA: SÓ ÍMPARES. SAÍDA: SÓ PARES. DÚVIDAS: NÃO TENHA.” Assinado, Presidente Onze."
 
@@ -228,15 +229,15 @@ u npc "Trinta e Três" cena=trintaTres se="!festa"
 P cartaz texto="“SOBROU? SOBRE BEM.” Campanha do Presidente Onze. O retrato é tão estreito que cabem dois."
 Q cartaz texto="“PACTO DA RÉGUA: ORDEM, MEDIDA E UMA MÁQUINA NOVA.” Alguém colou por cima um pedaço de jornal e o jornal também sumiu."
 R cartaz texto="“SOMAR DEIXA PAR.” O desenho mostra um Três chorando do lado de um Seis."
-U cartaz texto="“SUA MEIA ESTÁ SOZINHA? PARABÉNS.” Este talvez seja só propaganda do alfaiate."
-V cartaz texto="“O INFINITO VÊ TUDO. DEITADO, MAS VÊ.”"
+U cartaz texto="“SUA MEIA ESTÁ SOZINHA? PARABÉNS.” Alguém respondeu embaixo: “é a única coisa sozinha nesta casa. graças a deus.”"
+V cartaz texto="“O INFINITO VÊ TUDO. DEITADO, MAS VÊ.” A caneta: “então ele viu a minha bunda ontem”."
 W bicho fiscalTres fiscal=1 raio=8
 2 bicho fiscalTres resto@3 valor=3 cor=regua veste=quepe fiscal=1 raio=8
 8 bicho fiscalNove fiscal=1 raio=6
 L placa placa cena=placaSul
 m item memoria memoria=danca
-x item vestigio vestigio=4 texto="Um vestígio de *4*, escondido atrás da moita. Alguém par passou por aqui com pressa."
-y item vestigio virgulas=11 texto="Onze vírgulas num saquinho com a letra do presidente. Achado não é roubado, é troco."
+x item vestigio vestigio=4 texto="Um vestígio de *4*, escondido atrás da moita. Alguém par passou por aqui com pressa e sem calça. A calça também está atrás da moita."
+y item vestigio virgulas=11 texto="Onze vírgulas num saquinho com a letra do presidente. Tem um bilhete: “caixinha da festa da posse”. Não vai ter posse, vai?"
 q objeto bueiro cena=bueiro chao=.
 z npc "Sobrante zerado" se="derivou" cena=sobranteZerado chao=; parado=1
 Z npc "Dona Vinte e Cinco" se="festa" cena=mais chao=; parado=1 dir=e
@@ -471,7 +472,7 @@ X mesa
 4 bicho dado dado@5
 5 bicho relogio@3 resto@6
 6 bicho restao@8 valor=8 visual=resto raio=2
-r item vestigio vestigio=9 texto="Um vestígio de *9* boiando numa poça. Tem gosto de sopa da Vó."
+r item vestigio vestigio=9 texto="Um vestígio de *9* boiando numa poça. Você prova. Você não devia ter provado. Tem gosto de sopa da Vó."
 1 goteira 1
 M mesa
 L portao quadrado cena=portaoQuadrado

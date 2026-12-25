@@ -8,18 +8,18 @@ const TODAS := {
 		"voltar": "Volte à vila e conte à Vó Nove o que aconteceu.",
 		"ponte": "Saia da vila pela ponte, ao sul. O portão só abre para pares.",
 		"estrada": "Siga a estrada até Desparelha e procure quem saiba da Integral.",
-		"portao": "O portão de Desparelha só abre para ímpares. Dê um jeito.",
+		"portao": "O portão de Desparelha só abre para ímpares. Dê o seu jeito, que lei é para quem lê.",
 		"sinais": "Encontre os Sinais em Desparelha. O violeiro da praça parece saber de alguma coisa.",
 		"conta": "Vá à taverna O Sobrante, coma, e peça a conta.",
 		"quinze": "Descubra o que houve com a Conselheira Quinze. A casa dela fica do outro lado da praça.",
 		"porao": "Desça pelo bueiro ao sul da cidade, com o violeiro.",
 		"cracha": "Pegue o crachá da Quinze na caixa dos Somados.",
 		"voto": "Vote no lugar da Quinze, na Assembleia. É preciso ser ímpar.",
-		"torre": "O Presidente Onze está adiantando o relógio. Suba a Torre das Treze Horas!",
+		"torre": "O filho da puta do Onze está adiantando o relógio. Suba a Torre das Treze Horas!",
 		"parelha": "Saia de Desparelha pelo sul, sendo par, e vá para Parelha.",
 	} },
 	"fila": { "nome": "O tracinho do Seu Sete", "passos": {
-		"achar": "Seu Sete perdeu o tracinho do meio. Ele acha que foi no pomar, perto das pedras.",
+		"achar": "Seu Sete perdeu o tracinho do meio no pomar, perto das pedras. Não pergunte o que ele fazia lá.",
 		"entregar": "Devolva o tracinho ao Seu Sete.",
 	}, "premio": { "virgulas": 12, "vestigio": "7", "xp": 6 } },
 	"cartazes": { "nome": "Parede limpa", "passos": {
@@ -30,7 +30,7 @@ const TODAS := {
 	}, "premio": { "virgulas": 14, "vestigio": "8", "xp": 10 } },
 	"meia": { "nome": "A outra meia", "passos": {
 		"par": "Trinta e Três quer um par de meias iguais. No acampamento do portão alguém deve vender.",
-		"entregar": "Leve o par de meias para o Trinta e Três, com discrição.",
+		"entregar": "Leve o par de meias para o Trinta e Três, com discrição. Pelo amor de Deus, com discrição.",
 	}, "premio": { "virgulas": 25, "vestigio": "11", "xp": 12 } },
 	"racha": { "nome": "Dez para três", "passos": {}, "premio": { "virgulas": 10, "xp": 10 } },
 	"valsa": { "nome": "Uma valsa para a tia", "passos": {
