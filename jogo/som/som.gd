@@ -58,6 +58,10 @@ static func voz(valor: int) -> void:
 const CHAO := { ",": "mato", "*": "mato", "\"": "mato", ";": "calcada", "%": "calcada", "=": "tabua", "_": "piso", "-": "gelo" }
 const PISO := { "motel": "tapete", "cassino": "tapete", "croche": "tapete", "vila": "tabua", "estrada": "tabua", "porao": "calcada", "avulsos": "calcada", "patio": "calcada", "torre": "tabua" } ## o piso de dentro, em cada região
 static var _pe := 0
+## O vidro de botões chacoalha em quem anda com ele, mais alto quanto mais cheio. O Treze segura com as duas mãos.
+static func vidro(e: Estado) -> void:
+	if e.itens.get("vidroBotoes", 0) > 0 and e.vestidos.get("vidroBotoes", "treze") != "treze": toque("vidro%d" % (1 + randi() % 3), randf_range(0.92, 1.08), 0.12 + 0.03 * Botoes.cheio(e))
+
 static func passo(chao: String, regiao: String) -> void:
 	var r := regiao.trim_suffix("_dentro").trim_suffix("_noite"); var q: String = CHAO.get(chao, "papel")
 	if q == "piso": q = PISO.get(r, "piso")

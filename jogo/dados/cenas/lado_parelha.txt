@@ -57,6 +57,7 @@ cena amiga284
 
 cena amigosJuntos
   se missao.amigos = "subir"
+    musica amigos
     Duzentos e Vinte: Ela chegou antes do recado.
     Duzentos e Oitenta e Quatro: Dá aqui. Recado meu, eu mesma entrego.
     item contaAmiga -1
@@ -65,14 +66,17 @@ cena amigosJuntos
     Duzentos e Oitenta e Quatro: É você.
     > Os dois pratos estão sujos. Ninguém se levanta para lavar.
     missao amigos feita
+    musica lugar
     fim
   se missao.amigos = "descer"
+    musica amigos
     Duzentos e Oitenta e Quatro: Então o meu guardanapo estava com você. Dá aqui.
     item contaAmigo -1
     > Ela não soma. Corre o olho até o fim da conta, como quem lê o próprio nome num envelope.
     Duzentos e Oitenta e Quatro: Onze parcelas. Dava para dizer em menos.
     Duzentos e Vinte: Em menos não era você.
     missao amigos feita
+    musica lugar
     fim
   rodizio
     - Duzentos e Vinte: Fomos ao cartório de braço dado, pedir o quadradinho de “amigo”. Mandaram voltar quando a gente se decidisse.
