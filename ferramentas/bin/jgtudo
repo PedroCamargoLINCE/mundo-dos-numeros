@@ -1,6 +1,12 @@
 #!/bin/bash
-# jgtudo : o robô joga o jogo inteiro, em trechos, quatro por vez. Estados em /tmp/t_<trecho>/. Leva uns três minutos: rode em segundo plano
+# jgtudo : o robô joga o jogo inteiro, em trechos, quatro por vez. Estados em /tmp/t_<trecho>/. Leva uns três minutos: rode em segundo plano. Sai com 1 se algum trecho parar
 A=$(cd "$(dirname "$(readlink -f "$0")")" && pwd); export A
 rodar() { T=280 "$A/jg" $1 /tmp/t_$1 > /tmp/jgout_$1 2>&1; }; export -f rodar; rm -f /tmp/jgout_*
 grep -oP '^\t"\K\w+(?=": )' "$A/../../jogo/testes/percurso.gd" | xargs -P${P:-4} -I{} bash -c 'rodar {}'
-grep -H "saida" /tmp/jgout_*; grep -L "TUDO CERTO" /tmp/jgout_* | sed 's/^/NÃO TERMINOU: /'
+r=0
+for x in /tmp/jgout_*; do
+	grep -H "saida" $x || echo "$x: sem saída"
+	grep -q "TUDO CERTO" $x && grep -q "saida 0$" $x || { r=1; echo "NÃO TERMINOU: $x"; cat $x; }
+done
+ls /tmp/jgout_* > /dev/null 2>&1 || { echo "nenhum trecho rodou"; r=1; }
+exit $r
