@@ -7,6 +7,10 @@ const CORAL := Color("#ff5a47")
 const SOL := Color("#ffc21f")
 const CEU := Color("#2fb4e4")
 const VERDE := Color("#1f9e6d")
+const TINTA_FRACA := Color("#3d4a85") ## texto de apoio, em cima de papel
+const AVISO := Color("#fff3c4") ## papel amarelado: dica, intenção, o que fazer
+const FOCO := Color("#bfe9fb") ## o que está escolhido
+const PERIGO := Color("#e8213a")
 static var _t: Font
 static var _x := {}
 
