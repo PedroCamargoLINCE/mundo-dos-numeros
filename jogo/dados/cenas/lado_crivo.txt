@@ -148,3 +148,19 @@ cena trintaOitoLote
   rodizio
     - Trinta e Oito: Plantei feijão. Dizem que precisa de sol. Vamos ver se esse aí é de confiança.
     - > Ela cavou a cova do feijão no lugar exato da antiga soleira. Para entrar na casa que ainda não tem, vai ser preciso pular a horta.
+
+# ---------- o quase cem: e se alguém desse o um que falta? ----------
+cena ladoNoventaNove
+  cena noventaNove
+  se amanheceu ou !passouPeneirada ou vestigio.1 = 0 ou ofereceuUm
+    fim
+  escolha : No seu bolso tem um vestígio de 1. É exatamente o que ele diz que falta.
+    - Oferecer o um
+      marca ofereceuUm
+      > Ele pega o vestígio com as duas mãos. Olha para o portão. Depois olha para o varal, para a panela, para a fila de gente que ele conhece pelo risco.
+      Noventa e Nove: Cem. Eu ia ser cem.
+      Noventa e Nove: Cem entra pela frente. E depois? Cem não é primo de ninguém. Eu ia ficar do lado de lá, redondo, sem ter com quem reclamar.
+      > Ele devolve o vestígio, fechando a sua mão em volta.
+      Noventa e Nove: Guarda. Passei a vida dizendo que faltava um. Se eu aceito, fico sem assunto.
+    - Deixar no bolso
+      > Você deixa. Ele continua contando o que falta, e parece em paz com a conta.

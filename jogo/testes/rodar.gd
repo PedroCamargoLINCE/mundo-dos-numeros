@@ -19,6 +19,8 @@ func _tudo() -> void:
 	ConfereCombate.tudo(self)
 	await batente(); await fiado(); await vestir(); await colcha(); await duplas(); await receitas(); await botoes(); await reserva(); manias()
 	await TesteMao.conferir(self)
+	await TesteViola.conferir(self)
+	await TesteJeito.conferir(self)
 	TesteGelo.conferir(self)
 	rumo()
 	if not "regras" in OS.get_cmdline_user_args(): await historia()
@@ -489,6 +491,7 @@ func historia() -> void:
 		for f in r.falhas: e(false, f)
 		ig(r.m.e.mapa, "estradaPares", "saiu pelo sul"); e(bool(r.m.v("derivou")) and "cinco" in r.m.e.grupo, "ato completo"); ig(r.m.e.memorias.size(), 6, "memórias")
 		for q in ["quarenta", "meia", "racha"]: ig(r.m.e.missoes.get(q), "feita", "missão " + q)
+		ig([r.m.v("violaSolta"), r.m.v("visto.violaEstreia"), r.m.v("violas")], [1, 1, 1], "a viola do Cinco: estreou na praça e tocou de novo com um estalo"); e(r.m.v("chapeu") > 0, "e a praça pôs vírgula no chapéu")
 		for l in r.lutas: e(l.fim == "vitoria", str(l))
 		teste("Parelha, semente %d" % semente)
 		r.lutas = []
@@ -496,6 +499,7 @@ func historia() -> void:
 		for f in r.falhas: e(false, f)
 		ig(r.m.e.mapa, "crivoEstrada", "saiu para o Crivo"); ig(r.m.e.grupo, ["voce", "cinco", "meia"], "grupo"); ig([r.m.e.itens.get("limiteBaixo"), r.m.e.itens.get("limiteCima")], [1, 1], "os dois limites"); ig(r.m.e.memorias.size(), 9, "memórias")
 		for q in ["alma", "porta", "naoachado"]: ig(r.m.e.missoes.get(q), "feita", "missão " + q)
+		ig([r.m.v("jeito:avulsos1:F"), r.m.v("jeito:avulsos1:E"), r.m.v("jeitos.meia")], [1, 1, 2], "a Meia: a fresta da chegada e a que você achou")
 		for l in r.lutas: e(l.fim == "vitoria", str(l))
 		teste("O Crivo, semente %d" % semente)
 		r.lutas = []

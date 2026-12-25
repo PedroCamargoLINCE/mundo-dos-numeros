@@ -1,0 +1,73 @@
+# A viola do Cinco fora da luta (nucleo/viola.gd, dados/plateia.gd). Desenho em docs/MECANICAS.md.
+# Ninguém explica a tecla: a mão esquerda estala os dedos sozinha na primeira vez, e o Cinco entende antes de você.
+
+# Chamada do fim de cincoEntra. Ele acabou de entrar no grupo e toca do lugar dele na praça.
+cena violaEstreia
+  > O Cinco vai pendurar a viola nas costas. A sua mão esquerda estala os dedos antes. Você não mandou.
+  Cinco: Opa. Isso eu entendo.
+  viola 9 7
+  espera 2.4
+  > Ele toca ali mesmo, de pé. A praça vira para olhar, até quem só estava de passagem.
+  > Ninguém está olhando para você.
+  Cinco: Estalou, eu toco. Estalou de novo, eu paro. Quem me acostumou assim foi a minha avó, só que com o chinelo.
+  marca violaSolta
+
+# ---------- a plateia (dados/plateia.gd): quem ouviu uma música inteira e tem o que dizer. Uma vez cada.
+cena violaCriancas
+  Setinha: De novo!
+  Trezinho: Não dá para bater palma nessa. Eu tentei. Sobrou uma mão.
+  Unzinho: Eu gostei. Tem um pedaço em que não cabe ninguém, e eu fiquei nele.
+
+cena violaDezessete
+  Dezessete: Eu falei que ele era doido. Não falei que era ruim.
+  > O pé esquerdo do Dezessete ainda está batendo. O direito espera, de braço cruzado.
+
+cena violaSobrante
+  se afanou.Sobrante = 1
+    > O Sobrante procura no bolso alguma coisa para pôr no chapéu do Cinco. Procura no outro. No fim bate palma, que é de graça.
+    Sobrante: Eu tinha uma. Deve ter ido passear. Até a minha vírgula tem mais vida social do que eu.
+    fim
+  > O Sobrante põe uma vírgula no chapéu do Cinco. Tira. Pensa. Põe de novo.
+  Sobrante: É a única que eu tenho. Fica aí, que você conta melhor do que eu.
+  Cinco: Sobrante, eu não posso aceitar.
+  Sobrante: Pode. É a primeira vez que alguma coisa minha entra numa conta sem sobrar.
+
+cena violaTrintaTres
+  Trinta e Três: É em cinco, isso? Cinco tempos? E ninguém prende?
+  Cinco: Multa. Prender, só se eu cantar junto.
+  Trinta e Três: Cinco. Dois de um lado, dois do outro e um no meio, segurando a mão dos dois. Me dá licença, que eu preciso sentar.
+
+cena violaConselheiraTres
+  > A Conselheira Três tirou o lenço preto do bolso. Não usou. Ficou segurando.
+  Conselheira Três: O meu marido assobiava essa. Errado. Você também toca errado, no mesmo lugar que ele.
+  Cinco: É que o certo eu nunca aprendi.
+  Conselheira Três: Não aprenda.
+
+cena violaDoze
+  > O Doze bate palma. Uma, duas. Para. Uma, duas.
+  Cinco: Era VOCÊ. No escuro. Seis meses eu ensaiando aqui embaixo e saindo correndo!
+  Doze: A gente achou que você não gostava de aplauso.
+  Cinco: Eu VIVO de aplauso! Eu só não gosto de aplauso sem cara!
+  Doze: É. A gente também não gostava de ficar sem cara.
+
+cena violaPorteiroPar
+  > O Porteiro Vinte e Dois bate o pé. Um, dois. Um, dois. No terceiro compasso ele perde a conta e olha para o próprio sapato, traído.
+  Porteiro Vinte e Dois: Isso tem autorização?
+  Cinco: Tem cinco tempos.
+  Porteiro Vinte e Dois: Não foi o que eu perguntei. Mas também é contra.
+
+cena violaOitentaOito
+  Dona Oitenta e Oito: Eu não ouvi nada. Música ímpar, na rua, de dia? Não ouvi.
+  Dona Oitenta e Oito: A segunda parte é mais bonita que a primeira. Não que eu tenha ouvido.
+
+cena violaVinteOito
+  Vinte e Oito: Perfeita não é. Sobra um tempo no fim de cada volta.
+  Cinco: Obrigado.
+  Vinte e Oito: Não era elogio. Eu acho. Toca de novo, que eu confiro.
+
+cena violaCatorze
+  > As duas Catorze batem palma juntas. Uma no tempo, a outra um pouco depois.
+  Catorze: Em casa a gente sempre ouve música.
+  Outra Catorze: Sempre. Qual é mesmo a que a gente gosta?
+  > Elas se olham.
+  Catorze: Essa.

@@ -119,3 +119,14 @@ cena ladoUmDeNovo
   > “Pode voltar do tamanho que estiver.”
   eu: Continua não sendo para a gente.
   Una: Eu sei. Mas agora eu sei por que um dos onze chorou.
+
+# ---------- o perfeito fica sabendo dos amigos ----------
+cena ladoPerfeito
+  cena perfeito
+  se missao.amigos != "feita" ou perfeitoSoube
+    fim
+  marca perfeitoSoube
+  Vinte e Oito: Os dois da casa FAMÍLIA. É verdade que, somando, um dá o outro?
+  eu: É o que está no guardanapo.
+  Vinte e Oito: Eu dou eu mesmo. Sempre achei que era o prêmio maior.
+  > Ele confere nos dedos. Dá vinte e oito. Dá sempre vinte e oito.

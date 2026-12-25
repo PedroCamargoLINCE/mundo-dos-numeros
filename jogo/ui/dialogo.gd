@@ -121,6 +121,16 @@ func escolher(q, t: String, lista: Array) -> int:
 	visible = false
 	return r
 
+## Quem vinha apertando para passar a fala não escolhe sem querer: a escolha só pega a tecla depois que a mão descansa.
+const DESCANSO := 0.28
+func _mao_parar(feito: Array) -> void:
+	var quieta := 0.0; var total := 0.0
+	while quieta < DESCANSO and total < 4.0 and feito[0] < 0:
+		var d := get_process_delta_time(); total += d
+		quieta = 0.0 if Input.is_action_pressed("confirmar") or Input.is_action_pressed("voltar") else quieta + d
+		if Input.get_vector("esquerda", "direita", "cima", "baixo") != Vector2.ZERO: return # já está escolhendo
+		await get_tree().process_frame
+
 func opcoes(lista: Array) -> int:
 	for f in ops.get_children(): f.queue_free()
 	var feito := [-1]
@@ -133,7 +143,8 @@ func opcoes(lista: Array) -> int:
 	for i in botoes.size():
 		botoes[i].focus_neighbor_top = botoes[i - 1].get_path(); botoes[i].focus_neighbor_bottom = botoes[(i + 1) % botoes.size()].get_path()
 	await get_tree().process_frame
-	botoes[0].grab_focus()
+	await _mao_parar(feito)
+	if feito[0] < 0 and not botoes.any(func(b): return b.has_focus()): botoes[0].grab_focus()
 	while feito[0] < 0: await get_tree().process_frame
 	Som.toque("confirma")
 	for b in botoes: b.queue_free()

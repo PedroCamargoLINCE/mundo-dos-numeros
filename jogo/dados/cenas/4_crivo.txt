@@ -37,8 +37,10 @@ cena entrarBaixa
     fim
   marca viuBaixa
   camera 0 5 1.6
+  quadro baixaVista
   > Um muro. Dá para ver que é antigo, e que ninguém parou de subir.
   > Encostada nele, como quem pede desculpa pelo incômodo, tem uma vila. Telhado de lata, varal, panela no fogo. Todo mundo aqui tem um risco vermelho no corpo. Uma moça penteia o cabelo por cima do dela.
+  quadro fim
   camera 0 0 1
   Una: Eu esperava uma prisão.
   Meia: A prisão é lá dentro. Aqui é onde puseram quem não coube.

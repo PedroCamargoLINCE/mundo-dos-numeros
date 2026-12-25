@@ -123,10 +123,12 @@ cena entrarParelha
       marca cobrancaEspera
   se !entrouParelha
     marca entrouParelha
+    quadro parelhaVista
     > Parelha tem dois de cada coisa, e um é igual ao outro. Duas padarias, dois barbeiros, dois cachorros que latem ao mesmo tempo. Ninguém anda sozinho.
     Una: É uma cidade inteira de gente de mãos dadas. Por que é que me dá arrepio?
     Cinco: Cadê o Basílio?
     > O Basílio está sentado na fonte, de pernas cruzadas, conversando com ninguém. Vocês não puseram ele ali.
+    quadro fim
     Cinco: Foi você?
     eu: Não.
     Cinco: Eu também não.
@@ -666,6 +668,7 @@ cena entrarAvulsos
     Meia: Eu avisei que era fria.
     eu: Você não avisou nada.
     Meia: Aviso é cinco vírgulas.
+    cena frestaEstreia
 
 cena avulsoDez
   se avulsosLivres
