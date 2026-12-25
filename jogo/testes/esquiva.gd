@@ -4,18 +4,20 @@ extends SceneTree
 const CASOS := ["resto@1", "resto@4", "resto@3 resto@3", "resto@4 resto@3 resto@2", "restao@9", "fiscalTres@3", "fiscalNove@9", "fiscalSeis@6 fiscalTres@3", "oito@8", "oito@4", "dado@4", "dado@4 dado@6", "relogio@3", "relogio@9", "relogio@13", "relogio@9 relogio@8", "onze@11", "umDez@10 umUm@1", "umDez@5", "grude@14 grude@21", "duplaA@12 duplaB@18", "juros@6", "juros@24", "intimacao@10", "cupido@36", "reflexo@8", "carcereiro@120", "carcereiro@30", "prefeito@64", "prefeito@16",
 	"capanga@17", "capanga@23 capanga@19", "gemeo@29 gemeo@31", "testador@23", "testador@7 capanga@17", "riscado@21", "riscado@33 riscado@39", "crupie@31", "crupie@31 seguranca@61", "seguranca@61", "falsoPrimo@49", "noventaUm@91", "madrinha@97", "madrinha@73"]
 static var so := ""
+static var vez := 0 ## com "segundo" na linha de comando, mede o segundo ataque de cada um
 const VEZES := 40
 func _init() -> void:
 	print("golpes por rodada (média)            parado  distraído  atento   nunca tocado pelo atento")
 	if OS.get_cmdline_user_args().size(): so = OS.get_cmdline_user_args()[0]
+	if "segundo" in OS.get_cmdline_user_args(): vez = 1; if so == "segundo": so = ""
 	for c in CASOS:
-		if so != "" and not c.begins_with(so): continue
+		if so != "" and not c.begins_with(so) or vez and not Golpes.SEGUNDO.has(c.get_slice("@", 0)): continue
 		var m := []; var limpo := 0
 		for jeito in 3:
 			var s := 0
 			for n in VEZES:
 				var at := []
-				for x in c.split(" "): at.append({ "uid": at.size() + 1, "tipo": x.get_slice("@", 0), "valor": N.de(x.get_slice("@", 1)) })
+				for x in c.split(" "): at.append({ "uid": at.size() + 1, "tipo": x.get_slice("@", 0), "valor": N.de(x.get_slice("@", 1)), "vez": vez })
 				var g := Golpes.new(at, n + 1); var q := 0; var mexe := Vector2.ZERO; var pula := false
 				while not g.acabou():
 					q += 1

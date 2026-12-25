@@ -561,6 +561,7 @@ func batalhar(lista: Array, op := {}) -> String:
 	e.contas += b.conta.operacoes
 	if b.fim == "vitoria":
 		if b.conta.has("abriu"): e.bandeiras.abriu91 = 1
+		if b.conta.fugiram: e.bandeiras.fugiram = e.bandeiras.get("fugiram", 0) + b.conta.fugiram # gente que vocês deixaram ir
 		e.zerados += b.conta.zerados; e.igualados += b.conta.igualados
 		e.vigiar(b.conta.operacoes / 2 + 4 * b.conta.zerados - 5 * b.conta.igualados)
 		b.conta.estilo = b.estilo()

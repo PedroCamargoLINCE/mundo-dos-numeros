@@ -106,7 +106,7 @@ func _rodar() -> void:
 ## Fora da sua vez a mesa desce e deixa só a beirada, com a tinta: quem pede atenção é a cena.
 var mesa_baixa := 0.0: set = _baixar
 func _baixar(v: float) -> void:
-	mesa_baixa = v; var d: float = v * maxf(0.0, mesa.size.y - 54)
+	mesa_baixa = v; var d: float = v * maxf(0.0, mesa.size.y - 34)
 	mesa.offset_top = -218 + d; mesa.offset_bottom = -22 + d
 	for x in [quem, linha_op]: x.modulate.a = 1.0 - v
 func _mesa(sim: bool) -> void:
@@ -325,6 +325,7 @@ func _prever(s: String) -> void:
 		if s == "=":
 			l.previsao_ok = b.iguais(uid).size() > 0
 			l.previsao = "%s = %s" % [N.texto(l.dados.valor), N.texto(b.iguais(uid)[0].valor)] if l.previsao_ok else "%s não é igual a ninguém" % N.texto(l.dados.valor)
+			l.curta = "" if l.previsao_ok else "-" # com a tela cheia, quem não é igual a ninguém fica calado
 			continue
 		var r := b.prever(conta.merged({ "sinal": s, "alvo": uid }))
 		l.previsao_ok = r.ok
@@ -362,6 +363,11 @@ func _animar(ev: Array) -> void:
 				var l: Lugar = inim[e.uid]; l.tremer(); Som.toque("vestigio")
 				_conta_na_faixa("%s − %s = %s" % [N.texto(e.antes), par(e.com), N.texto(e.depois)]); await l.trocar(e.depois)
 				if e.texto != "": await l.dizer(e.texto, robo)
+			"viu":
+				var l: Lugar = inim[e.uid]; l.gente.humor = "bravo" if e.animo == "raiva" else "triste"
+				if e.animo == "raiva": Som.toque("tremor", 1.6, 0.5); l.tremer()
+				await l.dizer(e.texto, robo)
+			"escapou": Som.toque("foge"); await inim[e.uid].ir_embora(); _arrumar()
 			"resto":
 				var i = b.inimigo(e.uid); _por_inimigo(i); inim[e.uid].position = inim[e.de].position; _arrumar()
 				Som.toque("resto"); inim[e.uid].avisar("Sobrou!", Estilo.CORAL); await casa.espera(0.5)
