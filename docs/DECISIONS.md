@@ -51,3 +51,4 @@
 | 2026-12-25 | Jogo salvo até a 0.4.0 mantém a vida de antes até a primeira medida no batente | Sem isso, quem parou logo depois da ponte perdia todas as lutas da estrada |
 | 2026-12-25 | Poupar gente faz crescer uma colcha, e zerar gente faz nascer uma mania | Os dois jeitos de jogar deixam marca em quem joga, sem placar de bondade e sem ninguém dar lição |
 | 2026-12-25 | A `main` só recebe pela fila: etiqueta `fila` no pull request | Com dez frentes e checagem de cinco minutos, uma atropelava a outra, e a `main` ficou sem lutas por uma junção à mão |
+| 2026-12-25 | Par que faz conluio junto ganha uma conversa à noite e um nome de dupla sertaneja | A relação entre os companheiros cresce pelo que o jogador faz com eles na luta, e não por escolha em menu |

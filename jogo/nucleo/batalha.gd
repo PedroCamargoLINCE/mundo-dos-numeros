@@ -12,6 +12,7 @@ var inimigos: Array[Dictionary] = []
 var sinais: Array = ["+", "−"]
 var pode_igualar := true
 var pode_conluio := true
+var duplas: Array = [] ## os pares que já têm nome (nucleo/duplas.gd)
 var pode_fugir := true
 var pode_una := false ## você também pode operar com a Una, que vale 1 e está aí dentro
 var tinta := 5
@@ -40,7 +41,7 @@ static func dano_de(v, forca := 1.0) -> int:
 func _init(hs: Array, ins: Array, op := {}) -> void:
 	if op.has("semente"): dado.seed = op.semente
 	else: dado.randomize()
-	for k in ["sinais", "pode_igualar", "pode_conluio", "pode_fugir", "pode_una", "tinta_max", "ganho", "crivo", "azar", "pode_mania", "una_fala", "juros", "baixa"]:
+	for k in ["sinais", "pode_igualar", "pode_conluio", "pode_fugir", "pode_una", "tinta_max", "ganho", "crivo", "azar", "pode_mania", "una_fala", "juros", "baixa", "duplas"]:
 		if op.has(k): set(k, op[k])
 	tinta = op.get("tinta", mini(tinta_max, ganho + 2 + op.get("inicio", 0)))
 	vestigios = op.get("vestigios", {}).duplicate()
@@ -122,7 +123,7 @@ func operando(a: Dictionary) -> Dictionary:
 		var r := N.operar(h.valor, a.interno, p.valor, true)
 		if not r.ok: return _nao(r.motivo)
 		if N.zero(r.valor): return _nao("Esse conluio não dá em nada.")
-		return { "ok": true, "valor": r.valor, "custo": custo(h, a.interno) - (1 if "dueto" in manias and "cinco" in [h.id, p.id] else 0), "parceiro": p }
+		return { "ok": true, "valor": r.valor, "custo": 0 if Duplas.estreia(self, h.id, p.id) else custo(h, a.interno) - (1 if "dueto" in manias and "cinco" in [h.id, p.id] else 0), "parceiro": p }
 	return { "ok": true, "valor": h.valor, "custo": 0, "parceiro": null }
 
 ## Diz o que aconteceria, sem fazer. É o que a tela mostra em cima de cada inimigo.
@@ -165,7 +166,7 @@ func agir(a: Dictionary) -> Dictionary:
 	if mania != "" and Manias.contar(self, mania, ev): p = prever(a) # a mania já vale nesta conta
 	tinta -= p.custo
 	h.agiu = true; h.gratis = false
-	if p.parceiro != null: p.parceiro.agiu = true
+	if p.parceiro != null: p.parceiro.agiu = true; Duplas.bateu(self, h.id, p.parceiro.id, ev)
 	if a.has("vestigio"):
 		if "gole" in manias and not conta.has("gole"): conta.gole = 1
 		else: vestigios[a.vestigio] -= 1

@@ -121,6 +121,9 @@ func _grupo() -> void:
 		h.add_child(Estilo.faccoes(q.valor))
 		var cresceu := Batente.resumo(e, id)
 		if cresceu != "": var r := Estilo.rotulo(cresceu, 19, Estilo.TINTA_FRACA); v.add_child(r); v.move_child(r, 2)
+	var duplas := Duplas.de(e)
+	if duplas.size():
+		_txt("Duplas", 26, Estilo.TINTA, Estilo.titulo()); _txt(" · ".join(duplas.map(func(p): return Duplas.NOMES[p])), 20, Estilo.TINTA_FRACA)
 	if e.manias.is_empty(): return
 	_txt("Manias", 26, Estilo.TINTA, Estilo.titulo())
 	for id in e.manias: _linha(null, Manias.TODAS[id].nome, Manias.TODAS[id].sobre)
