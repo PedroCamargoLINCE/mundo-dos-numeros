@@ -114,6 +114,7 @@ static func sinal(s: String, cor: String, tinta: String) -> Texture2D:
 # ---------- roupas ----------
 ## Cada peça: [âncora, desenho]. A âncora é o topo da cabeça, o rosto (entre os olhos) ou o corpo.
 static func veste(nome: String, t: String) -> Array:
+	if nome.begins_with("botoes"): return ["rosto", _vidro(int(nome.substr(6)), t)]
 	if nome.begins_with("colcha"): return ["rosto", g("rotate(16 -20 22)", _retalho(0, -34, 15, 26, 17, t)) + g("rotate(-16 20 22)", _retalho(1, 8, 15, 26, 17, t)) + ci(0, 28, 6.5, "#ffd23f", t, 3.6)] # as pontas, presas com um botão
 	var v := "#e8213a"
 	match nome:
@@ -169,6 +170,7 @@ static func veste(nome: String, t: String) -> Array:
 		"novelo": return ["rosto", li("M30 62 Q44 74 34 84 Q24 92 40 96", t, 5) + li("M30 62 Q44 74 34 84 Q24 92 40 96", "#ffffff", 2.4) + ci(27, 52, 14, "#ffffff", t) + li("M16 48 Q28 40 38 50 M15 55 Q28 48 40 57 M21 63 Q24 50 34 41", "#9aa5c8", 2.6)]
 		"luva": return ["rosto", g("translate(30 50) rotate(14)", fo("M-9 13 V-6 Q-9 -13 -5 -13 Q-2 -20 2 -15 Q7 -19 9 -10 V-2 Q17 -8 17 0 Q15 8 9 9 V13 Z", "#ffffff", t, 3.6) + re(-11, 11, 22, 7, 2, "#e8213a", t, 3))]
 		"paleto": return ["rosto", fo("M-41 27 Q-42 12 -25 13 L-6 15 L0 30 L6 15 L25 13 Q42 12 41 27 L25 34 L22 76 H-22 L-25 34 Z", "#7a4fd0", t) + li("M0 31 V74", t, 3) + fo("M-12 15 L-5 15 L0 30 L-6 40 L-14 27 Z M12 15 L5 15 L0 30 L6 40 L14 27 Z", "#5b34a8", t, 2.8) + ci(6, 52, 2.8, "#ffd23f", t, 2)]
+		"aventalVo": return ["rosto", li("M-13 32 L-22 16 M13 32 L22 16", t, 9) + li("M-13 32 L-22 16 M13 32 L22 16", "#ffffff", 4) + fo("M-15 32 H15 L18 46 L29 53 L25 77 Q0 84 -25 77 L-29 53 L-18 46 Z", "#ffffff", t) + li("M-23 72 Q0 78 23 72", "#ff5a47", 3.5, 'stroke-dasharray="1 7"') + fo("M-12 53 H6 V64 Q-3 68 -12 64 Z", "#ffd9e0", t, 2.8) + ci(9, 41, 3.2, t)]
 		"coleteCroche": return ["rosto", fo("M-24 20 L-8 15 L0 36 L8 15 L24 20 L21 70 L0 74 L-21 70 Z", "#ff9fb8", t) + li("M-18 32 q4 -6 8 0 q4 -6 8 0 M6 32 q4 -6 8 0 M-18 44 q4 -6 8 0 q4 -6 8 0 q4 -6 8 0 q4 -6 8 0 M-17 56 q4 -6 8 0 q4 -6 8 0 q4 -6 8 0 q4 -6 8 0", "#ffffff", 2.8)]
 		"guardaChuva": return ["rosto", li("M38 82 Q38 91 31 91 Q25 91 25 84", t, 8) + li("M38 84 V-34", t, 8) + li("M38 82 Q38 91 31 91 Q25 91 25 84", "#c08a3a", 3.4) + li("M38 82 V-34", "#dfe6f7", 3) + li("M38 -36 Q16 -34 6 -14 M38 -36 Q28 -26 26 -10 M38 -36 Q48 -26 50 -10 M38 -36 Q60 -34 66 -20", t, 4.2) + ci(38, -39, 4, v, t, 2.6)]
 		# Abaixo de Zero
@@ -201,6 +203,14 @@ static func veste_atras(nome: String, t: String) -> String:
 const RETALHOS := ["#5b7bd5", "#ffd23f", "#8fd14f", "#ff9fb8", "#fffdf2", "#2a9d8f", "#e8213a", "#c9a6f2", "#f2a93b", "#263a7a", "#8fd6f2", "#c08a3a"]
 static func _retalho(i: int, x: float, y: float, w: float, h: float, t: String) -> String:
 	return re(x, y, w, h, 2, RETALHOS[i % RETALHOS.size()], t, 4) + (ci(x + w / 2, y + h / 2, 3.4, "#ffffff") if i % 3 == 1 else li("M%s %s h%s" % [x + 6, y + h / 2, w - 12], "#ffffff", 3, 'stroke-dasharray="3 4"'))
+## Vidro de geleia com os botões de quem foi zerado, na mão.
+static func _vidro(q: int, t: String) -> String:
+	var s := fo("M17 44 H41 Q45 48 45 54 V74 Q45 80 39 80 H19 Q13 80 13 74 V54 Q13 48 17 44 Z", "#e6f4ff", t)
+	for i in q:
+		var x := 20 + i % 3 * 9 + (i / 3 % 2) * 1.5; var y := 73 - i / 3 * 8.5
+		s += ci(x, y, 4.2, RETALHOS[i * 5 % RETALHOS.size()], t, 2) + ci(x - 1.2, y, 0.8, t) + ci(x + 1.2, y, 0.8, t)
+	return s + re(15, 36, 28, 9, 3, "#ff5a47", t) + li("M18 54 V66", "#ffffff", 3)
+
 ## A colcha nas costas, como capa: quatro retalhos por fileira, abrindo para baixo. Cresce com quem foi embora inteiro.
 static func _colcha(q: int, t: String) -> String:
 	var no := func(c: int, l: int) -> Vector2: return Vector2((c / 2.0 - 1) * (36 + l * 11), 20 + l * 25 + absf(c - 2) * -2.5) # canto da costura: coluna, fileira
@@ -260,6 +270,10 @@ static func objeto(nome: String, p: Dictionary, op_ := {}) -> Dictionary:
 		"banco": s = el(0, -1, 30, 5, t).replace("/>", ' opacity="0.2"/>') + li("M-21 -14 V0 M21 -14 V0", t, 7) + re(-30, -40, 60, 10, 4, p.cor2, t, 4) + re(-31, -22, 62, 11, 4, p.cor2, t, 4)
 		"vaso": s = el(0, -1, 20, 5, t).replace("/>", ' opacity="0.2"/>') + fora("M0 -22 C-26 -26 -24 -50 -14 -46 C-14 -66 14 -66 14 -46 C24 -50 26 -26 0 -22 Z", p.arvores[0], t, 4.5) + fo("M-17 -25 H17 L12 0 H-12 Z", p.cor1, t, 4.5)
 		"caixote": s = el(0, -1, 27, 5, t).replace("/>", ' opacity="0.2"/>') + re(-25, -46, 50, 45, 3, p.cor2, t, 4.5) + li("M-25 -32 H25 M-25 -15 H25", t, 3.2) + li("M-10 -23.5 H10", t, 5)
+		"fresta": s = fo("M-5 -70 L3 -56 L-3 -44 L6 -30 L0 -16 L4 -4 L-7 -4 L-9 -18 L-4 -30 L-11 -44 L-5 -58 L-10 -70 Z", t) + li("M3 -56 l8 -5 M-11 -44 l-9 -3 M6 -30 l7 3 M-9 -18 l-6 4", t, 2.6) # só a Meia passa (nucleo/jeito.gd)
+		"pilhaBamba": # caixotes empilhados por alguém sem imaginação para o pior: perto do Treze, caem (nucleo/jeito.gd)
+			c = Rect2(-46, -124, 92, 132)
+			s = el(0, -1, 29, 5, t).replace("/>", ' opacity="0.2"/>') + re(-25, -42, 50, 41, 3, p.cor2, t, 4.5) + li("M-25 -28 H25 M-25 -14 H25", t, 3.2) + g("rotate(-6 0 -42)", re(-24, -80, 44, 37, 3, p.cor3, t, 4.5) + li("M-24 -62 H20", t, 3.2)) + g("rotate(8 0 -80)", re(-8, -116, 36, 32, 3, p.cor2, t, 4.5) + li("M-8 -100 H28", t, 3.2))
 		"fonte":
 			c = Rect2(-100, -120, 200, 130)
 			s = el(0, -14, 92, 26, "#8fa0c6", t, 5) + el(0, -26, 92, 26, "#c6d2ea", t, 5) + el(0, -26, 78, 19, p.agua, t, 4) + li("M-50 -28 q8 -5 16 0 t16 0 M14 -20 q8 -5 16 0 t16 0", "#ffffff", 3.4) + li("M0 -30 V-76", t, 15) + li("M0 -32 V-74", "#c6d2ea", 7) + el(0, -78, 30, 9, "#c6d2ea", t, 4.5) + li("M-22 -80 Q-34 -84 -38 -40 M22 -80 Q34 -84 38 -40 M0 -84 V-100", p.agua, 6)

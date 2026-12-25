@@ -146,6 +146,7 @@ func _mesa(sim: bool) -> void:
 		_prever("")
 
 func _vez_do_grupo() -> void:
+	_abriu = _relogio; _surda = _abriu + SOBE
 	while b.fim == "" and not b.todos_agiram():
 		var h = b.heroi(atual)
 		if h == null or h.agiu or h.vida <= 0: atual = b.de_pe().filter(func(x): return not x.agiu)[0].id
@@ -224,6 +225,7 @@ func _esquivar():
 	add_child(c); c.position = Vector2((size.x - c.size.x) / 2, size.y - c.size.y - 34)
 	await c.fim
 	if c.dela.acabou(): casa.m.e.bandeiras["sabeDesviar"] = 1
+	if c.dela.aprendeu.get("fecha", false): casa.m.e.bandeiras["sabeFecha"] = 1
 	if c.dela.aprendeu.has("vidro"): casa.m.e.bandeiras["sabeVidro"] = 1
 	c.queue_free(); mesa.visible = true; em_caixa = false; _arrumar()
 	pegos = c.g.pegos
@@ -259,11 +261,29 @@ func _dentro_da_caixa(alvo: Dictionary, c: Caixa) -> Dictionary:
 		var de := b.parente(alvo)
 		if not de.is_empty(): q.parente = de.merged({ "persegue": not m.v("conheceIgual") })
 	return q
-func vivos_com_fala() -> Array: return b.vivos().filter(func(i): return not i.perde_vez and i.intencao.get("t", "") == "atacar" and b.corre(i) and i.intencao.get("fala", "") != "")
+var _falou := {} ## uid -> a última rodada em que falou antes de atacar
+## Um fala por rodada, e a vez passa: vai quem falou há mais tempo.
+func vivos_com_fala() -> Array:
+	var falam := b.vivos().filter(func(i): return not i.perde_vez and i.intencao.get("t", "") == "atacar" and b.corre(i) and i.intencao.get("fala", "") != "")
+	falam.sort_custom(func(x, y): return _falou.get(x.uid, -1) < _falou.get(y.uid, -1))
+	if falam.size(): _falou[falam[0].uid] = b.rodada
+	return falam.slice(0, 1)
 
 func _pedir() -> Dictionary:
 	if robo: return await _pedir_robo()
-	return await escolheu
+	var r: Dictionary = await escolheu
+	while _sem_querer(): r = await escolheu
+	return r
+
+## A mesa volta depois da vez deles, e quem ainda aperta para desviar ou passar uma fala não gasta a rodada: só vale depois que ela subiu.
+const SOBE := 0.26
+var _abriu := 0.0; var _surda := 0.0; var _relogio := 0.0
+func _process(d: float) -> void: _relogio += d
+func _sem_querer() -> bool:
+	var t := _relogio
+	if t >= _surda or t - _abriu > 1.5: return false
+	if not ["confirmar", "ui_accept"].any(func(a): return Input.is_action_pressed(a) or Input.is_action_just_released(a)): return false # número ou mouse é escolha
+	_surda = t + SOBE; return true
 func _pedir_robo() -> Dictionary:
 	await casa.espera(0.05)
 	if piloto.is_valid(): b.apego = 60.0
@@ -471,7 +491,7 @@ func _animar(ev: Array) -> void:
 			"viu":
 				var l: Lugar = inim[e.uid]; l.gente.humor = "bravo" if e.animo == "raiva" else "triste"
 				if e.animo == "raiva": Som.toque("tremor", 1.6, 0.5); l.tremer()
-				await l.dizer(e.texto, robo)
+				l.dizer(e.texto, robo); await casa.espera(0.45) # a reação de quem viu não segura a luta
 			"escapou": Som.toque("foge"); await inim[e.uid].ir_embora(); _arrumar()
 			"resto":
 				var i = b.inimigo(e.uid); _por_inimigo(i); inim[e.uid].position = inim[e.de].position; _arrumar()
@@ -563,7 +583,7 @@ func _voar(de: Lugar, para: Lugar, e: Dictionary) -> void:
 	if robo: await t.finished
 	elif mira != null: await _mirar_de(mira, para)
 	else: await _mirar(para, 0.68)
-	n.queue_free(); Som.toque("acerta" if e.sinal in ["−", "÷", "√"] else "cresce")
+	n.queue_free(); Som.toque("acerta" if e.sinal in ["−", "÷", "√"] else "cresce", 1.0, 0.75); Som.toque(Som.CONTAS.get(e.sinal, "conta_mais"))
 	Efeitos.golpe(arena, para, e.sinal, Color(de.gente.cor), Color(p.tinta))
 	await para.trocar(e.depois)
 

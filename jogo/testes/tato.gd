@@ -4,17 +4,18 @@ extends SceneTree
 var pr: Principal
 var erros := 0
 var certas := 0
-const PARTES := ["andar", "conversa", "aula", "mira", "pausar", "refazer", "rastro", "cama", "sinais", "conluio", "mesa", "vidro", "patio", "dicas", "pegadas"]
+const PARTES := ["cama_", "andar", "conversa", "escolha", "aula", "pressa", "mira", "pausar", "refazer", "rastro", "cama", "sinais", "conluio", "mesa", "vidro", "ponteiros", "patio", "dicas", "pegadas"]
 func _init() -> void: _ir.call_deferred()
 func e(cond: bool, t: String) -> void:
 	if cond: certas += 1
 	else: erros += 1; printerr("FALHOU  ", t)
 func q(n: int) -> void: for i in n: await process_frame
+func seg(t: float) -> void: await create_timer(t).timeout
 func foto(nome: String) -> void:
 	if not "fotos" in OS.get_cmdline_user_args(): return
 	await RenderingServer.frame_post_draw; root.get_texture().get_image().save_png("/tmp/t_%s.png" % nome)
 func aperta(a: String, sim: bool) -> void:
-	var ev := InputEventKey.new(); ev.physical_keycode = { "confirmar": KEY_Z, "voltar": KEY_X, "correr": KEY_SHIFT, "caderno": KEY_C, "esc": KEY_ESCAPE, "direita": KEY_RIGHT, "esquerda": KEY_LEFT, "cima": KEY_UP, "baixo": KEY_DOWN }[a]; ev.pressed = sim; Input.parse_input_event(ev)
+	var ev := InputEventKey.new(); ev.physical_keycode = { "confirmar": KEY_Z, "voltar": KEY_X, "correr": KEY_SHIFT, "caderno": KEY_C, "esc": KEY_ESCAPE, "direita": KEY_RIGHT, "esquerda": KEY_LEFT, "cima": KEY_UP, "baixo": KEY_DOWN }[a]; ev.keycode = ev.physical_keycode; ev.pressed = sim; Input.parse_input_event(ev)
 func toca(a: String) -> void: aperta(a, true); await q(2); aperta(a, false); await q(2)
 func entrar(mapa: String, marca: String, op := {}) -> void:
 	if pr.luta != null: # acaba com a luta do teste anterior
@@ -67,6 +68,16 @@ func conversa() -> void:
 		if pr.fala_.ops.get_child_count(): pr.fala_.ops.get_child(1).pressed.emit(); await q(10)
 		else: await toca("confirmar")
 
+## Quem vem apertando depressa passa as falas, mas não escolhe sem querer.
+func escolha() -> void:
+	await entrar("vila", "a:b"); var r := [-2]
+	(func(): r[0] = await pr.fala_.escolher(null, "Uma pergunta curta.", ["Primeira", "Segunda"])).call()
+	for i in 20: await toca("confirmar"); await q(5)
+	e(r[0] == -2 and pr.fala_.ops.get_child_count() == 2, "apertar sem parar não escolhe"); await seg(0.4)
+	await toca("baixo"); await toca("confirmar"); await q(4); e(r[0] == 1, "com a mão parada, escolhe o que quer (%d)" % r[0])
+	r[0] = -2; (func(): r[0] = await pr.fala_.escolher(null, "Outra.", ["Primeira", "Segunda"])).call(); await toca("confirmar"); await seg(0.45)
+	await toca("confirmar"); await q(4); e(r[0] == 0, "e não espera quase nada"); await q(5)
+
 func na_caixa(op := {}) -> Caixa:
 	var n := 0
 	while pr.luta == null and n < 200: n += 1; await q(1)
@@ -98,6 +109,15 @@ func aula() -> void:
 	while is_instance_valid(c) and c.dela.segurando <= 0 and n < 500: n += 1; await q(1)
 	await q(6); await foto("una"); e(n < 500, "e segura na hora do golpe")
 	while is_instance_valid(c): await q(1)
+
+## Apertar sem parar enquanto a mesa sobe não gasta a rodada.
+func pressa() -> void:
+	await entrar("vila", "a:b", LUTA); pr.m.batalhar(["resto@9"], {})
+	while pr.luta == null: await q(1)
+	while pr.luta.modo == "": await q(1)
+	for i in 6: await toca("confirmar")
+	e(pr.luta.modo == "acao", "apertar enquanto a mesa sobe não escolhe"); await seg(0.35); await toca("confirmar"); await seg(0.3)
+	e(pr.luta.b.herois.any(func(h): return h.agiu), "com a mesa de pé, vale na hora"); await q(140); await toca("confirmar"); await q(60)
 
 func mira() -> void:
 	await entrar("vila", "a:b", LUTA); pr.m.batalhar(["resto@9"], {})
@@ -181,6 +201,17 @@ func vidro() -> void:
 	while is_instance_valid(c): await q(1)
 	e(pr.m.v("sabeVidro") == 1, "não para de novo")
 
+## Dois ponteiros fecham em você: o mundo para com a tecla de atravessar, e quem aperta sai inteiro.
+func ponteiros() -> void:
+	await entrar("vila", "a:b", LUTA.merged({ "bandeiras": { "acordou": 1, "falouVo": 1, "sabeDesviar": 1, "somou": 1 } })); pr.m.batalhar(["relogio@9", "relogio@8"], {}); var c := await na_caixa(); var n := 0
+	e(c != null and c.dela.fecha, "os ponteiros ainda são novidade")
+	while is_instance_valid(c) and c.dela.pede == "" and n < 500: n += 1; await q(1)
+	e(is_instance_valid(c) and c.dela.pede == "confirmar" and c.g.ileso(), "o mundo para antes de pegar")
+	if not is_instance_valid(c): return
+	await q(40); await foto("ponteiros"); await toca("confirmar"); await q(30); e(c.dela.aprendeu.get("fecha", false) and c.g.ileso(), "atravessou inteiro")
+	while is_instance_valid(c): await q(1)
+	e(pr.m.v("sabeFecha") == 1, "e não para de novo")
+
 func patio() -> void:
 	await entrar("patio1", "a:b", { "bandeiras": { "acordou": 1, "falouVo": 1, "somou": 1 } }); var m := pr.m; var n := 0
 	while m.patio.fase != "avisa" and n < 600: n += 1; await q(1); if m.ocupado: await toca("confirmar")
@@ -205,3 +236,11 @@ func pegadas() -> void:
 	await entrar("vila", "a:b", { "missoes": { "una": "procurar" }, "ordem_missoes": ["una"] }); var g := pr.palco.pegadas
 	await q(20); e(g._pes.is_empty(), "quem acabou de chegar não vê nada"); g.perdido = Pegadas.PERDIDO; await q(75); e(g._pes.size() > 6, "quem se perdeu vê as pegadas"); await foto("pegadas")
 	pr.m.e.bandeiras.novidade = 1; await q(3); e(g._pes.is_empty() and g.perdido < 1, "e elas somem quando algo novo acontece")
+
+## O jogo novo começa na cama, e a primeira coisa que a mão faz é levantar.
+func cama_() -> void:
+	pr.mostrar_titulo(); pr.jogar(3); await q(90); e(pr.palco.deitado != null and pr.palco.eu.humor == "dorme", "começa dormindo"); await foto("cama1"); var n := 0
+	while pr.m.ocupado and n < 900: n += 1; await q(1); if n % 12 == 0: await toca("confirmar")
+	await q(200); e(pr.palco.deitado != null, "e dorme até alguém mexer"); await foto("cama2")
+	aperta("direita", true); await q(16); await foto("cama3"); await q(50); e(pr.palco.deitado == null and pr.palco.eu.scale == Vector2.ONE and pr.palco.eu.sombra, "o primeiro toque levanta"); aperta("direita", false)
+	await q(20); e(pr.m.e.passos > 0, "e já sai andando")

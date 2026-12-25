@@ -56,6 +56,7 @@ p cena=ladoPadeiro
 
 em portaoDesparelha
 e cena=ladoEmprestado se="!virouSeis"
+B cena=ladoVinte
 +seis 9 13 npc "Seis do Acampamento" cena=ladoEmprestado se=virouSeis
 +trintaSete 10 14 npc "Trinta e Sete" cena=trintaSeteFora se=duziaFora
 +sobra 11 14 npc Sobra cena=sobraCao se=duziaFora
@@ -64,6 +65,8 @@ em desparelha
 h trancada=ladoHorta
 j trancada=ladoBolo
 k cena=ladoUnzinho
+l cena=ladoUnzinho
+w cena=ladoUnzinho
 i cena=ladoSobrante
 z cena=ladoSobranteZerado
 X cena=ladoDezenove

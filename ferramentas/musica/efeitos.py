@@ -99,6 +99,34 @@ def E_geloRacha():
 def E_baixa(): x, _ = E_carimbo(); return junta((0, x, 1.), (.2, inst("carrilhao", [(0, 84, .3), (.07, 88, .3), (.14, 91, .5)], .7), .5)), .75
 def E_juros(): return junta(*[(i * .085, inst("carrilhao", [(0, 76 + 2 * i, .2, 74 + 5 * i)], .3), .8) for i in range(6)], (.5, bate("agogo"), .4)), .5
 def E_gemido(): return molha(inst("violoncelo", [(0, 38, 1.6, 60), (.4, 39, 1.2, 60)], 1.9), "porao", .8), .5
+# ---- cada conta tem o seu som, e todos cabem no acorde da hora
+def E_conta_mais(): return junta((0, inst("marimba", [(0, 60, .12, 90)], .3), .7), (0, inst("marimba", [(0, 64, .12, 90)], .3), .7), (.09, inst("vibrafone", [(0, 67, .5, 100), (0, 72, .5, 84)], .8), .9)), .5
+def E_conta_menos(): return junta((0, inst("pizz", [(0, 72, .1, 104), (.07, 67, .1, 96), (.14, 60, .25, 110)], .5), .9), (.14, papel(.16, 91, 1500, 9000, 18), .35)), .5
+def E_conta_vezes(): return junta((0, inst("marimba", [(i * .045, 60 + h, .06, 84 + 4 * i) for i, h in enumerate((0, 7, 0, 7, 12, 7, 12, 19))], .7), .8), (.36, inst("metais", [(0, 60, .16, 90), (0, 67, .16, 90), (0, 72, .16, 90)], .3), .5)), .5
+def E_conta_dividir(): return junta((0, inst("pizz", [(0, 60, .2, 118)], .3), .8), (.08, inst("xilofone", [(0, 72, .1, 90), (.11, 67, .1, 84), (.19, 72, .1, 74), (.25, 67, .1, 66), (.3, 72, .1, 56)], .7), .7), (0, bate("aro"), .4)), .5
+def E_conta_raiz(): return molha(junta((0, inst("contrabaixo", [(0, 36, .5, 110)], .7), .9), (.16, inst("celesta", [(0, 84, .4, 80)], .7), .5)), "porao", .3), .5
+# ---- a vez do inimigo: cada coisa que ele joga é uma nota (jogo/som/golpes_som.gd). Todas gravadas em 60
+def E_golpe_corda(): return inst("pizz", [(0, 60, .12, 96)], .25), .5
+def E_golpe_madeira(): return inst("marimba", [(0, 60, .1, 104)], .25), .5
+def E_golpe_metal(): return junta((0, inst("vibrafone", [(0, 60, .12, 92)], .3)[:int(.4 * SR)], .8), (0, _norm(som.lapis(0, 0)), .12)), .45
+def E_golpe_boca(): return junta((0, inst("fagote", [(0, 60, .07, 110)], .12)[:int(.16 * SR)], .8), (0, papel(.06, 92, 700, 5000, 40), .5)), .5
+def E_golpe_risca(): t = np.arange(int(.3 * SR)) / SR; return faixa(ruido(.3, 93), 1500, 7500) * (t / .3) ** 1.5 * np.minimum(1, (.3 - t) / .02) + .25 * np.sin(6.2832 * np.cumsum(500 + 900 * t / .3) / SR) * (t / .3) ** 2, .3
+def E_golpe_desce(): return junta((0, _norm(_regua_na_mesa()), 1.), (0, bate("bumbo", "o"), .6)), .6
+def _regua_na_mesa(): return junta((0, _norm(som.mesa(0, 0)), 1.), (.01, inst("contrabaixo", [(0, 36, .15, 120)], .2), .5))
+def E_golpe_onda(): return junta((0, inst("timpano", [(0, 48, .5, 104)], .6), .9), (0, bate("prato", "o")[:int(.7 * SR)] * np.linspace(1, 0, int(.7 * SR)) ** 2, .2)), .5
+def E_golpe_quica(): return bate("bloco", "o")[:int(.12 * SR)], .3
+def E_desliza(): t = np.arange(int(.75 * SR)) / SR; return faixa(ruido(.75, 94), 2200, 9000) * np.sin(np.pi * t / .75) ** .6 * .6 + .2 * np.sin(6.2832 * np.cumsum(1500 - 700 * t / .75) / SR) * np.sin(np.pi * t / .75) ** 2, .3
+# ---- os botões de quem foi zerado (nucleo/botoes.gd)
+def _botao(h, v=1.): t = np.arange(int(.09 * SR)) / SR; return v * (np.sin(6.2832 * h * t) + .5 * np.sin(6.2832 * h * 2.76 * t)) * np.exp(-62 * t) # um botão batendo no vidro
+def _vidro(s, quantos, dura): r = np.random.default_rng(s); return molha(junta(*[(abs(r.normal(0, dura / 3)), _botao(r.uniform(2300, 4300)), r.uniform(.3, 1)) for _ in range(quantos)]), "seca", .3)
+def E_vidro1(): return _vidro(1, 5, .10), .3
+def E_vidro2(): return _vidro(2, 4, .12), .3
+def E_vidro3(): return _vidro(3, 6, .09), .3
+def E_vidro_sacode(): return junta(*[(q * .34 + .02 * (q % 2), _vidro(10 + q, 9, .14), .5 + .1 * q) for q in range(6)]), .35
+def E_botao_rola():
+    partes = [(0, _botao(2100), 1.), (.19, _botao(2150), .7), (.31, _botao(2120), .5)]; a, passo = .4, .15
+    while passo > .012: partes.append((a, _botao(1900 + 260 * (len(partes) % 2), .3 + 1.2 * passo), 1.)); a += passo; passo *= .955 # cai deitado cada vez mais depressa
+    return junta(*partes), .42
 # ---- fecha a cena
 def E_vitoria(): return molha(junta((0, inst("metais", [(0, 60, .12), (.14, 60, .12), (.28, 62, .12), (.42, 64, .12), (.56, 67, .26, 104), (.84, 72, 1.2, 116), (.84, 64, 1.2, 96), (.84, 67, 1.2, 96)], 2.2), 1.), (.84, bate("prato"), .45), (0, bate("caixaClara"), .3), (.28, bate("caixaClara", "o"), .3), (.56, bate("caixaClara"), .4), (.84, bate("bumbao"), .9), (.84, inst("sanfona", [(0, 60, 1.1), (0, 64, 1.1), (0, 67, 1.1)], 1.4), .6)), "palco", .25), .75
 def E_derrota(): return molha(junta((0, inst("violoncelo", [(0, 48, .5), (.5, 47, .5), (1., 43, 1.6, 74)], 2.8), 1.), (0, inst("piano", [(0, 36, 2.4, 80), (1., 31, 1.8, 74)], 2.8), .9), (1., inst("cordas", [(0, 55, 1.4, 60), (0, 58, 1.4, 60)], 1.8), .5)), "igreja", .35), .65

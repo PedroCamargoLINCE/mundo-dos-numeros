@@ -1,0 +1,47 @@
+# O que cada um traz quando fica na reserva. Quem chama é nucleo/reserva.gd, ao dormir.
+# Curto: uma ou duas falas e a paga. Nada de falar do lugar, nem da viola do Cinco ou do cachecol do Treze (o ato 4 mexe neles).
+
+cena bico_cinco
+  rodizio
+    - > O Cinco volta rouco e com vírgulas no bolso. Metade foi para ele cantar. A outra metade foi para ele parar.
+      virgulas 12
+    - Cinco: Cantei num casamento. Fui aplaudido *de pé*. Não tinha cadeira.
+      virgulas 14
+    - Cinco: Dei aula de canto. O aluno pagou adiantado e não apareceu. Foi a minha *melhor* aula.
+      virgulas 10
+
+cena bico_meia
+  rodizio
+    - Meia: Achei isto.
+      eu: Onde?
+      Meia: Num lugar trancado.
+      vestigio 3
+    - > A Meia volta com o casaco mais pesado de um lado.
+      Meia: Não pergunta. Usa.
+      vestigio 7
+    - Meia: Troquei com um sujeito. Ele ficou com a história, eu fiquei com o frasco.
+      vestigio 10
+
+cena bico_treze
+  rodizio
+    - > O Treze varreu a rua, de ponta a ponta. Os cartazes com a cara de vocês foram junto.
+      Treze: Estavam sujos. Desculpa.
+      vigia -20
+    - > Um fiscal ficou preso num bueiro sem ninguém encostar nele. O Treze só tinha dado boa noite.
+      vigia -25
+    - Treze: Um moço da Régua perguntou por vocês. Aí caiu uma placa. Eu fiquei com ele até a ambulância chegar. Ele esqueceu a pergunta.
+      vigia -20
+
+cena bico_menosQuatro
+  se devendo > 0
+    > O Menos Quatro foi conversar com o pessoal da caderneta. A conta de vocês voltou mais magra. Ninguém sabe o que ele disse. Deve ter sido pouco.
+    virgulas 15
+    fim
+  rodizio
+    - Menos Quatro: Recebi de um sujeito.
+      eu: Ele devia para a gente?
+      Menos Quatro: Devia para alguém.
+      virgulas 12
+    - > O Menos Quatro põe umas vírgulas em cima da mesa e risca uma linha do carnê.
+      Menos Quatro: Esse demorou. Mas veio.
+      virgulas 14
