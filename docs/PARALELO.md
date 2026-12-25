@@ -29,7 +29,7 @@ Para dar a carta a mais alguém: uma cena `ladoFulano` que chama a original, con
 |---|---|---|---|
 | **Meia dúzia** (`duzia`) | segunda conversa com o Emprestado, no portão | `virouSeis`, `duziaFora`, `goleSete`, `goleUm` | Ele era Seis e tomava um gole de um para morar como Sete na casa da horta. Vira “Seis do Acampamento”, não curado. Trinta e Sete e o cachorro Sobra saem da casa para o acampamento |
 | **Cheiro de bolo** (`bolo`) | segunda batida na casa trancada do sul | `dezenoveSoube` | Só abre para quem vale 19. Dona Noventa e Cinco toma você pela filha. O retrato na parede é de alguém que ninguém lembra, e fica assim |
-| **Zerinho ou um** | Unzinho ao lado do Sobrante, depois da derivada | `zerinho` | Uma escolha, sem prêmio |
+| **Zerinho ou um** | na terceira conversa com as crianças da praça elas chamam você para jogar; depois da derivada, o Unzinho fica ao lado do Sobrante com a mão estendida | `jogouZerinho` (1 pôs um, 2 pôs zero), `zerinho` | A brincadeira de antes existe para a pergunta de depois pesar. Sem prêmio |
 | Os dois Uns na praça | depois da torre | `cartaUns`, `unsCulpa` | Ficam na praça aprendendo a se olhar |
 
 ## Parelha

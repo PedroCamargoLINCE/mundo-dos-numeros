@@ -72,6 +72,9 @@ func carta_em_desparelha(r0: Robo) -> void:
 	for b in ["cartaUnzinho", "cartaSobrante"]: r.m.e.bandeiras.erase(b)
 	await r.ir("k")
 	e(bool(r.m.v("cartaUnzinho")) and disse(r, "Tem o meu nome"), "Unzinho ouviu a carta")
+	r.m.e.bandeiras.erase("jogouZerinho"); r.respostas["Zerinho… ou… um"] = 1
+	await r.ir("l w")
+	ig(r.m.v("jogouZerinho"), 2, "as crianças chamam para o zerinho ou um, e quem põe zero sai")
 	var onde := "desparelha" if r.m.coisa("i") != null and r.m.ativa(r.m.coisa("i")) else "taverna"
 	if onde == "taverna": await vai(r, "taverna", "s:c")
 	await r.ir("i" if onde == "desparelha" else "1")

@@ -64,6 +64,8 @@ em desparelha
 h trancada=ladoHorta
 j trancada=ladoBolo
 k cena=ladoUnzinho
+l cena=ladoUnzinho
+w cena=ladoUnzinho
 i cena=ladoSobrante
 z cena=ladoSobranteZerado
 X cena=ladoDezenove

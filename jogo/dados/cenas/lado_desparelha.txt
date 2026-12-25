@@ -210,6 +210,8 @@ cena ladoZerinho
     fim
   marca zerinho
   Unzinho: Zerinho ou um?
+  se jogouZerinho
+    > Da outra vez eram quatro mãos.
   escolha : Ele estende a mão fechada. Do outro lado, o braço do Sobrante continua esticado.
     - Pôr um
       > Um dedo seu, um dedo dele. A mão do Sobrante, fechada.
