@@ -184,6 +184,10 @@ func _ir() -> void:
 			if a.size() > 1: pr.ajustes.painel = true; pr.aplicar_ajustes(false) # painel sempre: o ajuste de quem quer tudo à vista
 			await seg(11.0); await foto("painel_quieto"); pr.painel._parado = 9.0; await seg(0.6); await foto("painel_inteiro")
 			pr.m.e.virgulas += 5; pr.aviso("+5 vírgulas", Estilo.SOL); pr.aviso("Vestígio de 3", Estilo.FOCO); pr.aviso("Pão na chapa", Estilo.PAPEL, "Recupera 12 de integridade."); await seg(0.8); await foto("painel_ganho")
+		"olho": # o olho da Régua no painel: de olho em você, e de olho fechado porque você virou outro número
+			await jogar(estado("vila", "8:b", { "valor": "5", "vigilancia": 70, "virgulas": 12, "bandeiras": { "acordou": 1, "procurando": 1, "procurado:5": 1, "procurados": 1 } }))
+			await seg(1.5); await foto("olho_sou")
+			pr.m.e.bandeiras.erase("procurado:5"); pr.m.e.bandeiras["procurado:12"] = 2; pr.m.e.bandeiras["procurado:7"] = 3; pr.m.e.bandeiras.procurando = 2; await seg(1.0); await foto("olho_outro")
 		"vezdeles": # vezdeles [bicho@v,bicho@v] [grupo]: a vez deles, com a caixa de esquiva aberta
 			await jogar(estado("vila", "8:b", { "valor": "3", "sinais": ["+", "−"], "grupo": Array(a[2].split(",")) if a.size() > 2 else ["voce", "cinco"], "bandeiras": { "acordou": 1, "somou": 1 } }))
 			pr.m.batalhar(Array((a[1] if a.size() > 1 else "oito,resto@5").split(",")), {}); await seg(1.2)

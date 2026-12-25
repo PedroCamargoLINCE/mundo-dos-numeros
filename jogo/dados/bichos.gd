@@ -21,7 +21,7 @@ static var TODOS := {
 	# Desparelha
 	"fiscalTres": { "nome": "Fiscal Três", "valor": "3", "veste": "quepe", "cor": "regua", "forca": 1.4, "xp": 6, "padrao": ["atacar", { "t": "operar", "sinal": "+", "com": "1" }],
 		"sobre": "Estagiário da Régua. Quando ninguém olha, soma um. Depois se arrepende e escreve para a mãe." },
-	"fiscalNove": { "nome": "Fiscal Nove", "valor": "9", "veste": "quepe", "cor": "regua", "forca": 1.4, "xp": 11, "regras": { "sem_crise": true }, "padrao": [{ "t": "fechar", "sinal": "−" }, "atacar", { "t": "fechar", "sinal": "+" }, "atacar"],
+	"fiscalNove": { "nome": "Fiscal Nove", "pressa": "Vocês estão fora do horário. O horário sou *eu*.", "valor": "9", "veste": "quepe", "cor": "regua", "forca": 1.4, "xp": 11, "regras": { "sem_crise": true }, "padrao": [{ "t": "fechar", "sinal": "−" }, "atacar", { "t": "fechar", "sinal": "+" }, "atacar"],
 		"sobre": "Fecha um sinal por vez e foi treinado para não ter crises. É dele a caligrafia dos cartazes, e ele aceita elogios." },
 	"dado": { "nome": "Dado Viciado", "pressa": "Eu já rolei. Faz tempo.", "valor": "4", "veste": "dado", "cor": "cor1", "forca": 1.7, "xp": 9, "virgulas": 6, "regras": { "sem_crise": true },
 		"sobre": "Muda de valor quando bem entende. Dizem que era um Seis casado que foi comprar cigarro." },
@@ -277,6 +277,11 @@ static func _crupie(b: Batalha, i: Dictionary):
 static func _noventaUm(b: Batalha, i: Dictionary, antes: Vector3i, ev: Array) -> void:
 	i.memoria.contas = i.memoria.get("contas", 0) + 1
 	var abriu: bool = antes == N.de(91) and i.valor in [N.de(13), N.de(7)]
+	if abriu and b.rodada < 3: # acharam cedo demais: ele segura a mão no ar, e é aí que vocês sabem que acharam
+		var ja: bool = i.memoria.has("quase"); i.memoria.quase = true; i.memoria.animo = "raiva"
+		if not ja: i.forca *= 1.3
+		_virar(i, 91, "Eu disse *não*. Dois. Três. Cinco. Eu disse NÃO." if ja else "Tira. A mão. Daí.", ev)
+		return
 	if abriu:
 		i.memoria.abriu = true; b.conta.abriu = 1
 		ev.append({ "t": "disse", "uid": i.uid, "texto": "…" }); ev.append({ "t": "disse", "uid": i.uid, "texto": "Isso é um truque. Isso é um truque. Põe de volta. PÕE DE VOLTA." })
