@@ -771,9 +771,11 @@ cena festaNaPraca
   musica valsa
   danca sim
   espera 3
+  quadro valsa
   > Um, dois, três. A cidade inteira, que nunca acertou um passo, acerta.
   espera 3
   Sobrante: Olha só. Não está sobrando ninguém.
+  quadro fim
   espera 2.5
   danca nao
   musica silencio
@@ -787,8 +789,10 @@ cena festaNaPraca
   camera 0 4 0.8
   anda J 0 -3
   Alto-falante: Boa noite, Desparelha. O Pacto não foi assinado. A Régua lamenta e procede à *demonstração*.
+  quadro derivada
   > Pelo portão do sul entrou uma carroça sem cavalo. Em cima dela, um cano comprido e duas letras que não dizem nada a ninguém: *d/dx*.
   Alto-falante: A Derivada mede o quanto uma coisa *muda*. Um número sozinho, no seu lugar, não muda. Logo, o que resta de um número é…
+  quadro fim
   Dona Vinte e Cinco: TODO MUNDO NO CHÃO!
   Unzinho: Que carro engraçado!
   Sobrante: Ei. Ei! EI! Vocês três, saiam da frente disso!
@@ -806,11 +810,13 @@ cena festaNaPraca
   musica silencio
   espera 1
   > Silêncio.
+  quadro sobranteZerado
   > O Sobrante está de pé, no mesmo lugar, com o braço esticado. O chapéu continua na cabeça. No rosto não tem mais nada escrito.
   Cinco: Sobrante?
   Cinco: Ei. Termina a frase.
   Cinco: Termina a FRASE.
   Cinco: Ele… ele é *zero*.
+  quadro fim
   marca viuDerivada
   Alto-falante: …zero. Agradecemos a atenção. A demonstração vai continuar em outras cidades.
   anda J 0 5
