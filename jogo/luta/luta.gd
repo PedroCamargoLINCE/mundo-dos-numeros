@@ -503,6 +503,7 @@ func _animar(ev: Array) -> void:
 				await l.ir_embora(); _arrumar()
 			"parou": var l: Lugar = inim[e.uid]; l.gente.humor = "triste"; await casa.espera(0.8)
 			"respirou": Som.toque("respira"); her[e.heroi].avisar("+%d de tinta" % e.tinta, Color("#2456c9")); tinta.tem = b.tinta; await casa.espera(0.35)
+			"dupla": Som.toque("nivel"); _conta_na_faixa(e.nome.to_upper(), 1.0); await casa.espera(0.7)
 			"mania":
 				Som.toque("nivel"); _conta_na_faixa(e.nome.to_upper(), 1.2); tinta.tem = b.tinta
 				await casa.espera(1.05) # primeiro o letreiro, depois a fala: os dois juntos se atropelam em cima das cabeças
