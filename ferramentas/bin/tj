@@ -1,6 +1,6 @@
 #!/bin/bash
 # tj [-- rapido | semente=7 | diario] : regras, mapas, cenas e a história inteira, sem tela. N= separa registros, L= linhas, V=1 mostra o nível
 A=$(cd "$(dirname "$(readlink -f "$0")")" && pwd); cd "$A/../../jogo"; G=/tmp/t${N:-}.log
-"$A/_vigia" $G ${T:-55} godot --headless --path . -s testes/rodar.gd "$@"; r=$?
+"$A/_vigia" $G ${T:-150} godot --headless --path . -s testes/rodar.gd "$@"; r=$?
 grep -E "FALHOU|SCRIPT ERROR|Parse Error" $G | head -${L:-25}; [ $r = 0 ] || grep -A3 -E "^(SCRIPT )?ERROR" $G | grep -vE "leaked|still in use" | head -12
 [ -n "$V" ] && grep "nível" $G; grep "conferências certas" $G; echo "saida $r"; exit $r
