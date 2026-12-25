@@ -345,7 +345,7 @@ func _escorregar(casa: Vector2i, foi: Vector2i) -> void:
 	foi = Vector2i(signi(foi.x), 0) if absi(foi.x) >= absi(foi.y) else Vector2i(0, signi(foi.y))
 	var t := Gelo.deslize(m, casa, foi)
 	if t.is_empty(): rota = [casa] as Array[Vector2i]; alvo = null; escorrega = casa; return # bateu logo: para no meio da casa, para dar para ler onde está
-	if escorrega == null: Som.toque("passa", 0.6, 0.6)
+	if escorrega == null: Som.toque("desliza", randf_range(0.9, 1.1), 0.8)
 	var segue := rota.duplicate()
 	if segue.size() and segue[0] == casa: segue.pop_front()
 	if segue.slice(0, t.size()) != t: rota = t; alvo = null

@@ -22,6 +22,9 @@ Ninguém que fez esta trilha tem ouvido. Ela foi escrita como partitura, tocada 
 
 E mais: a música volta do compasso onde parou, o caderno aberto a abafa, os efeitos que são notas caem no acorde da hora, a voz de cada número cai na escala da música, e cada lugar tem o seu eco e o seu ar de fundo.
 
+## A vez do inimigo toca junto (`jogo/som/golpes_som.gd`)
+Cada coisa jogada na caixa é uma nota do acorde da hora, encaixada no pedacinho de compasso seguinte, então um ataque cheio vira arpejo. Forma nova de bala: diga em `TIMBRE` se é corda, madeira, metal ou boca. O que avisa antes se ouve riscar, e depois descer. Cada sinal também tem som próprio quando a conta acerta (`Som.CONTAS`).
+
 ## O som das coisas (`jogo/som/fontes.gd`)
 Fogueira, fogão, goteira, poço, abajur, balanço, a Derivada, água e copa de árvore se ouvem de perto, do lado em que estão. Coisa nova que faz barulho: um laço `F_nome` em `ferramentas/musica/efeitos.py` e uma linha em `Fontes.COISAS`. O passo muda com o chão (`Som.CHAO` e `Som.PISO`).
 

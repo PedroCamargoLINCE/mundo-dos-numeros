@@ -10,7 +10,8 @@ static var volume_musica := 0.6
 static var volume_efeitos := 0.8
 
 ## Efeitos que são notas: a altura em que foram gravados. O jogo toca cada um na nota do acorde que estiver soando.
-const AFINADOS := { "foco": 0, "confirma": 72, "pega": 76, "moeda": 76, "vestigio": 71, "acerta": 50, "cresce": 55, "respira": 67, "missao": 67, "grupo": 60, "nivel": 60, "sinal": 60, "igualou": 60, "dorme": 67, "mudou": 60, "encontro": 57 }
+const AFINADOS := { "foco": 0, "confirma": 72, "pega": 76, "moeda": 76, "vestigio": 71, "acerta": 50, "cresce": 55, "respira": 67, "missao": 67, "grupo": 60, "nivel": 60, "sinal": 60, "igualou": 60, "dorme": 67, "mudou": 60, "encontro": 57, "conta_mais": 60, "conta_menos": 60, "conta_vezes": 60, "conta_dividir": 60, "conta_raiz": 60 }
+const CONTAS := { "+": "conta_mais", "−": "conta_menos", "×": "conta_vezes", "÷": "conta_dividir", "√": "conta_raiz" }
 ## Que música toca numa luta comum, conforme o lugar. Lugar que não está aqui usa "luta".
 const BRIGAS := { "desparelha": "lutaImpar", "torre": "lutaImpar", "porao": "lutaPorao", "parelha": "lutaPar", "palacio": "lutaPar", "motel": "lutaPar", "avulsos": "lutaPar", "baixa": "lutaCrivo", "crivo": "lutaCrivo", "arquivo": "lutaCrivo", "cassino": "lutaCrivo", "patio": "lutaCrivo", "croche": "lutaCrivo", "branco": "lutaCrivo", "vermelho": "lutaAbaixo", "avesso": "lutaAbaixo", "abaixo": "lutaAbaixo", "penhor": "lutaAbaixo", "nevasca": "lutaAbaixo" }
 
@@ -18,7 +19,7 @@ static func ligar(raiz: Node) -> void:
 	no = raiz
 	maestro = Maestro.new(); maestro.casa = raiz if raiz is Principal else null; raiz.add_child(maestro)
 	_vozes = []
-	for i in 14:
+	for i in 20:
 		var v := AudioStreamPlayer.new(); v.bus = "Efeitos"; raiz.add_child(v); _vozes.append(v)
 
 static func musica(nome: String, tempo := 0.8) -> void:
