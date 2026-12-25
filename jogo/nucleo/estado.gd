@@ -42,7 +42,12 @@ var tempo := 0.0
 func _init() -> void:
 	vida = { "voce": vida_max("voce") }
 
-func vida_max(id: String) -> int: return 16 + Gente.HEROIS[id].vida + nivel * 4
+func vida_max(id: String) -> int: return 16 + Gente.HEROIS[id].vida + nivel * 4 + passivo("vida")
+## Soma do que os adereços guardados no bolso dão.
+func passivo(q: String) -> int:
+	var s := 0
+	for id in itens: s += Itens.TODOS[id].get("passivo", {}).get(q, 0)
+	return s
 func tinta_max() -> int: return 8 + nivel / 2
 func ganho_tinta() -> int: return 3 + nivel / 5
 func xp_para() -> int: return 8 + nivel * nivel * 4

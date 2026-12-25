@@ -55,7 +55,8 @@ static func _bloco(ls: Array, i: int, pai: int) -> Array:
 		elif p in ["escolha", "rodizio"]:
 			var no := { "t": p, "opcoes": [], "n": l.n, "quem": "", "texto": "" }
 			if p == "escolha":
-				var f := _fala(s.substr(8))
+				var q := s.substr(8).strip_edges()
+				var f := { "quem": "", "texto": q.substr(1).strip_edges() } if q.begins_with(":") else _fala(q)
 				if f.is_empty(): erros.append("%s: escreva “escolha Nome: pergunta”" % l.n)
 				else: no.merge(f, true)
 			i += 1
@@ -104,11 +105,12 @@ static var _exp := {}
 static func _compilar(cond: String) -> Expression:
 	if _exp.has(cond): return _exp[cond]
 	var saida := ""
-	var re := RegEx.create_from_string("\"[^\"]*\"|[A-Za-zÀ-ú_][\\wÀ-ú.:]*|\\d+(\\.\\d+)?|[<>!=]=|[<>=!()+*/-]|\\s+")
+	var re := RegEx.create_from_string("\"[^\"]*\"|'[^']*'|[A-Za-zÀ-ú_][\\wÀ-ú.:]*|\\d+(\\.\\d+)?|[<>!=]=|[<>=!()+*/-]|\\s+")
 	for m in re.search_all(cond):
 		var t := m.get_string()
 		var c := t[0]
-		if c == "\"" or c.strip_edges() == "" or c.is_valid_int(): saida += t
+		if c == "'": saida += "\"%s\"" % t.trim_prefix("'").trim_suffix("'")
+		elif c == "\"" or c.strip_edges() == "" or c.is_valid_int(): saida += t
 		elif t == "e": saida += "and"
 		elif t == "ou": saida += "or"
 		elif t == "nao" or t == "!": saida += "not "

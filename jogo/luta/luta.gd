@@ -148,7 +148,7 @@ func _pedir_robo() -> Dictionary:
 	var j := b.melhor_jogada()
 	if j.t == "operar":
 		conta = { "heroi": j.acao.heroi }
-		for k in ["vestigio", "parceiro", "interno"]: if j.acao.has(k): conta[k] = j.acao[k]
+		for k in ["vestigio", "parceiro", "interno", "una"]: if j.acao.has(k): conta[k] = j.acao[k]
 		return { "t": "operar", "sinal": j.acao.sinal }
 	if j.t == "respirar": atual = j.heroi
 	return j
@@ -185,9 +185,9 @@ func _encher() -> void:
 	for id in her: her[id].da_vez = id == atual
 	for o in b.operandos(atual):
 		var k: Dictionary = { "heroi": atual }
-		for q in ["vestigio", "parceiro", "interno"]: if o.has(q): k[q] = o[q]
+		for q in ["vestigio", "parceiro", "interno", "una"]: if o.has(q): k[q] = o[q]
 		var bt := Estilo.botao("", 21)
-		bt.text = "%s = %s" % [o.rotulo, N.texto(o.valor)] if o.has("parceiro") else ("vestígio %s%s" % [N.texto(o.valor), " ×%d" % o.quantos if o.quantos > 1 else ""] if o.has("vestigio") else "com %s" % N.texto(o.valor))
+		bt.text = "%s = %s" % [o.rotulo, N.texto(o.valor)] if o.has("parceiro") else "a Una, 1" if o.has("una") else ("vestígio %s%s" % [N.texto(o.valor), " ×%d" % o.quantos if o.quantos > 1 else ""] if o.has("vestigio") else "com %s" % N.texto(o.valor))
 		bt.set_meta("conta", k)
 		bt.pressed.connect(func(): conta = k; Som.toque("confirma"); _marcar_conta(); _custos(); if linha_sinal.get_child_count(): linha_sinal.get_child(0).grab_focus())
 		bt.focus_entered.connect(func(): conta = k; _marcar_conta(); _custos(); _prever(foco_sinal if foco_sinal in b.sinais else b.sinais[0]))
@@ -201,7 +201,7 @@ func _encher() -> void:
 		bs.disabled = not bs.aceso
 		bs.pressed.connect(func(): escolheu.emit({ "t": "igualar" })); bs.focus_entered.connect(func(): foco_sinal = "="; _prever("="))
 	_mais("Respirar", "+2 de tinta e metade do dano", { "t": "respirar" })
-	for id in b.itens: if b.itens[id] > 0 and not Itens.TODOS[id].has("chave"): _mais("%s ×%d" % [Itens.TODOS[id].nome, b.itens[id]], Itens.TODOS[id].sobre, { "t": "item", "id": id })
+	for id in b.itens: if b.itens[id] > 0 and (Itens.TODOS[id].has("cura") or Itens.TODOS[id].has("tinta")): _mais("%s ×%d" % [Itens.TODOS[id].nome, b.itens[id]], Itens.TODOS[id].sobre, { "t": "item", "id": id })
 	if b.de_pe().filter(func(x): return not x.agiu).size() > 1: _mais("Trocar (Q)", "Passa a vez para outro do grupo", { "t": "trocar" })
 	if b.pode_fugir: _mais("Fugir", "", { "t": "fugir" })
 	_marcar_conta(); _custos()
@@ -268,8 +268,17 @@ func _animar(ev: Array) -> void:
 			"zerou":
 				var l: Lugar = inim[e.uid]; Som.toque("zerou"); l.avisar("Zerou", Estilo.TINTA); await l.zerar(); _arrumar()
 			"igualou":
-				Som.toque("igualou"); _conta_na_faixa("%s = %s" % [N.texto(b.inimigo(e.uid).valor), N.texto(b.heroi(e.heroi).valor)], 1.2)
-				await inim[e.uid].reconhecer(her[e.heroi]); _arrumar()
+				Som.toque("igualou"); _conta_na_faixa("%s = %s" % [N.texto(b.inimigo(e.uid).valor), N.texto(b.inimigo(e.uid).valor)], 1.2)
+				if e.gemeo: inim[e.gemeo].ir_embora(1.9); await inim[e.uid].reconhecer(inim[e.gemeo])
+				else: await inim[e.uid].reconhecer(her[e.heroi])
+				_arrumar()
+			"virou":
+				Som.toque("crise"); await inim[e.uid].trocar(e.depois)
+			"partiu":
+				Som.toque("rasga"); casa.tremer(); inim[e.uid].gente.visible = false
+				for k in e.novos.size():
+					_por_inimigo(b.inimigo(e.novos[k])); inim[e.novos[k]].position = inim[e.uid].position + Vector2(-40 + 80 * k, 0)
+				_manchas(inim[e.uid].position + Vector2(0, -90), Color(inim[e.uid].gente.cor)); _arrumar(); await casa.espera(0.8)
 			"atacou":
 				var l: Lugar = inim[e.uid]; await l.investir(her[e.alvos[0]].position)
 			"feriu":
@@ -295,7 +304,7 @@ func _voar(de: Lugar, para: Lugar, e: Dictionary) -> void:
 	Som.toque("lanca")
 	var n := Node2D.new(); arena.add_child(n); n.position = de.position + Vector2(-60, -100)
 	var s := Sprite2D.new(); s.texture = Arte.sinal(e.sinal, p.cor2, p.tinta); s.scale = Vector2.ONE * 0.3; s.position.x = -70; n.add_child(s)
-	var g := Pessoa.criar({ "valor": e.operando, "cor": de.gente.cor }, p, 86); g.sombra = false; g.position.y = 40; n.add_child(g)
+	var g := Pessoa.criar(Gente.HEROIS.una if e.una else { "valor": e.operando, "cor": de.gente.cor }, p, 86); g.sombra = false; g.position.y = 40; n.add_child(g)
 	n.scale = Vector2.ZERO
 	var t := create_tween(); t.tween_property(n, "scale", Vector2.ONE, 0.18).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	t.tween_property(n, "position", para.position + Vector2(20, -110), 0.32).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)

@@ -13,6 +13,8 @@ var _quadro := 0
 var _mexeu = null
 var _vistos := {}
 var quadros := 0
+var pedidos: Array = []
+var m_conta := false ## no meio de uma conta de mesa
 
 func _init(p: Principal) -> void: pr = p; pr.palco.mexer.connect(func(c): _mexeu = c)
 
@@ -34,7 +36,9 @@ func um() -> void:
 	if pr.m == null: return
 	if guardar != "": _anotar()
 	if _quadro % 7: return
-	if pr.aberto != null: tecla(KEY_X)
+	if pr.aberto is Balcao and pedidos.size() and pr.aberto.visible and not m_conta: _atender(pedidos.pop_front())
+	elif pr.aberto != null and not m_conta: tecla(KEY_X)
+	elif m_conta: tecla(KEY_Z)
 	elif pr.fala_.visible and pr.fala_.ops.get_child_count() and not pr.fala_.ops.get_child(0).is_queued_for_deletion():
 		var r := 0
 		for k in respostas: if pr.fala_.texto.get_parsed_text().contains(k): r = respostas[k]
@@ -53,6 +57,22 @@ func _anotar() -> void:
 	_vistos[nome] = 1
 	var f := FileAccess.open("%s/%02d_%s.json" % [guardar, _vistos.size(), nome], FileAccess.WRITE)
 	f.store_string(JSON.stringify({ "estado": m.e.para_dados() }.merged(extra)))
+
+## Aperta o botão certo da mesa ou da loja.
+func _atender(x: String) -> void:
+	var b: Balcao = pr.aberto
+	if b.tipo == "loja":
+		if not m.comprar(b.c, x): falhas.append("não deu para comprar %s" % x)
+		b._loja(); return
+	var alvo := "Desfazer"
+	if x != "base":
+		b.sinal = Robo.SINAL[x[0]]; b.vest = x.substr(1); b._mesa(); alvo = "Fazer a conta"
+	for f in b.corpo.get_children(): if f is Button and f.text.begins_with(alvo):
+		if f.disabled: falhas.append("mesa em %s recusou %s sendo %s" % [m.e.mapa, x, m.e.valor]); return
+		m_conta = true; f.pressed.emit()
+		while not b.visible: await um()
+		m_conta = false; return
+	falhas.append("mesa em %s sem botão para %s" % [m.e.mapa, x])
 
 func calmo() -> bool: return not m.ocupado and pr.aberto == null and pr.luta == null and not pr.palco.travado
 func sossegar(max_ := 60 * 240) -> void:
@@ -90,6 +110,8 @@ func ate(id: String) -> void:
 	falhas.append("não consegui chegar em %s (%s), parei em %s" % [id, mapa0, m.aqui()])
 
 func ir(ids: String) -> void:
-	for id in ids.split(" "):
+	for id in ids.split(" ", false):
 		if falhas.size() > 3: return
-		await ate(id)
+		if id.contains("["): pedidos = Array(id.get_slice("[", 1).trim_suffix("]").split(","))
+		for i in (int(id.substr(2)) if id.length() > 2 and id[1] == "*" else 1): await ate(id[0])
+		if pedidos.size(): falhas.append("em %s, %s não abriu mesa nem loja" % [m.e.mapa, id]); pedidos = []

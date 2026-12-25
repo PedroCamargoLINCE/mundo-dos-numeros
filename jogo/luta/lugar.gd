@@ -67,6 +67,7 @@ func intencao() -> String:
 		"fechar": return "fechado para %s" % dados.fechado
 		"sugar": return "vai beber sua tinta"
 		"chamar": return "vai chamar ajuda"
+		"virar": return i.get("aviso", "vai virar %s" % N.texto(i.para))
 	return i.get("aviso", "está pensando")
 
 func avisar(t: String, cor: Color) -> void:
@@ -107,8 +108,11 @@ func reconhecer(quem: Lugar) -> void:
 	var t := create_tween(); t.tween_property(s, "scale", Vector2.ONE * 0.75, 0.6).set_trans(Tween.TRANS_ELASTIC).set_ease(Tween.EASE_OUT); t.parallel().tween_property(gente, "brilho", 0.0, 0.6); t.parallel().tween_property(quem.gente, "brilho", 0.0, 0.6)
 	t.tween_interval(0.55); t.tween_property(s, "modulate:a", 0.0, 0.2)
 	await t.finished; s.queue_free()
-	gente.olhar = Vector2(-1, 0); gente.andando = true
-	t = create_tween(); t.tween_property(gente, "position:x", -position.x - 160, 0.75); await t.finished; gente.visible = false
+	await ir_embora()
+func ir_embora(espera := 0.0) -> void:
+	if espera > 0: await luta.casa.espera(espera)
+	gente.olhar = Vector2(-1, 0); gente.andando = true; gente.humor = ""
+	var t := create_tween(); t.tween_property(gente, "position:x", -position.x - 160, 0.75); await t.finished; gente.visible = false
 
 func dizer(texto: String, rapido := false) -> void:
 	var c := PanelContainer.new(); c.add_theme_stylebox_override("panel", Estilo.caixa(Color.WHITE, 14, 5, 4, 14))

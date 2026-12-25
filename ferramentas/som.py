@@ -238,6 +238,7 @@ def efeitos():
     E["portao"] = juntar((0, notas(regua, [50, 55], 0.09, 0.4), 1), (0.25, papel(0.3, 7, 300, 3000, 62), 0.6), (0.5, mesa(0, 0), 0.7))
     E["sirene"] = juntar(*[(i * 0.28, clarinete(hz(74 if i % 2 else 69), 0.24), 0.35) for i in range(6)])
     E["apito"] = juntar((0, (seno(2300, tempo(0.5)) + seno(2360, tempo(0.5))) * (1 + 0.5 * seno(32, tempo(0.5))) * envelope(int(0.5 * SR), 0.02, 0.08), 0.18))
+    td = tempo(1.45); E["derivada"] = juntar((0, sum(seno(f, td) for f in (110, 110.8, 220.4)) * (td / 1.45) ** 3, 0.22), (0, desliza(200, 3800, 1.45, 3) * (td / 1.45) ** 2, 0.12), (1.45, filtro(g.normal(0, 1, int(1.6 * SR)), 60, 3500) * np.exp(-3 * tempo(1.6)), 0.9), (1.45, surdo(0, 0), 0.9), (1.47, desliza(900, 40, 1.4, 0.4) * np.exp(-2 * tempo(1.4)), 0.35))
     E["agua"] = filtro(g.normal(0, 1, int(1.0 * SR)), 250, 1800) * np.sin(np.pi * np.linspace(0, 1, SR)) ** 2 * 0.6
     E["vento"] = filtro(g.normal(0, 1, int(1.8 * SR)), 200, 900) * np.sin(np.pi * np.linspace(0, 1, int(1.8 * SR))) ** 2 * 0.8
     E["sinal_longe"] = notas(sino, [48], 0.1, 0.7)

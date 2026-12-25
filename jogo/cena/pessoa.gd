@@ -30,6 +30,7 @@ func vestir(q: Dictionary, p: Dictionary, alt := 74.0) -> void:
 	cor = "#ffffff" if resto else Paletas.cor(q.get("cor", "cor1"), p)
 	veste = str(q.get("veste", "")).split(" ", false)
 	altura = alt * (0.74 if q.has("crianca") else 1.0) * (0.86 if resto else 1.0)
+	humor = q.get("humor", "")
 	valor = q.get("valor", "?")
 
 func _por_valor(v) -> void:
@@ -86,7 +87,7 @@ func _draw() -> void:
 		draw_texture_rect(Arte.corpo(valor, "#ffffff", "#ffffff"), Rect2(-Arte.MARGEM, Vector2(_f.larg, 100) + Arte.MARGEM * 2), false, Color(1, 1, 1, brilho))
 
 func _peca(nome: String, desenho: String, onde: Vector2) -> void:
-	var c := Rect2(-60, -90, 120, 200)
+	var c := Rect2(-80, -90, 160, 220)
 	draw_texture_rect(Arte.svg("veste %s %s" % [nome, tinta], desenho, c, 3.0), Rect2(c.position + onde, c.size), false)
 
 func _olhos(olhos: Array, ink: Color) -> void:

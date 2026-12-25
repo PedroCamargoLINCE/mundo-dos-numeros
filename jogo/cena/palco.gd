@@ -94,21 +94,36 @@ func _coisa(i: int, c: Dictionary) -> void:
 			for o in m.coisas: if o.tipo == "porta" and o.y == c.y + c.h - 1 and o.x >= c.x and o.x < c.x + c.w: porta = o.x - c.x
 			var d := Arte.casa(c.w, c.h, Paletas.cor(c.cor, p), p, porta, c.has("velha"))
 			n = _sprite(d.tex, d.pe, Vector2(c.x, c.y + c.h) * T + Vector2(0, -4))
+			if c.has("torta"): n.skew = deg_to_rad(float(c.torta))
 			if c.has("placa"): n.add_child(_placa(c.placa, Vector2(porta * T + 32, -114)))
 		"npc", "loja", "bicho":
 			var q := c.duplicate()
 			if c.tipo == "bicho" and not q.has("valor"): q.merge(Bichos.TODOS[c.luta[0].get_slice("@", 0)])
 			n = Pessoa.criar(q, p); n.position = onde; pilha.add_child(n)
-		"objeto", "placa", "item", "cama", "cartaz", "mesa", "portao":
+		"objeto", "placa", "item", "cama", "cartaz", "mesa", "portao", "goteira":
 			var v: String = c.get("visual", c.tipo)
 			if c.tipo == "mesa": v = "mesaConta"
 			var op := {}
 			if c.has("cor"): op.cor = c.cor
 			if v == "lousa": op.v = c.x
+			if v == "goteira": n = Goteira.new(); n.valor = c.valor; n.cor = Color(p.cor3); n.tinta = Color(p.tinta); n.position = onde; pilha.add_child(n); nos[i] = n; return
 			n = _obj(v, onde + (Vector2(0, 6) if c.tipo == "portao" else Vector2.ZERO), op)
 			if c.tipo == "portao": n.add_child(_placa(Mundo.regra(c.regra)[0].trim_prefix("só ").to_upper(), Vector2(0, -80), 15, false))
 		"porta": if c.visual == "saida": n = Saida.new(); n.tinta = Color(p.tinta); n.cor = Color(p.cor1); n.position = Vector2(c.x, c.y) * T; pilha.add_child(n); n.z_index = -1
 	if n != null: nos[i] = n
+
+class Goteira extends Node2D:
+	var valor; var cor: Color; var tinta: Color; var t := randf()
+	func _process(d: float) -> void: t += d * 0.8; queue_redraw()
+	func _draw() -> void:
+		draw_set_transform(Vector2(0, -4), 0, Vector2(1, 0.42)); draw_circle(Vector2.ZERO, 29, tinta, true, -1, true); draw_circle(Vector2.ZERO, 24.5, cor, true, -1, true)
+		var onda := fmod(t, 1.0); draw_arc(Vector2.ZERO, 4 + onda * 19, 0, TAU, 24, Color(1, 1, 1, 0.8 * (1 - onda)), 3, true)
+		draw_set_transform(Vector2.ZERO)
+		for k in [[tinta, 15.0], [Color("#a9b6d6"), 8.0]]: draw_line(Vector2(0, -92), Vector2(0, -74), k[0], k[1]); draw_line(Vector2(-9, -92), Vector2(9, -92), k[0], k[1] * 0.7)
+		var y := -70 + pow(fmod(t + 0.12, 1.0), 2) * 64
+		draw_circle(Vector2(0, y), 7.5, tinta, true, -1, true); draw_colored_polygon(PackedVector2Array([Vector2(-6, y - 3), Vector2(0, y - 16), Vector2(6, y - 3)]), tinta); draw_circle(Vector2(0, y), 4, cor, true, -1, true)
+		var f: Font = Estilo.titulo(); var s := N.texto(valor); var w := f.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, 22).x
+		draw_string_outline(f, Vector2(-w / 2 + 26, -30), s, HORIZONTAL_ALIGNMENT_LEFT, -1, 22, 10, Color.WHITE); draw_string(f, Vector2(-w / 2 + 26, -30), s, HORIZONTAL_ALIGNMENT_LEFT, -1, 22, tinta)
 
 class Saida extends Node2D:
 	var tinta: Color; var cor: Color

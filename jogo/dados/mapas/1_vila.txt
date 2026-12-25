@@ -219,21 +219,4 @@ N porta vila S:c trilha
 8 npc "Fiscal Oito" cena=oitoPonte se="!venceuOito"
 g gatilho cena=oitoPonte se="!venceuOito"
 F placa placa cena=placaEstrada chao=.
-S porta fimEtapa i:c trilha chao=:
-
-mapa fimEtapa
-nome Estrada da Reta
-regiao vila
-musica escola
-base .
-entrar fimPrologo
-grade
-^^^^^^^^^^^^^
-^^^.......^^^
-^...,.i.....^
-^.....:..,..^
-^^^...:...^^^
-^^^^^^S^^^^^^
-coisas
-i marca chao=:
-S porta ponte S:c trilha chao=:
+S porta estrada N:b trilha chao=:

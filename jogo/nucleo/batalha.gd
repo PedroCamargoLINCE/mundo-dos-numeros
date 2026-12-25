@@ -11,6 +11,7 @@ var sinais: Array = ["+", "−"]
 var pode_igualar := true
 var pode_conluio := true
 var pode_fugir := true
+var pode_una := false ## você também pode operar com a Una, que vale 1 e está aí dentro
 var tinta := 5
 var tinta_max := 8
 var ganho := 3
@@ -29,9 +30,9 @@ static func dano_de(v, forca := 1.0) -> int:
 func _init(hs: Array, ins: Array, op := {}) -> void:
 	if op.has("semente"): dado.seed = op.semente
 	else: dado.randomize()
-	for k in ["sinais", "pode_igualar", "pode_conluio", "pode_fugir", "tinta_max", "ganho"]:
+	for k in ["sinais", "pode_igualar", "pode_conluio", "pode_fugir", "pode_una", "tinta_max", "ganho"]:
 		if op.has(k): set(k, op[k])
-	tinta = op.get("tinta", mini(tinta_max, ganho + 2))
+	tinta = op.get("tinta", mini(tinta_max, ganho + 2 + op.get("inicio", 0)))
 	vestigios = op.get("vestigios", {}).duplicate()
 	itens = op.get("itens", {}).duplicate()
 	for h in hs:
@@ -90,6 +91,9 @@ func operando(a: Dictionary) -> Dictionary:
 	var h = heroi(a.heroi)
 	if h == null or h.vida <= 0: return _nao("Esse herói não pode agir.")
 	if h.agiu: return _nao("%s já agiu nesta rodada." % h.nome)
+	if a.has("una"):
+		if not pode_una or h.id != "voce": return _nao("A Una não responde.")
+		return { "ok": true, "valor": N.de(1), "custo": 1, "parceiro": null }
 	if a.has("vestigio"):
 		if vestigios.get(a.vestigio, 0) <= 0: return _nao("Você não tem esse vestígio.")
 		return { "ok": true, "valor": N.de(a.vestigio), "custo": 0, "parceiro": null }
@@ -140,7 +144,7 @@ func agir(a: Dictionary) -> Dictionary:
 	conta.operacoes += 1
 	var antes: Vector3i = i.valor
 	i.valor = p.valor
-	ev.append({ "t": "operou", "heroi": h.id, "parceiro": p.parceiro.id if p.parceiro != null else "", "alvo": i.uid, "sinal": a.sinal, "operando": p.operando, "antes": antes, "depois": p.valor })
+	ev.append({ "t": "operou", "heroi": h.id, "parceiro": p.parceiro.id if p.parceiro != null else "", "una": a.has("una"), "alvo": i.uid, "sinal": a.sinal, "operando": p.operando, "antes": antes, "depois": p.valor })
 	if p.resto != null: _soltar_resto(i, p.resto, h, ev)
 	_conferir(i, antes, ev)
 	_conferir_fim(ev)
@@ -174,6 +178,8 @@ func _conferir(i: Dictionary, antes: Vector3i, ev: Array) -> void:
 func iguais(uid: int) -> Array:
 	var i = inimigo(uid)
 	if not pode_igualar or i == null or not i.vivo or i.resto or i.regras.get("sem_igual", false): return []
+	# dois inimigos que são iguais um ao outro também podem se enxergar
+	if i.regras.get("gemeo", false): return vivos().filter(func(o): return o.uid != uid and o.regras.get("gemeo", false) and o.valor == i.valor)
 	return de_pe().filter(func(h): return h.valor == i.valor)
 
 func igualar(uid: int) -> Dictionary:
@@ -181,12 +187,14 @@ func igualar(uid: int) -> Dictionary:
 	if hs.is_empty() or fim != "": return _nao("Vocês ainda não são iguais.")
 	var i = inimigo(uid)
 	var ev := []
+	if i.has("ao_igualar") and i.ao_igualar.call(self, i, hs[0], ev): return { "ok": true, "eventos": ev }
 	i.vivo = false; i.saida = "igualado"
 	conta.igualados += 1
 	conta.xp += i.get("xp", 3)
 	var guarda: bool = not i.regras.get("sem_vestigio", false)
 	if guarda: conta.vestigios.append(i.original)
-	ev.append({ "t": "igualou", "uid": uid, "heroi": hs[0].id, "vestigio": i.original if guarda else null })
+	if hs[0].has("uid"): hs[0].vivo = false; hs[0].saida = "igualado"; conta.igualados += 1
+	ev.append({ "t": "igualou", "uid": uid, "heroi": hs[0].get("id", ""), "gemeo": hs[0].get("uid", 0), "vestigio": i.original if guarda else null })
 	_conferir_fim(ev)
 	return { "ok": true, "eventos": ev }
 
@@ -241,6 +249,10 @@ func passar() -> Array:
 					var antes: Vector3i = i.valor
 					i.valor = r.valor
 					ev.append({ "t": "cresceu", "uid": i.uid, "sinal": p.sinal, "com": N.de(p.com), "antes": antes, "depois": r.valor })
+			"virar":
+				var antes: Vector3i = i.valor
+				i.valor = N.de(p.para)
+				ev.append({ "t": "virou", "uid": i.uid, "antes": antes, "depois": i.valor })
 			"sugar":
 				var q := mini(tinta, p.get("quanto", 2))
 				tinta -= q
@@ -278,6 +290,7 @@ func _conferir_fim(ev: Array) -> void:
 func operandos(id: String) -> Array:
 	var h = heroi(id)
 	var r := [{ "heroi": id, "rotulo": N.texto(h.valor), "valor": h.valor }]
+	if pode_una and id == "voce" and h.valor != N.de(1): r.append({ "heroi": id, "una": true, "rotulo": "Una", "valor": N.de(1) })
 	if pode_conluio:
 		for p in de_pe():
 			if p.id == id or p.agiu: continue
@@ -311,6 +324,7 @@ func melhor_jogada(prefere_igual := true) -> Dictionary:
 					var n: float = _nota(p.valor, valores, prefere_igual, i) - p.custo
 					if a.has("vestigio"): n -= 6
 					if a.has("parceiro"): n -= 4
+					if a.has("una"): n -= 1
 					if p.resto != null: n -= 8
 					if i.regras.get("nao_zera", false) and N.zero(p.valor): n -= 90
 					if _nota(i.valor, valores, prefere_igual, i) >= 40: n -= 30
@@ -322,11 +336,13 @@ func melhor_jogada(prefere_igual := true) -> Dictionary:
 	return melhor
 
 func _nota(v: Vector3i, valores: Array, prefere: bool, i: Dictionary) -> float:
+	if i.regras.get("gemeo", false):
+		for o in vivos(): if o.uid != i.uid and o.regras.get("gemeo", false): return 110.0 if o.valor == v else -absf(N.real(v) - N.real(o.valor))
 	if N.zero(v): return 100
 	var igualavel: bool = pode_igualar and not i.resto and not i.regras.get("sem_igual", false)
 	if igualavel and v in valores: return 110 if prefere else 95
 	var m := -absf(N.real(v))
-	for h in valores:
+	for h in valores + ([N.de(1)] if pode_una else []):
 		for s in sinais:
 			var r := N.operar(v, s, h)
 			if r.ok and r.resto == null and (N.zero(r.valor) or (igualavel and r.valor in valores)): return maxf(m, 40)

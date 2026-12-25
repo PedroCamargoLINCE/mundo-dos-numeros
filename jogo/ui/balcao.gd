@@ -36,7 +36,7 @@ func _mesa() -> void:
 	corpo.add_child(Estilo.rotulo("Mesa de conta", 36, Estilo.TINTA, Estilo.titulo()))
 	var ks: Array = e.vestigios.keys(); ks.sort_custom(func(a, b): return N.real(a) < N.real(b))
 	if ks.is_empty() or e.sinais.is_empty():
-		corpo.add_child(Estilo.rotulo("Você precisa de um vestígio para fazer conta aqui.", 24)); _sair(); return
+		corpo.add_child(Estilo.rotulo("Você precisa de um vestígio para fazer conta aqui.", 24)); _voltar_a_ser(); _sair(); return
 	if not sinal in e.sinais: sinal = e.sinais[0]
 	if not vest in ks: vest = ks[0]
 	var conta := HBoxContainer.new(); conta.alignment = BoxContainer.ALIGNMENT_CENTER; conta.add_theme_constant_override("separation", 14); corpo.add_child(conta)
@@ -58,8 +58,13 @@ func _mesa() -> void:
 		visible = false
 		await m.usar_mesa(sinal, vest)
 		visible = true; _mesa())
-	_sair(); _focar(primeiro)
+	_voltar_a_ser(); _sair(); _focar(primeiro)
 
+func _voltar_a_ser() -> void:
+	var m := casa.m
+	if m.e.valor == m.e.valor_base: return
+	var b := Estilo.botao("Desfazer tudo e voltar a ser %s" % N.nome(m.e.valor_base), 21); corpo.add_child(b)
+	b.pressed.connect(func(): visible = false; await m.voltar_a_base(); visible = true; _mesa())
 func _sair() -> void:
 	var b := Estilo.botao("Sair", 23, Color("#ffd2c4")); b.pressed.connect(func(): fechou.emit()); corpo.add_child(b)
 	if corpo.get_child_count() < 4: _focar(b)
@@ -81,14 +86,14 @@ func _loja() -> void:
 	h.add_child(Estilo.rotulo("%d vírgulas" % e.virgulas, 24, Color("#3d4a85"), Estilo.texto(750)))
 	var primeiro: Button
 	for id in c.vende.split(","):
-		var d: Dictionary = Itens.TODOS[id]
-		var preco: int = d.preco + (d.preco / 2 if e.vigilancia >= 60 else 0)
+		var d := casa.m.mercadoria(c, id); var preco: int = d.preco
 		var l := HBoxContainer.new(); l.add_theme_constant_override("separation", 18); corpo.add_child(l)
 		var v := VBoxContainer.new(); v.size_flags_horizontal = SIZE_EXPAND_FILL; v.add_theme_constant_override("separation", 0); l.add_child(v)
-		v.add_child(Estilo.rotulo("%s  (você tem %d)" % [d.nome, e.itens.get(id, 0)], 24, Estilo.TINTA, Estilo.texto(780))); v.add_child(Estilo.rotulo(d.sobre, 20, Color("#3d4a85")))
+		v.add_child(Estilo.rotulo("%s  (você tem %d)" % [d.nome, d.tem], 24, Estilo.TINTA, Estilo.texto(780))); v.add_child(Estilo.rotulo(d.sobre, 20, Color("#3d4a85")))
 		var b := Estilo.botao("Comprar por %d" % preco, 22); b.disabled = e.virgulas < preco; l.add_child(b)
-		b.pressed.connect(func(): e.virgulas -= preco; e.guardar_item(id); Som.toque("moeda"); _loja())
+		b.pressed.connect(func(): casa.m.comprar(c, id); Som.toque("moeda"); _loja())
 		if primeiro == null and not b.disabled: primeiro = b
+	if c.has("dobro") and Roteiro.vale(c.dobro, casa.m): corpo.add_child(Estilo.rotulo("Para gente da sua facção, aqui tudo custa o dobro.", 20, Color("#c02a1c")))
 	if e.vigilancia >= 60: corpo.add_child(Estilo.rotulo("Com tanta vigilância em cima de você, tudo fica mais caro.", 20, Color("#c02a1c")))
 	var s := Estilo.botao("Sair", 23, Color("#ffd2c4")); s.pressed.connect(func(): fechou.emit()); corpo.add_child(s)
 	_focar(primeiro if primeiro != null else s)

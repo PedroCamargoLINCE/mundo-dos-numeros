@@ -1,0 +1,623 @@
+// Ato 1: a estrada, Desparelha, o porão e a torre.
+mapa estrada
+nome Estrada da Reta
+regiao estrada
+musica estrada
+base .
+grade
+^^^^^^^^^^^^^^^^N^^^^^^^^^^^^^^^^^^^
+^^^^^^^^^^^^^^^^:^^^^^^^^^^^^^^^^^^^
+^^^^^^^^^^^^^^^^i^^^^^^^^^^^^^^^^^^^
+^^^^^^^^^^^.^^^.:^^^^^^^^^^^^^^^^^^^
+^^^^^..^..,.....:..^..^^^^^^^^..^^^^
+^^^^^..*....:::::...,.^^^^^^^^.%.^^^
+^^^^...,....:T........^^^^^^^^..^^^^
+^^^^....%,..:.........^^^^^^^^.^^^^^
+^^^^........:........,.....C....^^^^
+^^^^........:.....*.............^^^^
+^^^^...2....:.............3.....^^^^
+^^^^........:.....,.*........c..^^^^
+^^^^.....,..:...............,...^^^^
+^^^^........:::::::::......,..x..^^^
+^^^^^...............:............^^^
+^^^^^^^^^..*....,...:............^^^
+^^^^^^^^^%,.....%...:....4.....m.^^^
+^^^^^^^^^...........:............^^^
+^^^^^^^^^.....*.,...:...........^^^^
+^^^^................:......,...^^^^^
+^^^..,..,.......,...:.....,....%^^^^
+^^^.......,..,:::::::............^^^
+^^^...^^^^....:*.....*.,..^^^^^..^^^
+^^^^..^^^^.,..:...........^^^^^,^^^^
+^^^^..^^^^5...:......7....^^^^^.^^^^
+^^^..,^^^^....:...........^^^^^.^^^^
+^^^..........,:......%...,^^^^^*.^^^
+^^^....,......:::::..........,..^^^^
+^^^.......,.......:.,...........^^^^
+^^^..r..........6.:%........*..^.^^^
+^^^^^^............:..^^^^^^^^^^^^^^^
+^^^^^^^^^^^^^^^^^^:^^^^^^^^^^^^^^^^^
+^^^^^^^^^^^^^^^^^^:^^^^^^^^^^^^^^^^^
+^^^^^^^^^^^^^^^^^^S^^^^^^^^^^^^^^^^^
+coisas
+N porta ponte S:c trilha chao=:
+S porta portaoDesparelha N:b trilha chao=:
+i marca chao=:
+T placa placa cena=placaReta
+C casa 5x4 cor3 placa=TOCA velha=1
+c porta toca s:c trancada=tocaFechada
+2 bicho resto@2 resto@1
+3 bicho resto@3 resto@3
+4 bicho resto@4 resto@2
+5 bicho dado
+6 bicho resto@5
+7 bicho fiscalTres fiscal=1
+m item memoria memoria=passagens
+r item vestigio vestigio=5 texto="Um vestígio de *5*, com marca de dentada. Resto não gosta de cinco."
+x item vestigio virgulas=7 texto="Sete vírgulas caídas de alguma frase comprida."
+
+mapa toca
+nome Toca da Estrada
+regiao porao
+musica porao
+dentro
+base _
+grade
+!!!!!!!!!!!!!!!
+!%%%__E__%%%%%!
+!%___________%!
+!%_%_______%_%!
+!______B______!
+!%___________%!
+!%%_%____%__%%!
+!%%%_______%%%!
+!!!!!!!s!!!!!!!
+coisas
+s porta estrada c:b saida
+B bicho restao@9 valor=9 visual=resto manso=1 raio=2 cena=restaoToca
+E item vestigio vestigio=7 cena=tocaTesouro
+
+mapa portaoDesparelha
+nome Portão de Desparelha
+regiao estrada
+musica estrada
+base .
+grade
+^^^^^^^^^^^^^^^^^N^^^^^^^^^^^^^^^^^^
+^^^^^^^^^^^^^^^^^:^^^^^^^^^^^^^^^^^^
+^^^.^^...^^.^^.^^:^^^.....^^^^^^^^^^
+^^^.......,......:...,............^^
+^^^^..,..,.......:................^^
+^^^*..........,..:..,............^^^
+^^^.........,....:...............,^^
+^^^*.............:..............,.^^
+^^^..............::::...V.......,.^^
+^^^.............*.,.:.............^^
+^^^....,..d.........:..........>.^^^
+^^^^..4......*......:.....v....>.^^^
+^^^.................:*......,.>..^^^
+^^......f.,*.....*..:...*.B,.....^^^
+^^...*......,...:::::..,.........^^^
+^^.....q.K.b....:....,............^^
+^^^.............:.........,..,...^^^
+^^^.........,...:...,..,...,.....^^^
+^^^.........../.:./..P............^^
+^^^^........,(..:p.(..*...........^^
+################G###################
+################S###################
+####################################
+####################################
+coisas
+N porta estrada S:c trilha chao=:
+S porta desparelha N:b trilha chao=:
+G portao impar cena=portaoImpar chao=:
+V casa 6x4 cor2 placa="VINTE & CIA"
+v porta carroca s:c
+B loja "Caixeiro Vinte" cena=vinte vende=pao,cafe,v1
+p npc "Porteiro Vinte e Três" cena=porteiro
+4 npc "Quatro da Barraca" cena=quatroBarraca
+d npc "Dona Dez" cena=donaDez
+q npc "Quarenta e Dois" cena=quarentaDois se="missao.quarenta != 'feita'"
+b npc "Quarenta e Três" cena=quarentaTres se="missao.quarenta = 'feita'"
+f objeto fogueira cena=fogueira
+K cama saco
+P cartaz texto="“ENTRADA: SÓ ÍMPARES. SAÍDA: SÓ PARES. DÚVIDAS: NÃO TENHA.” Assinado, Presidente Onze."
+
+mapa carroca
+nome Dentro da carroça
+regiao estrada
+musica taverna
+dentro
+tapete 4 2 3 2 cor1
+base _
+grade
+!!!!!!!!!!!
+!@@_>_>_@@!
+!_1_____4_!
+!____X____!
+!>_______(!
+!!!!!s!!!!!
+coisas
+s porta portaoDesparelha v:b saida
+X mesa cena=mesaCarroca
+1 goteira 1 cena=primeiraGoteira
+4 goteira 4
+
+mapa desparelha
+nome Desparelha
+regiao desparelha
+musica desparelha
+entrar entrarDesparelha
+base .
+grade
+##################################################
+########################N#########################
+^^^^^^^^..^^...^..^^^^.^:.^.....^^^.........^.^^^^
+^^..^^^*................:.....,..^.....,.......^^^
+^^.........,............:......................^^^
+^^^.......,.............:...B.................^^^^
+^^^.....................:..,.............T.....^^^
+^^^..A..................:.......................^^
+^^^.....................:...............*.....,.^^
+^^^.....................:......................^^^
+^^^,...........,........:.,...................^^^^
+^^......................:......................^^^
+^^^.............g.......:......................^^^
+^^^^......a.(.......P.(,:.(.....b..........t...^^^
+^^^..*:::::::::::::::::::::::::::::::::::::::..^^^
+^^^...:..*....:.,...,...:..........:.u......:..^^^
+^^....:.C....,:..*/;;;;;:;;;;;/..Q.:....R...:...^^
+^^...,:.......:...;;;;;;;;;;;;;....:.E......:...^^
+^^....:.......:...;;);;;0;;;);;....:........:..m^^
+^^....:.......:...;;;;5i;;;;;;;....:........:.,^^^
+^^....:....c..:.7.;;zZ;;;;;v;;;....:........:...^^
+^^^...:.......:::::;;;;;O;;;;;;:::::...e....:..^^^
+^^^^..:.......:...;;;;;;;;;;;;;....:......,.:...^^
+^^^...:....,..:,.,;;;;;;;;;X;;;...,:........:...^^
+^^....:,D.....:...;;);;;Ykl;;;;....:.F......:..^^^
+^^....:*......:...;;;;;;;w;;;;;....:........:.^^^^
+^^^x..:.......:.../;;;;;;;;;;;/....:........:..^^^
+^^^...:.......:,........:.........,:........:..^^^
+^^^^..:.......:.U.......:..........:........:..^^^
+^^^...:..d....:.........:.........,:.....f.,:...^^
+^^....:::::::::::::::::::::::::::::::::::::::...^^
+^^^..........(..........:...........(.....*.,.*.^^
+^^^.....*.2..*..,....,..:,.......V....8,W,.....^^^
+^^^..,..,.......H.......J...I...........,.......^^
+^^....................,.:.......................^^
+^^.......,,.............:.*.................*.y*^^
+^^^......,............q.:..........,...........^^^
+^^^................h....:*...j..................^^
+^^^.*..........^..^:::::::::::.*...*.......,....^^
+^^^^^..^.....^^^^^^^^.L^:^^^..^^^...^^^.^^^^^^.^^^
+########################G#########################
+########################S#########################
+coisas
+N porta portaoDesparelha G:c trilha chao=:
+S porta estradaPares N:b trilha chao=:
+G portao par cena=portaoSul chao=:
+A casa 8x7 cor2 placa=SOBRANTE torta=-7
+a porta taverna s:c
+B casa 10x9 cor1 placa=ASSEMBLEIA torta=4
+b porta assembleia s:c trancada=assembleiaFechada
+C casa 5x5 cor3 placa=MEIA torta=9
+c porta alfaiate s:c
+D casa 5x6 cor1 placa=TROCO torta=-9
+d porta troco s:c
+E casa 6x5 cor2 placa=PENSÃO torta=7
+e porta pensao s:c
+F casa 6x6 cor3 placa=15 torta=-6
+f porta casaQuinze s:c trancada=casaQuinzeFechada
+T casa 5x8 cor2 placa=13h torta=5
+t porta torre1 s:c trancada=torreFechada
+H casa 6x5 cor1 torta=-8
+h porta desparelha h:b trancada=casaHorta
+I casa 6x5 cor2 torta=10
+j porta desparelha j:b trancada=casaDezenove
+O objeto estatuaResto cena=estatua chao=;
+5 npc Cinco cena=cincoPraca se="!tem.cinco" chao=;
+k npc Unzinho cena=criancas chao=; se="!derivou"
+l npc Trezinho cena=criancas chao=; se="!derivou"
+w npc Setinha cena=criancas chao=; se="!derivou"
+7 npc Dezessete cena=dezessete chao=.
+g npc "Conselheiro Sete" cena=conselheiroSete
+u npc "Trinta e Três" cena=trintaTres
+P cartaz texto="“SOBROU? SOBRE BEM.” Campanha do Presidente Onze. O retrato é tão estreito que cabem dois."
+Q cartaz texto="“PACTO DA RÉGUA: ORDEM, MEDIDA E UMA MÁQUINA NOVA.” Alguém colou por cima um pedaço de jornal e o jornal também sumiu."
+R cartaz texto="“SOMAR DEIXA PAR.” O desenho mostra um Três chorando do lado de um Seis."
+U cartaz texto="“SUA MEIA ESTÁ SOZINHA? PARABÉNS.” Este talvez seja só propaganda do alfaiate."
+V cartaz texto="“O INFINITO VÊ TUDO. DEITADO, MAS VÊ.”"
+W bicho fiscalTres fiscal=1 raio=8
+2 bicho fiscalTres resto@3 valor=3 cor=regua veste=quepe fiscal=1 raio=8
+8 bicho fiscalNove fiscal=1 raio=6
+L placa placa cena=placaSul
+m item memoria memoria=danca
+x item vestigio vestigio=4 texto="Um vestígio de *4*, escondido atrás da moita. Alguém par passou por aqui com pressa."
+y item vestigio virgulas=11 texto="Onze vírgulas num saquinho com a letra do presidente. Achado não é roubado, é troco."
+q objeto bueiro cena=bueiro chao=.
+z npc "Sobrante zerado" se="derivou" cena=sobranteZerado chao=; parado=1
+Z npc "Dona Vinte e Cinco" se="festa" cena=mais chao=; parado=1 dir=e
+Y npc Dezessete se="festa" cena=dezessete chao=;
+X npc "Conselheira Dezenove" se="festa" cena=dezenove chao=;
+v npc "Conselheiro Nove" se="festa" cena=conselheiroNove chao=;
+0 marca chao=;
+i npc Sobrante se="festa e !derivou" cena=sobrante chao=;
+J objeto derivada se="maquina" chao=:
+
+mapa taverna
+nome O Sobrante
+regiao desparelha
+musica taverna
+dentro
+tapete 6 6 5 3 cor1
+base _
+grade
+!!!!!!!!!!!!!!!!!
+!@@@__M____@@@@_!
+!&&&&&&&&&&_____!
+!_____________(_!
+!___1________p__!
+!__t_____r______!
+!______________b!
+!(_u___n_____c__!
+!____v_______T__!
+!______________(!
+!!!!!!!!s!!!!!!!!
+coisas
+s porta desparelha a:b saida
+M npc "Dona Vinte e Cinco" cena=vinteCinco se="!derivou" dir=b parado=1
+1 npc Sobrante cena=sobrante se="!derivou"
+t objeto mesa cena=mesaTaverna
+r objeto mesa cena=mesaRacha
+p npc "Vinte e Sete" cena=racha
+n npc Setinha cena=meninaTaverna se="derivou"
+u npc "Conselheiro Nove" cena=conselheiroNove se="!festa"
+v objeto mesa
+b porta porao0 s:c trancada=alcapao
+c npc "Fiscal Oito" cena=oitoTaverna se="!votou"
+T objeto mesa cena=mesaOito
+
+mapa porao0
+nome Porão do Sobrante
+regiao porao
+musica taverna
+dentro
+tapete 4 2 5 2 cor2
+base _
+grade
+!!!!!!!!!!!!!
+!@_1__X__4e@!
+!___________!
+!>_________>!
+!>>_____3__(!
+!!!!!!s!!!!!!
+coisas
+s porta taverna b:e saida
+e porta somados t:b
+X mesa cena=mesaPorao
+1 goteira 1
+4 goteira 4
+3 goteira 3
+
+mapa assembleia
+nome Assembleia dos Ímpares
+regiao desparelha
+musica taverna
+dentro
+tapete 6 1 7 2 cor3
+entrar entrarAssembleia
+base _
+grade
+!!!!!!!!!!!!!!!!!!!
+!@@@___________@@@!
+!________O________!
+!____&&&&&&&&&____!
+!__________8______!
+!___c__c__c__c____!
+!__3____7_________!
+!___c__c__c__c____!
+!_______9____1____!
+!___c__c__c__c____!
+!__________V______!
+!_________________!
+!!!!!!!!!s!!!!!!!!!
+coisas
+s porta desparelha b:b saida
+O npc "Presidente Onze" cena=onzeAssembleia se="!votou" parado=1
+8 npc "Fiscal Oito" cena=oitoAssembleia
+3 npc "Conselheira Três" cena=conselheiraTres
+7 npc "Conselheiro Sete" cena=conselheiroSete
+9 npc "Conselheiro Nove" cena=conselheiroNove se="!festa"
+1 npc "Conselheira Dezenove" cena=dezenove se="!festa"
+c objeto cadeira
+V objeto urna cena=urna
+
+mapa alfaiate
+nome Meia Avulsa
+regiao desparelha
+musica taverna
+dentro
+tapete 3 4 5 2 cor2
+base _
+grade
+!!!!!!!!!!!!!
+!@@__A___@@@!
+!&&&&&&&&&__!
+!___________!
+!__v____v___!
+!_________m_!
+!!!!!!s!!!!!!
+coisas
+s porta desparelha c:b saida
+A loja "Alfaiate Vinte e Um" cena=alfaiate vende=gorro,cachecol dobro=par
+v objeto varalMeias cena=varal
+m item memoria memoria=meias
+
+mapa troco
+nome Casa do Troco
+regiao desparelha
+musica taverna
+dentro
+base _
+grade
+!!!!!!!!!!!!!
+!@@@_Q_@@@_>!
+!&&&&&&&&__>!
+!___________!
+!(_________(!
+!!!!!!s!!!!!!
+coisas
+s porta desparelha d:b saida
+Q loja "Dona Vinte e Nove" cena=trocoLoja vende=pao,cafe,rapadura,v1,v2,v3,v7,documento dobro=par
+
+mapa pensao
+nome Pensão Quarto Ímpar
+regiao desparelha
+musica casa
+dentro
+tapete 5 4 6 2 cor2
+base _
+grade
+!!!!!!!!!!!!!!!
+!@_c_c_c_c_c_@!
+!_____________!
+!___(_____(___!
+!_____________!
+!__D__________!
+!&&&&_________!
+!_____________!
+!!!!!!!s!!!!!!!
+coisas
+s porta desparelha e:b saida
+D npc Dezessete cena=pensaoDona se="!festa"
+c cama preco=7 cor=cor1
+
+mapa casaQuinze
+nome Casa da Conselheira Quinze
+regiao desparelha
+musica casa
+dentro
+tapete 3 3 7 2 cor3
+base _
+grade
+!!!!!!!!!!!!!!
+!@@_C_c__@_e_!
+!____________!
+!___l________!
+!________g___!
+!(___________!
+!!!!!!s!!!!!!!
+coisas
+s porta desparelha f:b saida
+C objeto cama cena=camasQuinze
+c objeto cama cena=camasQuinze cor=cor3
+e objeto escrivaninha cena=cartaQuinze
+l objeto luvas cena=luvasQuinze
+g objeto poltrona cena=poltronasQuinze
+
+mapa porao1
+nome Debaixo de Desparelha
+regiao porao
+musica porao
+dentro
+base _
+grade
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+!!!!!!!!!!!!!!!!!!!!!E!!!!!!!!!!
+!!!!!!!!!!!!!!!!!!!!!_!!!!!!!!!!
+!!!!!%______%!!!!!!!!I!!!!!!!!!!
+!!!!!______1_!!!!!!!!_!!!!!!!!!!
+!!!!!____r___!!!!!!!!H!!!!!!!!!!
+!!!!!________!!!!!%_________%!!!
+!!!!!________!________K____7_!!!
+!!!!!__M_____!______5________!!!
+!!!!!_____6__!!!!!________k__!!!
+!!!!!_______v!!!!!_Z_________!!!
+!!!!!!!!__!!!!!!!!!!!!!L!!!!!!!!
+!!!%________________________%!!!
+!!!___3_________________4____!!!
+!!!_________________________m!!!
+!!!~~~~~~~~__________~~~~~~~~!!!
+!!!~~~~~~~~__________~~~~~~~~!!!
+!!!%_____________c__________%!!!
+!!!!!!!!!!!!!!!___!!!!!!!!!!!!!!
+!!!!!!!!!!!!!!!!P!!!!!!!!!!!!!!!
+!!!!!!!!!!!!!!!___!!!!!!!!!!!!!!
+!!!!!!!!!!!!!!!___!!!!!!!!!!!!!!
+!!!!!!!!!!!!!%_____%!!!!!!!!!!!!
+!!!!!!!!!!!!!_X___2_!!!!!!!!!!!!
+!!!!!!!!!!!!!_______!!!!!!!!!!!!
+!!!!!!!!!!!!!_____q_!!!!!!!!!!!!
+!!!!!!!!!!!!!!!!s!!!!!!!!!!!!!!!
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+coisas
+s porta desparelha q:b saida
+P portao par cena=portaoPorao1
+q npc "Doze" cena=dozePorao
+X mesa
+2 goteira 2
+3 bicho resto@4 resto@3 resto@2
+4 bicho dado dado@5
+5 bicho relogio@3 resto@6
+6 bicho restao@8 valor=8 visual=resto raio=2
+r item vestigio vestigio=9 texto="Um vestígio de *9* boiando numa poça. Tem gosto de sopa da Vó."
+1 goteira 1
+M mesa
+L portao quadrado cena=portaoQuadrado
+7 goteira 5
+Z mesa
+k goteira 3
+K placa placa cena=placaDoisPortoes
+H portao primo cena=portaoDois
+I portao par cena=portaoDois
+E porta somados s:c
+m item vestigio virgulas=13 texto="Treze vírgulas. Dá azar deixar."
+v item vestigio vestigio=8
+c npc "Trinta" cena=trintaPorao
+
+mapa somados
+nome Vila dos Somados
+regiao porao
+musica somados
+dentro
+base _
+grade
+!!!!!!!!!!!!!!!!!!!!!!!
+!@@__(__!!!!!!!__t__@@!
+!_____________________!
+!__6____________2___m_!
+!______;;;;;;;;;______!
+!______;;;;f;;;;______!
+!__0___;;;;;;;;;___X__!
+!______;;;;;;;;;______!
+!_c_________________1_!
+!_____)________)____4_!
+!_____________________!
+!!!!!!!!!!!s!!!!!!!!!!!
+coisas
+s porta porao1 E:b saida
+t porta porao0 e:b
+6 npc Dezesseis cena=dezesseis
+2 npc Doze cena=dozeSomados
+0 npc Trinta cena=trintaSomados
+f objeto fogueira cena=fogueiraSomados chao=;
+c cama saco
+X mesa
+1 goteira 1
+4 goteira 4
+m item memoria item=cracha cena=pegouCracha se="missao.una = 'cracha'" texto="O crachá da Conselheira Quinze, com a foto riscada por cima."
+
+mapa torre1
+nome Torre das Treze Horas
+regiao torre
+musica torre
+dentro
+base _
+grade
+!!!!!!!!!!!!!!!!!
+!@__e__@__@_____!
+!_!!!G!!!!!!!___!
+!______!________!
+!_1____!__3__a__!
+!______!________!
+!___X__!!!!_!!!!!
+!_______________!
+!__________b____!
+!(_____________(!
+!!!!!!!!s!!!!!!!!
+coisas
+s porta desparelha t:b saida
+G portao m3 cena=portaoTres
+e porta torre2 s:c
+X mesa cena=mesaTorre
+1 goteira 1
+3 goteira 5
+a bicho relogio@9 relogio@8
+b bicho fiscalTres fiscalNove fiscalTres valor=3 cor=regua veste=quepe
+
+mapa torre2
+nome Torre, entre os ponteiros
+regiao torre
+musica torre
+dentro
+base _
+grade
+!!!!!!!!!!!!!!!!!
+!___@__e__@_____!
+!___!!!G!!!_____!
+!___!_____!_____!
+!_d_!__k__!__c__!
+!___!_____!_____!
+!___!!!H!!!_____!
+!_____________4_!
+!_X_____f_______!
+!_7____________(!
+!!!!!!!!s!!!!!!!!
+coisas
+s porta torre1 e:b saida
+H portao primo cena=portaoPonteiro
+G portao =13 cena=portaoTreze
+e porta torre3 s:c
+X mesa
+7 goteira 7
+4 goteira 4
+k goteira 6
+d bicho relogio@6 dado dado@6
+c bicho relogio@11 fiscalNove
+f cama banco cena=bancoTorre
+
+mapa torre3
+nome Atrás do mostrador
+regiao torre
+musica torre
+dentro
+tapete 5 1 7 3 cor1
+base _
+grade
+!!!!!!!!!!!!!!!!!
+!_______________!
+!_______O_______!
+!_______________!
+!__(_________(__!
+!_______________!
+!_______g_______!
+!_______________!
+!!!!!!!!s!!!!!!!!
+coisas
+s porta torre2 e:b saida
+O npc "Presidente Onze" cena=onzeTorre se="!venceuOnze" parado=1
+g gatilho cena=onzeTorre se="!venceuOnze"
+
+mapa estradaPares
+nome Estrada das Duas Mãos
+regiao estrada
+musica estrada
+entrar fimEtapa
+base .
+grade
+^^^^^^^^^^^^N^^^^^^^^^^^^^
+^^^^^^^^^^^^:^^^^^^^^^^^^^
+^^^^^....^^^i^^^^^^^^.^^^^
+^^^^.*......:.^....^,..^^^
+^^^.......,.:.....*....^^^
+^^^...,..,..:..........^^^
+^^^.........:..*.......^^^
+^^...,....,.:T.........^^^
+^^^.........:.,........^^^
+^^^.........::::..,*...^^^
+^^^.......*....:........^^
+^^^^....,......:........^^
+^^^............:,.....,.^^
+^^^........*,..:........^^
+^^^........,...:.......^^^
+^^^............:.......^^^
+^^^..^.*.*...^.:,......^^^
+^^^.^^^^^...^^^:.^.^^.^^^^
+^^^^^^^^^^^^^^^:^^^^^^^^^^
+^^^^^^^^^^^^^^^^^^^^^^^^^^
+coisas
+N porta desparelha S:c trilha chao=:
+i marca chao=:
+T placa placa cena=placaPares

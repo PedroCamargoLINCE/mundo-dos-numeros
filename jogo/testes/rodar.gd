@@ -120,7 +120,7 @@ func mapas() -> void:
 			if x.tipo == "porta": e(Mapas.todos.has(x.para[0]) and "".join(Mapas.todos[x.para[0]].grade).contains(x.para[1][0]), "%s: leva a %s" % [x.linha, x.para])
 			if x.tipo == "bicho": for i in x.luta: e(Bichos.TODOS.has(i.get_slice("@", 0)), "%s: bicho %s" % [x.linha, i])
 			if x.tipo == "portao": Mundo.regra(x.regra)
-			if x.tipo == "loja": for i in x.vende.split(","): e(Itens.TODOS.has(i), "%s: item %s" % [x.linha, i])
+			if x.tipo == "loja": for i in x.vende.split(","): e(Itens.TODOS.has(i) or i[0] == "v" and N.de(i.substr(1)) != N.de(0), "%s: item %s" % [x.linha, i])
 			if x.has("memoria"): e(Memorias.TODAS.has(x.memoria), x.linha)
 			if x.has("item"): e(Itens.TODOS.has(x.item), x.linha)
 		_alcance(id)
@@ -135,6 +135,8 @@ func _alcance(id: String) -> void:
 	var ini = null
 	for x in m.coisas: if ini == null and x.tipo in ["porta", "marca"] and x.get("visual", "-") != "": ini = x
 	if ini == null: e(false, id + " sem entrada"); return
+	for x in m.coisas:
+		if x.tipo == "porta" and not x.has("trilha"): e([Vector2i.UP, Vector2i.DOWN, Vector2i.LEFT, Vector2i.RIGHT].any(func(d): return m.livre(Vector2i(x.x, x.y) + d) and m.chao(Vector2i(x.x, x.y) + d) != " "), "%s: %s tapada" % [id, x.linha])
 	for lado in ["", ":c", ":b", ":e", ":d"]:
 		m.por(ini.id + lado)
 		if m.livre(m.aqui()) and (lado != "" or ini.tipo == "marca"): break
@@ -155,7 +157,15 @@ func historia() -> void:
 		var r := Robo.new(semente)
 		await Percurso.prologo(r)
 		for f in r.falhas: e(false, f)
-		ig(r.m.e.valor, "2"); e(bool(r.m.v("fimPrologo")), "chegou ao fim"); ig([r.m.e.missoes.get("fila"), r.m.e.missoes.get("cartazes")], ["feita", "feita"], "missões")
+		ig(r.m.e.valor, "2"); ig(r.m.e.mapa, "estrada", "chegou à estrada"); ig([r.m.e.missoes.get("fila"), r.m.e.missoes.get("cartazes")], ["feita", "feita"], "missões")
 		ig(r.m.e.memorias.size(), 3, "memórias")
 		for l in r.lutas: e(l.fim == "vitoria", str(l))
+		teste("Desparelha, semente %d" % semente)
+		r.lutas = []
+		await Percurso.desparelha(r)
+		for f in r.falhas: e(false, f)
+		ig(r.m.e.mapa, "estradaPares", "saiu pelo sul"); e(bool(r.m.v("derivou")) and "cinco" in r.m.e.grupo, "ato completo"); ig(r.m.e.memorias.size(), 6, "memórias")
+		for q in ["quarenta", "meia", "racha"]: ig(r.m.e.missoes.get(q), "feita", "missão " + q)
+		for l in r.lutas: e(l.fim == "vitoria", str(l))
+		print("  nível %d, %d vírgulas, lutas: %s" % [r.m.e.nivel, r.m.e.virgulas, " | ".join(r.lutas.map(func(l): return "%s %dr %s" % [l.nome, l.rodadas, l.vida]))])
 		if semente == 1 and "diario" in OS.get_cmdline_user_args(): print("\n".join(r.diario))

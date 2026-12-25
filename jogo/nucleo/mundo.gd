@@ -7,7 +7,7 @@ extends RefCounted
 const DIRS := { "c": Vector2i(0, -1), "b": Vector2i(0, 1), "e": Vector2i(-1, 0), "d": Vector2i(1, 0) }
 const OPOSTA := { "c": "b", "b": "c", "e": "d", "d": "e" }
 const SOLIDOS := "#^~%| !&@/)(>"
-const RESISTE := ["npc", "placa", "item", "mesa", "cama", "cartaz", "portao", "objeto", "loja"]
+const RESISTE := ["npc", "placa", "item", "mesa", "cama", "cartaz", "portao", "objeto", "loja", "goteira"]
 
 var ui
 var e: Estado
@@ -157,6 +157,7 @@ func interagir(c = null) -> bool:
 				if c.has("cena"): await Roteiro.rodar(c.cena, self)
 				await ui.loja(c)
 			"cartaz": await arrancar(c)
+			"goteira": await pingar(c)
 			_: if c.has("cena"): await Roteiro.rodar(c.cena, self)
 	)
 	return true
@@ -175,6 +176,7 @@ func ir(id: String, marca: String) -> void:
 	ui.mudou_mapa()
 	await ui.efeito("entrar", {})
 	if mapa().entrar != "": await Roteiro.rodar(mapa().entrar, self)
+	elif e.vigilancia >= 80 and not mapa().dentro and Roteiro.cenas.has("blitz"): await Roteiro.rodar("blitz", self)
 	ui.salvar()
 
 func encontrar(c: Dictionary) -> void:
@@ -361,6 +363,38 @@ func usar_mesa(sinal: String, vest: String) -> Dictionary:
 	await mudar_valor(r.valor)
 	return r
 
+## Desfaz as contas e volta a ser quem você era quando esta parte da história começou. De graça, para ninguém ficar preso.
+func voltar_a_base() -> void:
+	if e.valor == e.valor_base: return
+	e.vigiar(3)
+	await mudar_valor(N.de(e.valor_base))
+
+## Goteira de tinta: dá o vestígio dela sempre que você estiver sem nenhum igual.
+func pingar(c: Dictionary) -> void:
+	if c.has("cena") and not v("visto." + c.cena): await Roteiro.rodar(c.cena, self)
+	if e.vestigios.get(N.chave(c.valor), 0) > 0: await narrar("Você já leva um vestígio de *%s* no bolso. A goteira espera." % N.texto(c.valor)); return
+	await comando("vestigio", [c.valor], {})
+
+## Preço para você: dobra onde não gostam do seu tipo e sobe com a vigilância.
+func preco(c: Dictionary, base: int) -> int:
+	var p := base
+	if c.has("dobro") and Roteiro.vale(c.dobro, self): p *= 2
+	return p + (p / 2 if e.vigilancia >= 60 else 0)
+## O que se vende: id de item ou "v7" para um vestígio de 7. Devolve { nome, sobre, preco, tem }.
+func mercadoria(c: Dictionary, id: String) -> Dictionary:
+	if Itens.TODOS.has(id):
+		var d: Dictionary = Itens.TODOS[id]
+		return { "nome": d.nome, "sobre": d.sobre, "preco": preco(c, d.preco), "tem": e.itens.get(id, 0) }
+	var k := N.chave(id.substr(1))
+	return { "nome": "Vestígio de %s" % N.texto(k), "sobre": "Embrulhado em jornal. O vendedor nunca viu.", "preco": preco(c, 4 + int(absf(N.real(k)))), "tem": e.vestigios.get(k, 0) }
+func comprar(c: Dictionary, id: String) -> bool:
+	var d := mercadoria(c, id)
+	if e.virgulas < d.preco: return false
+	e.virgulas -= d.preco
+	if Itens.TODOS.has(id): e.guardar_item(id)
+	else: e.guardar_vestigio(id.substr(1))
+	return true
+
 ## lista: ["resto@2", "oito", …]; op: fuga=nao, chefe=1, musica=…, tutorial=…, perder=pode
 func batalhar(lista: Array, op := {}) -> String:
 	var ins := []
@@ -377,7 +411,7 @@ func batalhar(lista: Array, op := {}) -> String:
 		var g: Dictionary = Gente.HEROIS[id]
 		hs.append({ "id": id, "nome": N.nome(e.valor) if id == "voce" else g.nome, "valor": e.valor_de(id), "vida": maxi(1, e.vida.get(id, e.vida_max(id))), "vida_max": e.vida_max(id), "vocacao": g.get("vocacao", "") })
 	var b := Batalha.new(hs, ins, {
-		"sinais": e.sinais, "pode_igualar": e.pode_igualar, "pode_conluio": e.pode_conluio, "tinta_max": e.tinta_max(), "ganho": e.ganho_tinta(),
+		"sinais": e.sinais, "pode_igualar": e.pode_igualar, "pode_conluio": e.pode_conluio, "pode_una": v("somou") and "voce" in e.grupo, "tinta_max": e.tinta_max(), "ganho": e.ganho_tinta(), "inicio": e.passivo("inicio"),
 		"vestigios": e.vestigios, "itens": e.itens, "semente": dado.randi(), "pode_fugir": op.get("fuga", "") != "nao" and not op.has("chefe"),
 	})
 	ultima = b
@@ -449,7 +483,7 @@ func arrancar(c: Dictionary) -> void:
 	if v(k): await narrar("Só sobraram os quatro cantos colados."); return
 	await narrar(c.texto)
 	if await escolher("", "O cartaz está mal colado.", ["Arrancar", "Deixar"]) == 0:
-		e.bandeiras[k] = 1; e.bandeiras.cartazes = v("cartazes") + 1
+		e.bandeiras[k] = 1; e.bandeiras.cartazes = v("cartazes") + 1; e.bandeiras["cartazes." + e.mapa] = v("cartazes." + e.mapa) + 1
 		e.vigiar(-8)
 		await ui.efeito("rasgou", { "coisa": c })
 		await narrar("Menos um. A vigilância baixou um pouco.")

@@ -2,7 +2,7 @@ class_name Mapas
 extends RefCounted
 ## Lê os mapas de dados/mapas/*.txt. O formato está explicado em docs/ROTEIRO.md.
 
-const TIPOS := ["npc", "placa", "item", "mesa", "cama", "cartaz", "portao", "objeto", "loja", "porta", "gatilho", "bicho", "casa", "marca"]
+const TIPOS := ["npc", "placa", "item", "mesa", "cama", "cartaz", "portao", "objeto", "loja", "porta", "gatilho", "bicho", "casa", "marca", "goteira"]
 static var todos := {}
 static var erros: Array[String] = []
 
@@ -55,9 +55,11 @@ static func _completar(c: Dictionary) -> void:
 			var t: PackedStringArray = p[0].split("x")
 			c.w = int(t[0]); c.h = int(t[1]); c.cor = p[1] if p.size() > 1 else "cor1"
 		"npc", "loja":
+			for h in Gente.HEROIS: if p.size() and Gente.HEROIS[h].nome == p[0]: c.nome = p[0]; c.merge(Gente.HEROIS[h]); return
 			if p.is_empty() or not Gente.PESSOAS.has(p[0]): erros.append("%s: pessoa desconhecida %s (veja dados/gente.gd)" % [c.linha, p]); return
 			c.nome = p[0]
 			c.merge(Gente.PESSOAS[p[0]])
 		"bicho": c.luta = p.duplicate()
 		"portao": c.regra = p[0] if p.size() else "par"
+		"goteira": c.valor = p[0] if p.size() else "1"; c.visual = "goteira"
 		"objeto", "placa", "item", "cama", "mesa": c.visual = p[0] if p.size() else c.tipo

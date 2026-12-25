@@ -110,6 +110,25 @@ cena seis
     Seis: Dizem que na cidade dos pares ninguém dorme sozinho. Aqui eu divido a casa com um Resto. Ele não paga aluguel.
 
 cena donaCinco
+  se tem.cinco
+    se missao.valsa = "feita"
+      Dona Cinco: Um, dois, três. Eu ainda estou rodando.
+      fim
+    se tocouValsa
+      Cinco: Tia. Senta. Eu trouxe uma coisa.
+      musica valsa
+      > Ele toca. A Dona Cinco não dança. Ela põe a mão na boca e conta baixinho: um, dois, três.
+      espera 1
+      Dona Cinco: Era a que a sua mãe cantava.
+      Cinco: Eu sei, tia. Por isso eu não tocava.
+      missao valsa feita
+      musica vila
+      fim
+    Dona Cinco: CINCO! Você emagreceu. Está quase um Quatro e Meio.
+    Dona Cinco: Você aprendeu a valsa?
+    Cinco: Tia, na frente do {valor} não.
+    missao valsa aprender
+    fim
   se somou
     Dona Cinco: O fiscal passou gritando que sumiram dois Uns. E ali na ponte, disse ele, só passa par.
   senao
@@ -297,10 +316,3 @@ cena oitoPonte
 
 cena placaEstrada
   > “DESPARELHA, 3 léguas. PARELHA, 4 léguas. ABAIXO DE ZERO: não vá.”
-
-cena fimPrologo
-  se fimPrologo
-    fim
-  marca fimPrologo
-  > Fim do prólogo. A estrada para Desparelha ainda está sendo construída.
-  > O jogo foi salvo. Quando a próxima parte sair, você continua deste ponto.

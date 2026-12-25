@@ -129,12 +129,20 @@ static func veste(nome: String, t: String) -> Array:
 		"flor": return ["cabeca", g("translate(14 -4)", "".join(range(5).map(func(i): return ci(cos(i * TAU / 5) * 9, sin(i * TAU / 5) * 9, 6.5, v, t, 3))) + ci(0, 0, 5, "#ffd23f", t, 3))]
 		"tapaolho": return ["rosto", li("M-22 -12 L22 8", t, 4) + el(9, 1, 11, 12, t)]
 		"barba": return ["rosto", fo("M-22 8 Q0 20 22 8 Q24 38 0 52 Q-24 38 -22 8 Z", "#e3e6f2", t)]
+		"gorro": return ["cabeca", fo("M-22 4 Q-20 -26 4 -26 Q22 -22 22 4 Z", "#2fb4e4", t) + re(-25, -2, 50, 9, 4, "#ffffff", t) + ci(6, -29, 6.5, "#ffffff", t)]
+		"faixa": return ["rosto", fo("M-22 14 L-10 10 L26 56 L16 66 Z", "#1f9e6d", t) + ci(20, 58, 9, "#ffd23f", t)]
+		"laurel": return ["cabeca", li("M-20 2 Q-24 -16 -8 -22 M20 2 Q24 -16 8 -22", t, 9) + li("M-20 2 Q-24 -16 -8 -22 M20 2 Q24 -16 8 -22", "#1f9e6d", 4)]
+		"chapeuPalha": return ["cabeca", el(0, 3, 40, 10, "#ffe08a", t) + fo("M-19 2 Q-18 -20 0 -20 Q18 -20 19 2 Z", "#ffe08a", t)]
+		"cachimbo": return ["rosto", li("M4 20 Q16 26 24 20", t, 8) + re(20, 8, 13, 14, 3, "#8a4a1e", t)]
+		"turbante": return ["cabeca", fo("M-26 4 Q-30 -26 0 -28 Q30 -26 26 4 Q0 -6 -26 4 Z", "#ffffff", t) + li("M-22 -6 Q0 -22 22 -12 M-14 -20 Q4 -18 22 -4", t, 3) + ci(0, -12, 6, v, t, 3)]
 		"bandana": return ["cabeca", fo("M-23 5 Q0 -20 23 5 Z", v, t) + fo("M20 2 L36 -6 L34 10 Z", v, t)]
 	return []
 static func veste_atras(nome: String, t: String) -> String:
 	match nome:
 		"mochila": return re(-34, 34, 68, 44, 10, "#b8743a", t) + li("M-20 50 H20", t, 4)
 		"violao": return g("translate(16 56) rotate(34)", re(-4, -74, 9, 62, 3, "#8a4a1e", t) + el(0, 2, 17, 15, "#d9772f", t) + el(0, 26, 24, 21, "#d9772f", t) + ci(0, 14, 6, t))
+		"dado": return re(-52, -8, 104, 116, 20, "#fffdf2", t, 6) + "".join([[-36, 8], [36, 8], [-36, 92], [36, 92]].map(func(q): return ci(q[0], q[1], 6, "#e8213a")))
+		"engrenagem": return g("translate(0 50)", "".join(range(10).map(func(i): return g("rotate(%d)" % (i * 36), re(-9, -72, 18, 24, 3, "#c08a3a", t, 5)))) + ci(0, 0, 58, "#e0a94a", t, 6) + ci(0, 0, 44, "#ffe9b8", t, 4))
 		"capa": return fo("M-18 22 Q-46 60 -40 104 Q0 92 40 104 Q46 60 18 22 Z", "#263a7a", t)
 	return ""
 
@@ -188,6 +196,23 @@ static func objeto(nome: String, p: Dictionary, op_ := {}) -> Dictionary:
 		"fonte":
 			c = Rect2(-100, -120, 200, 130)
 			s = el(0, -14, 92, 26, "#8fa0c6", t, 5) + el(0, -26, 92, 26, "#c6d2ea", t, 5) + el(0, -26, 78, 19, p.agua, t, 4) + li("M-50 -28 q8 -5 16 0 t16 0 M14 -20 q8 -5 16 0 t16 0", "#ffffff", 3.4) + li("M0 -30 V-76", t, 15) + li("M0 -32 V-74", "#c6d2ea", 7) + el(0, -78, 30, 9, "#c6d2ea", t, 4.5) + li("M-22 -80 Q-34 -84 -38 -40 M22 -80 Q34 -84 38 -40 M0 -84 V-100", p.agua, 6)
+		"fogueira": c = Rect2(-50, -90, 100, 98); s = el(0, -2, 34, 9, t).replace("/>", ' opacity="0.2"/>') + op(0.3, ci(0, -28, 44, p.cor2)) + li("M-24 -4 L22 -16 M24 -4 L-22 -16", t, 15) + li("M-24 -4 L22 -16 M24 -4 L-22 -16", "#b8743a", 7) + fora("M0 -14 C-30 -18 -24 -48 -8 -54 C-8 -44 0 -44 2 -72 C22 -58 30 -26 14 -16 Z", p.cor1, t, 4.5, 0, 0) + fo("M1 -16 C-12 -18 -10 -34 0 -42 C10 -34 12 -20 1 -16 Z", p.cor2)
+		"saco": s = el(0, -4, 28, 9, t).replace("/>", ' opacity="0.2"/>') + fora("M-28 -6 Q-32 -26 -8 -28 H20 Q32 -26 28 -6 Z", p.cor1, t, 4.5) + re(-26, -32, 24, 16, 7, "#ffffff", t, 4) + li("M6 -26 V-8", t, 3)
+		"bueiro": s = el(0, -10, 32, 16, t) + el(0, -13, 28, 13, "#a9b6d6", t, 4) + li("M-14 -17 H14 M-18 -11 H18 M-14 -5 H14", t, 3.4)
+		"cano": s = re(-14, -80, 28, 78, 3, "#8fa0c6", t, 4.5) + re(-19, -56, 38, 12, 3, "#c6d2ea", t, 4) + re(-19, -18, 38, 12, 3, "#c6d2ea", t, 4)
+		"cadeira": s = li("M-15 -20 V0 M15 -20 V0 M0 -16 V2", t, 6.5) + re(-20, -30, 40, 13, 4, p.cor2, t, 4) + fora("M-17 -30 L-22 -66 H16 L18 -30 Z", p.cor1, t, 4.5, 0, 0)
+		"urna": s = el(0, -1, 30, 6, t).replace("/>", ' opacity="0.2"/>') + re(-27, -50, 54, 49, 4, p.cor3, t, 4.5) + li("M-17 -40 H-5 M5 -40 H17 M-6 -32 H6", t, 5) + re(-16, -24, 32, 15, 2, "#ffffff", t, 3) + li("M-9 -17 l5 4 l9 -9", "#e8213a", 3.4) + g("rotate(10)", re(-20, -66, 18, 22, 1, "#fffdf2", t, 3))
+		"varalMeias":
+			c = Rect2(-60, -96, 120, 104)
+			s = li("M-50 0 V-84 M50 0 V-84", t, 7) + li("M-50 -80 Q0 -66 50 -80", t, 3.4)
+			for i in 4: s += g("translate(%s %s)" % [-34 + i * 22, -73 + absf(i - 1.5) * -2], fo("M-6 0 H6 V20 L16 27 Q16 34 8 34 H-1 Q-6 34 -6 27 Z", [p.cor1, p.cor2, p.cor3, "#ffffff"][i], t, 3.4))
+		"luvas": s = el(0, -14, 27, 14, p.cor3, t, 4.5) + g("translate(-9 -20) rotate(-14)", fo("M-9 8 V-8 Q-9 -15 -5 -15 Q-2 -22 2 -17 Q7 -21 9 -12 V8 Z", p.cor1, t, 3.4)) + g("translate(13 -20) rotate(12) scale(0.7)", fo("M-9 8 V-8 Q-9 -15 -5 -15 Q-2 -22 2 -17 Q7 -21 9 -12 V8 Z", p.cor1, t, 4.4))
+		"estatuaResto":
+			c = Rect2(-60, -160, 120, 170)
+			s = el(0, -2, 50, 11, t).replace("/>", ' opacity="0.2"/>') + re(-44, -30, 88, 28, 3, "#a9b6d6", t, 5) + re(-32, -48, 64, 20, 3, "#c6d2ea", t, 5) + g("translate(-30 -148) scale(0.98)", li(GLIFOS["1"][0], t, 30) + li(GLIFOS["1"][0], "#d7e0f2", 19) + li(GLIFOS["1"][0], t, 3, 'stroke-dasharray="3 14"') + ci(31, 22, 9, "#ffffff", t, 3.4) + ci(31, 22, 3.4, t)) + g("translate(28 -34)", li("M0 0 V-12", "#1f9e6d", 4) + ci(0, -15, 6, p.cor1, t, 3))
+		"derivada":
+			c = Rect2(-110, -150, 220, 160)
+			s = el(0, -2, 92, 12, t).replace("/>", ' opacity="0.22"/>') + re(-80, -58, 160, 40, 6, "#7d89a8", t, 5.5) + ci(-52, -16, 20, "#263a7a", t, 5) + ci(-52, -16, 7, "#c6d2ea", t, 3.4) + ci(52, -16, 20, "#263a7a", t, 5) + ci(52, -16, 7, "#c6d2ea", t, 3.4) + fora("M-22 -58 L-34 -112 L-18 -140 H18 L34 -112 L22 -58 Z", "#c6d2ea", t, 5.5, 0, 0) + el(0, -138, 24, 9, "#10142a", t, 5) + el(0, -138, 13, 4.5, "#e8213a") + li("M-12 -106 h-9 a8 8 0 1 0 9 9 V-120 M4 -84 L16 -122 M27 -101 L39 -84 M39 -101 L27 -84", t, 5)
 		"mesaConta":
 			c = Rect2(-52, -72, 104, 80)
 			s = el(0, 0, 44, 9, t).replace("/>", ' opacity="0.2"/>') + re(-27, -26, 54, 25, 5, "#7c8bab", t, 4.5) + el(0, -35, 45, 21, "#c6d2ea", t, 5) + el(-24, -36, 11, 7, "#8fa0c6", t, 3) + el(24, -36, 11, 7, "#8fa0c6", t, 3) + li("M0 -44 V-28 M-9 -36 H9", t, 10) + li("M0 -44 V-28 M-9 -36 H9", p.cor1, 5)

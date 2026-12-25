@@ -173,6 +173,11 @@ func _iris(ate: float, tempo := 0.35) -> void:
 	if ate > 1.0: t.tween_callback(func(): iris.material.set_shader_parameter("raio", 3000.0))
 	await t.finished
 
+func tremer(forca := 9.0) -> void:
+	for i in 16:
+		var o := Vector2(randf_range(-forca, forca), randf_range(-forca, forca) * 0.8)
+		palco.camera.offset = o; camada_luta.offset = o; await espera(0.03)
+	palco.camera.offset = Vector2.ZERO; camada_luta.offset = Vector2.ZERO
 func espera(s: float) -> void: await get_tree().create_timer(s).timeout
 
 func efeito(nome: String, d: Dictionary) -> void:
@@ -185,16 +190,15 @@ func efeito(nome: String, d: Dictionary) -> void:
 		"musica": Som.musica(d.a[0])
 		"som": Som.toque(d.a[0])
 		"tremor":
-			Som.toque("tremor")
-			for i in 16:
-				palco.camera.offset = Vector2(randf_range(-9, 9), randf_range(-7, 7)); await espera(0.03)
-			palco.camera.offset = Vector2.ZERO
+			Som.toque("tremor"); await tremer()
 		"pegou": Som.toque("pega"); palco.conferir()
 		"rasgou": Som.toque("rasga"); palco.conferir()
 		"grupo": palco.grupo()
 		"anda":
 			palco.conferir()
 			var n: Node2D = palco.nos[m.coisas.find(d.coisa)]
+			if not n is Pessoa:
+				var para := Palco.pe(d.coisa.x, d.coisa.y); var t := create_tween(); t.tween_property(n, "position", para, n.position.distance_to(para) / 150.0); await t.finished; return
 			while is_instance_valid(n) and n.position.distance_to(Palco.pe(d.coisa.x, d.coisa.y)) > 3: await get_tree().process_frame
 		"some":
 			var n: Node2D = palco.nos[m.coisas.find(d.coisa)]
@@ -230,6 +234,8 @@ func efeito(nome: String, d: Dictionary) -> void:
 		"caiu":
 			await espera(0.3); await Cartoes.caiu(self, d.perde)
 		"camera": pass
+		"conferir": palco.conferir()
+		"derivar": await Cartoes.derivar(self)
 		_: push_warning("efeito sem tela: " + nome)
 
 func aviso(t: String, cor := Estilo.PAPEL, sub := "") -> void:

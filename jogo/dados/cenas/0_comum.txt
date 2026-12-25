@@ -1,0 +1,19 @@
+# Cenas que podem acontecer em qualquer lugar.
+
+cena blitz
+  musica perigo
+  som apito
+  > “BLITZ DA RÉGUA! Todo mundo parado no próprio lugar!”
+  Fiscal Seis: Andaram fazendo conta por aqui, e o cheiro de tinta vem de você. Documentos.
+  escolha Fiscal Seis: Estou esperando.
+    - [se item.documento > 0] Mostrar o documento
+      item documento -1
+      Fiscal Seis: “Número Natural, residente e domiciliado em si mesmo.” Carimbado. Pode circular.
+      > Ele fica com o documento. Eles sempre ficam.
+    - [se virgulas >= 20] Deixar cair 20 vírgulas
+      virgulas -20
+      Fiscal Seis: O senhor deixou cair isto. Não? Então deixou cair para mim.
+    - Não tenho lugar. Tenho pressa.
+      luta fiscalSeis fiscalTres fuga=nao
+      Fiscal Seis: Vou anotar que não vi vocês. Vocês também não me viram olhando para o =.
+  vigia -50

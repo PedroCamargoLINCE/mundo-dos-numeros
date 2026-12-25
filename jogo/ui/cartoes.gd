@@ -117,6 +117,31 @@ static func soma(casa: Principal) -> void:
 	t = c.create_tween(); t.tween_property(c, "modulate:a", 0.0, 0.7); await t.finished
 	c.queue_free()
 
+## A máquina do Regime: uma luz atravessa a tela e tudo que passa por ela perde a cor.
+static func derivar(casa: Principal) -> void:
+	var c := Derivar.new(); c.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT); casa.frente.add_child(c)
+	Som.toque("derivada")
+	var t := c.create_tween()
+	t.tween_property(c, "carga", 1.0, 1.4).set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_IN)
+	t.tween_callback(func(): casa.tremer(14))
+	t.tween_property(c, "passou", 1.0, 0.45)
+	t.tween_interval(0.5)
+	t.tween_property(c, "modulate:a", 0.0, 1.3)
+	await t.finished
+	c.queue_free()
+class Derivar extends Control:
+	var carga := 0.0; var passou := 0.0
+	func _process(_d: float) -> void: queue_redraw()
+	func _draw() -> void:
+		var x := size.x * 0.5
+		draw_rect(Rect2(Vector2.ZERO, size), Color(0.04, 0.05, 0.12, carga * 0.75))
+		var w := 6.0 + carga * 26.0 + passou * size.x * 1.1
+		draw_rect(Rect2(x - w / 2, 0, w, size.y), Color(1, 1, 1, minf(1, carga * 1.4)))
+		var f := Estilo.titulo(); var a := clampf(passou * 3 - 0.3, 0, 1)
+		if passou > 0:
+			draw_string(f, Vector2(0, size.y * 0.56), "d/dx", HORIZONTAL_ALIGNMENT_CENTER, size.x, 210, Color(Estilo.TINTA, a * 0.16))
+			draw_line(Vector2(0, size.y * 0.5), Vector2(size.x * passou, size.y * 0.5), Color(Estilo.TINTA, a), 5)
+
 class Respingos extends Node2D:
 	var g := []
 	func _ready() -> void:

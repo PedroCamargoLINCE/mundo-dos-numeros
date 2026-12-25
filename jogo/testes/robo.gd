@@ -8,6 +8,8 @@ var lutas: Array[Dictionary] = []
 var falhas: Array[String] = []
 var respostas := {} ## trecho da pergunta -> índice
 var prefere_igual := true
+var pedidos: Array = [] ## o que fazer na próxima mesa ou loja que abrir
+const SINAL := { "+": "+", "-": "−", "*": "×", "/": "÷", "^": "^", "r": "√" }
 
 func _init(semente := 1, estado: Estado = null) -> void: m = Mundo.new(self, estado, semente)
 
@@ -42,8 +44,15 @@ func efeito(nome: String, dados: Dictionary) -> void:
 	if nome in ["sair", "entrar", "olha"]: return
 	var d := dados.duplicate(); d.erase("coisa")
 	diario.append("[%s] %s" % [nome, str(d).left(110)])
-func mesa() -> void: pass
-func loja(_c) -> void: pass
+func mesa() -> void:
+	for x in pedidos:
+		if x == "base": await m.voltar_a_base(); continue
+		var r: Dictionary = await m.usar_mesa(SINAL[x[0]], x.substr(1))
+		if not r.ok: falhas.append("mesa em %s: %s com %s, sendo %s, bolso %s" % [m.e.mapa, x, r.motivo, m.e.valor, m.e.vestigios])
+	pedidos = []
+func loja(c) -> void:
+	for x in pedidos: if not m.comprar(c, x): falhas.append("não deu para comprar %s em %s com %d vírgulas" % [x, c.nome, m.e.virgulas])
+	pedidos = []
 func mudou_mapa() -> void: diario.append("— %s —" % m.mapa().nome)
 func salvar() -> void: pass
 
@@ -79,10 +88,13 @@ func ate(id: String) -> void:
 		return
 	falhas.append("não cheguei em %s" % id)
 
+## "a b M[+3,-1] L[pao,v3]": vai até cada símbolo; entre colchetes, as contas da mesa ou as compras. "x*3" vai três vezes.
 func ir(ids: String) -> void:
-	for id in ids.split(" "):
+	for id in ids.split(" ", false):
 		if falhas.size() > 5: return
-		await ate(id)
+		if id.contains("["): pedidos = Array(id.get_slice("[", 1).trim_suffix("]").split(","))
+		for i in (int(id.substr(2)) if id.length() > 2 and id[1] == "*" else 1): await ate(id[0])
+		if pedidos.size(): falhas.append("em %s, %s não abriu mesa nem loja" % [m.e.mapa, id]); pedidos = []
 
 func _lado(d: Vector2i) -> String:
 	if absi(d.x) > absi(d.y): return "d" if d.x > 0 else "e"
