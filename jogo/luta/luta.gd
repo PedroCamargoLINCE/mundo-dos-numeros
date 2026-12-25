@@ -260,12 +260,14 @@ func _esquivar():
 	c.quem = Vestir.heroi(casa.m.e, alvo.id).merged({ "valor": alvo.valor }, true)
 	if "voce" in casa.m.e.grupo and casa.m.v("somou"): c.no_vidro = Gente.HEROIS.una
 	c.ensina = not casa.m.v("sabeDesviar"); c.casa = casa
+	c.estreia = not robo and Novidade.tem(c.g, casa.m.e.bandeiras)
 	c.ajuda = [0, mini(3, op.get("caiu", 0)), 3][casa.ajustes.una]
 	if "una" in casa.m.e.grupo or casa.m.v("somou") and not casa.m.v("unaCalada"): c.una_cara = Gente.HEROIS.una
 	if c.g.caido != null: c.caido = Vestir.heroi(casa.m.e, c.g.caido.id).merged({ "valor": b.heroi(c.g.caido.id).valor }, true)
 	add_child(c); c.position = Vector2((size.x - c.size.x) / 2, size.y - c.size.y - 34)
 	await c.fim
 	if c.dela.acabou(): casa.m.e.bandeiras["sabeDesviar"] = 1
+	Novidade.anotar(c.g, casa.m.e.bandeiras)
 	if c.dela.aprendeu.get("fecha", false): casa.m.e.bandeiras["sabeFecha"] = 1
 	if c.dela.aprendeu.has("vidro"): casa.m.e.bandeiras["sabeVidro"] = 1
 	c.queue_free(); mesa.visible = true; em_caixa = false; _arrumar()

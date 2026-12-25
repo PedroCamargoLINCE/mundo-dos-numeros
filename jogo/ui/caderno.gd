@@ -44,6 +44,7 @@ func _ready() -> void:
 
 func _input(ev: InputEvent) -> void:
 	if _cartao: return
+	if _pede != "": _ouvir_tecla(ev); return
 	if ev.is_action_pressed("voltar") or ev.is_action_pressed("caderno"): get_viewport().set_input_as_handled(); Som.toque("pagina"); fechou.emit()
 
 class Folha extends Control:
@@ -70,7 +71,7 @@ func _tit(t: String) -> void: _txt(t, 32, Estilo.TINTA, Estilo.titulo())
 func _sec(t: String) -> void: _txt(t, 23, Estilo.TINTA, Estilo.titulo())
 
 func _abrir(i: int) -> void:
-	aba = i
+	aba = i; _pede = ""
 	for k in botoes.size(): botoes[k].add_theme_stylebox_override("normal", Estilo.caixa(Estilo.FOCO if k == i else Estilo.PAPEL, 11, 4, 4, 11))
 	for x in corpo.get_children(): corpo.remove_child(x); x.queue_free()
 	rolagem.scroll_vertical = 0
@@ -229,6 +230,50 @@ func _encontros() -> void:
 	for x in Boato.sabem(e): _txt(x, 20, Estilo.TINTA_FRACA)
 	for t in e.codice: if Bichos.TODOS.has(t): _linha(Bichos.TODOS[t], Bichos.TODOS[t].nome, Bichos.TODOS[t].get("sobre", ""))
 
+func _fila() -> HBoxContainer:
+	var l := HBoxContainer.new(); l.add_theme_constant_override("separation", 14); corpo.add_child(l); return l
+
+## Trocar as teclas: escolhe o que quer mudar e aperta a tecla (ou o botão do controle) nova.
+const FAZ := [["cima", "Andar para cima"], ["baixo", "Andar para baixo"], ["esquerda", "Andar para a esquerda"], ["direita", "Andar para a direita"], ["confirmar", "Falar, escolher, atravessar"], ["voltar", "Voltar"], ["correr", "Correr"], ["caderno", "Abrir o caderno"]]
+var _pede := "" ## a ação que está esperando a tecla nova
+var _apertar := {} ## ação → botão da lista
+var _aviso_tecla: Label
+func _teclas() -> void:
+	for x in corpo.get_children(): corpo.remove_child(x); x.queue_free()
+	rolagem.scroll_vertical = 0; _apertar = {}; _tit("Teclas")
+	_aviso_tecla = _txt("Escolha uma linha e aperte a tecla nova, ou o botão do controle.", 20, Estilo.TINTA_FRACA)
+	var linhas := VBoxContainer.new(); linhas.add_theme_constant_override("separation", 4); corpo.add_child(linhas)
+	for q in FAZ:
+		var l := HBoxContainer.new(); linhas.add_child(l); var r := Estilo.rotulo(q[1], 22); r.custom_minimum_size.x = 340; l.add_child(r)
+		var b := Estilo.botao("", 20); b.custom_minimum_size.x = 300; _baixo(b); l.add_child(b); _apertar[q[0]] = b
+		b.pressed.connect(func(): _pedir_tecla(q[0]))
+	var f := _fila()
+	var v := Estilo.botao("Voltar", 22); f.add_child(v); v.pressed.connect(func(): _abrir(aba); _entrar())
+	var o := Estilo.botao("Como veio de fábrica", 22); f.add_child(o); o.pressed.connect(func(): casa.ajustes.teclas = {}; casa.aplicar_ajustes(); _rotular())
+	_rotular(); _entrar()
+func _rotular() -> void:
+	for a in _apertar:
+		var c := Teclas.principal(a, true)
+		_apertar[a].text = "aperte a tecla nova" if _pede == a else Teclas.nome(Teclas.principal(a)) + ("  ·  controle %s" % Teclas.nome(c) if c >= 0 and not a in Teclas.DIRECOES else "")
+func _pedir_tecla(a: String) -> void:
+	await get_tree().process_frame # a tecla que escolheu a linha não vale como resposta
+	_pede = a; _aviso_tecla.text = "Esc desiste."; _rotular()
+func _ouvir_tecla(ev: InputEvent) -> void:
+	if not (ev is InputEventKey or ev is InputEventJoypadButton): return
+	get_viewport().set_input_as_handled()
+	if not ev.pressed or ev.is_echo(): return
+	var a := _pede; var k := Teclas.codigo(ev); _pede = ""
+	if k == KEY_ESCAPE: _rotular(); return
+	var de := Teclas.acao_de(k)
+	if not Teclas.trocar(a, k): Som.toque("nao"); _aviso_tecla.text = "Essa já tem dono fixo. Escolha outra."; _rotular(); return
+	casa.ajustes.teclas = Teclas.trocas(); casa.aplicar_ajustes(); Som.toque("confirma"); _rotular()
+	if de != "" and de != a: _aviso_tecla.text = "“%s” agora fica em %s." % [FAZ.filter(func(q): return q[0] == de)[0][1], Teclas.nome(Teclas.principal(de, Teclas.do_controle(k)))]
+
+## Botão baixo: a página inteira cabe sem rolar.
+func _baixo(b: Button) -> void:
+	for k in ["normal", "hover", "pressed", "focus"]:
+		var cx := b.get_theme_stylebox(k) as StyleBoxFlat
+		if cx != null: cx.content_margin_top = 5; cx.content_margin_bottom = 5
 func _ajustes() -> void:
 	# uma coisa por linha: o nome à esquerda, o valor à direita, todos na mesma coluna
 	var lista := VBoxContainer.new(); lista.add_theme_constant_override("separation", 4); corpo.add_child(lista)
@@ -240,15 +285,14 @@ func _ajustes() -> void:
 		var trilho := Estilo.caixa(Color.WHITE, 8, 0, 4, 6); s.add_theme_stylebox_override("slider", trilho); s.add_theme_stylebox_override("grabber_area", Estilo.caixa(Estilo.SOL, 8, 0, 4, 6)); s.add_theme_stylebox_override("grabber_area_highlight", Estilo.caixa(Estilo.CORAL, 8, 0, 4, 6))
 		s.value_changed.connect(func(v): casa.ajustes[q[1]] = v; casa.aplicar_ajustes(); Som.toque("foco"))
 		par.call(q[0], s)
-	for q in ["cheia", "esquiva", "una", "corre", "vibra", "painel"]: # o texto vem de Pausa.rotulo, "nome: valor": o botão mostra só o valor
+	for q in ["cheia", "treme", "esquiva", "ritmo", "una", "corre", "vibra", "painel"]: # o texto vem de Pausa.rotulo, "nome: valor": o botão mostra só o valor
 		var b := Estilo.botao(Pausa.rotulo(casa, q).get_slice(": ", 1), 20); b.custom_minimum_size.x = 340
-		for k in ["normal", "hover", "pressed", "focus"]: # botão baixo: a página inteira cabe sem rolar
-			var cx := b.get_theme_stylebox(k) as StyleBoxFlat
-			if cx != null: cx.content_margin_top = 5; cx.content_margin_bottom = 5
+		_baixo(b)
 		b.pressed.connect(func(): Pausa.girar(casa, q); b.text = Pausa.rotulo(casa, q).get_slice(": ", 1))
 		par.call(Pausa.rotulo(casa, q).get_slice(": ", 0), b)
+	var tc := Estilo.botao("trocar", 20); tc.custom_minimum_size.x = 340; _baixo(tc); tc.pressed.connect(_teclas); par.call("Teclas e controle", tc)
 	var l2 := HBoxContainer.new(); l2.add_theme_constant_override("separation", 14); corpo.add_child(l2)
 	var s := Estilo.botao("Salvar agora", 22); l2.add_child(s); s.pressed.connect(func(): casa.salvar(); s.text = "Salvo"; Som.toque("confirma"))
 	var t := Estilo.botao("Salvar e voltar ao começo", 22); l2.add_child(t); t.pressed.connect(func(): casa.salvar(); fechou.emit(); casa.mostrar_titulo())
 	_txt("O jogo salva sozinho toda vez que você troca de lugar ou descansa.", 19, Color("#3d4a85"))
-	_txt("Teclas: setas ou WASD andam, Z ou Enter confirma, X volta, C abre o caderno, Shift corre. Na luta, setas desviam e Z atravessa; aperte Z quando o anel fechar no inimigo e Esc para pausar. Segurar X passa depressa as conversas e a vez dos outros. Mouse e controle também funcionam.", 19, Color("#3d4a85"))
+	_txt("Na luta, %s atravessa os golpes e Esc para tudo. Segurar %s passa depressa as conversas e a vez dos outros." % [Controle.nome("confirmar"), Controle.nome("voltar")], 19, Color("#3d4a85"))

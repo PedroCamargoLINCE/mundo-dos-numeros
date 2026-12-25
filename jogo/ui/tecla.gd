@@ -30,7 +30,7 @@ func _draw() -> void:
 			var o: Vector2 = [Vector2(0, -34), Vector2(34, 0), Vector2(0, 0), Vector2(-34, 0)][i]
 			_quadrada(o, Vector2(30, 28), 1.0 if i == vez else 0.0)
 			var od := o + Vector2(0, 5.0 if i == vez else 0.0)
-			if Controle.letras: draw_string(Estilo.titulo(), od + Vector2(-15, 7), "WDSA"[i], HORIZONTAL_ALIGNMENT_CENTER, 30, 18, Estilo.TINTA)
+			if Controle.letras and Controle.letra(i) != "": draw_string(Estilo.titulo(), od + Vector2(-15, 7), Controle.letra(i).left(3), HORIZONTAL_ALIGNMENT_CENTER, 30, 18, Estilo.TINTA)
 			else: _seta(od, [-PI / 2, 0.0, PI / 2, PI][i])
 		return
 	var t := Controle.nome(acao); var f: Font = Estilo.titulo()

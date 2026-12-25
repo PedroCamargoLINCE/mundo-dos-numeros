@@ -4,7 +4,7 @@ extends SceneTree
 var pr: Principal
 var erros := 0
 var certas := 0
-const PARTES := ["cama_", "andar", "conversa", "porta", "escolha", "aula", "pressa", "mira", "pausar", "refazer", "rastro", "cama", "sinais", "conluio", "mesa", "vidro", "ponteiros", "patio", "dicas", "pegadas"]
+const PARTES := ["cama_", "andar", "conversa", "porta", "escolha", "aula", "pressa", "mira", "pausar", "refazer", "rastro", "cama", "sinais", "conluio", "mesa", "vidro", "ponteiros", "estreia", "patio", "dicas", "teclas", "gesto", "pegadas"]
 func _init() -> void: _ir.call_deferred()
 func e(cond: bool, t: String) -> void:
 	if cond: certas += 1
@@ -30,7 +30,7 @@ func entrar(mapa: String, marca: String, op := {}) -> void:
 
 func _ir() -> void:
 	SomSeguro.ligar(self); pr = load("res://cena/principal.tscn").instantiate(); root.add_child(pr); await q(5)
-	pr.ajustes = { "musica": 0.0, "efeitos": 0.0, "texto": 1.0, "cheia": false, "esquiva": true, "una": 1, "corre": false, "vibra": true }
+	pr.ajustes = { "musica": 0.0, "efeitos": 0.0, "texto": 1.0, "cheia": false, "esquiva": true, "una": 1, "corre": false, "vibra": true, "painel": false, "treme": true, "ritmo": 1, "teclas": {} }
 	var quais := Array(OS.get_cmdline_user_args()).filter(func(x): return x in PARTES)
 	for x in PARTES: if quais.is_empty() or x in quais: await call(x)
 	print("tato: %d conferências certas, %d erradas" % [certas, erros]); SomSeguro.soltar(self); quit(1 if erros else 0)
@@ -224,6 +224,17 @@ func ponteiros() -> void:
 	while is_instance_valid(c): await q(1)
 	e(pr.m.v("sabeFecha") == 1, "e não para de novo")
 
+## Golpe nunca visto vem mais devagar; depois que a pessoa passa por ele, vem inteiro.
+func estreia() -> void:
+	await entrar("vila", "a:b", LUTA.merged({ "bandeiras": { "acordou": 1, "falouVo": 1, "sabeDesviar": 1, "sabeMirar": 2, "somou": 1 } })); pr.m.batalhar(["resto@9"], {}); var c := await na_caixa()
+	e(c.estreia and is_equal_approx(c.passo_da_caixa(), Novidade.CALMA), "o golpe novo vem com calma"); var k: String = "golpe:" + c.g.fontes[0].jeito
+	pr.ajustes.ritmo = 0; e(c.passo_da_caixa() < Novidade.CALMA, "o ajuste de ritmo vale junto"); pr.ajustes.ritmo = 1
+	while is_instance_valid(c): await q(1)
+	e(pr.m.v(k) > 0, "e fica anotado"); var b := { k: Novidade.SABE }; var g := Golpes.new([{ "uid": 1, "tipo": "resto", "valor": N.de("9") }], 1, {})
+	e(not Novidade.tem(g, b), "quem já sabe recebe inteiro"); b = {}; g.acertos[1] = 2
+	for i in Novidade.CHEGA: e(Novidade.tem(g, b), "quem apanhou de tudo ganha outra rodada calma"); Novidade.anotar(g, b)
+	e(not Novidade.tem(g, b), "mas não para sempre")
+
 func patio() -> void:
 	await entrar("patio1", "a:b", { "bandeiras": { "acordou": 1, "falouVo": 1, "somou": 1 } }); var m := pr.m; var n := 0
 	while m.patio.fase != "avisa" and n < 600: n += 1; await q(1); if m.ocupado: await toca("confirmar")
@@ -243,6 +254,33 @@ func dicas() -> void:
 	await q(50); await foto("dicas1"); var mo := InputEventMouseButton.new(); mo.button_index = MOUSE_BUTTON_LEFT; mo.pressed = true; Controle.ouvir(mo); e(Controle.no_mouse, "quem clica vê o mouse"); await q(8); await foto("dicas2")
 	var j := InputEventJoypadButton.new(); j.pressed = true; Controle.ouvir(j); e(Controle.nome("confirmar") == "A" and not Controle.no_mouse, "quem pega o controle vê os botões"); await q(8); await foto("dicas3")
 	Controle.esquecer(); fundo.queue_free(); await q(2)
+
+func tecla(k: int) -> void:
+	for sim in [true, false]: var ev := InputEventKey.new(); ev.physical_keycode = k; ev.keycode = k; ev.pressed = sim; Input.parse_input_event(ev); await q(3)
+## Trocar uma tecla pelo caderno: vale na hora, as dicas acompanham e nenhuma ação fica sem tecla.
+func teclas() -> void:
+	await entrar("vila", "a:b"); Controle.esquecer(); await tecla(KEY_C); await q(10); e(pr.aberto is Caderno, "C abre o caderno")
+	var c: Caderno = pr.aberto; c._abrir(5); await q(5); await foto("ajustes"); c._teclas(); await q(5); await foto("teclas1")
+	c._pedir_tecla("confirmar"); await q(4); await foto("teclas2"); await tecla(KEY_F)
+	e(Teclas.principal("confirmar") == KEY_F and Controle.nome("confirmar") == "F" and InputMap.action_get_events("ui_accept").any(func(x): return x is InputEventKey and x.physical_keycode == KEY_F), "F passa a confirmar, nos menus também")
+	c._pedir_tecla("voltar"); await q(4); await tecla(KEY_SHIFT); e(Teclas.principal("voltar") == KEY_SHIFT and Teclas.principal("correr") == KEY_X, "quem perde a única tecla fica com a da troca"); await foto("teclas3")
+	c._pedir_tecla("voltar"); await q(4); await tecla(KEY_Q); e(Teclas.principal("voltar") == KEY_SHIFT and c._aviso_tecla.text.begins_with("Essa"), "tecla fixa não troca")
+	c._pedir_tecla("voltar"); await q(4); await tecla(KEY_ESCAPE); e(pr.aberto == c and c._pede == "", "Esc desiste sem fechar o caderno")
+	for a in Teclas.FABRICA: e(Teclas.principal(a) >= 0, "%s tem tecla" % a)
+	var guardado: Dictionary = pr.ajustes.teclas.duplicate(true); pr.ajustes.teclas = {}; pr.aplicar_ajustes(false); e(Teclas.trocas().is_empty() and Teclas.principal("correr") == KEY_SHIFT, "volta ao de fábrica")
+	pr.ajustes.teclas = guardado; pr.aplicar_ajustes(false); e(Teclas.trocas() == guardado, "e o que foi guardado volta igual"); await tecla(KEY_ESCAPE); await q(10); e(pr.aberto == null, "Esc sempre fecha")
+	pr.ajustes.teclas = {}; pr.aplicar_ajustes(); Controle.esquecer()
+
+## A mão de quem joga dentro da cena: abraço que se segura, passo que é seu, valsa que leva quem não aperta.
+func gesto() -> void:
+	await entrar("vila", "a:b"); var fim := [0]; var faz := func(a: Array): await Gesto.fazer(pr, a); fim[0] += 1
+	aperta("confirmar", true); await q(2); faz.call(["segura", "0.8"]); await seg(1.2); var g: Gesto = pr.frente.get_child(-1)
+	e(fim[0] == 0 and g.forca == 0, "a tecla que já vinha apertada não abraça sozinha"); aperta("confirmar", false); await seg(0.1)
+	aperta("confirmar", true); await seg(0.5); await foto("gesto1"); var meio := g.forca; aperta("confirmar", false); await seg(0.15); e(meio > 0.4 and g.forca < meio and fim[0] == 0, "largou antes, volta devagar")
+	aperta("confirmar", true); await seg(1.5); aperta("confirmar", false); e(fim[0] == 1, "segurou, abraçou"); await q(3)
+	faz.call(["passo", "d"]); await seg(1.0); await foto("gesto2"); e(fim[0] == 1, "o passo espera"); aperta("esquerda", true); await seg(0.1); aperta("esquerda", false); await seg(0.5); e(fim[0] == 2, "qualquer lado é um passo")
+	var x := pr.palco.eu.position; faz.call(["danca", "4"]); await seg(0.5); await toca("cima"); await seg(0.4); await foto("gesto3"); e(pr.palco.eu.position != x, "dança"); await seg(Gesto.LEVA * 4 + 0.6)
+	e(fim[0] == 3 and pr.palco.eu.position.distance_to(x) < 2, "quem não aperta é levado, e a volta termina onde começou")
 
 func pegadas() -> void:
 	await entrar("vila", "a:b", { "missoes": { "una": "procurar" }, "ordem_missoes": ["una"] }); var g := pr.palco.pegadas
