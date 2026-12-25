@@ -90,7 +90,7 @@ b porta portaoParelha b:b trancada=casaPar
 X mesa cena=mesaLona
 f objeto fogueira
 n objeto banco
-K cama saco
+K cama saco batente="no poste do acampamento"
 P cartaz texto="“QUEM TEM PAR NÃO TEM NADA A ESCONDER.” Embaixo, a lápis: “fale por você”. E, com outra letra: “fale por vocês”."
 1 bicho duplaA duplaB raio=5 fiscal=1
 
@@ -278,7 +278,7 @@ grade
 !!!!!!s!!!!!!
 coisas
 s porta motel 6:b saida
-c cama preco=8 cor=cor1
+c cama preco=8 cor=cor1 batente="na porta do quarto, do lado de dentro"
 v objeto abajur
 q objeto mesa cena=quartoBeto
 
@@ -623,7 +623,7 @@ V npc Vezes cena=vezesFogueira parado=1 dir=d
 b npc Basílio cena=basilioFogueira parado=1
 K objeto camaRedonda cena=camaFim
 r objeto regua cena=reguaCabeceira
-s cama saco
+s cama saco batente="na árvore ao lado da fogueira"
 M mesa
 l placa placa cena=luaDois
 

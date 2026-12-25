@@ -1,9 +1,9 @@
 # A mão esquerda (nucleo/mao.gd, dados/bolsos.gd). Desenho em docs/MECANICAS.md.
 # Até o fim do ato 1 a Una não fala: quem age é a mão, e quem conta é o narrador.
 
-# Chamada do fim de voNoveSoma, no abraço.
+# Chamada do fim de voNoveSoma, depois do abraço e do risco no batente (medirVo, da progressão).
 cena maoAbraco
-  > No abraço, a sua mão esquerda entra no bolso do avental e sai com o cachimbo. Você não mandou.
+  > A Vó dá um passo para trás e apalpa o bolso do avental. O cachimbo dela está na sua mão esquerda. Você não mandou.
   Vó Nove: …
   Vó Nove: Essa mão não é sua. Ela me leva esse cachimbo desde os seis anos.
   > A Vó segura a mão esquerda pelo pulso, um instante, como quem vê se alguém está com febre.

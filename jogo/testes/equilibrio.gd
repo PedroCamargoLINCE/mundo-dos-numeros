@@ -43,7 +43,9 @@ func _medir(t: Array, l: String) -> void:
 	for s in VEZES:
 		var est := Estado.new()
 		est.valor = t[0]; est.nivel = t[1]; est.grupo = ["voce"] + t[2]; est.sinais = ["+", "−"] if t[1] < 7 else ["+", "−", "×", "÷"] if t[1] > 7 else ["+", "−", "×"]; est.pode_igualar = true
-		est.pode_conluio = t[1] >= 4; est.bandeiras = { "somou": 1 if t[1] >= 3 else 0 }; est.curar()
+		est.pode_conluio = t[1] >= 4; est.bandeiras = { "somou": 1 if t[1] >= 3 else 0 }; 
+		for k in t[1] - 1: var q: String = est.grupo[k % est.grupo.size()]; est.riscos[q] = est.riscos.get(q, 0) + 1 # mede todo mundo por igual
+		est.curar()
 		var r := Distraido.new(s, est)
 		r.dado.seed = s * 7919; r.mao = mao
 		await r.m.batalhar(Array(l.split(" ")), { "perder": "pode" })

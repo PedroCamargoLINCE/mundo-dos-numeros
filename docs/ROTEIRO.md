@@ -47,6 +47,7 @@ O recuo diz o que está dentro do quê. `*palavra*` sai colorida. `{valor}` vira
 | `musica x` · `som x` · `espera 0.5` · `efeito tremor` | clima. Efeitos: tremor, soma, derivar; `conferir` atualiza quem aparece no mapa |
 | `corrida fuga` | a fuga em faixas (`nucleo/corrida.gd`); as ondas ficam em `Bichos.FUGA` |
 | `espelho` | põe o reflexo de volta onde começou |
+| `risca id` · `batente "no poste"` | risca alguém no batente na hora (mesmo sem nível sobrando) · faz a noite de medir, se houver risco para gastar (veja `docs/PROGRESSAO.md`) |
 | `vigia n` · `cura` · `mesa` · `salva` · `cena outra` · `fim` | o que o nome diz |
 
 ## Mapas (`dados/mapas/*.txt`)
@@ -85,7 +86,7 @@ Um chão de 10×10 com números de 1 a 100. `patio x y chamadas…` diz onde fic
 | `casa 5x4 cor1 placa=PÃO [velha=1] [torta=7]` | `torta` inclina a casa; o símbolo marca o canto de cima; ponha a porta na última linha |
 | `porta mapa marca:lado [trilha/saida] [trancada=cena]` | `s:c` quer dizer "uma casa acima do s de lá" |
 | `npc Nome cena=x [dir=e] [parado=1]` | |
-| `loja Nome vende=pao,cafe` · `mesa` · `cama [preco=5]` | |
+| `loja Nome vende=pao,cafe` · `mesa` · `cama [preco=5] [batente="no poste"]` | |
 | `objeto desenho cena=x [ligado="cond"]` · `placa cena=x` · `cartaz texto="…"` | desenhos em `cena/arte.gd`; `ligado` acende (lanterna) |
 | `item desenho vestigio=3` ou `item=pao` ou `virgulas=5` ou `memoria=x` | some depois de pego |
 | `portao par [solto="cond"] [fechado="cond"]` | `impar primo quadrado inteiro negativo partido m3 =7 >5 <5`; `solto` deixa todo mundo passar, `fechado` não deixa ninguém |

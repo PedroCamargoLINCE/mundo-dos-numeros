@@ -42,6 +42,11 @@ Os trechos do robô estão em `jogo/testes/percurso.gd`. `ferramentas/preparar.s
 5. Uma linha em `docs/DECISIONS.md` para cada decisão que outra frente precisaria saber, e `docs/ROTEIRO.md` em dia se você criou comando, campo de mapa ou tipo de coisa.
 6. Traga a `main` para o seu ramo com `git merge` e rode o `tj` de novo antes de juntar. Os dicionários de `jogo/dados/*.gd` juntam sozinhos as linhas dos dois lados (veja `.gitattributes`).
 
+## O que roda sozinho em cada pull request
+O GitHub confere três coisas em uns cinco minutos (`.github/workflows/testes.yml`): as regras e a história inteira em três partidas, o robô jogando todos os trechos pela tela, e o programa de Windows sendo gerado. **Só junte na `main` com tudo verde.** Erro de script no registro reprova, mesmo que o robô tenha chegado ao fim. O programa de cada pull request fica sete dias para baixar na página da checagem, em "Artifacts". Trecho novo em `percurso.gd` entra na conferência sozinho. Se a `main` quebrar, a frente de testes conserta ou devolve a mudança, e avisa a dona.
+
+Publicar em Releases é só à mão, na aba Actions.
+
 ## Como não pisar no pé dos outros
 - **Arquivo novo ganha de arquivo dividido.** Mapas e cenas são lidos de todos os `.txt` das pastas: crie `dados/cenas/x_suafrente_assunto.txt` em vez de acrescentar no fim do arquivo de um ato. Mecânica nova vai num arquivo próprio em `nucleo/` (como `patio.gd` e `corrida.gd`), e `mundo.gd` e `palco.gd` ganham só o gancho.
 - **Uma entrada por linha** nos dicionários de `dados/`. É isso que deixa a junção automática funcionar.
@@ -60,6 +65,7 @@ Vale para toda frente. Uma mecânica, ação ou interação nova:
 Exemplos que já estão no jogo: o Pátio (a primeira noite só pede três lanternas e mostra que a casa 91 cai com o 7; a segunda tira a luz; a terceira junta tudo com alguém correndo atrás) e o `=` (a Vó ensina, o fiscal da ponte é a primeira vez, e é uma cena).
 
 ## Tela cheia de jogo, não de botão
+As regras completas, o que cada tela pode ter e as peças prontas estão em [`docs/INTERFACE.md`](INTERFACE.md). O resumo:
 - Andando: o cartão de quem você é, o recado da missão e mais nada fixo. Aviso novo aparece, diz e some.
 - Sistema novo não ganha medidor permanente. Mostra só quando importa, de preferência no mundo (na cara de alguém, no chão, numa placa) e não no canto da tela.
 - Na luta: uma linha de "com quanto", uma de sinais, uma de "o resto" com no máximo quatro botões. Lista que não cabe vira gaveta (conluio, vestígios e bolso já são).

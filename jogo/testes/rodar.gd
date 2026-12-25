@@ -16,6 +16,7 @@ func _init() -> void: _tudo.call_deferred()
 func _tudo() -> void:
 	Roteiro.carregar(); Mapas.carregar()
 	numeros(); batalha(); pares(); primos(); levantar(); roteiros(); mapas(); salvar()
+	await batente()
 	await TesteMao.conferir(self)
 	await historia()
 	for x in erros: printerr("FALHOU  ", x)
@@ -225,6 +226,20 @@ func _alcance(id: String) -> void:
 		if m.aqui() != Vector2i(x.x, x.y): e(m.caminho(Vector2i(x.x, x.y)) != null, "%s: %s inalcançável" % [id, x.linha])
 		m.e.x = meu.x; m.e.y = meu.y
 	if m.reflexo != null and m.mapa().chapas != "": m.por("s:c"); e(m.resolver_espelho() != null, id + ": o espelho não tem solução")
+
+## Riscos no batente: crescer ao dormir, a fila, os dons e jogos salvos de antes.
+func batente() -> void:
+	teste("batente")
+	var d := Estado.new().para_dados(); d.erase("riscos"); d.nivel = 7; d.grupo = ["voce", "cinco"]; d.vida = { "voce": 48, "cinco": 46 }; d.bandeiras = { "somou": 1, "unaVoz": 1 }
+	var a := Estado.de_dados(JSON.parse_string(JSON.stringify(d)))
+	ig([a.riscos_livres(), a.vida.voce], [6, a.vida_max("voce")], "jogo de antes recebe os riscos que faltam, e ninguém fica com mais vida do que cabe")
+	var r := Robo.new(1, a); r.respostas = { "Quem encosta": 3 }; await Batente.noite(r.m)
+	ig([a.riscos, a.riscos_livres()], [{ "voce": 1 }, 5], "“Dormir” guarda o resto para outra noite")
+	r.respostas = { "Quem encosta": 2 }; await Batente.noite(r.m, "no poste")
+	ig([a.riscos, a.riscos_livres()], [{ "voce": 3, "cinco": 3 }, 0], "a fila reparte por igual"); e(a.dom("voce") and a.dom("cinco") and not a.dom("meia"), "dons")
+	ig(a.vida.voce, 16 + 4 + 21 + 15, "cresceu e acordou inteiro"); ig(r.diario.filter(func(x): return x.contains("[dom]")).size(), 2, "cada dom aparece uma vez")
+	a.vida.cinco = 10; await r.m.batalhar(["resto@2"], {}); e(a.vida.cinco >= 10 + ceili(a.vida_max("cinco") * Batente.CANTA) - 6, "a viola devolve integridade")
+	for id in Batente.DONS: e(Roteiro.cenas.has("dom_" + id) and Roteiro.cenas.has("medir_" + id), "faltam as falas de " + id)
 
 func salvar() -> void:
 	teste("salvar")
