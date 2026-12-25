@@ -45,6 +45,7 @@ O recuo diz o que está dentro do quê. `*palavra*` sai colorida. `{valor}` vira
 | `anda eu dx dy` · `camera dx dy [segundos]` · `danca sim/nao` | leva você, desvia a câmera (0 0 volta), põe todo mundo para dançar |
 | `abre mapa:símbolo` | abre porta trancada ou portão |
 | `musica x` · `som x` · `espera 0.5` · `efeito tremor` | clima. Efeitos: tremor, soma, derivar; `conferir` atualiza quem aparece no mapa |
+| `quadro nome` · `quadro fim` | abre uma ilustração de tela cheia atrás da caixa de fala, e fecha. As falas seguintes passam por cima dela. Fecha sozinha no fim da cena, e antes de luta, viagem ou mesa. Os nomes estão em `arte/quadros.gd` (veja `docs/ARTE.md`) |
 | `corrida fuga` | a fuga em faixas (`nucleo/corrida.gd`); as ondas ficam em `Bichos.FUGA` |
 | `espelho` | põe o reflexo de volta onde começou |
 | `risca id` · `batente "no poste"` | risca alguém no batente na hora (mesmo sem nível sobrando) · faz a noite de medir, se houver risco para gastar (veja `docs/PROGRESSAO.md`) |

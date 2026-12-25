@@ -4,9 +4,11 @@ cena acordar
   se acordou
     fim
   marca acordou
+  quadro vilaManha
   > Na Vila da Unidade todo mundo sabe o seu lugar. É fácil: está escrito na sua cara.
   > Você é Um. Mora na primeira casa à direita do nada.
   > Hoje é dia de Contagem. Ontem foi véspera de Contagem, e a sua cabeça está cobrando com juros.
+  quadro fim
   > A cama da Una já está vazia.
   missao una falarVo
 
@@ -222,6 +224,7 @@ cena voNoveSoma
   item pao 2
   missao una ponte
   Vó Nove: E vem cá. Me dá um abraço. Nos dois.
+  quadro abracoVo
   cena medirVo
 
 cena escolaAinda
@@ -302,9 +305,11 @@ cena mesaDaEscola
   marca somou
   sai una
   valor 2 base
+  quadro mesaSoma
   > Silêncio.
   > Do outro lado da mesa não tem ninguém.
   eu: Una?
+  quadro fim
   Fiscal Oito: Parados! Vocês d…
   Fiscal Oito: …
   Fiscal Oito: Quem é você?

@@ -28,6 +28,10 @@ func _ir() -> void:
 	var a := OS.get_cmdline_user_args(); var caso: String = a[0] if a.size() else "titulo"
 	match caso:
 		"titulo": await foto("titulo")
+		"quadro": # quadro <nome> [valor] [segundos]: uma ilustração de tela cheia, com uma fala por cima
+			await jogar(estado("vila", "8:b", { "valor": a[2] if a.size() > 2 else "2", "bandeiras": { "acordou": 1 } }))
+			pr.m.rodar(func(): await pr.m.comando("quadro", [a[1]], {}); await pr.m.narrar("Uma linha de narração, para ver a ilustração com a caixa de fala por cima."))
+			await seg(float(a[3]) if a.size() > 3 else 1.6); await foto("quadro_" + a[1])
 		"mapa":
 			await jogar(estado(a[1], a[2], { "vigilancia": 30, "missoes": { "una": "procurar" }, "ordem_missoes": ["una"], "bandeiras": { "acordou": 1, "falouVo": 1, "somou": 1 if a.size() > 3 else 0, "caderno": 1 } }))
 			await seg(0.8); await foto("mapa_" + a[1])

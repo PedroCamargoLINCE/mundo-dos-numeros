@@ -31,3 +31,4 @@
 | 2026-12-25 | Abaixo de zero a luz é escura: a `cor2` da paleta `abaixo` é quase preta | Todo objeto que acende (poste, fogueira, janela) passa a jogar sombra sem ninguém redesenhar nada |
 | 2026-12-25 | Subir de nível dá um risco no batente, gasto ao dormir, em vez de só somar vida para todos | Retoma a memória “A marca na porta” e faz o crescimento ser uma cena de família. O nível baixou de +4 para +3 de vida por pessoa e cada risco dá +5 a uma só |
 | 2026-12-25 | Progressão não tem tela própria nem mostra o que falta desbloquear | A tela não enche, e descobrir vira história em vez de lista |
+| 2026-12-25 | Momento forte ganha quadro: ilustração viva de tela cheia atrás da fala (`quadro nome`) | As camadas são pintadas por código e guardadas como imagem em 3840×2160; a gente por cima é a do jogo, então pisca, respira e veste o que estiver vestindo |

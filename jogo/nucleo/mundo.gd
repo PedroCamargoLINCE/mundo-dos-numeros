@@ -17,6 +17,7 @@ var patio: Patio ## o chão numerado do Crivo, nos mapas que têm um
 var fixo := {}
 var ocupado := false
 var abortou := false ## uma derrota no meio de uma cena interrompe a cena
+var quadro := "" ## ilustração de tela cheia aberta agora (arte/quadros.gd)
 var ultima: Batalha
 var dado := RandomNumberGenerator.new()
 
@@ -228,6 +229,7 @@ func rodar(f: Callable) -> void:
 		await f.call(); return
 	ocupado = true; abortou = false
 	await f.call()
+	if quadro != "": quadro = ""; await ui.efeito("quadro", { "a": ["fim"] }) # ilustração aberta não sobrevive à cena
 	ocupado = false; abortou = false
 
 func ir(id: String, marca: String) -> void:
@@ -407,7 +409,11 @@ func preencher(t: String) -> String:
 	return t
 
 func comando(c: String, a: Array, op: Dictionary) -> void:
+	if quadro != "" and c in ["luta", "vai", "corrida", "mesa"]: quadro = ""; await ui.efeito("quadro", { "a": ["fim"] })
 	match c:
+		"quadro":
+			quadro = "" if a[0] == "fim" else a[0]
+			await ui.efeito("quadro", { "a": a })
 		"marca": e.bandeiras[a[0]] = int(a[1]) if a.size() > 1 else 1
 		"missao": await missao(a[0], a[1])
 		"vestigio":
