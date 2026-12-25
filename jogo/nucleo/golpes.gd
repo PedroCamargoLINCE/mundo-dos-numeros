@@ -55,6 +55,7 @@ var folego := 0.0 ## quanto falta para poder de novo
 var abertura := 0.0 ## a que distância do meio cada metade está
 var clima := "" ## o lugar da luta mexendo na caixa (nucleo/clima.gd)
 var porta = null ## uma grade com dois furos em que só passa quem se separa: { uid, y, x, v, aula }
+var corpo := "" ## de quem é a vez de desviar (nucleo/corpo.gd)
 var moldura := "" ## o chefe manda até no papel: corredor, cela ou laco (_apertar)
 var campo := Rect2(Vector2.ZERO, TAM) ## o pedaço da caixa em que dá para pisar agora
 var duo = null ## dois que atacam juntos: os números deles se encontram no meio e fazem uma conta (_juntos)
@@ -75,7 +76,7 @@ func _init(atacantes: Array, semente := 0, op := {}) -> void:
 		if j == "cacos": espelhada = true
 	if op.get("curta", false): dura = 2.9
 	dura += 0.5 * (atacantes.size() - 1)
-	pode_soltar = op.get("soltar", false); clima = op.get("clima", ""); moldura = op.get("moldura", "")
+	pode_soltar = op.get("soltar", false); clima = op.get("clima", ""); moldura = op.get("moldura", ""); corpo = op.get("corpo", "")
 	if op.has("juntos"): duo = { "a": _fonte(op.juntos[0]), "b": _fonte(op.juntos[1]), "va": N.de(op.juntos[2]), "vb": N.de(op.juntos[3]), "eu": op.juntos[4], "fase": "", "t": espera, "i": 0, "sinal": "", "p": TAM / 2 }
 	if op.has("porta"): porta = { "uid": atacantes[0].uid, "y": -22.0, "x": TAM.x / 2, "v": 150.0, "aula": op.porta == "aula", "em": 1.4 if op.porta == "aula" else dado.randf_range(1.6, 2.6) }
 	if op.has("parente"):
@@ -99,10 +100,13 @@ func passo(d: float, mexe: Vector2, pular := false, soltar := false) -> Array:
 	if por_um_triz(): d *= 0.05; mexe = Vector2.ZERO; pular = false
 	tempo += d
 	intocavel = maxf(0, intocavel - d); pulo = maxf(0, pulo - d); recarga = maxf(0, recarga - d)
-	if pular and recarga <= 0: pulo = PULO; recarga = 0.75; ev.append(["pulo"])
+	if pular and recarga <= 0:
+		pulo = Corpo.pulo(corpo); recarga = pulo + 0.55; ev.append(["pulo"])
+		if corpo == "treze" and Corpo.varrer(self): ev.append(["varreu"])
+	if corpo == "cinco" and Corpo.palma(self, tempo - d): ev.append(["palma"])
 	if mexe.length() > 1: mexe = mexe.normalized()
 	if mexe != Vector2.ZERO: olhar = mexe
-	_apertar(); eu = grampo(eu + mexe * VEL * (2.3 if pulo > 0 else Clima.pisa(clima, eu)) * d)
+	_apertar(); eu = grampo(eu + mexe * VEL * (2.3 if pulo > 0 else Clima.pisa(clima, eu)) * Corpo.passo(corpo) * d)
 	_separar(d, soltar, ev)
 	if tempo < dura + espera - 0.5 and not calma():
 		if duo != null: _juntos(d, ev)
@@ -156,7 +160,7 @@ func _vale(uid: int) -> bool: return acertos[uid] < MAX_ACERTOS
 func reflexo() -> Vector2: return Vector2(TAM.x - eu.x, eu.y)
 ## Onde você está: num lugar só, ou em dois, quando a Una se solta.
 func corpos() -> Array: return [eu] if abertura < 6 else [_dentro(eu - Vector2(abertura, 0)), _dentro(eu + Vector2(abertura, 0))]
-func raio() -> float: return RAIO if abertura < 6 else 5.0
+func raio() -> float: return Corpo.raio(corpo) if abertura < 6 else 5.0
 func _dentro(o: Vector2) -> Vector2: return o.clamp(Vector2(9, 9), TAM - Vector2(9, 9))
 func _separar(d: float, quer: bool, ev: Array) -> void:
 	folego = maxf(0, folego - d)

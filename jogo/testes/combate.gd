@@ -2,7 +2,7 @@ class_name ConfereCombate
 ## Conferências do combate em tempo real e do que ele muda na conta. Chamado por rodar.gd.
 
 static func tudo(t) -> void:
-	_clima(t); _miras(t); _segundo(t); _testemunhas(t); _pressa(t); _juntos(t); _parcela(t); _moldura(t); _parente(t); _avesso(t); _una(t)
+	_clima(t); _miras(t); _segundo(t); _testemunhas(t); _pressa(t); _juntos(t); _parcela(t); _corpos(t); _moldura(t); _parente(t); _avesso(t); _una(t)
 
 static func _luta(ins: Array, op := {}) -> Batalha:
 	return Batalha.new([{ "id": "voce", "nome": "Você", "valor": "2", "vida": 30, "vida_max": 30 }], ins, { "sinais": ["+", "−"], "tinta": 9, "tinta_max": 9, "semente": 4 }.merged(op, true))
@@ -84,6 +84,19 @@ static func _pressa(t) -> void:
 	b.chegada({ 1: 0 }); t.ig([_vidas(b), b.inimigo(1).intencao.t, b.rodada, b.largar()], [60, "operar", 1, false], "desviou, e a luta segue como estava combinada")
 	b = junto.call([{ "valor": "6", "pressa": "já" }]); b.largar(); var d := b.dano(b.inimigo(1)); b.chegada(); t.ig(_vidas(b), 60 - d); t.e(d < b.dano(b.inimigo(1)), "bate mais fraco do que na vez dele")
 	t.e(not junto.call([{ "valor": "9" }]).largar(), "sem pressa ninguém larga na frente"); t.e(not _luta([{ "valor": "6", "pressa": "já" }]).largar(), "nem contra quem está sozinho")
+
+static func _corpos(t) -> void:
+	t.teste("cada um desvia do seu jeito")
+	for id in Gente.HEROIS: t.e(id in ["voce", "una"] or Corpo.FALA.has(id), "falta o jeito de " + id)
+	var novo := func(id: String) -> Golpes:
+		var g := Golpes.new([{ "uid": 1, "tipo": "resto", "valor": N.de(1) }], 5, { "corpo": id }); g.fontes.clear(); g.gota = null
+		g.balas.append({ "p": g.eu + Vector2(60, 0), "v": Vector2.ZERO, "r": 8.0, "forma": "bola", "uid": 1, "dura": 99.0 }); g.balas.append({ "p": g.eu + Vector2(-60, 0), "v": Vector2.ZERO, "r": 8.0, "caixa": Vector2(8, 60), "forma": "barra", "uid": 1, "dura": 99.0 }); return g
+	var g: Golpes = novo.call("cinco"); for k in 100: g.passo(1 / 60.0, Vector2.ZERO)
+	t.ig(g.balas.size(), 2, "antes do cinco, nada"); for k in 40: g.passo(1 / 60.0, Vector2.ZERO)
+	t.ig(g.balas.size(), 1, "no cinco, o que é leve some; parede, não")
+	g = novo.call("treze"); g.passo(1 / 60.0, Vector2.ZERO, true); t.e(g.balas[0].v.x > 200 and g.balas[1].v == Vector2.ZERO, "a vassoura manda longe")
+	g = novo.call("meia"); t.e(g.raio() < Golpes.RAIO, "metade do lugar")
+	g = novo.call("menosQuatro"); g.passo(1 / 60.0, Vector2.ZERO, true); t.e(g.pulo > Golpes.PULO, "atravessa por mais tempo")
 
 static func _moldura(t) -> void:
 	t.teste("a caixa também é do chefe")
