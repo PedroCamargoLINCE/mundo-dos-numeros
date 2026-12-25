@@ -46,6 +46,7 @@ cena entrarBaixa
 
 cena trezeBaixa
   se missao.una = "crivo" ou missao.una = "baixa"
+    musica treze
     > No pé do muro, um homem enorme varre a calçada. Ele está varrendo em volta de uma formiga.
     Treze: Com licença. Vocês estão em cima do meu monte de poeira. Não tem pressa.
     eu: Desculpa.
@@ -64,6 +65,7 @@ cena trezeBaixa
     eu: Perto de quê?
     > Ele olha para o alto do muro, e volta a varrer.
     Treze: De uma pessoa.
+    musica lugar
     missao una muro
     fim
   se !vinteSeis e avulsosLivres
@@ -681,6 +683,7 @@ cena seteVidas
   se !conheceSete
     marca conheceSete
     > A mulher da mesa do fundo joga paciência com um baralho em que faltam cartas. Ela não levanta os olhos.
+    musica sete
     Sete Vidas: Vocês sentam ou vocês fogem. Em pé, no meio, é que chama atenção.
     eu: A Vezes mandou…
     Sete Vidas: A Vezes manda muita gente e avisa pouca. Eu sou a *Sete*. Me chamam de Sete Vidas. Já gastei cinco.
@@ -702,6 +705,7 @@ cena seteVidas
       cena testeFatoracao
     - “Vamos dar uma volta antes.”
       Sete Vidas: Dez minutos. E ele que não suba no meu palco.
+      musica lugar
 
 cena testeFatoracao
   musica silencio

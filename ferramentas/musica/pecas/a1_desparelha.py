@@ -110,6 +110,7 @@ def onze(): # onze casas: dois lados que não se olham há trinta anos
     p.v("*", "cordasVivas", -8, "1' . 5' . 1' . 5' 1' . 5' .", rel=True, oit=0, pan=.3).v("*", "orgao", -13, "[1 3 5]' . . . [1 3 5]' . . [1 3 5]' . . .", rel=True, oit=1, pan=-.35).v("*", "baixoEletrico", -5, "1 . 1 . 5 . . 1 . 5 . | 1 . 1 . 5 . . 1 . 5 >", rel=True, oit=-1).v("*", "tuba", -8, "1' . . . 1' . . 1' . . .", rel=True, oit=-1)
     p.v("*", "bumbao", -6, "x...x..x... | x...x..x.x.").v("*", "marcha", -9, "x.gxx.gxxgg | x.gxx.gxxxx", pan=.1, vira="xxxxxxxxxxx").v("*", "pandeiro", -14, "xoxoxoxxoxo", pan=-.45).v("*", "prato", -12, "x.......... | ........... | ........... | ...........")
     p.v("*", "tremulo", -6, "[1 5 8] - - - - - - - - - -", rel=True, oit=1, cam="aperto").v("*", "timpano", -4, "1 . 1 . 1 . . 1 . 1 .", rel=True, oit=-1, cam="aperto").v("*", "assobio", -1, ". . . . . . . . . . . | . . . . . . . . . . . | . . . . . . . . . . . | . . . . . . . . . . . | 1 1 2 . 3 . 5 . 8 - - | - - - . . . . . . . . | . . . . . . . . . . . | . . . . . . . . . . .", oit=2, cam="una", pan=.2).v("*", "viola", -3, "1 3 5 8 10 8 5 3 5 3 5", rel=True, oit=1, cam="cinco", pan=-.35)
+    L.virada(p)
     return p
 
 

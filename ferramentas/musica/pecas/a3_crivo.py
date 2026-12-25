@@ -120,7 +120,7 @@ def noventaum(): # o mais puro dos puros. A cantiga da caixa de sapato está esc
     p.v("A*", "trompete", 0, a, oit=1, pan=-.2, curto=.8, cam="melodia").v("A*", "orgaoIgreja", -6, a, oit=1, pan=.25, curto=.7).v("A3", "violino", -3, a, oit=2, pan=.3, cam="melodia", curto=.8).v("N", "caixinha", 0, n, oit=2, cam="melodia").v("N2", "vozes", 0, n, oit=1, cam="melodia").v("N2", "caixinha", -5, n, oit=2, pan=.3).v("B", "metais", 0, b, oit=1, cam="melodia").v("N*", "coro", -8, "[1 5] - - - - - - -", rel=True, oit=1)
     p.v("A* B", "cordasVivas", -8, "1' 1' 5' 1' 1' 5' 1' 5'", rel=True, oit=1, pan=.35).v("N*", "tremulo", -11, "[1 5] - - - - - - -", rel=True, oit=0).v("*", "baixoEletrico", -4, "1 1 . 1 . 1 5 7 | 1 1 . 1 . 1 5 >", rel=True, oit=-1).v("A* B", "contrabaixo", -8, "1' 1' . 1' . 1' 5' .", rel=True, oit=-1)
     p.v("A* B N2", "bumbao", -5, "x..x..x. | x..x.xxx").v("N", "bumbao", -9, "x....... | ........").v("A* B N2", "caixaClara", -7, CRIVADO, 4, pan=.1).v("*", "tique", -13, CRIVADO, 4, pan=-.45).v("A* B", "prato", -11, "x....... | ........ | ....x... | ........").v("B A3", "timpano", -7, "1 . . 1 . . 5 5", rel=True, oit=-1, cam="ritmo")
-    p.v("A*", "assobio", -1, "1 1 2 3 5 - 8 - | - - - - . . . . | . . . . . . . . | . . . . . . . . | . . . . . . . . | . . . . . . . . | . . . . . . . . | . . . . . . . .", oit=2, cam="una", pan=.2); _luta(p); return p
+    p.v("A*", "assobio", -1, "1 1 2 3 5 - 8 - | - - - - . . . . | . . . . . . . . | . . . . . . . . | . . . . . . . . | . . . . . . . . | . . . . . . . . | . . . . . . . .", oit=2, cam="una", pan=.2); _luta(p); L.virada(p); return p
 
 
 def torre97(): # caixinha de música com a corda quase no fim
@@ -142,7 +142,7 @@ def madrinha(): # a mesma caixinha, com pressa e agulha
     p.v("*", "piano", -9, ". . [3 5 8]' . [3 5 8]' .", rel=True, oit=0, pan=-.35).v("*", "contrabaixo", -4, "1' . . . 5' . | 1' . 5' . 3' .", rel=True, oit=-1).v("*", "baixoEletrico", -7, "1 - - . 5 . | 1 - - . . >", rel=True, oit=-1).v("*", "pizz", -10, "1 5 8 5 8 5", rel=True, oit=1, pan=.2).v("B*", "coro", -11, "[1 3 5] - - - - -", rel=True, oit=1)
     p.v("*", "bumbao", -6, "x..... | x...x.").v("*", "caixaClara", -9, "..x.x. | ..x.xo", pan=.1).v("*", "tique", -11, "xoxoxo", pan=.5).v("*", "tique", -13, "ox.xox", pan=-.5).v("*", "prato", -13, "x..... | ...... | ...... | ......")
     p.v("*", "timpano", -4, "1 . 1 . 1 .", rel=True, oit=-1, cam="aperto").v("*", "tremulo", -6, "[1 5 8] - - - - -", rel=True, oit=1, cam="aperto").v("*", "viola", -3, "1 3 5 8 5 3", rel=True, oit=1, cam="cinco", pan=-.35).v("*", "tuba", -2, "1 . 5' . 5' .", rel=True, oit=-1, cam="treze", pan=.25)
-    p.v("A*", "assobio", -1, ". . . . . . | . . . . . . | . . . . . . | . . . . . . | . . . . . . | . . . . . . | . . . . . . | . . . . . . | . . . . . . | . . . . . . | 1 1 2 3 5 - | 8 - - - . . | . . . . . . | . . . . . . | . . . . . . | . . . . . .", oit=2, cam="una", pan=.2); return p
+    p.v("A*", "assobio", -1, ". . . . . . | . . . . . . | . . . . . . | . . . . . . | . . . . . . | . . . . . . | . . . . . . | . . . . . . | . . . . . . | . . . . . . | 1 1 2 3 5 - | 8 - - - . . | . . . . . . | . . . . . . | . . . . . . | . . . . . .", oit=2, cam="una", pan=.2); L.virada(p); return p
 
 
 def quinteto(): # cinco homens de paetê, cada um a uma sexta do outro

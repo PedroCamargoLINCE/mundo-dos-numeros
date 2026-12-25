@@ -42,7 +42,7 @@ func _ir() -> void:
 
 func _medir(t: Array, l: String) -> void:
 	var VEZES := mini(VEZES, 40) if t[2].size() > 1 else VEZES
-	var vence := 0; var rodadas := []; var perda := 0.0; var caiu := 0
+	var vence := 0; var rodadas := []; var perda := 0.0; var caiu := 0; var caixas := 0
 	for s in VEZES:
 		var est := Estado.new()
 		est.valor = t[0]; est.nivel = t[1]; est.grupo = ["voce"] + t[2]; est.sinais = ["+", "−"] if t[1] < 7 else ["+", "−", "×", "÷"] if t[1] > 7 else ["+", "−", "×"]; est.pode_igualar = true
@@ -59,7 +59,7 @@ func _medir(t: Array, l: String) -> void:
 		await r.m.batalhar(Array(l.split(" ")), { "perder": "pode", "juros": t[4] if t.size() > 4 else 0 })
 		var b: Batalha = r.m.ultima
 		if b.fim == "vitoria": vence += 1
-		rodadas.append(b.rodada)
+		rodadas.append(b.rodada); caixas += r.caixas
 		if b.fim == "" and s < 40: print("    travou com ", b.vivos().map(func(i): return "%s %s" % [i.nome, N.texto(i.valor)]), " heróis ", b.herois.map(func(h): return N.texto(h.valor)), " tinta ", b.tinta)
 		var vida := 0.0; var cheia := 0.0
 		for h in b.herois:
@@ -67,13 +67,15 @@ func _medir(t: Array, l: String) -> void:
 			if h.vida == 0: caiu += 1
 		perda += 1 - vida / cheia
 	rodadas.sort()
-	print("  %-34s vence %3d%%  rodadas %d a %d, meio %d  perde %2d%% da vida  quedas %d" % [l, 100 * vence / VEZES, rodadas[VEZES / 10], rodadas[VEZES * 9 / 10], rodadas[VEZES / 2], 100 * perda / VEZES, caiu])
+	print("  %-34s vence %3d%%  rodadas %d a %d, meio %d  perde %2d%% da vida  quedas %d  esquivas %.1f" % [l, 100 * vence / VEZES, rodadas[VEZES / 10], rodadas[VEZES * 9 / 10], rodadas[VEZES / 2], 100 * perda / VEZES, caiu, caixas / float(VEZES)])
 
 class Distraido extends Robo:
 	var desvia := false ## a esquiva jogada por alguém que reage devagar (o Robo já tem um "mao", que é a mão esquerda)
+	var caixas := 0
 	var dado := RandomNumberGenerator.new()
 	func batalha(b: Batalha, _op: Dictionary) -> void:
 		b.vestigios = {}
+		if b.largar(): caixas += 1; b.chegada(_desviar(b) if desvia else null)
 		while b.fim == "" and b.rodada < 40:
 			var j := b.melhor_jogada()
 			if j.t == "operar" and dado.randf() > ACERTO: j = _qualquer(b, j)
@@ -82,7 +84,9 @@ class Distraido extends Robo:
 				"operar": b.agir(j.acao)
 				"respirar": b.respirar(j.heroi)
 				"levantar": b.levantar(j.heroi, j.quem)
-				"passar": b.passar(_desviar(b) if desvia else null)
+				"passar":
+					if b.atacantes().size(): caixas += 1
+					b.passar(_desviar(b) if desvia else null)
 	func _desviar(b: Batalha) -> Dictionary:
 		var g := Golpes.new(b.atacantes(), dado.randi_range(1, 99999)); var q := 0; var r := [Vector2.ZERO, false]
 		if b.atacantes().is_empty(): return {}

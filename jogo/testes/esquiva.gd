@@ -5,12 +5,14 @@ const CASOS := ["resto@1", "resto@4", "resto@3 resto@3", "resto@4 resto@3 resto@
 	"capanga@17", "capanga@23 capanga@19", "gemeo@29 gemeo@31", "testador@23", "testador@7 capanga@17", "riscado@21", "riscado@33 riscado@39", "crupie@31", "crupie@31 seguranca@61", "seguranca@61", "falsoPrimo@49", "noventaUm@91", "madrinha@97", "madrinha@73",
 	"cobrador@-12", "cobrador@-15 cobrador@-12", "boleto@-30", "boleto@-60 cobrador@-12", "bolaNeve@-6", "bolaNeve@-48", "frenteFria@-20", "frenteFria@-20 bolaNeve@-12", "avaliador@-25", "avesso@-13", "avesso@-5 cobrador@-12", "fiador@-40 devedor@-18", "conta@-48", "conta@-12 parcela@-12 parcela@-12 parcela@-12", "menosCem@-100", "menosCem@-100:bracos", "menosCem@-40 caderneta@-36"]
 static var so := ""
+static var clima := "" ## "clima=vento" na linha de comando mede com o lugar
 static var vez := 0 ## com "segundo" na linha de comando, mede o segundo ataque de cada um
 const VEZES := 40
 func _init() -> void:
 	print("golpes por rodada (média)            parado  distraído  atento   nunca tocado pelo atento")
 	if OS.get_cmdline_user_args().size(): so = OS.get_cmdline_user_args()[0]
 	if "segundo" in OS.get_cmdline_user_args(): vez = 1; if so == "segundo": so = ""
+	for x in OS.get_cmdline_user_args(): if x.begins_with("clima="): clima = x.trim_prefix("clima="); if so == x: so = ""
 	for c in CASOS:
 		if so != "" and not c.begins_with(so) or vez and not Golpes.SEGUNDO.has(c.get_slice("@", 0)): continue
 		var m := []; var limpo := 0
@@ -19,7 +21,7 @@ func _init() -> void:
 			for n in VEZES:
 				var at := []
 				for x in c.split(" "): at.append({ "uid": at.size() + 1, "tipo": x.get_slice("@", 0), "valor": N.de(x.get_slice("@", 1).get_slice(":", 0)), "vez": vez }.merged({ "jeito": x.get_slice(":", 1) } if x.contains(":") else {}))
-				var g := Golpes.new(at, n + 1); var q := 0; var mexe := Vector2.ZERO; var pula := false
+				var g := Golpes.new(at, n + 1, { "clima": clima }); var q := 0; var mexe := Vector2.ZERO; var pula := false
 				while not g.acabou():
 					q += 1
 					if jeito and q % (22 if jeito == 1 else 7) == 0: var r := pensar(g, jeito == 2); mexe = r[0]; pula = r[1]
@@ -37,7 +39,7 @@ static func pensar(g: Golpes, atento: bool) -> Array:
 		var dir := Vector2.ZERO if i == 8 else Vector2.from_angle(TAU * i / 8)
 		var n := 0.0
 		for t in ([0.1, 0.2, 0.32, 0.45] if atento else [0.2]):
-			var o: Vector2 = (g.eu + dir * Golpes.VEL * t).clamp(Vector2(13, 13), Golpes.TAM - Vector2(13, 13)); var perto := 200.0
+			var o: Vector2 = g.grampo(g.eu + dir * Golpes.VEL * t); var perto := 200.0
 			for b in g.balas:
 				var p: Vector2 = b.p + b.v * t
 				if b.has("caixa"): var q := Rect2(p - b.caixa / 2, b.caixa); perto = minf(perto, o.distance_to(o.clamp(q.position, q.end)) - 9)
