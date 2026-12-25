@@ -23,6 +23,8 @@ var balao := Balao.new()
 var clarao := ClaraoNo.new() ## a nevasca: tudo branco, menos as sombras
 var vida := Vida.new() ## o que se mexe sozinho: vento, fumaça, passarinho, o ar da região (cena/vida.gd)
 var mao := MaoNo.new() ## a mão esquerda: o selo ao lado do balão e a mão que vai e volta
+var viola := ViolaNo.new() ## a viola do Cinco: ele parado tocando, os números que sobem, o selo do estalo
+var jeito := JeitoNo.new() ## a Meia na fresta, a pilha que cai perto do Treze, a ronda que tropeça
 var eu: Pessoa
 var vidro: Pessoa ## o reflexo que anda do outro lado do espelho
 var atras: Array[Pessoa] = []
@@ -60,6 +62,7 @@ func _ready() -> void:
 	pilha.y_sort_enabled = true
 	camera.position_smoothing_enabled = true; camera.position_smoothing_speed = 7.0
 	balao.z_index = 50; chao.z_index = -2 # tapetes de saída e chapas ficam em -1, entre o chão e os pés
+	add_child(viola); viola.z_index = 49; viola.palco = self; add_child(jeito); jeito.palco = self # mecânicas: longe da linha de cima, para não brigar com ela
 
 static func pe(x: int, y: int) -> Vector2: return Vector2(x, y) * T + PE
 
@@ -278,10 +281,11 @@ func _bichos(d: float) -> void:
 		n.position = n.position.move_toward(para, (330.0 if c.has("corre") else 170.0 if c.tipo == "bicho" else 130.0) * d)
 		if c.has("corre") and c.get("viu", false) != n.has_meta("viu"): _exclama(n, c.viu)
 		if n.andando: n.olhar = (para - n.position).normalized()
+		elif m.viola.tocando() and (m.viola.ouvindo(i) or c.has("ouve")): n.olhar = (pe(m.viola.onde.x, m.viola.onde.y) - n.position).normalized() # quem ouve a viola olha para ela, não para você
 		elif c.tipo != "bicho" and n.position.distance_to(eu.position) < 150 and MaoNo.de_frente(c, eu.position - n.position): n.olhar = (eu.position - n.position).normalized()
 		elif c.tipo == "bicho" and c.get("viu", false): n.olhar = (eu.position - n.position).normalized()
 		else: n.olhar = Vector2(Mundo.DIRS[c.dir])
-		if c.tipo == "bicho" and not m.ocupado and not travado and m.ativa(c) and c.pausa <= 0 and n.position.distance_to(eu.position) < 40: parar(); m.encontrar(c)
+		if c.tipo == "bicho" and not m.ocupado and not travado and m.ativa(c) and c.pausa <= 0 and not c.has("ouve") and n.position.distance_to(eu.position) < 40 and not (c.get("viu", false) and Jeito.azar(m, c)): parar(); m.encontrar(c)
 
 ## Um “!” quando o fiscal acha você e um “?” quando perde.
 func _exclama(n: Pessoa, viu: bool) -> void:
@@ -334,7 +338,7 @@ func _andar(d: float) -> void:
 	if eu.position == antes: _v = Vector2.ZERO
 	if eu.position == antes and rota.is_empty() and v != Vector2.ZERO: _empurrar()
 	_passo += eu.position.distance_to(antes)
-	if _passo > 46: _passo = 0; Som.passo(m.chao(m.aqui()), m.mapa().regiao); if _v.length() > VEL * 1.3: poeira.solta(eu.position, _v.normalized(), 2)
+	if _passo > 46: _passo = 0; Som.passo(m.chao(m.aqui()), m.mapa().regiao); Som.vidro(m.e); if _v.length() > VEL * 1.3: poeira.solta(eu.position, _v.normalized(), 2)
 	if eu.position != antes:
 		if rastro.is_empty() or rastro[0].distance_to(eu.position) > 6: rastro.push_front(eu.position)
 		if rastro.size() > 60: rastro.resize(60)
@@ -351,7 +355,7 @@ func _escorregar(casa: Vector2i, foi: Vector2i) -> void:
 	foi = Vector2i(signi(foi.x), 0) if absi(foi.x) >= absi(foi.y) else Vector2i(0, signi(foi.y))
 	var t := Gelo.deslize(m, casa, foi)
 	if t.is_empty(): rota = [casa] as Array[Vector2i]; alvo = null; escorrega = casa; return # bateu logo: para no meio da casa, para dar para ler onde está
-	if escorrega == null: Som.toque("passa", 0.6, 0.6)
+	if escorrega == null: Som.toque("desliza", randf_range(0.9, 1.1), 0.8)
 	var segue := rota.duplicate()
 	if segue.size() and segue[0] == casa: segue.pop_front()
 	if segue.slice(0, t.size()) != t: rota = t; alvo = null
@@ -373,6 +377,7 @@ func _seguir(d: float) -> void:
 	for i in atras.size():
 		var k := (i + 1) * 9
 		var n := atras[i]
+		if viola.segura(n) or n == jeito.solto: continue # está tocando, ou foi fazer o que só ele faz
 		var para: Vector2 = rastro[k] if rastro.size() > k else n.position
 		n.andando = n.position.distance_to(para) > 3
 		if n.andando: n.olhar = (para - n.position).normalized()

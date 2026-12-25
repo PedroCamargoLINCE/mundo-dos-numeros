@@ -34,9 +34,43 @@ Para a prova de cada sala: `m.resolver_gelo(casa)` devolve as teclas para parar 
 ## Clarão (`nucleo/clarao.gd`, `cena/clarao_no.gd`)
 Pedido da história para o ato 4. Com `clarao` no cabeçalho do mapa, a neve deixa tudo branco. Só se enxerga dentro das sombras: em volta de qualquer coisa com `escuro=<raio em casas>` (um poste, alguém parado, alguém que anda) e em volta de você, se tiver o item `lanternaEscura` (raio de 2,6 casas). Sem a lanterna sobra meia casa, o bastante para ver o próprio lenço e não se perder de si. Quem está fora da sombra não aparece, mas está lá: bicho pega do mesmo jeito. `Clarao.na_sombra(m, casa)` diz se uma casa está à vista.
 
+## A viola do Cinco (`nucleo/viola.gd`, `dados/plateia.gd`, `cena/viola_no.gd`)
+Com ninguém ao alcance da mão esquerda, o X estala os dedos: o Cinco para na casa atrás de você e toca uns sete segundos. Outro estalo e ele para. Depois precisa de um fôlego curto para tocar de novo.
+
+Enquanto a música dura:
+- **Gente até 6,5 casas vira para ele.** Quem ouve não vê: o leque de visão da mão esquerda usa o lado para onde a pessoa está virada, então a música abre bolsos e tira testemunhas. `parado=1` não vira.
+- **Fiscal e conta até 8,5 casas largam a ronda e vêm escutar**, e param em roda dele. Quem está ouvindo não começa luta, nem esbarrando. Quando a música acaba eles levam um instante para acordar, depois voltam a ser o que eram, e voltam para a ronda. Perseguição de cena (`corre=1`) não ouve nada.
+- **Quem ouviu uma música inteira pela primeira vez deixa uma vírgula no chapéu.** Uma por pessoa no jogo inteiro. Música interrompida não paga.
+- **Alguns têm o que dizer** (`dados/plateia.gd`: nome → cena, uma vez só). É por onde a história e o conteúdo paralelo penduram segredo em quem ouve.
+- Luta começou, o Cinco larga a viola. Trocou de mapa, a música ficou para trás.
+
+Como entra (as quatro batidas de `docs/FRENTES.md`):
+1. *O mundo mostra antes.* Na praça de Desparelha o Cinco já toca (`toca=1` no mapa): os números da música sobem dele, e as crianças e o Dezessete estão de costas para você, virados para ele.
+2. *Segura.* No fim de `cincoEntra`, a mão esquerda estala os dedos sozinha (`violaEstreia`). Ele toca do lugar dele, a praça vira, e o narrador só diz: "Ninguém está olhando para você." A única instrução é dele, em voz de personagem: "Estalou, eu toco."
+3. *Paga.* A música da estreia acaba sozinha uns segundos depois: caem as vírgulas da praça no chapéu e alguém comenta.
+4. *Sozinho.* Nas três primeiras vezes, com ronda por perto e ninguém ao lado, aparece em cima do Cinco o selo da luva estalando com a tecla. Depois nunca mais.
+5. *Misturada.* Com a mão esquerda (vira a testemunha, abre o bolso) e com as rondas (planta a música de um lado, passa pelo outro).
+
+Nada fica fixo na tela. Marcas: `violaSolta`, `violas` (quantos estalos), `chapeu` (vírgulas ganhas tocando), `ouviu.Nome`. Jogo salvo de antes, com o Cinco no grupo, já vem com `violaSolta`.
+
+## O jeito de cada um (`nucleo/jeito.gd`, `cena/jeito_no.gd`)
+Cada um do grupo faz no mapa uma coisa que só ele faz. Tudo sai do Z de sempre, em cima de uma coisa do mapa com `jeito=`. Sem a pessoa no grupo o narrador só olha, e é assim que o mundo mostra a fresta e a pilha muito antes de alguém poder mexer nelas.
+
+- **A Meia passa por fresta** (`objeto fresta jeito=meia`, numa parede com face: `chao=!` na fileira de cima da sala). Sem ela: "Passa meia pessoa, se tanto." Com ela: entra, demora, volta com o que a fresta guarda. Vírgulas ela racha no meio ("taxa de fresta"; a ímpar que sobra é sua). Vestígio e item vêm inteiros, porque não dá para partir.
+- **Perto do Treze, o que está bambo cai** (`objeto pilhaBamba jeito=treze`, com `some=1` para sair do caminho). Sem ele: "Só cai com muito azar." Com ele: pede licença, cai, pede desculpa.
+- **O azar do Treze** não precisa de mapa: com ele no grupo, a primeira vez que cada ronda ia pegar você, o Bernardo (o gato preto) cruza na frente, ela tropeça e fica uns três segundos no chão. Uma vez por ronda, por visita ao mapa. Se é você que anda para cima dela, não vale.
+
+O que a coisa guarda vai escrito nela, como num item: `virgulas=`, `vestigio=`, `item=`, `texto=` (o que o narrador conta), `abre=<porta do mesmo mapa>`, `cena=`, e `antes=` para trocar a frase de quem ainda não tem a pessoa. Numa cena, `jeito <símbolo>` manda quem sabe mexer agora.
+
+Como entram:
+1. *O mundo mostra antes.* A fresta do cartório fica entre os armários, na sala em que a Meia está na fila: "passa meia pessoa". A pilha da Baixa fica ao lado de onde o Treze varre: "só cai com muito azar". O azar já estava na boca dele: "Todo mundo tropeça, e eu sempre estou perto."
+2. *Segura.* Chegando ao depósito dos avulsos, logo depois de entrar no grupo, a Meia vê a fresta sozinha, entra e volta com doze vírgulas. Entrega seis (`frestaEstreia`).
+3. *Sozinho.* Há outra fresta na mesma sala, e o balão de olhar aparece nela como em qualquer objeto.
+4. *Misturada.* `abre=` e `some=1` viram atalho e caminho: fica para os mapas dos atos 4 e 5.
+
+Marcas: `jeito:mapa:símbolo`, `jeitos.meia`, `jeitos.treze`, `viuJeito.meia`, `viuJeito.treze`, `azares`.
+
 ## Na fila
-- **A viola do Cinco** fora da luta: quem ouve vira para a música.
-- **A Meia em frestas** e **o Treze derrubando coisa**.
 - **Caixotes numerados**: empurrou um contra o outro, somou.
 - **Procurado pelo número**: o cartaz procura um valor, e você pode deixar de ser ele.
 - **Par ou ímpar** nos bares.

@@ -236,7 +236,7 @@ func batalha(b: Batalha, op: Dictionary) -> void:
 func corrida(c: Corrida) -> void:
 	var antes := Som.atual
 	await _iris(0.0, 0.4)
-	Som.musica("corrida", 0.2)
+	Som.musica(Som.CORRIDAS.get(c.get("tema"), "corrida"), 0.2)
 	var t := Carreira.new(); t.casa = self; t.c = c; t.p = palco.p; t.robo = robo or not ajustes.esquiva
 	carreira = t; camada_luta.add_child(t); palco.visible = false; painel.visible = false
 	_iris(1700.0, 0.4)
@@ -348,6 +348,8 @@ func efeito(nome: String, d: Dictionary) -> void:
 		"andaeu":
 			var t := create_tween(); palco.eu.andando = true; t.tween_property(palco.eu, "position", Palco.pe(m.e.x, m.e.y), 0.35); await t.finished; palco.eu.andando = false
 		"conferir": palco.conferir()
+		"jeito": await palco.jeito.fazer(d.coisa, d.quem)
+		"azar": palco.jeito.tombo(d.coisa)
 		"espelho": if palco.vidro != null: palco.vidro.position = Palco.pe(m.reflexo.x, m.reflexo.y)
 		"buraco": # o chão sumiu debaixo de você
 			palco.parar(); Som.toque("caiu"); Controle.vibrar(0.3, 1.0, 0.35); _partir(d.n); var t := create_tween(); t.tween_property(palco.eu, "scale", Vector2(0.05, 0.05), 0.4).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN); t.parallel().tween_property(palco.eu, "rotation", 2.5, 0.4); await t.finished

@@ -4,7 +4,7 @@ Como o jogador e o grupo crescem. Tudo aqui é [Claude], para o pedido do Pedro:
 
 **A ideia:** o jogo nunca abre uma tela de evolução. Ele *repara* no que você já faz e no que você já é, e alguém comenta. Crescer é ser visto por quem anda com você.
 
-**Tudo cresce de noite.** `nucleo/noite.gd` diz o que acontece ao dormir e em que ordem: carta, conversa de dupla ou botões (uma coisa só por noite), retalhos, juros do fiado, riscos. Quando alguma coisa boa está esperando, as camas soltam uns Z (`cena/sono.gd`). É o único aviso, e fica no mundo. Sistema novo que aconteça à noite entra em `Noite.passar` e em `Noite.espera`.
+**Tudo cresce de noite.** `nucleo/noite.gd` diz o que acontece ao dormir e em que ordem: carta, conversa de dupla ou botões (uma coisa só por noite), retalhos, juros do fiado, riscos. **Uma conversa comprida por noite, e estreia não divide a noite com outra:** carta e dupla se revezam, o primeiro retalho espera uma noite sem conversa, e os botões esperam uma noite sem nada disso. Aviso repetido vira um só. Quando alguma coisa boa está esperando, as camas soltam uns Z (`cena/sono.gd`). É o único aviso, e fica no mundo. Sistema novo que aconteça à noite entra em `Noite.passar` e em `Noite.espera`.
 
 ## 1. Riscos no batente (pronto)
 A Una e você se mediam na porta uma vez por ano: dois riscos na mesma altura, que é o desenho do sinal de igual. Depois da soma, a Vó abraça você, sente a altura errada e risca um só. Ela pede: “onde você dormir, risca”.

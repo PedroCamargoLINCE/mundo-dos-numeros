@@ -668,6 +668,7 @@ cena entrarAvulsos
     Meia: Eu avisei que era fria.
     eu: Você não avisou nada.
     Meia: Aviso é cinco vírgulas.
+    cena frestaEstreia
 
 cena avulsoDez
   se avulsosLivres
@@ -955,6 +956,8 @@ cena gabinete
 
 cena irmao
   musica silencio
+  espera 0.8
+  musica irmao
   quadro irmao
   > Atrás do espelho não tem reflexo nenhum. Tem um quarto pequeno, limpo, com uma cadeira.
   > Na cadeira tem alguém de cartola e faixa. O cabelo foi penteado hoje de manhã. No rosto não tem nada escrito.
@@ -997,7 +1000,7 @@ cena execucao
   Dividido: Quer metade?
   som sirene
   efeito tremor
-  musica perigo
+  musica derivada
   marca derivadaPraca
   efeito conferir
   > A carroça sem cavalo entra pelo portão. Em cima dela, o cano e as duas letras. Atrás dela, alguém de luvas brancas, com uma prancheta.

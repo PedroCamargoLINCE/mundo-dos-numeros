@@ -1156,9 +1156,10 @@ cena madrinha
 
 # ---------- a praça ----------
 cena pracaCrivo
-  musica silencio
+  musica derivada
   camera 0 3 1.4
   > A rua em frente à torre está cheia de gente de roupão. No meio, o caminhão da Régua. Em cima dele, o cano e as duas letras.
+  musica cem
   Inspetora Cem: Boa noite. Desculpem o horário. A Contagem foi antecipada, porque hoje cedo o Crivo inteiro fez um barulho de *cem por cento*.
   Inspetora Cem: São cinco nomes por mês. É o nosso contrato. Eu trouxe a lista. Tomei a liberdade de acrescentar um.
   > Ela vira a prancheta para todo mundo ver. Embaixo dos cinco nomes tem outro, escrito com tinta fresca. *91*.
@@ -1168,6 +1169,7 @@ cena pracaCrivo
   Treze: Não.
   Noventa e Um: Sai da frente. Eu não te conheço.
   Treze: Eu sei. Não.
+  musica silencio
   Madrinha Noventa e Sete: *Esse não.*
   > Não foi alto. Mas a rua inteira se vira, porque a maioria nunca tinha ouvido a voz dela sem um alto-falante no meio.
   > Ela desce os degraus da torre de lado, um por um, de pantufas. Leva duas agulhas de aço na mão.
@@ -1210,6 +1212,7 @@ cena pracaCrivo
   Dona Oitenta e Três: Eu vi.
   > É a senhora da janela. Está de camisola, no meio da rua. Parece surpresa de ter falado.
   Dona Oitenta e Três: Eu fico na janela há quarenta anos para não ver nada. Mas *isto eu vi*, caralho.
+  musica faltaUm
   > Ela para na frente do Noventa e Um e cruza os braços. Depois vem o Cinquenta e Três. Depois os capangas, um por um, de camiseta. Ombro encostando em ombro. No Crivo ninguém nunca encostou em ninguém.
   Inspetora Cem: Que bonito. Vinte e cinco primos. *Vinte e cinco por cento*. Isso não é maioria nem em condomínio.
   som portao
@@ -1226,6 +1229,7 @@ cena pracaCrivo
   > Você dá um passo à frente.
   eu: *Lote um.*
   espera 1.2
+  musica silencio
   > A Inspetora conta a rua. Conta de novo. Vira a prancheta de lado, para ver se muda.
   Inspetora Cem: Noventa e nove.
   Noventa e Nove: SOU EU! É O *MEU* NÚMERO!

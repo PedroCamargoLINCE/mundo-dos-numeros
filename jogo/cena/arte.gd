@@ -270,6 +270,10 @@ static func objeto(nome: String, p: Dictionary, op_ := {}) -> Dictionary:
 		"banco": s = el(0, -1, 30, 5, t).replace("/>", ' opacity="0.2"/>') + li("M-21 -14 V0 M21 -14 V0", t, 7) + re(-30, -40, 60, 10, 4, p.cor2, t, 4) + re(-31, -22, 62, 11, 4, p.cor2, t, 4)
 		"vaso": s = el(0, -1, 20, 5, t).replace("/>", ' opacity="0.2"/>') + fora("M0 -22 C-26 -26 -24 -50 -14 -46 C-14 -66 14 -66 14 -46 C24 -50 26 -26 0 -22 Z", p.arvores[0], t, 4.5) + fo("M-17 -25 H17 L12 0 H-12 Z", p.cor1, t, 4.5)
 		"caixote": s = el(0, -1, 27, 5, t).replace("/>", ' opacity="0.2"/>') + re(-25, -46, 50, 45, 3, p.cor2, t, 4.5) + li("M-25 -32 H25 M-25 -15 H25", t, 3.2) + li("M-10 -23.5 H10", t, 5)
+		"fresta": s = fo("M-5 -70 L3 -56 L-3 -44 L6 -30 L0 -16 L4 -4 L-7 -4 L-9 -18 L-4 -30 L-11 -44 L-5 -58 L-10 -70 Z", t) + li("M3 -56 l8 -5 M-11 -44 l-9 -3 M6 -30 l7 3 M-9 -18 l-6 4", t, 2.6) # só a Meia passa (nucleo/jeito.gd)
+		"pilhaBamba": # caixotes empilhados por alguém sem imaginação para o pior: perto do Treze, caem (nucleo/jeito.gd)
+			c = Rect2(-46, -124, 92, 132)
+			s = el(0, -1, 29, 5, t).replace("/>", ' opacity="0.2"/>') + re(-25, -42, 50, 41, 3, p.cor2, t, 4.5) + li("M-25 -28 H25 M-25 -14 H25", t, 3.2) + g("rotate(-6 0 -42)", re(-24, -80, 44, 37, 3, p.cor3, t, 4.5) + li("M-24 -62 H20", t, 3.2)) + g("rotate(8 0 -80)", re(-8, -116, 36, 32, 3, p.cor2, t, 4.5) + li("M-8 -100 H28", t, 3.2))
 		"fonte":
 			c = Rect2(-100, -120, 200, 130)
 			s = el(0, -14, 92, 26, "#8fa0c6", t, 5) + el(0, -26, 92, 26, "#c6d2ea", t, 5) + el(0, -26, 78, 19, p.agua, t, 4) + li("M-50 -28 q8 -5 16 0 t16 0 M14 -20 q8 -5 16 0 t16 0", "#ffffff", 3.4) + li("M0 -30 V-76", t, 15) + li("M0 -32 V-74", "#c6d2ea", 7) + el(0, -78, 30, 9, "#c6d2ea", t, 4.5) + li("M-22 -80 Q-34 -84 -38 -40 M22 -80 Q34 -84 38 -40 M0 -84 V-100", p.agua, 6)

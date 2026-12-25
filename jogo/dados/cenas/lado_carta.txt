@@ -59,14 +59,32 @@ cena ladoSobranteZerado
 
 cena ladoUnzinho
   cena criancas
-  se item.cartaUm = 0 ou cartaUnzinho
+  se item.cartaUm > 0 e !cartaUnzinho
+    marca cartaUnzinho
+    Unzinho: Tem o meu nome aí! É para mim?
+    > Ele ainda não lê letra emendada. Você lê para ele, devagar.
+    Unzinho: Não é para mim. Eu nunca deixei ninguém. Eu não posso nem atravessar a rua.
+    Unzinho: Quem deixou sabe que deixou, não sabe?
+    > Você diz que acha que sim. Ele devolve o envelope segurando pelas pontas.
     fim
-  marca cartaUnzinho
-  Unzinho: Tem o meu nome aí! É para mim?
-  > Ele ainda não lê letra emendada. Você lê para ele, devagar.
-  Unzinho: Não é para mim. Eu nunca deixei ninguém. Eu não posso nem atravessar a rua.
-  Unzinho: Quem deixou sabe que deixou, não sabe?
-  > Você diz que acha que sim. Ele devolve o envelope segurando pelas pontas.
+  se visto.criancas >= 2 e !jogouZerinho
+    cena zerinhoComQuatro
+
+# A brincadeira antes de tudo: quem jogou aqui ouve diferente o “zerinho ou um?” de depois da derivada.
+cena zerinhoComQuatro
+  Setinha: Você joga? Com três nunca dá certo.
+  escolha : Zerinho… ou… um!
+    - Pôr um
+      marca jogouZerinho 1
+      > Quatro mãos, um dedo em cada.
+      Trezinho: Empatou. Com o Unzinho empata sempre.
+      Unzinho: Eu só tenho um.
+    - Pôr zero
+      marca jogouZerinho 2
+      > Três dedos e a sua mão fechada.
+      Setinha: Saiu você!
+      Unzinho: Viu? Não sou sempre eu.
+      > Ele olha para o próprio dedo como quem acabou de ganhar alguma coisa.
 
 cena ladoDezesseis
   cena dezesseis
