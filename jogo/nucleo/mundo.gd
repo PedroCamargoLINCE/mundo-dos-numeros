@@ -262,10 +262,11 @@ func ir(id: String, marca: String) -> void:
 	await ui.efeito("sair", {})
 	e.mapa = id; por(marca); montar()
 	ui.mudou_mapa()
-	await ui.efeito("entrar", {})
+	var blitz: bool = e.vigilancia >= 80 and not mapa().dentro and Roteiro.cenas.has("blitz")
+	await ui.efeito("entrar", { "calma": mapa().entrar != "" or blitz }) # sem cena na chegada, a mão volta antes de a tela abrir toda
 	if mapa().abrigo: marcar_descanso()
 	if mapa().entrar != "": await Roteiro.rodar(mapa().entrar, self)
-	elif e.vigilancia >= 80 and not mapa().dentro and Roteiro.cenas.has("blitz"): await Roteiro.rodar("blitz", self)
+	elif blitz: await Roteiro.rodar("blitz", self)
 	ui.salvar()
 
 func encontrar(c: Dictionary) -> void:

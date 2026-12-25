@@ -231,7 +231,9 @@ func batalha(b: Batalha, op: Dictionary) -> void:
 	luta.queue_free(); luta = null; placa.visible = true
 	palco.visible = true; painel.visible = true; palco.conferir(); palco.camera.reset_smoothing()
 	Som.musica(antes)
-	if b.fim != "derrota": await _iris(1700.0, 0.4)
+	if b.fim == "derrota": return
+	if op.get("tipo", "") == "bicho": _iris(1700.0, 0.4); await espera(ABRINDO) # briga de caminho: ninguém tem mais nada a dizer
+	else: await _iris(1700.0, 0.4)
 
 func corrida(c: Corrida) -> void:
 	var antes := Som.atual
@@ -255,15 +257,20 @@ func _piscar() -> void:
 	c.queue_free()
 	_iris(1700.0, 0.35)
 
-func _iris(ate: float, tempo := 0.35) -> void:
+const ABRINDO := 0.1 ## a mão volta com a tela ainda abrindo: basta ver onde está
+var _iris_vez := 0
+func _iris_centro() -> void:
 	var c := get_viewport().get_visible_rect().size / 2
 	if m != null and palco.visible and palco.eu != null: c = palco.eu.get_global_transform_with_canvas().origin - Vector2(0, 30)
 	iris.material.set_shader_parameter("centro", c)
+func _iris(ate: float, tempo := 0.35) -> void:
+	_iris_vez += 1; var vez := _iris_vez # fechar no meio de uma abertura: só a última manda
+	_iris_centro()
 	if m != null and not palco.p.is_empty(): iris.material.set_shader_parameter("cor", Color(palco.p.tinta))
 	var de: float = iris.material.get_shader_parameter("raio") if iris.material.get_shader_parameter("raio") != null else 1700.0
 	var t := create_tween()
-	t.tween_method(func(v): iris.material.set_shader_parameter("raio", v), minf(de, 1000.0) if ate < 1.0 else de, minf(ate, 1000.0) if ate > 1.0 else -4.0, tempo).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN if ate < 1 else Tween.EASE_OUT)
-	if ate > 1.0: t.tween_callback(func(): iris.material.set_shader_parameter("raio", 3000.0))
+	t.tween_method(func(v): if vez == _iris_vez: _iris_centro(); iris.material.set_shader_parameter("raio", v), minf(de, 1000.0) if ate < 1.0 else de, minf(ate, 1000.0) if ate > 1.0 else -4.0, tempo).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN if ate < 1 else Tween.EASE_OUT)
+	if ate > 1.0: t.tween_callback(func(): if vez == _iris_vez: iris.material.set_shader_parameter("raio", 3000.0))
 	await t.finished
 
 func tremer(forca := 9.0) -> void:
@@ -275,10 +282,11 @@ func espera(s: float) -> void: await get_tree().create_timer(s).timeout
 
 func efeito(nome: String, d: Dictionary) -> void:
 	match nome:
-		"sair": await _iris(0.0)
+		"sair": await _iris(0.0, 0.26)
 		"entrar":
 			await get_tree().process_frame
-			await _iris(1700.0)
+			if d.get("calma", true): await _iris(1700.0)
+			else: _iris(1700.0); await espera(ABRINDO)
 		"espera": await espera(float(d.a[0]))
 		"musica": Som.musica(Som.do_lugar(m) if d.a[0] == "lugar" else d.a[0])
 		"som": Som.toque(d.a[0])
