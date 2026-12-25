@@ -21,7 +21,7 @@ var luta: Luta
 var aberto: Control ## caderno, mesa ou loja na tela
 var titulo_: Titulo
 var placa := PlacaCrivo.new() ## no Pátio, o primo da vez
-var ajustes := { "musica": 0.6, "efeitos": 0.8, "texto": 1.0, "cheia": false, "esquiva": true, "una": 1, "corre": false, "vibra": true }
+var ajustes := { "musica": 0.6, "efeitos": 0.8, "texto": 1.0, "cheia": false, "esquiva": true, "una": 1, "corre": false, "vibra": true, "painel": false }
 var carreira: Carreira
 var pausa: Pausa
 
@@ -111,7 +111,7 @@ func _ler_ajustes() -> void:
 	aplicar_ajustes(false)
 func aplicar_ajustes(gravar := true) -> void:
 	Som.volume_musica = ajustes.musica; Som.volume_efeitos = ajustes.efeitos; Som.ajustar()
-	fala_.velocidade = ajustes.texto; Controle.vibra = ajustes.vibra; palco.corre_sempre = ajustes.corre
+	fala_.velocidade = ajustes.texto; Controle.vibra = ajustes.vibra; palco.corre_sempre = ajustes.corre; painel.sempre = ajustes.painel
 	if DisplayServer.get_name() != "headless": # a tela cheia comum deixa uma linha preta na borda no Windows
 		var quer := DisplayServer.WINDOW_MODE_EXCLUSIVE_FULLSCREEN if ajustes.cheia else DisplayServer.WINDOW_MODE_WINDOWED
 		if DisplayServer.window_get_mode() != quer and (ajustes.cheia or DisplayServer.window_get_mode() in [DisplayServer.WINDOW_MODE_FULLSCREEN, DisplayServer.WINDOW_MODE_EXCLUSIVE_FULLSCREEN]): DisplayServer.window_set_mode(quer)
@@ -272,7 +272,7 @@ func efeito(nome: String, d: Dictionary) -> void:
 			await get_tree().process_frame
 			await _iris(1700.0)
 		"espera": await espera(float(d.a[0]))
-		"musica": Som.musica(d.a[0])
+		"musica": Som.musica(Som.do_lugar(m) if d.a[0] == "lugar" else d.a[0])
 		"som": Som.toque(d.a[0])
 		"tremor":
 			Som.toque("tremor"); await tremer()
@@ -312,8 +312,18 @@ func efeito(nome: String, d: Dictionary) -> void:
 			for v in d.vestigios: g.append("vestígio de %s" % N.texto(v))
 			if d.subiu and m.v("mediu"): g.append("dá para riscar mais alto")
 			if d.get("esquivas", 0): g.append("estilo: %s" % ["meia-boca", "decente", "FODA", "PUTA QUE PARIU"][d.estilo])
-			aviso("Subiu para o nível %d" % d.nivel if d.subiu else "Fim da luta", Estilo.SOL if d.subiu else Estilo.PAPEL, ", ".join(g))
-			if d.subiu: Som.toque("nivel")
+			# a experiência enche à vista no próprio aviso; subir de nível ganha um aviso só dele, com o que mudou
+			var e: Estado = m.e; var antes: float = e.xp - d.xp
+			for k in d.subiu: antes += 8 + (e.nivel - 1 - k) * (e.nivel - 1 - k) * 4 # o que cada nível passado pedia (Estado.xp_para)
+			var pedia: float = 8 + (e.nivel - d.subiu) * (e.nivel - d.subiu) * 4
+			if d.subiu and m.v("mediu"): g.erase("dá para riscar mais alto")
+			aviso("Fim da luta", Estilo.PAPEL, ", ".join(g), [clampf(antes / pedia, 0, 1), e.xp / float(e.xp_para()), d.subiu])
+			if d.subiu:
+				var n := ["todos inteiros", "integridade +%d" % ((4 if e.bandeiras.has("deAntes") else 3) * d.subiu)]
+				var tinta_antes: int = 8 + (e.nivel - d.subiu) / 2
+				if e.tinta_max() > tinta_antes: n.append("tinta %d" % e.tinta_max())
+				if m.v("mediu"): n.append("dá para riscar mais alto")
+				aviso("Nível %d" % d.nivel, Estilo.SOL, ", ".join(n)); Som.toque("nivel")
 		"risco" when d.id == "": Som.toque("agulha"); aviso("Todo mundo cresceu", Estilo.PAPEL)
 		"risco": Som.toque("agulha"); aviso("%s: %s" % ["Você" if d.id == "voce" else Gente.HEROIS[d.id].nome, "um risco" if d.quantos == 1 else "%d riscos" % d.quantos], Estilo.PAPEL, "Integridade máxima: %d" % d.vida)
 		"dom": Som.toque("nivel"); aviso(d.nome, Estilo.SOL, d.sobre)
@@ -343,8 +353,9 @@ func efeito(nome: String, d: Dictionary) -> void:
 
 var _fila_avisos: Array = []
 ## Avisos de canto: no máximo dois à vista. O resto espera a vez, e passa mais depressa quando há fila.
-func aviso(t: String, cor := Estilo.PAPEL, sub := "") -> void:
-	_fila_avisos.append([t, cor, sub]); _soltar_aviso()
+## barra = [de, para, voltas]: uma barra que enche de `de` a `para` (0 a 1) dentro do aviso, dando `voltas` voltas completas antes (a experiência do fim da luta).
+func aviso(t: String, cor := Estilo.PAPEL, sub := "", barra := []) -> void:
+	_fila_avisos.append([t, cor, sub, barra]); _soltar_aviso()
 func _soltar_aviso() -> void:
 	while avisos.get_child_count() < 2 and _fila_avisos.size():
 		var q: Array = _fila_avisos.pop_front(); var sub: String = q[2]
@@ -354,6 +365,11 @@ func _soltar_aviso() -> void:
 		v.add_child(Estilo.rotulo(q[0], 22, Estilo.TINTA, Estilo.texto(780)))
 		if sub != "":
 			var l := Estilo.rotulo(sub, 18, Estilo.TINTA_FRACA); l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; l.custom_minimum_size.x = 330; v.add_child(l)
+		if q[3].size():
+			var x := Estilo.Barra.new(); x.custom_minimum_size = Vector2(330, 16); x.cor = Estilo.SOL; x.perigo = 0.0; x.cheio = q[3][0]; v.add_child(x)
+			var tb := x.create_tween(); tb.tween_interval(0.45)
+			for k in q[3][2]: tb.tween_property(x, "cheio", 1.0, 0.35); tb.tween_callback(func(): x.cheio = 0.0)
+			tb.tween_property(x, "cheio", q[3][1], 0.55).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 		avisos.add_child(c)
 		c.modulate.a = 0
 		var tw := c.create_tween()

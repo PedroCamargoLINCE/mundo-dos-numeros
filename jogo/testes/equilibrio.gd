@@ -8,7 +8,7 @@ var mao := false
 var uma := ""
 const ACERTO := 0.45
 const ROUPA := { 5: ["gorro", "luvaAvulsa"], 8: ["cachecol", "alianca", "espelhados"], 10: ["colcha", "colete", "paleto", "compacto", "guardaChuva"] } ## nível → adereços, com o argumento "roupa"
-## trecho: [valor, nível, companheiros, lutas]
+## trecho: [valor, nível, companheiros, lutas, juros da arena]
 const TRECHOS := {
 	"1 vila": ["1", 1, [], ["resto@2", "resto@2 resto@1"]],
 	"1 vila, com a Una": ["1", 2, ["una"], ["resto@3 resto@2", "fiscalSeis", "oito"]],
@@ -23,8 +23,8 @@ const TRECHOS := {
 	"4 cidade": ["2", 9, ["cinco", "meia"], ["gemeo@29 gemeo@31", "testador@23 capanga@17", "falsoPrimo@49 falsoPrimo@77", "gemeo@41 gemeo@43 capanga@17", "capanga@19 testador@23", "seguranca capanga@17"]],
 	"4 pátio": ["2", 10, ["cinco", "meia", "treze"], ["capanga@17 capanga@19", "capanga@43 testador@23", "capanga@19 capanga@17 capanga@43", "noventaUm"]],
 	"4 torre": ["13", 10, ["cinco", "meia", "treze"], ["gemeo@59 gemeo@61 capanga@43", "capanga@19 testador@23 seguranca", "gemeo@71 gemeo@73 falsoPrimo@91", "madrinha"]],
-	"5 lago": ["-3", 11, ["cinco", "meia", "treze", "menosQuatro"], ["bolaNeve cobrador", "frenteFria bolaNeve", "avesso avesso"]],
-	"5 cobranças": ["-3", 12, ["cinco", "meia", "treze", "menosQuatro"], ["cobrador cobrador", "fiador devedor devedor", "boleto avaliador", "boleto frenteFria cobrador", "conta"]],
+	"5 lago": ["-3", 11, ["cinco", "treze", "menosQuatro"], ["bolaNeve@-14 cobrador@-26 cobrador@-38", "cobrador@-26 cobrador@-38 bolaNeve@-14 frenteFria@-34"], 3],
+	"5 cobranças": ["-3", 12, ["cinco", "treze", "menosQuatro"], ["cobrador@-47 cobrador@-62 cobrador@-35", "fiador@-70 devedor@-45 devedor@-53 cobrador@-38", "boleto@-58 avaliador@-66 cobrador@-47", "conta"], 3],
 	"3 palácio": ["8", 9, ["cinco", "meia"], ["reflexo@30 grude@15 grude@27", "reflexo@12 reflexo@20 intimacao@28", "duplaA@40 duplaB@27 cupido@49", "prefeito prefeitoVidro"]],
 }
 
@@ -55,7 +55,7 @@ func _medir(t: Array, l: String) -> void:
 		est.curar()
 		var r := Distraido.new(s, est)
 		r.dado.seed = s * 7919; r.desvia = mao
-		await r.m.batalhar(Array(l.split(" ")), { "perder": "pode" })
+		await r.m.batalhar(Array(l.split(" ")), { "perder": "pode", "juros": t[4] if t.size() > 4 else 0 })
 		var b: Batalha = r.m.ultima
 		if b.fim == "vitoria": vence += 1
 		rodadas.append(b.rodada); caixas += r.caixas

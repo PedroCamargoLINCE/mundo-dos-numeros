@@ -49,3 +49,10 @@ def perigo(p, onde="*", grau="1", dB=0):
     """A camada que o jogo acende conforme a vigilância sobe: o relógio, o lápis anotando e um trêmulo baixinho."""
     p.v(onde, "lapis", -9 + dB, "x..xg.x.x..xg.xg", 4, pan=.4, cam="perigo").v(onde, "tique", -13 + dB, "x.x.x.x.", pan=-.5, cam="perigo")
     p.v(onde, "tremulo", -7 + dB, "[1 5] - - - - - - -", rel=True, oit=-1, cam="perigo").v(onde, "regua", -9 + dB, "1 . . . . . . . | . . . . . . . . | 1 . . . . . . . | . . . . 1 . . .", rel=True, oit=-1, pan=-.25, cam="perigo")
+
+
+def virada(p, onde="*", dB=0):
+    """A camada que o jogo acende quando o chefe passa da metade: caixa em dobro, coro e cordas uma oitava acima. Serve para qualquer compasso."""
+    n = round(p.tempos * 2); corre = [["1'", "5'", "8'", "5'", "3'", "5'", "8'", "10'"][i % 8] for i in range(n)]
+    p.v(onde, "caixaClara", -8 + dB, "".join("xgxgxxgxgxxgxxgx"[i % 16] for i in range(2 * n)), 4, pan=.2, cam="virada").v(onde, "bumbao", -7 + dB, "".join("x.xx.xxx"[i % 8] for i in range(n)), cam="virada")
+    p.v(onde, "cordasVivas", -7 + dB, " ".join(corre), rel=True, oit=1, pan=-.3, cam="virada").v(onde, "coro", -5 + dB, "[1 5 8]" + " -" * (n - 1), rel=True, oit=1, cam="virada")

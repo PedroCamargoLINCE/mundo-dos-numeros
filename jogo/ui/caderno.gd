@@ -95,14 +95,17 @@ func _linha(q, titulo: String, sub: String, botao: Button = null) -> VBoxContain
 	v.add_child(Estilo.rotulo(titulo, 24, Estilo.TINTA, Estilo.texto(800)))
 	if sub != "":
 		var l := Estilo.rotulo(sub, 20, Estilo.TINTA_FRACA); l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; v.add_child(l)
-	if botao != null: botao.size_flags_vertical = SIZE_SHRINK_CENTER; botao.focus_neighbor_left = botoes[aba].get_path(); h.add_child(botao)
+	if botao != null:
+		botao.size_flags_vertical = SIZE_SHRINK_CENTER; botao.focus_neighbor_left = botoes[aba].get_path(); h.add_child(botao)
+		botao.custom_minimum_size.x = maxf(botao.custom_minimum_size.x, 150) # botões da mesma coluna com a mesma largura
+		var folga := Control.new(); folga.custom_minimum_size.x = 4; h.add_child(folga) # a sombra do botão não encosta na barra de rolar
 	return v
 
 # ---------- páginas ----------
 func _grupo() -> void:
 	var e := casa.m.e
 	# o que é do grupo inteiro: nível, tinta e os sinais que vocês sabem
-	var topo := HBoxContainer.new(); topo.add_theme_constant_override("separation", 22); corpo.add_child(topo)
+	var topo := HFlowContainer.new(); topo.add_theme_constant_override("h_separation", 22); topo.add_theme_constant_override("v_separation", 6); corpo.add_child(topo) # com muita tinta e todos os sinais, os sinais descem para a linha de baixo
 	var nv := Estilo.rotulo("Nível %d" % e.nivel, 22, Estilo.TINTA, Estilo.texto(800)); topo.add_child(nv)
 	var xp := Estilo.Barra.new(); xp.custom_minimum_size = Vector2(170, 30); xp.cheio = e.xp / float(e.xp_para()); xp.cor = Estilo.SOL; xp.texto = "%d de %d" % [e.xp, e.xp_para()]; xp.size_flags_vertical = SIZE_SHRINK_CENTER; topo.add_child(xp)
 	var t := Luta.Tinteiro.new(); t.max_ = e.tinta_max(); t.tem = e.tinta_max(); t.size_flags_vertical = SIZE_SHRINK_CENTER; topo.add_child(t)
@@ -121,6 +124,9 @@ func _grupo() -> void:
 		h.add_child(Estilo.faccoes(q.valor))
 		var cresceu := Batente.resumo(e, id)
 		if cresceu != "": var r := Estilo.rotulo(cresceu, 19, Estilo.TINTA_FRACA); v.add_child(r); v.move_child(r, 2)
+	var duplas := Duplas.de(e)
+	if duplas.size():
+		_txt("Duplas", 26, Estilo.TINTA, Estilo.titulo()); _txt(" · ".join(duplas.map(func(p): return Duplas.NOMES[p])), 20, Estilo.TINTA_FRACA)
 	if e.manias.is_empty(): return
 	_txt("Manias", 26, Estilo.TINTA, Estilo.titulo())
 	for id in e.manias: _linha(null, Manias.TODAS[id].nome, Manias.TODAS[id].sobre)
@@ -220,7 +226,7 @@ func _ajustes() -> void:
 	var d := Estilo.botao("Desviar dos golpes: %s" % ("você, na mão" if casa.ajustes.esquiva else "automático"), 22); l1.add_child(d); d.pressed.connect(func(): casa.ajustes.esquiva = not casa.ajustes.esquiva; casa.aplicar_ajustes(); _abrir(5); _entrar())
 	var s := Estilo.botao("Salvar agora", 22); l2.add_child(s); s.pressed.connect(func(): casa.salvar(); s.text = "Salvo"; Som.toque("confirma"))
 	var t := Estilo.botao("Salvar e voltar ao começo", 22); l2.add_child(t); t.pressed.connect(func(): casa.salvar(); fechou.emit(); casa.mostrar_titulo())
-	for par in [["una", "corre"], ["vibra"]]:
+	for par in [["una", "corre"], ["vibra", "painel"]]:
 		var l := HBoxContainer.new(); l.add_theme_constant_override("separation", 14); corpo.add_child(l)
 		for q in par:
 			var b := Estilo.botao(Pausa.rotulo(casa, q), 22); l.add_child(b); b.pressed.connect(func(): Pausa.girar(casa, q); b.text = Pausa.rotulo(casa, q))
