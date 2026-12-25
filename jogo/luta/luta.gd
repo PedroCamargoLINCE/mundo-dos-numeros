@@ -188,7 +188,9 @@ func _esquivar():
 	var at := b.atacantes()
 	if at.is_empty() or robo and not piloto.is_valid() or casa.ajustes.esquiva == false: return null
 	mesa.visible = false; dica.visible = false; em_caixa = true; _arrumar()
-	for i in vivos_com_fala(): await inim[i.uid].dizer(i.intencao.fala, robo)
+	# um fala por rodada, e a vez passa: quem falou há menos tempo espera
+	var falam := vivos_com_fala(); falam.sort_custom(func(x, y): return _falou.get(x.uid, -1) < _falou.get(y.uid, -1))
+	if falam.size(): _falou[falam[0].uid] = b.rodada; await inim[falam[0].uid].dizer(falam[0].intencao.fala, robo)
 	var c := Caixa.new(); c.p = p; c.robo = robo; c.piloto = piloto
 	var alvo = b.heroi(at[0].alvo)
 	if alvo == null or alvo.vida <= 0: alvo = b.de_pe()[0]
@@ -221,6 +223,7 @@ func _dentro_da_caixa(alvo: Dictionary, c: Caixa) -> Dictionary:
 		var de := b.parente(alvo)
 		if not de.is_empty(): q.parente = de.merged({ "persegue": not m.v("conheceIgual") })
 	return q
+var _falou := {} ## uid -> a última rodada em que falou antes de atacar
 func vivos_com_fala() -> Array: return b.vivos().filter(func(i): return not i.perde_vez and i.intencao.get("t", "") == "atacar" and i.intencao.get("fala", "") != "")
 
 func _pedir() -> Dictionary:
@@ -412,7 +415,7 @@ func _animar(ev: Array) -> void:
 			"viu":
 				var l: Lugar = inim[e.uid]; l.gente.humor = "bravo" if e.animo == "raiva" else "triste"
 				if e.animo == "raiva": Som.toque("tremor", 1.6, 0.5); l.tremer()
-				await l.dizer(e.texto, robo)
+				l.dizer(e.texto, robo); await casa.espera(0.45) # a reação de quem viu não segura a luta
 			"escapou": Som.toque("foge"); await inim[e.uid].ir_embora(); _arrumar()
 			"resto":
 				var i = b.inimigo(e.uid); _por_inimigo(i); inim[e.uid].position = inim[e.de].position; _arrumar()
