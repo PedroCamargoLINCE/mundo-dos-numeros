@@ -140,6 +140,21 @@ func _ir() -> void:
 		"mao": # mao [frente]: a mão esquerda no mapa. Pelas costas, o selo ao lado do balão; de frente, o olho de quem está vendo
 			var fr := a.size() > 1
 			await jogar(estado("vila", "8:b" if fr else "8:c", { "virgulas": 12, "bandeiras": { "acordou": 1, "caderno": 1, "maoSolta": 1 } })); pr.m.e.dir = "c" if fr else "b"; await seg(1.0); await foto("mao_frente" if fr else "mao_costas")
+		"acordar": # o primeiro quadro do jogo: você na cama, e o que a tela mostra antes de qualquer tecla
+			pr.jogar(3); await seg(3.0); await foto("acordar1")
+			for i in 12: if pr.m.ocupado: await tecla("confirmar"); await seg(0.5)
+			await seg(1.0); await foto("acordar2"); await tecla("baixo"); await seg(0.25); await foto("acordar3"); await seg(1.0); await foto("acordar4")
+		"viola": # viola [mapa]: o selo do estalo com ronda por perto, e o Cinco tocando com a plateia virada
+			await jogar(estado(a[1] if a.size() > 1 else "desparelha", "7:b", { "virgulas": 12, "valor": "2", "grupo": ["voce", "cinco"], "bandeiras": { "acordou": 1, "caderno": 1, "maoSolta": 1, "somou": 1, "cincoEntrou": 1, "violaSolta": 1 } }))
+			var bi: Array = pr.m.coisas.filter(func(c): return c.tipo == "bicho" and pr.m.ativa(c))
+			print(">> bichos ", bi.size())
+			if bi.size():
+				for d in [Vector2i(0, 4), Vector2i(4, 0), Vector2i(-4, 0), Vector2i(0, -4), Vector2i(0, 3), Vector2i(3, 0)]:
+					if pr.m.livre(Vector2i(bi[0].x, bi[0].y) + d, true): pr.m.e.x = bi[0].x + d.x; pr.m.e.y = bi[0].y + d.y; break
+			else:
+				var un = pr.m.coisa("Unzinho"); if un != null: pr.m.e.x = un.x; pr.m.e.y = un.y + 2
+			pr.m.montar(); pr.mudou_mapa(); await seg(1.2); await foto("viola_selo")
+			await pr.m.mao_esquerda(); await seg(1.6); await foto("viola_toca")
 		"gelo": # gelo [clarao] [lanterna]: a sala de testes do gelo, limpa, na nevasca e na nevasca com a lanterna escura
 			Mapas.ler(TesteGelo.SALA.replace("regiao vila", "regiao abaixo").replace("#b.----s#", "#..----s#").replace("#i.----.#", "#i.----b#"), "teste")
 			if "clarao" in a: Mapas.todos.teste_gelo.clarao = true
