@@ -73,7 +73,7 @@ func _ir() -> void:
 			if como not in ["aula", "muda", "igual"]: bs.sabeSoltar = 1
 			await jogar(estado("vila", "8:b", { "valor": "2", "sinais": ["+", "−"], "pode_igualar": true, "grupo": ["voce"], "bandeiras": bs }))
 			pr.m.batalhar({ "aula": ["grude@14", "grude@21"], "igual": ["oito"], "una": ["umUm@17"], "muda": ["umUm@17"], "avesso": ["juros@-12"] }.get(como, Array(como.split(","))), {}); await seg(1.2)
-			for i in pr.luta.b.inimigos: i.intencao = { "t": "atacar", "alvo": "voce" }
+			for i in pr.luta.b.inimigos: i.intencao = { "t": "atacar", "alvo": "voce" }; i.memoria.golpes = 1 if "segundo" in a else 0
 			var cx: Caixa = null
 			for q in 900:
 				if pr.luta.modo == "acao": pr.luta.escolheu.emit({ "t": "passar" })

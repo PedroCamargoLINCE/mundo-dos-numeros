@@ -24,7 +24,7 @@ var fim := ""
 var dado := RandomNumberGenerator.new()
 var crivo: Array = [] ## na arena com crivo: que primo ele chama em cada rodada, em ciclo (0 = descansa)
 var azarado := false ## o azar desta rodada já foi sorteado
-var conta := { "operacoes": 0, "zerados": 0, "igualados": 0, "riscados": 0, "moscas": 0, "esquivas": 0, "ilesas": 0, "guardados": 0, "xp": 0, "virgulas": 0, "vestigios": [] }
+var conta := { "operacoes": 0, "zerados": 0, "igualados": 0, "riscados": 0, "moscas": 0, "esquivas": 0, "ilesas": 0, "guardados": 0, "fugiram": 0, "xp": 0, "virgulas": 0, "vestigios": [] }
 var serie := 0
 var habitos := {} ## o que se repete, luta após luta (nucleo/manias.gd)
 var manias: Array = []
@@ -224,6 +224,7 @@ func _conferir(i: Dictionary, antes: Vector3i, ev: Array) -> void:
 		if not i.resto: Manias.contar(self, "mao", ev)
 		if "mao" in manias and not i.resto: pingo()
 		_saiu(i, "zerado", ev)
+		_testemunhar(i, "zerou", ev)
 		return
 	if i.regras.get("divida", false):
 		# quem nasceu devendo e de repente se vê no azul não sabe o que fazer com isso
@@ -240,6 +241,25 @@ func _conferir(i: Dictionary, antes: Vector3i, ev: Array) -> void:
 			i.perde_vez = true
 			ev.append({ "t": "crise", "uid": i.uid, "para": "par" if N.par(i.valor) else "ímpar" })
 	if i.has("ao_mudar"): i.ao_mudar.call(self, i, antes, ev)
+
+## Quem é do mesmo bando vê o que vocês fizeram com o colega, e reage uma vez só (dados/testemunhas.gd).
+## Zerar assusta quem é menor do que o zerado, que tenta ir embora no fim da rodada, e enfurece quem é maior ou igual. Igualar tira a vez de quem viu.
+func _testemunhar(quem: Dictionary, como: String, ev: Array) -> void:
+	var bando := Testemunhas.bando(quem)
+	if bando == "" or quem.resto: return
+	for w in vivos():
+		if w.uid == quem.uid or w.resto or w.memoria.has("viu") or Testemunhas.bando(w) != bando: continue
+		if como == "igualou" and w.valor == quem.valor and iguais(w.uid).size(): continue # já está na mesma situação: é a vez dele
+		w.memoria.viu = true
+		var animo := "duvida" if como == "igualou" else "medo" if absf(N.real(w.valor)) < absf(N.real(quem.original)) else "raiva"
+		match animo:
+			"duvida": w.perde_vez = true; w.memoria.azar = "olha para as próprias mãos: perde a vez"
+			"medo": w.memoria.animo = "medo"; w.intencao = { "t": "fugir" }; w.fechado = ""
+			"raiva":
+				w.memoria.animo = "raiva"; w.forca *= 1.25
+				if w.intencao.get("t", "") != "atacar" and de_pe().size(): w.intencao = { "t": "atacar", "alvo": de_pe()[dado.randi() % de_pe().size()].id }; w.fechado = ""
+		var falas: Array = Testemunhas.FALAS[bando][animo]
+		ev.append({ "t": "viu", "uid": w.uid, "animo": animo, "texto": falas[dado.randi() % falas.size()] })
 
 ## Heróis que podem usar o = neste inimigo agora.
 func iguais(uid: int) -> Array:
@@ -266,6 +286,7 @@ func igualar(uid: int) -> Dictionary:
 		Manias.contar(self, "olho", ev)
 		if "olho" in manias: hs[0].vida = mini(hs[0].vida_max, hs[0].vida + 5); pingo()
 	_saiu(i, "igualado", ev)
+	_testemunhar(i, "igualou", ev)
 	_conferir_fim(ev)
 	return { "ok": true, "eventos": ev }
 
@@ -406,7 +427,7 @@ func sortear() -> Array:
 
 ## Quem vai bater nesta rodada, para a esquiva em tempo real.
 func atacantes() -> Array:
-	return vivos().filter(func(i): return not i.perde_vez and i.intencao.get("t", "") == "atacar").map(func(i): return { "uid": i.uid, "tipo": i.get("tipo", ""), "valor": i.valor, "alvo": i.intencao.get("alvo", ""), "golpe": golpe(i) }.merged({ "jeito": i.intencao.jeito } if i.intencao.has("jeito") else {}))
+	return vivos().filter(func(i): return not i.perde_vez and i.intencao.get("t", "") == "atacar").map(func(i): return { "uid": i.uid, "tipo": i.get("tipo", ""), "valor": i.valor, "alvo": i.intencao.get("alvo", ""), "golpe": golpe(i), "vez": i.memoria.get("golpes", 0) }.merged({ "jeito": i.intencao.jeito } if i.intencao.has("jeito") else {}))
 ## Quanto dói cada pancada levada na esquiva. Desviar mal sai mais caro do que o automático.
 func golpe(i: Dictionary) -> int: return ceili(dano(i) * 1.2)
 
@@ -468,6 +489,7 @@ func passar(pancadas = null, pegos := {}) -> Array:
 				else:
 					var h = heroi(p.alvo)
 					alvos = [h if h != null and h.vida > 0 else de_pe()[0]]
+				i.memoria.golpes = i.memoria.get("golpes", 0) + 1
 				ev.append({ "t": "atacou", "uid": i.uid, "alvos": alvos.map(func(a): return a.id) })
 				var na_frente: bool = p.has("guarda") and alvos[0].id == p.alvo
 				if na_frente and (pancadas == null or pancadas.get(i.uid, 1) > 0): Manias.contar(self, "escudo", ev)
@@ -511,6 +533,7 @@ func passar(pancadas = null, pegos := {}) -> Array:
 					var n := entrar(p.quem)
 					planejar(n); n.novato = true
 					ev.append({ "t": "chamou", "uid": i.uid, "novo": n.uid })
+			"fugir": i.vivo = false; i.saida = "fugiu"; conta.fugiram += 1; ev.append({ "t": "escapou", "uid": i.uid })
 			"fazer": p.f.call(self, i, ev) # coisa só dele: a função mora em dados/bichos.gd
 			_: ev.append({ "t": "esperou", "uid": i.uid })
 		if p.has("depois") and i.vivo:
