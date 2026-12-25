@@ -69,6 +69,15 @@ Quem vocês deixam ir embora inteiro manda um quadrado de pano. Ele aparece dobr
 - **Ninguém diz como o pano chega ali.**
 - Inimigo novo: uma cena `retalho_<tipo>`. Sem ela, aquele tipo não manda nada. Chefes e gente da história ficam de fora de propósito.
 
+## 6. Duplas (pronto)
+Quem faz conluio junto vira dupla, e dupla tem nome, porque o Cinco é violeiro. Depois do terceiro conluio do mesmo par, na próxima noite os dois conversam e o nome pega: “Cinco & Meia”, “Devo & Não Nego”, “Os Tagarelas” (`nucleo/duplas.gd`, falas em `x_progressao_duplas.txt`).
+
+- São dez pares, um para cada dois do grupo. Uma conversa por noite, e só com os dois ali.
+- Em cada luta, a **primeira** conta da dupla não paga a tinta do conluio, e o nome dela passa no alto da tela como nome de show. Da segunda em diante o preço é o de sempre.
+- Sem botão novo. No caderno, os nomes ficam numa linha embaixo do grupo.
+- Acontece em qualquer cama: a conversa não fala do lugar, nem adianta segredo de ninguém.
+- Personagem novo: os pares dele em `Duplas.NOMES` e uma cena `dupla_<par>` para cada um. O teste acusa se faltar conversa.
+
 ## Curva
 Medida com `eq`, com os riscos repartidos por igual. Jogador distraído perde de 5% a 30% da vida nas lutas comuns e de 15% a 40% nos chefes.
 

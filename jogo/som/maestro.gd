@@ -7,6 +7,7 @@ extends Node
 ##   una                    o assobio da Una, só depois que ela está dentro de você. A marca `unaCalada` apaga
 ##   cinco, treze, quatro   na luta, cada companheiro de pé toca o seu instrumento. Caiu, parou de tocar
 ##   aperto                 na luta, quando alguém está por um fio
+##   virada                 em chefe, quando ele passa da metade ou a luta passa da quinta rodada
 ##   perigo                 andando, conforme a vigilância sobe ou quando alguém corre atrás de você
 const MUDO := -60.0
 const MEMORIA := 150.0 ## por quantos segundos uma música lembra onde parou
@@ -53,7 +54,7 @@ func ajustar() -> void:
 static func camadas_de(nome: String) -> Array:
 	if ResourceLoader.exists("res://som/m_%s.ogg" % nome): return [""]
 	return partituras.get(nome, {}).get("camadas", []).filter(func(c): return ResourceLoader.exists("res://som/m_%s__%s.ogg" % [nome, c]))
-static func existe(nome: String) -> bool: return nome == "silencio" or camadas_de(nome).size() > 0
+static func existe(nome: String) -> bool: return nome in ["silencio", "lugar"] or camadas_de(nome).size() > 0
 
 func tocar(nome: String, tempo := 0.8) -> void:
 	for q in mesas: q.rumo = 0.0; q.pressa = 1.0 / maxf(tempo, 0.05)
@@ -113,12 +114,18 @@ func alvo(c: String) -> float:
 			var pior := 1.0
 			for h in b.herois: if h.vida > 0: pior = minf(pior, float(h.vida) / maxf(1, h.vida_max))
 			return 1.0 - smoothstep(0.25, 0.45, pior) if b.herois.any(func(h): return h.vida > 0) else 0.0
+		"virada":
+			if b == null: return 0.0
+			return 1.0 if b.fim == "" and (b.rodada >= 6 or _encolheu(b)) else 0.0
 		"perigo":
 			if casa.m == null: return 0.0
 			if casa.m.coisas.any(func(q): return q.has("corre") and q.get("viu", false)): return 1.0
 			return smoothstep(35.0, 85.0, casa.m.e.vigilancia) * 0.9
 	if b != null: var h = b.heroi("menosQuatro" if c == "quatro" else c); return 1.0 if h != null and h.vida > 0 else 0.0
 	return 0.0
+
+## O chefe é o primeiro inimigo. Passou da metade quando o número dele caiu para metade do que era.
+static func _encolheu(b: Batalha) -> bool: return b.inimigos.size() and b.inimigos[0].vivo and absf(N.real(b.inimigos[0].valor)) <= absf(N.real(b.inimigos[0].original)) * 0.5
 
 # ---------- o ar do lugar ----------
 ## Quanto cada lugar ecoa: [quanto, tamanho, amortecimento]

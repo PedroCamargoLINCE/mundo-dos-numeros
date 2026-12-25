@@ -215,7 +215,7 @@ func batalha(b: Batalha, op: Dictionary) -> void:
 	Som.musica(op.get("musica", Som.briga(m.mapa())), 0.25)
 	await _piscar()
 	placa.visible = false
-	luta = Luta.new(); luta.b = b; luta.op = op.merged({ "regiao": m.mapa().regiao, "dentro": m.mapa().dentro }); luta.p = palco.p; luta.casa = self
+	luta = Luta.new(); luta.b = b; luta.op = op.merged({ "regiao": m.mapa().regiao, "dentro": m.mapa().dentro, "clima": m.mapa().clima }); luta.p = palco.p; luta.casa = self
 	camada_luta.add_child(luta); palco.visible = false; painel.visible = false
 	if iris.material.get_shader_parameter("raio") < 1000.0: _iris(1700.0, 0.35) # vindo de uma queda, a tela estava fechada
 	await luta.acabou
@@ -272,7 +272,7 @@ func efeito(nome: String, d: Dictionary) -> void:
 			await get_tree().process_frame
 			await _iris(1700.0)
 		"espera": await espera(float(d.a[0]))
-		"musica": Som.musica(d.a[0])
+		"musica": Som.musica(Som.do_lugar(m) if d.a[0] == "lugar" else d.a[0])
 		"som": Som.toque(d.a[0])
 		"tremor":
 			Som.toque("tremor"); await tremer()

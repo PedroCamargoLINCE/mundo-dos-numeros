@@ -32,6 +32,7 @@ func _ir() -> void:
 	e(x.alvo("cinco") == 1.0, "o Cinco de pé não toca"); h.vida = 1; e(x.alvo("aperto") == 1.0, "ninguém percebe que o Cinco está por um fio")
 	h.vida = 0; e(x.alvo("cinco") == 0.0, "o Cinco caído continua tocando"); await espera(120)
 	e(x.agora.niveis[x.agora.camadas.find("cinco")] < 0.05, "a viola não sumiu da mistura")
+	e(x.alvo("virada") == 0.0, "a virada começa cedo demais"); pr.luta.b.inimigos[0].valor = N.de(2); e(x.alvo("virada") == 1.0, "o chefe pela metade e a música não vira")
 	pr.luta.b.fim = "vitoria"; await espera(20); e(x.agora == null, "a luta acabou e a música continua")
 	print("%d conferências certas, %d erradas" % [certas, erradas]); quit(1 if erradas else 0)
 

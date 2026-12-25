@@ -46,6 +46,7 @@ func _tudo() -> void:
 	await parelha_solta(r)
 	await crivo_de_manha(r)
 	await colador(r)
+	await achados(r)
 	for f in r.falhas: erros.append("caminho da história: " + f)
 	for x in erros: printerr("FALHOU  ", x)
 	print("%d conferências certas, %d erradas" % [ok, erros.size()])
@@ -274,3 +275,14 @@ func colador(r0: Robo) -> void:
 	await d.ir("+colador +colador +colador")
 	e(bool(d.m.v("cartazBranco")) and d.m.e.virgulas == v0 + 27, "quem cruzou com ele em toda cidade vê o cartaz em branco")
 	fecha(d)
+
+func achados(r0: Robo) -> void:
+	teste("achados nos cantos")
+	for x in [["estrada", "i:b", "+ninho"], ["desparelha", "h:b", "+ioio"], ["estradaPares", "N:b", "+arvoreSo"], ["portaoParelha", "O:d", "+sapato"], ["parelha", "j:b", "+montinhos"], ["crivo", "N:b", "+morno"]]:
+		var r := await copia(r0, x[0], x[1])
+		r.m.e.bandeiras["amanheceu"] = 1
+		if x[0] == "crivo": await vai(r, "crivo", "N:b")
+		var antes := [r.m.e.virgulas, r.m.e.vestigios.duplicate()]
+		await r.ir(x[2])
+		e(antes != [r.m.e.virgulas, r.m.e.vestigios] and not r.m.ativa(r.m.coisa(x[2])), "%s em %s: pegou e sumiu" % [x[2], x[0]])
+		fecha(r)

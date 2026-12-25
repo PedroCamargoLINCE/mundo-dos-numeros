@@ -13,6 +13,8 @@ var _guardou := 9.0
 var _eu: Pessoa
 var _una: Pessoa
 var _triz := 0.0
+var _corre := 0.0
+var _tique := 0.0
 
 func _ready() -> void:
 	z_index = 2
@@ -36,6 +38,8 @@ func ouvir(d: float, mexe: Vector2) -> void:
 	Som.toque("voz", 1.75 if c.una == 2 else 1.3, 0.45 if c.una == 2 else 0.12)
 
 func _process(d: float) -> void:
+	_corre += Clima.rajada(c.g.clima, c.g.tempo) * d * 7
+	if c.g.clima == "tique" and floorf(c.g.tempo / Clima.TIQUE) != _tique: _tique = floorf(c.g.tempo / Clima.TIQUE); Som.toque("foco", 0.7 if int(_tique) % 2 else 0.85, 0.5)
 	_t += d; _guardou += d
 	_triz = move_toward(_triz, 1.0 if c.g.por_um_triz() else 0.0, d * 6)
 	if _eu != null:
@@ -47,6 +51,7 @@ func _process(d: float) -> void:
 
 func _draw() -> void:
 	var g := c.g; var ink := Color(Estilo.TINTA)
+	_clima(ink)
 	if g.porta != null and g.tempo > g.porta.em: _porta(g.porta, ink)
 	if g.abertura >= 6:
 		var o := g.corpos(); draw_dashed_line(o[0], o[1], Color(Estilo.SOL, 0.9), 4, 9)
@@ -54,6 +59,9 @@ func _draw() -> void:
 		var q: Dictionary = g.parente; var k := 0.5 + 0.5 * sin(g.tempo * 7)
 		draw_circle(q.p, 27 + 3 * k, Color(Estilo.SOL, 0.3), true, -1, true); draw_arc(q.p, 27 + 3 * k, 0, TAU, 32, Estilo.SOL, 3, true)
 		c_escrito(q.texto, q.p, 36, Estilo.SOL)
+	if g.duo != null and g.duo.fase != "": # o sinal da conta que vem aí
+		var k := clampf(1 - g.duo.t / 0.18, 0, 1) if g.duo.fase == "voa" else 0.0
+		c_escrito(g.duo.sinal, g.duo.p, int(84 + 14 * sin(g.tempo * 9) * (1 - k) + 26 * k), Color(c.p.cor2))
 	if _guardou < 0.7:
 		var k := _guardou / 0.7
 		draw_arc(g.eu, 20 + 150 * k, 0, TAU, 48, Color(Estilo.SOL, 1 - k), 10 * (1 - k) + 1, true)
@@ -65,6 +73,37 @@ func _draw() -> void:
 		_tecla(Vector2(Golpes.TAM.x / 2 + 118, Golpes.TAM.y - 41), Controle.curto("voltar"))
 	if _t < 0.75: _gritar(ink)
 
+## O lugar: riscos de vento, a luz que falha, o ponteiro que anda aos trancos.
+func _clima(ink: Color) -> void:
+	var tam := Golpes.TAM
+	match c.g.clima:
+		"vento":
+			var v := Clima.rajada("vento", c.g.tempo); var k := absf(v) / 125.0
+			if k > 0.02:
+				for i in 11:
+					var x := fposmod(i * 197.0 + _corre, tam.x + 120) - 60; var y := fposmod(i * 71.0, tam.y - 16) + 8; var w := 34.0 + i % 4 * 16
+					draw_line(Vector2(clampf(x, 0, tam.x), y), Vector2(clampf(x + w, 0, tam.x), y), Color("#7f93c9", 0.55 * k), 3, true)
+		"lampada":
+			var e := Clima.escuro("lampada", c.g.tempo)
+			if e <= 0: return
+			for i in 32:
+				var a := Vector2.from_angle(TAU * i / 32); var b := Vector2.from_angle(TAU * (i + 1) / 32)
+				var q := PackedVector2Array([c.g.eu + a * 54, c.g.eu + b * 54, c.g.eu + b * 900, c.g.eu + a * 900])
+				for r in Geometry2D.intersect_polygons(q, PackedVector2Array([Vector2.ZERO, Vector2(tam.x, 0), tam, Vector2(0, tam.y)])): draw_colored_polygon(r, Color(ink.darkened(0.45), 0.96 * e))
+		"holofote":
+			var x := Clima.facho(c.g.tempo); var w := Clima.FACHO; var luz := Clima.na_luz("holofote", c.g.eu, c.g.tempo)
+			draw_rect(Rect2(0, 0, maxf(0, x - w), tam.y), Color(ink, 0.3)); draw_rect(Rect2(x + w, 0, maxf(0, tam.x - x - w), tam.y), Color(ink, 0.3))
+			for k in [-1, 1]: var b := clampf(x + k * w, 0, tam.x); draw_line(Vector2(b, 0), Vector2(b, tam.y), Color(Estilo.CORAL if luz else Estilo.SOL, 0.9), 4)
+		"fio":
+			for f in Clima.FIOS:
+				var l := PackedVector2Array(); var n: Vector2 = (f[1] - f[0]).normalized().orthogonal(); var q := int(f[0].distance_to(f[1]) / 6)
+				for i in q + 1: var o: Vector2 = f[0].lerp(f[1], i / float(q)) + n * 6 * sin(i * 1.1); if Rect2(Vector2.ZERO, tam).has_point(o): l.append(o)
+				if l.size() > 1: draw_polyline(l, Color("#e9a9bd", 0.75 if Geometry2D.get_closest_point_to_segment(c.g.eu, f[0], f[1]).distance_to(c.g.eu) < 13 else 0.45), 5, true)
+		"tique":
+			var n := floorf(c.g.tempo / Clima.TIQUE); var a := -PI / 2 + n * TAU / 13; var o := tam / 2
+			draw_arc(o, 104, 0, TAU, 64, Color(ink, 0.13), 5, true); draw_line(o, o + Vector2.from_angle(a) * 92, Color(ink, 0.17), 9, true)
+			for i in 13: var u := Vector2.from_angle(-PI / 2 + i * TAU / 13); draw_line(o + u * 92, o + u * 102, Color(ink, 0.15), 4, true)
+
 func c_escrito(t: String, o: Vector2, tam: int, cor: Color) -> void:
 	var f: Font = Estilo.titulo(); var w := f.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, tam).x; var q := o + Vector2(-w / 2, tam * 0.36)
 	draw_string_outline(f, q, t, HORIZONTAL_ALIGNMENT_LEFT, -1, tam, 10, Color(Estilo.TINTA, cor.a)); draw_string(f, q, t, HORIZONTAL_ALIGNMENT_LEFT, -1, tam, cor)
@@ -75,10 +114,15 @@ func _gritar(ink: Color) -> void:
 	var o := (c.g.eu + lado).clamp(Vector2(70, 18), Golpes.TAM - Vector2(70, 18)); var some := 1 - smoothstep(0.45, 0.75, _t)
 	if c.una == 2:
 		var tam := int(22 * (1 + 0.35 * (1 - smoothstep(0, 0.12, _t)))); c_escrito(_grito + "!", o, tam, Color(Color("#ff9ec4"), some)); return
-	var r := RandomNumberGenerator.new(); r.seed = hash(_grito) + int(_t * 14)
-	for i in _grito.length():
-		var x := o + Vector2((i - _grito.length() / 2.0) * 7, 0)
-		draw_polyline(PackedVector2Array([x + Vector2(0, r.randf_range(-5, 5)), x + Vector2(3, r.randf_range(-5, 5)), x + Vector2(6, r.randf_range(-5, 5))]), Color(ink, 0.42 * some), 1.8, true)
+	rabisco(self, o, _grito.length(), 1.0, hash(_grito) + int(_t * 14), Color(ink, 0.42 * some))
+## Uma palavra que ainda não dá para ler.
+static func rabisco(em: CanvasItem, o: Vector2, letras: int, k: float, semente: int, cor: Color) -> void:
+	var r := RandomNumberGenerator.new(); r.seed = semente
+	for i in letras:
+		var x := o + Vector2((i - letras / 2.0) * 7, 0) * k; var l := PackedVector2Array()
+		for q in 3: l.append(x + Vector2(q * 3, r.randf_range(-5, 5)) * k)
+		if k > 2: em.draw_polyline(l, Color(Estilo.TINTA, cor.a), 1.8 * k + 7, true)
+		em.draw_polyline(l, cor, 1.8 * k, true)
 
 func _porta(q: Dictionary, ink: Color) -> void:
 	var e: float = q.x - Golpes.ABRE; var d: float = q.x + Golpes.ABRE; var f := Golpes.FURO
