@@ -4,14 +4,25 @@ class_name Arte
 const ESC := 2.0 ## nitidez: pixels de textura por unidade
 static var _tex := {}
 
-static func svg(chave: String, corpo: String, caixa: Rect2, esc := ESC) -> Texture2D:
+static func svg(chave: String, corpo: String, caixa: Rect2, esc := ESC, justo := false) -> Texture2D:
 	if _tex.has(chave): return _tex[chave]
+	var c := _pintado(corpo, caixa) if justo else caixa
+	var t: Texture2D = ImageTexture.create_from_image(_imagem(chave, corpo, c, esc))
+	if c != caixa: # por fora continua do tamanho da caixa, mas só a parte pintada ocupa memória
+		var a := AtlasTexture.new(); a.atlas = t; a.region = Rect2(Vector2.ZERO, t.get_size())
+		a.margin = Rect2((c.position - caixa.position) * esc, caixa.size * esc - t.get_size()); t = a
+	_tex[chave] = t
+	return t
+static func _imagem(chave: String, corpo: String, caixa: Rect2, esc: float) -> Image:
 	var s := '<svg xmlns="http://www.w3.org/2000/svg" width="%f" height="%f" viewBox="%f %f %f %f"><g fill="none" stroke-linecap="round" stroke-linejoin="round">%s</g></svg>' % [caixa.size.x, caixa.size.y, caixa.position.x, caixa.position.y, caixa.size.x, caixa.size.y, corpo]
 	var im := Image.new()
 	if im.load_svg_from_string(s, esc) != OK: push_error("SVG ruim: " + chave)
-	var t := ImageTexture.create_from_image(im)
-	_tex[chave] = t
-	return t
+	return im
+## Em que parte da caixa há tinta: olha num desenho pequeno e deixa uma folga. Anda de unidade em unidade, para os pixels caírem no mesmo lugar.
+static func _pintado(corpo: String, caixa: Rect2) -> Rect2:
+	var u := Rect2(_imagem("", corpo, caixa, 0.5).get_used_rect())
+	if not u.has_area(): return caixa
+	return Rect2(caixa.position + u.position * 2, u.size * 2).grow(3).intersection(caixa)
 
 # ---------- pedaços de SVG ----------
 static func li(d: String, cor: String, w: float, extra := "") -> String: return '<path d="%s" stroke="%s" stroke-width="%s" %s/>' % [d, cor, w, extra]
@@ -104,7 +115,7 @@ static func corpo(valor, cor: String, tinta: String, resto := false) -> Texture2
 	var s := _passar(f, 36, "#ffffff") + _passar(f, 28, tinta)
 	if resto: s += _passar(f, 16, cor, 'stroke-dasharray="17 24"')
 	else: s += _passar(f, 18, cor) + g("translate(-3.4 -3.4)", op(0.5, _passar(f, 3.6, "#ffffff")))
-	return svg("corpo %s %s %s %s" % [f.chave, cor, tinta, resto], s, caixa, 3.0)
+	return svg("corpo %s %s %s %s" % [f.chave, cor, tinta, resto], s, caixa, 3.0, true)
 
 const SINAL := { "+": "M0 -30 V30 M-30 0 H30", "−": "M-30 0 H30", "×": "M-23 -23 L23 23 M23 -23 L-23 23", "÷": "M-30 0 H30 M0 -24 V-23.9 M0 23.9 V24", "=": "M-28 -17 H28 M-28 17 H28", "^": "M-22 14 L0 -20 L22 14", "√": "M-34 6 L-22 0 L-8 30 L10 -30 H36", "conluio": "M-14 -14 A20 20 0 1 0 -14 14 A20 20 0 1 0 -14 -14 M14 -14 A20 20 0 1 0 14 14 A20 20 0 1 0 14 -14" }
 static func sinal(s: String, cor: String, tinta: String) -> Texture2D:
