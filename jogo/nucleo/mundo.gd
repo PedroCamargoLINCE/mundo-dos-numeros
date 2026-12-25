@@ -32,6 +32,7 @@ func acertar() -> void:
 	if perdido:
 		e.mapa = "estrada" if v("venceuOito") else "vila"; por("N:b")
 	if not Mapas.todos.has(e.descanso.get("mapa", "")): montar(); marcar_descanso()
+	if v("caderno") and not v("maoSolta"): e.bandeiras.maoSolta = 1 # jogo salvo antes de a mão esquerda existir
 
 # ---------- mapa ----------
 func mapa() -> Dictionary: return Mapas.todos[e.mapa]
@@ -91,6 +92,7 @@ func livre(p: Vector2i, bicho := false) -> bool:
 	if SOLIDOS.contains(chao(p)) or fixo.has(p): return false
 	if patio != null and patio.lista.is_empty() and Patio.derruba(patio.numero(p), Patio.TODOS): return false # o que caiu na última noite não voltou
 	var c = coisa_em(p)
+	if bicho and chao(p) == Gelo.CHAO: return false # bicho não entra no gelo
 	if c == null: return true
 	if c.tipo in ["chapa", "marca", "reflexo"]: return true
 	if bicho: return false
@@ -222,6 +224,14 @@ func interagir(c = null) -> bool:
 	)
 	return true
 
+## A mão esquerda (nucleo/mao.gd): o que ela faria com o que está encostado em você, e fazer.
+func ao_lado():
+	var c = coisa_em(aqui() + DIRS[e.dir])
+	return c if c != null and c.tipo in ["npc", "loja"] else null
+func mao_esquerda(c = null) -> bool:
+	if ocupado: return false
+	return await Mao.usar(self, c if c != null else ao_lado())
+
 ## Trava o mundo enquanto uma cena acontece.
 func rodar(f: Callable) -> void:
 	if ocupado:
@@ -307,12 +317,13 @@ func _campo(ate: int) -> Dictionary:
 			if livre(b, true) or c != null and c.tipo == "bicho": r[b] = r[a] + 1; fila.append(b)
 	return r
 
-## Caminho mais curto até p. Se não dá para pisar lá, para ao lado. Devolve null se não há.
+## Caminho mais curto até p, casa por casa. Se não dá para pisar lá, para ao lado. Devolve null se não há.
+## No gelo (nucleo/gelo.gd) um passo leva junto o escorregão inteiro, e só se para onde o gelo deixa.
 func caminho(p: Vector2i):
 	var alvo = coisa_em(p)
 	var pisa: bool = livre(p) and (alvo == null or alvo.tipo != "bicho")
 	var porta: bool = alvo != null and alvo.tipo == "porta"
-	var veio := { aqui(): null }
+	var veio := { aqui(): null }; var via := {}
 	var fila: Array[Vector2i] = [aqui()]
 	while fila.size():
 		var a: Vector2i = fila.pop_front()
@@ -322,16 +333,25 @@ func caminho(p: Vector2i):
 		if chegou:
 			var r: Array[Vector2i] = []
 			while veio[a] != null:
-				r.push_front(a); a = veio[a]
+				var t: Array = via.get(a, [a])
+				for i in range(t.size() - 1, -1, -1): r.push_front(t[i])
+				a = veio[a]
 			return r
 		for d in DIRS.values():
 			var b: Vector2i = a + d
-			if veio.has(b): continue
 			var c = coisa_em(b)
 			var ok: bool = livre(b) and (b == p or c == null or not c.tipo in ["porta", "bicho"])
-			if ok or (porta and b == p):
-				veio[b] = a; fila.append(b)
+			if not (ok or (porta and b == p)): continue
+			if chao(b) == Gelo.CHAO:
+				var t: Array[Vector2i] = [b]; t.append_array(Gelo.deslize(self, b, d)); b = t[-1]
+				c = coisa_em(b)
+				if b != p and c != null and c.tipo == "porta": continue
+				if not veio.has(b): via[b] = t
+			if veio.has(b): continue
+			veio[b] = a; fila.append(b)
 	return null
+## Os passos para parar em p num mapa de gelo, ou null. Para os testes provarem cada sala, como o resolver_espelho.
+func resolver_gelo(p: Vector2i): return Gelo.resolver(self, p)
 
 # ---------- o Pátio ----------
 ## Um pedacinho de tempo do crivo. Devolve o que aconteceu, para a tela tocar e tremer.

@@ -173,11 +173,29 @@ func esperar_patio() -> void:
 		if m.e.mapa != mapa0: await sossegar(); return
 	falhas.append("o Pátio não acabou")
 
+## A mão esquerda: vai para um lado de onde ninguém vê e aperta X.
+func mao(id: String) -> void:
+	await sossegar()
+	var q = Robo.lugar_da_mao(m, id)
+	if q == null: falhas.append("a mão não alcança %s em %s sem ser vista" % [id, m.e.mapa]); return
+	var feitos: int = m.v("afanados") + m.v("devolvidos") + m.v("deixados")
+	if m.aqui() != q[0]: pr.palco.parar(); pr.palco.rota = m.caminho(q[0]) # clicar na casa de cima de alguém é falar com a pessoa
+	for i in 600: if m.aqui() != q[0] or pr.palco.rota.size(): await um()
+	if m.aqui() != q[0]: falhas.append("não cheguei às costas de %s em %s" % [id, m.e.mapa]); return
+	m.e.dir = q[1]; pr.palco.virar(q[1])
+	for i in 8: await um()
+	if not pr.palco.mao.visible: falhas.append("o selo da mão não apareceu para %s em %s (%s)" % [id, m.e.mapa, Mao.olhar(m, m.ao_lado()).t])
+	tecla(KEY_X)
+	for i in 8: await um()
+	await sossegar()
+	if m.v("afanados") + m.v("devolvidos") + m.v("deixados") != feitos + 1: falhas.append("a mão não fez nada com %s em %s" % [id, m.e.mapa])
+
 func ir(ids: String) -> void:
 	for id in ids.split(" ", false):
 		if falhas.size() > 3: return
 		if id == "=": await espelho(); continue
 		if id == "~": await esperar_patio(); continue
+		if id.ends_with("!"): await mao(id[0]); continue
 		if id.contains("["): pedidos = Array(id.get_slice("[", 1).trim_suffix("]").split(","))
 		for i in (int(id.substr(2)) if id.length() > 2 and id[1] == "*" else 1): await ate(id[0])
 		if pedidos.size(): falhas.append("em %s, %s não abriu mesa nem loja" % [m.e.mapa, id]); pedidos = []
