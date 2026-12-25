@@ -67,6 +67,7 @@ func _draw() -> void:
 	var cor_selo := Color("#e7d2ff") if dados.perde_vez else Color("#ffc9bd") if animo == "raiva" else Color("#cfe6ff") if animo == "medo" else Estilo.AVISO
 	if not falando: _texto(intencao() if perto or cheio else selo(), Vector2(0, -alto - 30), 19, Estilo.TINTA, cor_selo)
 	if luta.ks.size() and luta.b.vai_ser_riscado(dados, dados.valor, luta.ks): _risco(alto)
+	elif luta.b.leva_baixa(dados, dados.valor): _texto("leva baixa", Vector2(0, 80), 18, Color.WHITE, Estilo.VERDE)
 	if previsao != "":
 		var t := previsao if perto or cheio or curta == "" else curta
 		if previsao_ok: _texto(t, Vector2(0, -alto - 78), 30 if perto or cheio else 26, Color.WHITE, Estilo.TINTA if not has_focus() else Estilo.CORAL, Estilo.titulo())
