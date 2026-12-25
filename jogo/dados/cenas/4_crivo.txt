@@ -1230,6 +1230,8 @@ cena pracaCrivo
   > Ele olha para os lados. Todo mundo olha para os lados.
   > Dentro de você, alguém limpa a garganta.
   Una: *Presente.*
+  gesto passo d
+  anda eu 1 0
   > Você dá um passo à frente.
   eu: *Lote um.*
   espera 1.2

@@ -64,7 +64,7 @@ func _aula_dos_ponteiros(d: float, pular: bool) -> void:
 		aprendeu.fecha = pular; fecha = false; pede = ""; parado = 0.0; _folga = 0.3
 		if pular: g.intocavel = 0.6 # na primeira vez, atravessar dá certo para qualquer lado
 
-## Um ponteiro encostando e outro vindo do outro lado: devolve para onde atravessar o primeiro, ou zero se ainda dá para andar.
+## Um ponteiro encostando e outro vindo atrás ou do outro lado: devolve para onde atravessar o primeiro, ou zero se ainda dá para andar.
 func _entre_ponteiros() -> Vector2:
 	var perto := Vector2.ZERO; var outros: Array[Vector2] = []
 	for l in g.linhas:
@@ -73,7 +73,7 @@ func _entre_ponteiros() -> Vector2:
 		if signf((g.eu - l.a).angle_to(l.b - l.a)) == signf(l.gira): continue # já passou, está indo embora
 		if o.length() < l.larg / 2 + Golpes.RAIO + 5: perto = o
 		else: outros.append(o)
-	return perto.normalized() if perto.length() > 1 and outros.any(func(o): return o.length() < 150 and o.dot(perto) < 0) else Vector2.ZERO
+	return perto.normalized() if perto.length() > 1 and outros.any(func(o): return o.length() < 150) else Vector2.ZERO
 
 func _aula(d: float, mexe: Vector2, pular: bool) -> void:
 	if pede != "":

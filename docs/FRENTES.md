@@ -30,6 +30,7 @@ jg patio /tmp/t_patio                        # o robô joga um trecho pela inter
 jgtudo                                       # todos os trechos, quatro por vez (uns três minutos: em segundo plano)
 ms                                           # a trilha: arquivos, camadas e a música reagindo ao jogo
 eq -- "4 torre"                              # dificuldade das lutas de um trecho
+FPS=60 gd memoria                           # todos os lugares duas vezes: quanto fica na memória
 gd esquiva                                   # cada ataque em tempo real, medido
 tela telas mapa vila 8:b                     # fotografa em /tmp/f_*.png (casos em jogo/testes/telas.gd)
 tela telas estados /tmp/t_patio/*.json       # fotografa os estados que o jg guardou

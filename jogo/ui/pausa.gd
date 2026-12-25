@@ -17,11 +17,13 @@ func _ready() -> void:
 	var v := VBoxContainer.new(); v.add_theme_constant_override("separation", 14); _caixa.add_child(v)
 	var t := Estilo.rotulo("Pausa", 40, Estilo.TINTA, Estilo.titulo()); t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; v.add_child(t)
 	var c := Estilo.botao("Continuar", 24); v.add_child(c); c.pressed.connect(sair)
-	for q in ["esquiva", "una"]:
+	for q in ["esquiva", "ritmo", "una"]:
 		var b := Estilo.botao(rotulo(casa, q), 22); v.add_child(b)
 		b.pressed.connect(func(): girar(casa, q); b.text = rotulo(casa, q))
 	c.grab_focus()
 
+const RITMO := [0.75, 1.0, 1.2] ## quanto o tempo da caixa de esquiva corre
+const RITMOS := ["devagar", "normal", "depressa"]
 const UNA := ["nunca", "quando eu cair", "sempre"]
 static func rotulo(casa: Principal, q: String) -> String:
 	match q:
@@ -31,9 +33,11 @@ static func rotulo(casa: Principal, q: String) -> String:
 		"corre": return "Correr: %s" % ("sempre" if casa.ajustes.corre else "segurando a tecla")
 		"vibra": return "Controle vibra: %s" % ("sim" if casa.ajustes.vibra else "não")
 		"painel": return "Painel do mapa: %s" % ("sempre à vista" if casa.ajustes.painel else "some sozinho")
+		"ritmo": return "Ritmo dos golpes: %s" % RITMOS[casa.ajustes.ritmo]
+		"treme": return "Tela treme e pisca: %s" % ("sim" if casa.ajustes.treme else "não")
 	return q
 static func girar(casa: Principal, q: String) -> void:
-	casa.ajustes[q] = (casa.ajustes[q] + 1) % UNA.size() if q == "una" else not casa.ajustes[q]
+	casa.ajustes[q] = (casa.ajustes[q] + 1) % 3 if q in ["una", "ritmo"] else not casa.ajustes[q]
 	casa.aplicar_ajustes()
 
 func _input(ev: InputEvent) -> void:

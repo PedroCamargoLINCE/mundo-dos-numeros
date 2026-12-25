@@ -107,7 +107,7 @@ func de_costas() -> bool: return olhar.y < -0.5 and absf(olhar.x) < absf(olhar.y
 
 func _peca(nome: String, desenho: String, onde: Vector2) -> void:
 	var c := Rect2(-80, -90, 160, 220)
-	draw_texture_rect(Arte.svg("veste %s %s" % [nome, tinta], desenho, c, 3.0), Rect2(c.position + onde, c.size), false)
+	draw_texture_rect(Arte.svg("veste %s %s" % [nome, tinta], desenho, c, 3.0, true), Rect2(c.position + onde, c.size), false)
 
 func _olhos(olhos: Array, ink: Color) -> void:
 	var fecha := fmod(t * 0.9 + _f.larg * 0.13, 4.0) < 0.12 or humor == "dorme"

@@ -9,7 +9,7 @@ func _ir() -> void:
 	var a := OS.get_cmdline_user_args(); var lista := Array((a[0] if a.size() else "resto@3 resto@2").split(" "))
 	SomSeguro.ligar(self)
 	pr = load("res://cena/principal.tscn").instantiate(); root.add_child(pr); await q(5)
-	pr.ajustes = { "musica": 0.0, "efeitos": 0.0, "texto": 1.0, "cheia": false, "esquiva": true, "una": 0, "corre": false, "vibra": false }
+	pr.ajustes = { "musica": 0.0, "efeitos": 0.0, "texto": 1.0, "cheia": false, "esquiva": true, "una": 0, "corre": false, "vibra": false, "painel": false, "treme": true, "ritmo": 1, "teclas": {} }
 	var s := Estado.new(); s.mapa = "vila"; s.valor = "3"; s.nivel = 6; s.sinais = ["+", "−", "×"]; s.pode_igualar = true; s.pode_conluio = true; s.grupo = Array(a[1].split(",")) if a.size() > 1 else ["voce", "cinco"]
 	s.bandeiras = { "acordou": 1, "falouVo": 1, "sabeDesviar": 1, "sabeMirar": 2, "sabeConluio": 1, "somou": 1, "conheceIgual": 1 }
 	for id in s.grupo: s.vida[id] = s.vida_max(id)
