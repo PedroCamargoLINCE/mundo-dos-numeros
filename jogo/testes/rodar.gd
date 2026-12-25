@@ -17,7 +17,7 @@ func _tudo() -> void:
 	Roteiro.carregar(); Mapas.carregar()
 	arquivos(); janela(); numeros(); batalha(); pares(); primos(); negativos(); levantar(); roteiros(); mapas(); salvar()
 	ConfereCombate.tudo(self)
-	await batente(); await fiado(); await vestir(); await colcha(); await duplas(); manias()
+	await batente(); await fiado(); await vestir(); await colcha(); await duplas(); await receitas(); manias()
 	await TesteMao.conferir(self)
 	TesteGelo.conferir(self)
 	if not "regras" in OS.get_cmdline_user_args(): await historia()
@@ -397,6 +397,23 @@ func duplas() -> void:
 	for q in b.herois: q.agiu = false
 	b.tinta = 9; ig(b.prever(conta).custo, cheio, "só a primeira")
 	for p in Duplas.NOMES: e(Roteiro.cenas.has("dupla_" + p) and Array(p.split("_")).all(func(id): return Gente.HEROIS.has(id)), "dupla sem conversa: " + p)
+
+## Cartas da Vó: manda-se dinheiro na caixa de correio, e na noite seguinte chega uma receita que vale para sempre.
+func receitas() -> void:
+	teste("receitas")
+	var a := Estado.new(); a.bandeiras = { "somou": 1, "mediu": 1 }; a.virgulas = 20; var r := Robo.new(1, a); var m := r.m; r.respostas = { "para a Vó": 0 }
+	await m.comando("vale", [], {}); ig([a.virgulas, m.v("vale")], [20, 0], "sem dinheiro, não manda")
+	a.virgulas = 1000; r.respostas = { "para a Vó": 1 }; await m.comando("vale", [], {}); ig(a.virgulas, 1000, "dá para não mandar"); r.respostas = { "para a Vó": 0 }
+	a.vigiar(30); ig(a.vigilancia, 30); await m.comando("vale", [], {}); await m.comando("vale", [], {}); ig([a.virgulas, m.v("vale"), m.v("receitas")], [970, 1, 0], "um envelope de cada vez")
+	a.bandeiras.semCorreio = 1; e(not await Receitas.noite(m), "lá embaixo a carta espera"); a.bandeiras.erase("semCorreio")
+	e(await Receitas.noite(m) and Receitas.tem(a, "bolo") and not Receitas.tem(a, "caldo"), "chegou a primeira"); e(not await Receitas.noite(m), "sem vale, sem carta")
+	a.vigiar(30); ig(a.vigilancia, 50, "um terço a menos"); a.vigiar(-20); ig(a.vigilancia, 30, "baixar é igual")
+	for i in 5: await m.comando("vale", [], {}); await Receitas.noite(m)
+	ig([a.virgulas, m.v("receitas"), a.itens.get("aventalVo")], [1000 - 860, 6, 1], "as seis"); await m.comando("vale", [], {}); ig(a.virgulas, 140, "não mande mais")
+	ig([m.preco({}, 100), Receitas.cura(a, 28), m.v("cafe")], [80, 42, 1]); await m.batalhar(["resto@2"], {}); ig([m.v("cafe"), r.m.ultima.fartura], [0, 1.5], "o café é da primeira luta")
+	a.virgulas = 100; await m.cair(); ig(a.virgulas, 100, "pão com recheio")
+	for x in Receitas.TODAS: e(Roteiro.cenas.has("receita_" + x.id), "receita sem carta: " + x.id)
+	for c in ["desparelha", "parelha", "baixa"]: e(Mapas.todos[c].extras.any(func(x): return x.get("cena", "") == "valeCaixa") or Mapas.todos[c].coisas.values().any(func(x): return x.get("cena", "") == "valeBaixa"), "cidade sem correio: " + c)
 
 func salvar() -> void:
 	teste("salvar")

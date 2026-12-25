@@ -28,6 +28,7 @@ const TODOS := {
 	"espelhados": { "nome": "Óculos espelhados", "preco": 110, "guarda": true, "adereco": { "lugar": "rosto", "veste": "espelhados", "disfarce": 1 }, "sobre": "Quem olha se vê, e perde a vontade de bater. Os outros miram menos em quem usa." },
 	"paleto": { "nome": "Paletó com ombreira", "preco": 160, "guarda": true, "adereco": { "lugar": "corpo", "veste": "paleto", "abafa": 1 }, "sobre": "A ombreira chega antes da pancada. Quem usa sofre um quarto a menos." },
 	"guardaChuva": { "nome": "Guarda-chuva sem pano", "preco": 280, "guarda": true, "adereco": { "lugar": "mao", "veste": "guardaChuva", "firme": 1 }, "sobre": "Não serve para chuva. Uma vez por luta, quem usa se apoia nele e não cai." },
+	"aventalVo": { "nome": "Avental da Vó", "guarda": true, "adereco": { "lugar": "corpo", "veste": "aventalVo", "vida": 36 }, "sobre": "Tem bolso por dentro e um furo redondo que não é de traça. Quem usa ganha 36 de integridade máxima." },
 	"luvas": { "nome": "Luvas de tricô", "chave": true, "sobre": "Brancas, com um 91 bordado torto no punho. Têm cheiro de vassoura." },
 	"carta": { "nome": "Carta para a mãe", "chave": true, "sobre": "Selada, com o endereço da torre. A letra é caprichada, de quem escreve a mesma coisa há muito tempo." },
 	"registro": { "nome": "Registro de primo", "chave": true, "sobre": "“Feito de: ninguém.” Tem o carimbo de um homem que sabe que é mentira." },

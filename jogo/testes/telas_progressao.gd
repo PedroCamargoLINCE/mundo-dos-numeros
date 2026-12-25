@@ -1,5 +1,5 @@
 extends "res://testes/telas.gd"
-## Fotos da progressão: tela telas_progressao -- batente | mania | fiado | vestir | presente | padaria | caderno | dupla   (salvam em /tmp/f_*.png)
+## Fotos da progressão: tela telas_progressao -- batente | mania | fiado | vestir | presente | padaria | caderno | dupla | correio   (salvam em /tmp/f_*.png)
 func _ir() -> void:
 	pr = load("res://cena/principal.tscn").instantiate(); root.add_child(pr); await seg(0.6)
 	var caso: String = OS.get_cmdline_user_args()[0]
@@ -27,12 +27,15 @@ func _ir() -> void:
 				es.itens = { ids[x]: 1 }; es.retalhos = 12
 				for y in gente.size():
 					es.vestidos = { ids[x]: gente[y] }
-					var g := Pessoa.criar(Vestir.heroi(es, gente[y]).merged({ "valor": es.valor_de(gente[y]) }, true), Paletas.TODAS.vila, 96); g.position = Vector2(60 + x * 116, 130 + y * 140); f.add_child(g)
+					var g := Pessoa.criar(Vestir.heroi(es, gente[y]).merged({ "valor": es.valor_de(gente[y]) }, true), Paletas.TODAS.vila, 96); g.position = Vector2(54 + x * 104, 130 + y * 140); f.add_child(g)
 			await seg(0.4); await foto("vestir")
 		"presente":
 			op.itens = { "cachecol": 1, "luvaAvulsa": 1, "paleto": 1, "colcha": 1 }; op.retalhos = 7; op.vestidos = { "colcha": "treze", "cachecol": "voce", "luvaAvulsa": "cinco", "paleto": "meia" }; await jogar(estado("alfaiate", "A:b", op)); pr.m.comando("item", ["gorro"], {}); await seg(2.0); await foto("presente1")
 			pr.fala_.ops.get_child(3).pressed.emit(); await seg(1.4); await foto("presente2"); await tecla("confirmar"); await seg(0.3); await tecla("confirmar"); await seg(0.6)
 			pr.abrir_caderno(); await seg(0.5); pr.aberto._abrir(1); await seg(0.3); await foto("presente3")
+		"correio":
+			op.virgulas = 200; await jogar(estado("desparelha", "7:b", op)); pr.m.e.x = 16; pr.m.e.y = 24; pr.m.montar(); pr.mudou_mapa(); await seg(1.0); await foto("correio1")
+			pr.m.rodar(func(): await Receitas.caixa(pr.m)); await seg(2.0); await foto("correio2")
 		"dupla":
 			for d in ["cinco_treze", "meia_treze"]: op.bandeiras["dupla:" + d] = 1
 			op.pode_conluio = true; await jogar(estado("vila", "8:b", op)); pr.m.batalhar(["capanga@96", "resto@30"], {}); await seg(2.2)
