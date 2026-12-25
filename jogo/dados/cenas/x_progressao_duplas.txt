@@ -1,5 +1,7 @@
 # As duplas. Quem chama é nucleo/duplas.gd, na noite depois de o par bater junto pela terceira vez. Uma cena por par.
 # Acontece em qualquer cama do jogo: nada de falar do lugar.
+# dupla2_<par>: a segunda conversa, depois de baterem juntos mais umas vezes. Dali em diante os dois dividem o prato.
+# `pensaoNoite e !venceuCem`: no ato 4, enquanto a viola está no prego.
 
 cena dupla_voce_cinco
   > O Cinco não dorme. Está com um pedaço de papelão e um toco de lápis, medindo você de longe com o polegar.
@@ -65,7 +67,11 @@ cena dupla_cinco_treze
   Cinco: Com quem comprar ingresso.
 
 cena dupla_cinco_menosQuatro
-  > O Cinco toca uma música inteira. No fim, o Menos Quatro tira o chapéu, passa de um em um, sem dizer nada, e volta com o chapéu pesado.
+  se pensaoNoite e !venceuCem
+    > O Cinco canta uma música inteira sem viola, batendo no joelho.
+  senao
+    > O Cinco toca uma música inteira.
+  > No fim, o Menos Quatro tira o chapéu, passa de um em um, sem dizer nada, e volta com o chapéu pesado.
   Cinco: Três anos de viola. Nunca ninguém me pagou.
   Menos Quatro: O senhor cobrava?
   Cinco: Eu esperava a pessoa *sentir*.
@@ -103,3 +109,92 @@ cena dupla_treze_menosQuatro
   > De manhã os dois estão tomando café no mesmo copo.
   se tem.cinco
     Cinco: Esses dois não calam a *boca*. Eu não preguei o olho.
+
+# ---------- a segunda conversa ----------
+cena dupla2_voce_cinco
+  > O Cinco abre o papelão no chão. O cartaz foi emendado com outro pedaço, e ficou do dobro do tamanho.
+  > “CINCO” continua igual. “& COMPANHIA” agora tem a mesma altura.
+  eu: Você diminuiu o seu nome?
+  Cinco: Eu? *Nunca*. Eu aumentei o papel.
+
+cena dupla2_voce_meia
+  Meia: Perguntaram de você hoje. Ofereceram bem.
+  eu: E você?
+  Meia: Falei que nunca te vi.
+  eu: Essa é a que você faz melhor.
+  > Ela procura a linha de vocês dois no caderninho. O traço continua lá, na coluna do preço. Ela passa a caneta por cima dele, com força.
+  Meia: Hoje saiu ruim. O homem me deu um copo d'água.
+
+cena dupla2_voce_treze
+  Treze: Hoje não quebrou nada.
+  eu: Nada?
+  Treze: Eu fiquei contando.
+  > Vocês dois ficam quietos no escuro, esperando. Não cai nada.
+  Treze: Pode ser que amanhã.
+  eu: Pode ser.
+  Treze: Mas hoje não.
+
+cena dupla2_voce_menosQuatro
+  > O Menos Quatro está com o carnê aberto na página de vocês dois. Faz tempo que ele não vira a folha.
+  Menos Quatro: Perdi a conta.
+  eu: O senhor?
+  Menos Quatro: Quem ajudou quem.
+  > São duas colunas compridas. Ele passa um traço embaixo, com a régua, como se faz.
+  > Não escreve o total.
+
+cena dupla2_cinco_meia
+  Cinco: Quanto a gente já juntou de cachê?
+  > A Meia tira do forro do casaco um envelope gordo, colado com fita. Está escrito “5”.
+  Meia: A sua metade.
+  Cinco: Você *guardou*?
+  Meia: Eu ia sumir com ela. Toda noite eu ia.
+  > Ele pesa o envelope na mão. Não abre. Devolve.
+  Cinco: Então guarda até você sumir.
+
+cena dupla2_cinco_treze
+  > Os dois jogam baralho. O Treze perdeu vinte e duas seguidas.
+  Cinco: Ninguém perde vinte e duas, grandão. Nem *querendo*.
+  Treze: Desculpa.
+  > Na vigésima terceira, o Cinco troca duas cartas boas por duas ruins, por baixo da manga. O Treze ganha. Olha para a mão dele, olha para a mesa, conta de novo.
+  Treze: O senhor viu?
+  Cinco: Vi. Eu estava aqui. Eu vou contar para todo mundo.
+  > O Treze dorme segurando as cartas.
+
+cena dupla2_cinco_menosQuatro
+  > Tem alguém assobiando no escuro. O Menos Quatro para quando percebe que o Cinco escutou.
+  Cinco: Essa é *minha*.
+  Menos Quatro: É.
+  > Ele pensa um pouco, tira uma vírgula do bolso e põe no chapéu do Cinco.
+  Cinco: O que é isso?
+  Menos Quatro: Direito autoral.
+  > O Cinco olha a vírgula por muito tempo.
+  Cinco: Assobia mais.
+
+cena dupla2_meia_treze
+  > As etiquetas do Treze descolaram quase todas. Sobrou “frágil”.
+  Treze: Um moço leu e me ajudou a descer o degrau.
+  Meia: E você deixou?
+  Treze: Ele segurou a minha mão.
+  > A Meia vai buscar a cola.
+  Treze: Quer que eu tire?
+  Meia: Fica quieto. Está soltando na ponta.
+
+cena dupla2_meia_menosQuatro
+  Menos Quatro: Achei a sua ficha.
+  > É uma folha amarela. O nome dela e seis endereços, cinco riscados.
+  Meia: Neste aqui eu nunca morei.
+  Menos Quatro: Eu sei. Fui três vezes.
+  Meia: E foi por quê?
+  Menos Quatro: O café em frente era bom.
+  > Ela lê a folha até o fim e devolve.
+  Meia: Guarda. Alguém tem que saber onde eu nunca morei.
+
+cena dupla2_treze_menosQuatro
+  > Os dois de vigia outra vez.
+  Treze: Frio.
+  Menos Quatro: Menos que da outra vez.
+  > O Treze pensa nisso a noite inteira. De manhã ele responde.
+  Treze: É.
+  se tem.meia
+    Meia: Vocês dois brigaram?
+    Menos Quatro: Não. Conversamos.

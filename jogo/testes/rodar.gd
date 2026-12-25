@@ -165,7 +165,9 @@ func primos() -> void:
 	# Noventa e Um: o Treze não opera nele, e dividir por sete abre
 	b = Batalha.new([h("treze", 13), h("a", 2), h("c", 5)], [bicho.call("noventaUm")], tudo)
 	ig([b.prever({ "heroi": "treze", "sinal": "−", "alvo": 1 }).ok, b.prever({ "heroi": "c", "parceiro": "treze", "interno": "+", "sinal": "−", "alvo": 1 }).ok, b.prever({ "heroi": "a", "sinal": "÷", "alvo": 1 }).motivo], [false, false, "Ele jura que é primo."])
-	b.agir({ "heroi": "a", "parceiro": "c", "interno": "+", "sinal": "÷", "alvo": 1 }); ig([b.fim, b.conta.get("abriu", 0)], ["vitoria", 1], "2 + 5 = 7")
+	var sete := { "heroi": "a", "parceiro": "c", "interno": "+", "sinal": "÷", "alvo": 1 }
+	b.agir(sete); ig([b.fim, b.inimigo(1).valor.x, b.inimigo(1).memoria.has("quase")], ["", 91, true], "cedo demais: ele segura a mão, e vocês sabem que acharam")
+	b.passar({ 1: 0 }); b.passar({ 1: 0 }); b.inimigo(1).valor = N.de(91); b.agir(sete); ig([b.fim, b.conta.get("abriu", 0)], ["vitoria", 1], "2 + 5 = 7")
 	# Madrinha: só o crivo dela tira ponto; o que sobra se desfaz
 	b = Batalha.new([h("a", 1), h("c", 5)], [bicho.call("madrinha")], tudo); ig(b.crivos(), [2])
 	b.agir({ "heroi": "a", "sinal": "−", "alvo": 1 }); b.passar({ 1: 0 }); ig([b.inimigo(1).valor.x, b.inimigo(1).memoria.pontos, b.crivos()], [89, 1, [3]], "perdeu um ponto")
@@ -416,7 +418,11 @@ func duplas() -> void:
 	for q in b.herois: q.agiu = false
 	b.tinta = 9; ig(b.prever(conta).custo, cheio, "só a primeira")
 	a = Estado.new(); a.bandeiras = { "somou": 1 }; r = Robo.new(1, a); e(not Noite.espera(r.m), "nada espera"); a.nivel = 2; e(Noite.espera(r.m), "um risco espera"); await Noite.passar(r.m); e(not Noite.espera(r.m), "e a cama se cala")
-	for p in Duplas.NOMES: e(Roteiro.cenas.has("dupla_" + p) and Array(p.split("_")).all(func(id): return Gente.HEROIS.has(id)), "dupla sem conversa: " + p)
+	a = Estado.new(); a.bandeiras = { "somou": 1, "dupla:cinco_meia": 1 }; a.grupo = ["voce", "cinco", "meia"]; a.habitos = { "dupla:cinco_meia": Duplas.ANTIGA, "dupla:voce_cinco": Duplas.VEZES }; r = Robo.new(1, a)
+	ig(Duplas.prato(a, "meia"), 1.0); await Duplas.noite(r.m); ig(a.bandeiras.get("dupla:voce_cinco"), 1, "dupla sem nome passa na frente"); await Duplas.noite(r.m); ig(a.bandeiras["dupla:cinco_meia"], 2, "depois a segunda conversa"); ig(Duplas.vez(a), "", "e não há terceira")
+	for id in a.grupo: a.vida[id] = 1
+	Receitas.dividir(a, 12); ig([a.vida.voce, a.vida.cinco, a.vida.meia], [5, 6, 6], "quem divide o prato come mais"); a.grupo = ["voce", "meia"]; ig(Duplas.prato(a, "meia"), 1.0, "sozinha não divide")
+	for p in Duplas.NOMES: e(Roteiro.cenas.has("dupla2_" + p) and Roteiro.cenas.has("dupla_" + p) and Array(p.split("_")).all(func(id): return Gente.HEROIS.has(id)), "dupla sem conversa: " + p)
 
 ## Cartas da Vó: manda-se dinheiro na caixa de correio, e na noite seguinte chega uma receita que vale para sempre.
 func receitas() -> void:

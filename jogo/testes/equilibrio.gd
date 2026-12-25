@@ -16,7 +16,7 @@ const TRECHOS := {
 	"2 cidade": ["3", 4, [], ["resto@10 resto@1", "fiscalTres resto@3", "fiscalNove"]],
 	"2 porão": ["3", 4, ["cinco"], ["resto@4 resto@3 resto@2", "dado dado@5 dado@3", "relogio@3 resto@6", "restao@8 resto@3"]],
 	"2 torre": ["3", 5, ["cinco"], ["relogio@9 relogio@8", "fiscalTres fiscalNove fiscalTres", "relogio@6 dado dado@6", "relogio@11 fiscalNove", "onze"]],
-	"3 rua": ["2", 6, ["cinco"], ["grude@14 grude@21", "duplaA duplaB", "juros@12 juros@5", "intimacao resto@6", "juros duplaA duplaB"]],
+	"3 rua": ["2", 6, ["cinco"], ["grude@14 grude@21", "duplaA duplaB", "juros@12 juros@5", "juros@12 juros@7 juros@3 empreitada=penhora", "intimacao resto@6", "juros duplaA duplaB"]],
 	"3 motel": ["6", 7, ["cinco", "meia"], ["cupido grude@9 grude@6", "intimacao juros cupido@20", "duplaA duplaB intimacao@14", "duplaA duplaB juros@7 resto@9"]],
 	"3 avulsos": ["4", 8, ["cinco", "meia"], ["juros@8 juros@3 juros@5", "intimacao@24 cupido resto@11 resto@7", "duplaA@30 duplaB@42 intimacao@15", "carcereiro cadeado@24 cadeado@45"]],
 	"4 estrada": ["1", 9, ["cinco", "meia"], ["riscado", "riscado@21 riscado@33", "riscado@35", "capanga@17 capanga@19"]],

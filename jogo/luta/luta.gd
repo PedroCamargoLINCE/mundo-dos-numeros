@@ -10,6 +10,7 @@ var p: Dictionary
 var casa: Principal
 var inim := {} ## uid → Lugar
 var her := {} ## id → Lugar
+var coisa: Sprite2D = null ## ou o que está sendo levado, quando não é gente
 var preso: Lugar = null ## quem está sendo arrastado para fora (dados/empreitadas.gd)
 var fundo := Fundo.new()
 var arena := Control.new()
@@ -49,6 +50,9 @@ func _ready() -> void:
 		var l := Lugar.new(); l.dados = h; l.heroi = true; l.luta = self
 		l.gente = Pessoa.criar(g, p, 168); l.gente.olhar = Vector2(-1, 0); her[h.id] = l; arena.add_child(l)
 	for i in b.inimigos: _por_inimigo(i)
+	if b.empreitada.has("coisa"):
+		for l in her.values(): l.gente.veste = Array(l.gente.veste).filter(func(x): return x != b.empreitada.coisa) # já está na mão deles
+		coisa = Sprite2D.new(); coisa.texture = Arte.svg("solta " + b.empreitada.coisa, Arte.veste_atras(b.empreitada.coisa, p.tinta), Rect2(-60, -30, 120, 150)); coisa.scale = Vector2.ONE * 1.25 / Arte.ESC; coisa.offset = Vector2(0, -70); arena.add_child(coisa)
 	if b.empreitada.has("preso"):
 		preso = Lugar.new(); preso.dados = Gente.PESSOAS[b.empreitada.preso].merged({ "vivo": false, "valor": N.de(Gente.PESSOAS[b.empreitada.preso].valor) }, true); preso.luta = self; preso.disabled = true
 		preso.gente = Pessoa.criar(preso.dados, p, 136); preso.gente.olhar = Vector2(1, 0); preso.gente.humor = "triste"; arena.add_child(preso)
@@ -115,9 +119,11 @@ func _arrumar(anima := true) -> void:
 	var hs := her.values()
 	var hx: Array = [[0.76], [0.69, 0.86], [0.63, 0.77, 0.91], [0.56, 0.68, 0.8, 0.92]][hs.size() - 1]
 	for k in hs.size(): hs[k].mover(Vector2(w * hx[k], base - (28 if k % 2 else 0)), anima)
-	if preso != null: # do meio da sala até a porta, um passo por vez
+	if preso != null or coisa != null: # do meio da sala até a porta, um passo por vez
 		var passo: float = [[0.5, 0.4, 0.12, -0.2], [0.513, 0.29, 0.07, -0.2], [0.54, 0.36, 0.03, -0.2]][clampi(v.size() - 1, 0, 2)][mini(b.puxado, 3)]
-		preso.mover(Vector2(w * passo, base + 6), anima)
+		if preso != null: preso.mover(Vector2(w * passo, base + 6), anima)
+		elif anima: create_tween().tween_property(coisa, "position", Vector2(w * passo, base + 6), 0.4).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+		else: coisa.position = Vector2(w * passo, base + 6)
 	# tela cheia de gente: cada um encolhe até caber no seu pedaço de chão
 	for q in [[v, xs], [hs, hx]]:
 		var vao: float = w * (q[1][1] - q[1][0] if q[1].size() > 1 else 0.3) * 1.0
@@ -207,6 +213,16 @@ func _recado(texto: String) -> void:
 	for id in b.empreitada.quem:
 		if her.has(id) and b.heroi(id).vida > 0: await her[id].dizer(texto, robo); return
 
+## Alguém ouviu a briga. O apito diz sozinho a que distância está.
+func _apito(perto: bool) -> void:
+	Som.toque("apito", 1.0 if perto else 0.8, 1.0 if perto else 0.4); await casa.espera(0.5)
+	if perto: Som.toque("apito", 1.15); casa.tremer(3)
+	if casa.m.v("ouviuApito"): return
+	casa.m.e.bandeiras.ouviuApito = 1
+	for id in ["una", "cinco", "voce"]:
+		var dentro: bool = id == "una" and casa.m.v("unaVoz") and not casa.m.v("unaCalada") and her.has("voce")
+		if (dentro or her.has(id)) and b.heroi("voce" if dentro else id).vida > 0: await her["voce" if dentro else id].dizer(Ronda.OUVIU[id], robo, dentro); return
+
 ## Tem gente que não espera a vez: antes da primeira conta, uma esquiva curta só com quem tem pressa.
 func _chegar_batendo() -> void:
 	if not casa.m.v("sabeDesviar") or not b.largar(): return
@@ -238,12 +254,14 @@ func _esquivar():
 	c.quem = Vestir.heroi(casa.m.e, alvo.id).merged({ "valor": alvo.valor }, true)
 	if "voce" in casa.m.e.grupo and casa.m.v("somou"): c.no_vidro = Gente.HEROIS.una
 	c.ensina = not casa.m.v("sabeDesviar"); c.casa = casa
+	c.estreia = not robo and Novidade.tem(c.g, casa.m.e.bandeiras)
 	c.ajuda = [0, mini(3, op.get("caiu", 0)), 3][casa.ajustes.una]
 	if "una" in casa.m.e.grupo or casa.m.v("somou") and not casa.m.v("unaCalada"): c.una_cara = Gente.HEROIS.una
 	if c.g.caido != null: c.caido = Vestir.heroi(casa.m.e, c.g.caido.id).merged({ "valor": b.heroi(c.g.caido.id).valor }, true)
 	add_child(c); c.position = Vector2((size.x - c.size.x) / 2, size.y - c.size.y - 34)
 	await c.fim
 	if c.dela.acabou(): casa.m.e.bandeiras["sabeDesviar"] = 1
+	Novidade.anotar(c.g, casa.m.e.bandeiras)
 	if c.dela.aprendeu.get("fecha", false): casa.m.e.bandeiras["sabeFecha"] = 1
 	if c.dela.aprendeu.has("vidro"): casa.m.e.bandeiras["sabeVidro"] = 1
 	c.queue_free(); mesa.visible = true; em_caixa = false; _arrumar()
@@ -489,11 +507,16 @@ func cabe_tudo() -> bool: return b.vivos().size() <= 1
 static func par(v) -> String: return "(%s)" % N.texto(v) if N.negativo(v) else N.texto(v)
 
 # ---------- animações ----------
+var _some: Tween
+## Quando um de vocês fala, o letreiro sai da frente do balão.
+func calar_faixa() -> void:
+	if _some != null: _some.kill()
+	faixa.modulate.a = 0
 ## Por cima de vocês, e não deles: ali não há cabeça nem letreiro de ninguém.
 func _conta_na_faixa(t: String, tempo := 1.0) -> void:
 	dica.visible = false
 	faixa.text = t; faixa.reset_size(); faixa.position.x = size.x * 0.66 - faixa.size.x / 2; faixa.pivot_offset = faixa.size / 2; faixa.scale = Vector2(0.6, 0.6)
-	var w := create_tween(); w.tween_property(faixa, "modulate:a", 1.0, 0.1); w.parallel().tween_property(faixa, "scale", Vector2.ONE, 0.35).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	calar_faixa(); _some = create_tween(); var w := _some; w.tween_property(faixa, "modulate:a", 1.0, 0.1); w.parallel().tween_property(faixa, "scale", Vector2.ONE, 0.35).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	w.tween_interval(tempo); w.tween_property(faixa, "modulate:a", 0.0, 0.25)
 
 var crises := 0 ## nesta luta: só a primeira é dita por extenso
@@ -585,13 +608,17 @@ func _animar(ev: Array) -> void:
 				await her["voce" if e.quem == "una" else e.quem].dizer(e.texto, robo, e.quem == "una")
 			"levantou": her[e.quem].gente.humor = ""; tinta.tem = b.tinta; Som.toque("respira"); her[e.quem].avisar("De pé! +%d" % e.cura, Estilo.VERDE); await casa.espera(0.5)
 			"usou": Som.toque("pega"); her[e.heroi].avisar("+%d" % e.cura if e.cura else "+%d de tinta" % e.tinta, Estilo.VERDE); tinta.tem = b.tinta; await casa.espera(0.4)
-			"chamou": _por_inimigo(b.inimigo(e.novo)); inim[e.novo].position = Vector2(-200, 300); _arrumar(); Som.toque("resto"); await casa.espera(0.5)
+			"chamou": _por_inimigo(b.inimigo(e.novo)); inim[e.novo].position = Vector2(-200, 300); _arrumar(); Som.toque("resto"); await casa.espera(0.5); if e.has("texto"): await inim[e.novo].dizer(e.texto, robo)
+			"apito": await _apito(e.perto)
 			"esperou": await casa.espera(0.25)
 			"recado": await _recado(e.texto)
 			"largou": Som.toque("foge"); inim[e.uid].tremer(); if e.texto != "": await inim[e.uid].dizer(e.texto, robo)
 			"puxou":
-				Som.toque("tremor", 1.4, 0.5); preso.gente.andando = true; _arrumar(); await casa.espera(0.45)
-				preso.gente.andando = false; await preso.dizer(e.texto, robo)
+				Som.toque("tremor", 1.4, 0.5); _arrumar()
+				if preso != null: preso.gente.andando = true
+				await casa.espera(0.45)
+				if preso != null: preso.gente.andando = false
+				await _recado(e.texto)
 			"rodada": tinta.tem = b.tinta; Som.toque("rodada")
 			"fugiu": Som.toque("foge"); for l in her.values(): l.mover(l.position + Vector2(700, 0)); await casa.espera(0.4)
 		for l in inim.values() + her.values(): l.queue_redraw()

@@ -46,6 +46,7 @@ O recuo diz o que está dentro do quê. `*palavra*` sai colorida. `{valor}` vira
 | `abre mapa:símbolo` | abre porta trancada ou portão |
 | `musica x` (`musica lugar` volta para a do mapa) · `som x` · `espera 0.5` · `efeito tremor` | clima. Efeitos: tremor, soma, derivar; `conferir` atualiza quem aparece no mapa |
 | `quadro nome` · `quadro fim` | abre uma ilustração de tela cheia atrás da caixa de fala, e fecha. As falas seguintes passam por cima dela. Fecha sozinha no fim da cena, e antes de luta, viagem ou mesa. Os nomes estão em `arte/quadros.gd` (veja `docs/ARTE.md`) |
+| `gesto segura [segundos]` · `gesto passo c/b/e/d` · `gesto danca [passos]` | a cena espera a mão de quem joga: um abraço que se segura, um passo que é seu, uma valsa. Não dá para errar. Um por cena, só onde o texto já diz que você faz aquilo (`cena/gesto.gd`). Depois de `gesto passo`, ponha o `anda eu` |
 | `corrida fuga` | a fuga em faixas (`nucleo/corrida.gd`); as ondas ficam em `Bichos.FUGA` |
 | `espelho` | põe o reflexo de volta onde começou |
 | `viola [raio] [tiques]` | o Cinco toca na casa da sua frente (ou atrás, se a da frente estiver ocupada); quem está até `raio` casas vira para ouvir. A música segue depois da cena e acaba sozinha (`docs/MECANICAS.md`) |
@@ -110,7 +111,7 @@ em desparelha
 +unzinho 25 26 npc Unzinho cena=ladoZerinho dir=e se=derivou   # coisa a mais: +nome x y tipo …
 k cena=ladoUnzinho                                              # troca um detalhe de quem já está lá
 ```
-`+nome` vale só naquele mapa e a casa tem de estar vazia; não serve para `casa`, `reflexo` nem `chapa`. A troca aceita qualquer `chave=valor` (cena, `trancada`, `se`…). Para acrescentar conversa a alguém, troque a cena por uma que chama a original e continua: `cena original` na primeira linha, e o `fim` de dentro dela só encerra a de dentro. Os testes (`tj`) conferem mapa, símbolo, casa livre e alcance. O robô vai até uma coisa dessas pelo nome inteiro: `r.ir("+unzinho")`.
+`+nome` vale só naquele mapa e a casa tem de estar vazia; não serve para `casa`, `reflexo` nem `chapa`. Com `chao=,` a coisa nova troca o chão da casa onde fica, e é assim que se abre uma passagem na beira de um mapa (`+capela 2 20 porta capelaFora N:b trilha chao=,`); a porta de volta aponta para um símbolo que já existe na grade de lá. A troca aceita qualquer `chave=valor` (cena, `trancada`, `se`…). Para acrescentar conversa a alguém, troque a cena por uma que chama a original e continua: `cena original` na primeira linha, e o `fim` de dentro dela só encerra a de dentro. Os testes (`tj`) conferem mapa, símbolo, casa livre e alcance. O robô vai até uma coisa dessas pelo nome inteiro: `r.ir("+unzinho")`.
 
 ## O resto
 O que cada pessoa leva no bolso, para a mão esquerda, fica em `bolsos.gd`, quem tem o que dizer depois de ouvir a viola do Cinco fica em `plateia.gd` (nome → cena), e as regras das duas em `docs/MECANICAS.md`. Gente e heróis em `gente.gd` (`chama` é o nome que aparece quando a mesma pessoa tem duas roupas), inimigos em `bichos.gd`, missões em `missoes.gd`, itens em `itens.gd`, memórias da Una em `memorias.gd`. Músicas em `ferramentas/musicas.py`; depois de mexer, `python3 ferramentas/som.py nome`.

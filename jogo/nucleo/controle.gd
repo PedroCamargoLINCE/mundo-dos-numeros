@@ -1,17 +1,10 @@
 class_name Controle
 ## O que a mão da pessoa está usando agora (teclado, mouse ou controle), os nomes das teclas e a vibração.
 
-const TECLAS := { "confirmar": "Z", "voltar": "X", "correr": "Shift", "caderno": "C", "andar": "setas" }
-const BOTOES := { "confirmar": "A", "voltar": "B", "correr": "X", "caderno": "Y", "andar": "alavanca" }
-
-## Quem confirma com Espaço vê "Espaço" nas dicas, e não Z: vale a última tecla que a pessoa usou para aquilo.
-const NOMES := { KEY_Z: "Z", KEY_ENTER: "Enter", KEY_KP_ENTER: "Enter", KEY_SPACE: "Espaço", KEY_E: "E", KEY_X: "X", KEY_BACKSPACE: "Apaga", KEY_C: "C", KEY_SHIFT: "Shift" }
-const PARA := { KEY_Z: "confirmar", KEY_ENTER: "confirmar", KEY_SPACE: "confirmar", KEY_E: "confirmar", KEY_X: "voltar", KEY_BACKSPACE: "voltar" }
-const LETRAS := [KEY_W, KEY_D, KEY_S, KEY_A] ## na ordem em que a Tecla desenha: cima, direita, baixo, esquerda
-
 static var no_controle := false
 static var no_mouse := false
-static var letras := false ## anda com WASD, e não com as setas
+static var letras := false ## anda com letras (WASD ou as que escolheu), e não com as setas
+## Quem confirma com Espaço vê "Espaço" nas dicas, e não Z: vale a última tecla que a pessoa usou para aquilo.
 static var _usa := {} ## ação → a tecla que a pessoa prefere
 static var vibra := true
 
@@ -21,16 +14,25 @@ static func ouvir(ev: InputEvent) -> void:
 	elif ev is InputEventMouseButton: no_controle = false; no_mouse = true
 	elif ev is InputEventKey and ev.pressed:
 		no_controle = false; no_mouse = false
-		var k: int = ev.physical_keycode
-		if k in LETRAS: letras = true
-		elif k in [KEY_UP, KEY_DOWN, KEY_LEFT, KEY_RIGHT]: letras = false
-		elif PARA.has(k): _usa[PARA[k]] = k
+		var k := Teclas.codigo(ev); var a := Teclas.acao_de(k)
+		if a in Teclas.DIRECOES: letras = not k in SETAS
+		elif a != "" and not k in Teclas.FIXAS: _usa[a] = k
 
 static func nome(acao: String) -> String:
-	if no_controle: return BOTOES.get(acao, acao)
-	return NOMES[_usa[acao]] if _usa.has(acao) else TECLAS.get(acao, acao)
-## Para onde só cabe uma letra.
-static func curto(acao: String) -> String: var t := nome(acao); return t if t.length() == 1 else TECLAS[acao]
+	if no_controle: return "alavanca" if acao == "andar" else Teclas.nome(Teclas.principal(acao, true))
+	if acao == "andar": return "setas"
+	return Teclas.nome(_usa[acao] if _usa.get(acao, -1) in Teclas.mapa[acao] else Teclas.principal(acao))
+## Para onde só cabe uma letra: a que a pessoa usa, ou outra que faça o mesmo.
+static func curto(acao: String) -> String:
+	var t := nome(acao)
+	if t.length() == 1 or no_controle: return t
+	for k in Teclas.mapa[acao]: if not Teclas.do_controle(k) and Teclas.nome(k).length() == 1: return Teclas.nome(k)
+	return t.left(1)
+## A letra de cada lado, na ordem cima, direita, baixo, esquerda; vazio onde a pessoa anda com a seta.
+static func letra(i: int) -> String:
+	for k in Teclas.mapa[Teclas.DIRECOES[i]]: if not Teclas.do_controle(k) and not k in SETAS: return Teclas.nome(k)
+	return ""
+const SETAS := [KEY_UP, KEY_RIGHT, KEY_DOWN, KEY_LEFT]
 static func esquecer() -> void: no_controle = false; no_mouse = false; letras = false; _usa = {}
 
 ## fraco e forte vão de 0 a 1. Sem controle na mão, não faz nada.
