@@ -7,7 +7,7 @@ grep '^const TRECHOS' "$A/../../jogo/testes/percurso.gd" | grep -oP '"\K\w+(?=")
 r=0
 for x in /tmp/jgout_*; do
 	grep -H "saida" $x || echo "$x: sem saída"
-	grep -q "TUDO CERTO" $x && grep -q "saida 0$" $x || { r=1; echo "NÃO TERMINOU: $x"; cat $x; }
+	grep -q "TUDO CERTO" $x && grep -q "saida 0$" $x || { r=1; echo "NÃO TERMINOU: $x"; cat $x; echo "--- fim do registro:"; tail -40 "/tmp/jg_${x#/tmp/jgout_}.log" | cut -c1-300; }
 done
 ls /tmp/jgout_* > /dev/null 2>&1 || { echo "nenhum trecho rodou"; r=1; }
 exit $r

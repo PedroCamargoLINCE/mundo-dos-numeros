@@ -29,11 +29,11 @@ func entrar(mapa: String, marca: String, op := {}) -> void:
 	Mundo.new(null, s).por(marca); pr.mostrar_titulo(); await pr.jogar(3, s); await q(40)
 
 func _ir() -> void:
-	pr = load("res://cena/principal.tscn").instantiate(); root.add_child(pr); await q(5)
+	SomSeguro.ligar(self); pr = load("res://cena/principal.tscn").instantiate(); root.add_child(pr); await q(5)
 	pr.ajustes = { "musica": 0.0, "efeitos": 0.0, "texto": 1.0, "cheia": false, "esquiva": true, "una": 1, "corre": false, "vibra": true }
 	var quais := Array(OS.get_cmdline_user_args()).filter(func(x): return x in PARTES)
 	for x in PARTES: if quais.is_empty() or x in quais: await call(x)
-	print("tato: %d conferências certas, %d erradas" % [certas, erros]); quit(1 if erros else 0)
+	print("tato: %d conferências certas, %d erradas" % [certas, erros]); SomSeguro.soltar(self); quit(1 if erros else 0)
 
 func andar() -> void:
 	await entrar("vila", "a:b")
