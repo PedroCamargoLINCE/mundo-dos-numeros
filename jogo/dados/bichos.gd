@@ -263,7 +263,7 @@ static func _taxa(b: Batalha, i: Dictionary, _antes: Vector3i, ev: Array) -> voi
 	if N.real(i.valor) < 0 and N.inteiro(i.valor): return
 	var ela = null
 	for o in b.vivos(): if o.get("tipo", "") == "menosCem": ela = o
-	var antes: Vector3i = i.valor; i.valor = N.de(-1) if N.real(i.valor) >= 0 else N.de(roundi(N.real(i.valor)))
+	var antes: Vector3i = i.valor; i.valor = N.de(-1) if N.real(i.valor) >= 0 else N.de(mini(-1, roundi(N.real(i.valor)))) # nunca sobra zero: a taxa é de um, no mínimo
 	if ela != null and not ela.memoria.has("taxa") and N.real(antes) >= 0: ela.memoria.taxa = true; ev.append({ "t": "disse", "uid": ela.uid, "texto": "Quitar? Aqui ninguém quita, meu amor. Sempre sobra uma taxa." })
 	ev.append({ "t": "virou", "uid": i.uid, "antes": antes, "depois": i.valor })
 
