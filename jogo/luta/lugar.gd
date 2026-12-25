@@ -179,6 +179,7 @@ func dizer(texto: String, rapido := false, dentro := false) -> void:
 	var c := PanelContainer.new(); c.add_theme_stylebox_override("panel", Estilo.caixa(Color("#1b2350") if dentro else Color.WHITE, 14, 5, 4, 14))
 	var r := Estilo.rico(texto, 23, Color("#fff6dc") if dentro else Estilo.TINTA); r.custom_minimum_size.x = clampf(texto.length() * 11.0, 160, 400); c.add_child(r)
 	falando = true
+	if heroi: luta.calar_faixa()
 	luta.add_child(c); c.reset_size(); c.position = Vector2(clampf(position.x + 40, 20, luta.size.x - 460), position.y - alto_() - 120)
 	var subir := func(): c.position.y = maxf(8.0, position.y - alto_() - c.size.y - 48) # o balão fica em cima da cabeça (e do chapéu), tenha uma linha ou três
 	subir.call(); c.resized.connect(subir)

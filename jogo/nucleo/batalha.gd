@@ -26,6 +26,7 @@ var dado := RandomNumberGenerator.new()
 var crivo: Array = [] ## na arena com crivo: que primo ele chama em cada rodada, em ciclo (0 = descansa)
 var azarado := false ## o azar desta rodada já foi sorteado
 var conta := { "operacoes": 0, "zerados": 0, "igualados": 0, "riscados": 0, "moscas": 0, "esquivas": 0, "ilesas": 0, "guardados": 0, "fugiram": 0, "xp": 0, "virgulas": 0, "vestigios": [], "sinais": {} }
+var ronda := {} ## quem vem se a briga demorar (nucleo/ronda.gd)
 var empreitada := {} ## outro jeito de a luta acabar (dados/empreitadas.gd)
 var puxado := 0 ## quantos passos já arrastaram quem está preso
 var _vieram := 0
@@ -651,6 +652,7 @@ func passar(pancadas = null, pegos := {}) -> Array:
 	if empreitada.get("t", "") == "segura":
 		while vivos().filter(func(i): return not i.resto).size() < _turma and vivos().size() < MAX_INIMIGOS: _reforcar(ev)
 		ev.append({ "t": "recado", "texto": empreitada.falas[rodada - 1] })
+	Ronda.passar(self, ev)
 	ev.append({ "t": "rodada", "n": rodada })
 	return ev
 

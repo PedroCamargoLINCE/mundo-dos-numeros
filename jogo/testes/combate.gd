@@ -2,7 +2,7 @@ class_name ConfereCombate
 ## Conferências do combate em tempo real e do que ele muda na conta. Chamado por rodar.gd.
 
 static func tudo(t) -> void:
-	_clima(t); _miras(t); _segundo(t); _testemunhas(t); _boato(t); _empreitadas(t); _pressa(t); _juntos(t); _parcela(t); _corpos(t); _caido(t); _moldura(t); _parente(t); _avesso(t); _una(t)
+	_clima(t); _miras(t); _segundo(t); _testemunhas(t); _boato(t); _ronda(t); _empreitadas(t); _pressa(t); _juntos(t); _parcela(t); _corpos(t); _caido(t); _moldura(t); _parente(t); _avesso(t); _una(t)
 
 static func _luta(ins: Array, op := {}) -> Batalha:
 	return Batalha.new([{ "id": "voce", "nome": "Você", "valor": "2", "vida": 30, "vida_max": 30 }], ins, { "sinais": ["+", "−"], "tinta": 9, "tinta_max": 9, "semente": 4 }.merged(op, true))
@@ -95,6 +95,15 @@ static func _empreitadas(t) -> void:
 	t.e(outro.size() == 1 and outro[0].uid != quem[0].uid, "e na rodada seguinte é a vez do outro")
 	for k in 3: b.passar()
 	t.ig([b.puxado, b.conta.get("levou"), b.vivos().any(func(i): return i.intencao.t == "puxar")], [3, 1, false], "ninguém mexeu: levaram, e a luta segue")
+
+static func _ronda(t) -> void:
+	t.teste("briga faz barulho")
+	for r in Ronda.QUEM: for q in Ronda.QUEM[r]: t.e(Bichos.TODOS.has(q[1].get_slice("@", 0)), q[1])
+	var b := _luta([{ "valor": "50" }]); b.herois[0].vida = 9999; b.ronda = { "valor": "3", "tipo": "fiscalTres" }; var ouviu := []
+	for k in 5: ouviu.append(b.passar().filter(func(x): return x.t in ["apito", "chamou"]).map(func(x): return x.t))
+	t.ig(ouviu, [[], ["apito"], ["apito"], ["chamou"], []], "longe, na esquina, aqui"); t.ig(b.vivos().size(), 2)
+	var m := Mundo.new(null, Estado.new()); m.e.mapa = "desparelha"; t.ig(Ronda.de(m, {}), "", "sem cartaz ninguém liga")
+	m.e.vigilancia = 60; Procurado.anotar(m); t.ig([Ronda.de(m, {}), Ronda.de(m, { "chefe": "1" })], ["fiscalTres", ""], "com o seu número no cartaz, ouvem")
 
 static func _boato(t) -> void:
 	t.teste("o que contam de vocês")

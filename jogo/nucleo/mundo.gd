@@ -636,6 +636,7 @@ func batalhar(lista: Array, op := {}) -> String:
 	while true:
 		b = _nova_batalha(hs, ins, op); b.fartura = Receitas.cura(e, 100) / 100.0
 		if not op.has("chefe") and not op.has("tutorial") and not op.has("empreitada"): Boato.levar(e, b)
+		var vem := Ronda.de(self, op); if vem != "": b.ronda = _bicho(vem)
 		ultima = b
 		await ui.batalha(b, op.merged({ "caiu": v(caiu) }))
 		if b.fim == "vitoria": e.bandeiras.erase(caiu)
@@ -650,6 +651,7 @@ func batalhar(lista: Array, op := {}) -> String:
 	if b.fim == "vitoria": Colcha.anotar(e, b)
 	if b.fim == "vitoria":
 		if b.empreitada.has("marca"): e.bandeiras[b.empreitada.marca] = b.conta.get("levou", 0)
+		if b.conta.has("ronda"): e.vigiar(-Ronda.ALIVIO)
 		if b.conta.has("abriu"): e.bandeiras.abriu91 = 1
 		if b.conta.fugiram: e.bandeiras.fugiram = e.bandeiras.get("fugiram", 0) + b.conta.fugiram # gente que vocês deixaram ir
 		Boato.anotar(e, b); e.zerados += b.conta.zerados; e.igualados += b.conta.igualados
