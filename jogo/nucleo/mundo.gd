@@ -258,6 +258,8 @@ func encontrar(c: Dictionary) -> void:
 		if r == "vitoria": e.vencidos["%s:%s" % [e.mapa, c.id]] = 1
 		elif r == "fuga":
 			c.x = c.x0; c.y = c.y0; c.pausa = 8
+		# quem estava por perto espera você se levantar
+		for o in coisas: if o.tipo == "bicho": o.pausa = maxi(o.pausa, 6 if o.has("corre") else 3)
 	)
 
 ## De tempos em tempos os bichos passeiam e, se virem você, perseguem.
@@ -564,12 +566,16 @@ func batalhar(lista: Array, op := {}) -> String:
 	for id in e.grupo:
 		var g: Dictionary = Gente.HEROIS[id]
 		hs.append({ "id": id, "nome": meu_nome() if id == "voce" else g.nome, "valor": e.valor_de(id), "vida": maxi(1, e.vida.get(id, e.vida_max(id))), "vida_max": e.vida_max(id), "vocacao": g.get("vocacao", ""), "guarda": g.has("guarda") })
-	var b := Batalha.new(hs, ins, {
-		"sinais": e.sinais, "pode_igualar": e.pode_igualar, "pode_conluio": e.pode_conluio, "pode_una": v("somou") and "voce" in e.grupo, "tinta_max": e.tinta_max(), "ganho": e.ganho_tinta(), "inicio": e.passivo("inicio") + (1 if e.dom("voce") else 0), "azar": Batalha.AZAR + (Batente.AZAR if e.dom("treze") else 0.0),
-		"vestigios": e.vestigios, "itens": e.itens, "semente": dado.randi(), "crivo": Array(str(op.crivo).split(" ", false)) if op.has("crivo") else [], "juros": int(op.get("juros", 0)), "pode_fugir": op.get("fuga", "") != "nao" and not op.has("chefe"),
-	})
-	ultima = b
-	await ui.batalha(b, op)
+	var b: Batalha; var caiu := "caiu:" + ",".join(lista)
+	while true:
+		b = _nova_batalha(hs, ins, op)
+		ultima = b
+		await ui.batalha(b, op.merged({ "caiu": v(caiu) }))
+		if b.fim == "vitoria": e.bandeiras.erase(caiu)
+		if b.fim != "derrota" or op.get("perder", "") == "pode": break
+		# caiu: dá para refazer a conta na hora, do jeito que você entrou
+		e.bandeiras[caiu] = v(caiu) + 1
+		if not ui.has_method("de_novo") or not await ui.de_novo(v(caiu)): break
 	for h in b.herois: e.vida[h.id] = maxi(1, h.vida)
 	e.vestigios = _positivos(b.vestigios); e.itens = _positivos(b.itens)
 	e.contas += b.conta.operacoes
@@ -588,6 +594,13 @@ func batalhar(lista: Array, op := {}) -> String:
 		await ui.efeito("premio", b.conta.merged({ "subiu": subiu, "nivel": e.nivel }))
 	elif b.fim == "derrota" and op.get("perder", "") != "pode": await cair()
 	return b.fim
+
+## Tudo que o seu estado e o lugar põem numa luta.
+func _nova_batalha(hs: Array, ins: Array, op: Dictionary) -> Batalha:
+	return Batalha.new(hs, ins, {
+		"sinais": e.sinais, "pode_igualar": e.pode_igualar, "pode_conluio": e.pode_conluio, "pode_una": v("somou") and "voce" in e.grupo, "tinta_max": e.tinta_max(), "ganho": e.ganho_tinta(), "inicio": e.passivo("inicio") + (1 if e.dom("voce") else 0), "azar": Batalha.AZAR + (Batente.AZAR if e.dom("treze") else 0.0),
+		"vestigios": e.vestigios, "itens": e.itens, "semente": dado.randi(), "crivo": Array(str(op.crivo).split(" ", false)) if op.has("crivo") else [], "juros": int(op.get("juros", 0)), "pode_fugir": op.get("fuga", "") != "nao" and not op.has("chefe"),
+	})
 
 func _positivos(d: Dictionary) -> Dictionary:
 	var r := {}

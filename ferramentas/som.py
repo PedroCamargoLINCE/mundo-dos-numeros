@@ -220,6 +220,8 @@ def efeitos():
     E["avisa"] = notas(regua, [62, 62], 0.1, 0.35, 0.12)
     E["vassoura"] = juntar((0, papel(0.3, 5, 1800, 9000, 72), 0.6), (0.42, papel(0.3, 5, 1800, 9000, 74), 0.5))
     E["agulha"] = juntar((0, triabafado(0, 0), 0.5), (0.09, triabafado(0, 0), 0.4))
+    # a perseguição: um coração, tum-tum
+    E["coracao"] = juntar((0, surdo(0, 0)[: int(0.3 * SR)] * envelope(int(0.3 * SR), 0.004, 0.12), 0.9), (0.15, surdo(0, 0)[: int(0.3 * SR)] * envelope(int(0.3 * SR), 0.004, 0.14), 0.6))
     return E
 
 

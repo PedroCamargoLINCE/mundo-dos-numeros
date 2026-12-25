@@ -47,7 +47,7 @@ func _medir(t: Array, l: String) -> void:
 		for k in t[1] - 1: var q: String = est.grupo[k % est.grupo.size()]; est.riscos[q] = est.riscos.get(q, 0) + 1 # mede todo mundo por igual
 		est.curar()
 		var r := Distraido.new(s, est)
-		r.dado.seed = s * 7919; r.mao = mao
+		r.dado.seed = s * 7919; r.desvia = mao
 		await r.m.batalhar(Array(l.split(" ")), { "perder": "pode" })
 		var b: Batalha = r.m.ultima
 		if b.fim == "vitoria": vence += 1
@@ -62,7 +62,7 @@ func _medir(t: Array, l: String) -> void:
 	print("  %-34s vence %3d%%  rodadas %d a %d, meio %d  perde %2d%% da vida  quedas %d" % [l, 100 * vence / VEZES, rodadas[VEZES / 10], rodadas[VEZES * 9 / 10], rodadas[VEZES / 2], 100 * perda / VEZES, caiu])
 
 class Distraido extends Robo:
-	var mao := false
+	var desvia := false ## a esquiva jogada por alguém que reage devagar (o Robo já tem um "mao", que é a mão esquerda)
 	var dado := RandomNumberGenerator.new()
 	func batalha(b: Batalha, _op: Dictionary) -> void:
 		b.vestigios = {}
@@ -74,7 +74,7 @@ class Distraido extends Robo:
 				"operar": b.agir(j.acao)
 				"respirar": b.respirar(j.heroi)
 				"levantar": b.levantar(j.heroi, j.quem)
-				"passar": b.passar(_desviar(b) if mao else null)
+				"passar": b.passar(_desviar(b) if desvia else null)
 	func _desviar(b: Batalha) -> Dictionary:
 		var g := Golpes.new(b.atacantes(), dado.randi_range(1, 99999)); var q := 0; var r := [Vector2.ZERO, false]
 		if b.atacantes().is_empty(): return {}
