@@ -120,6 +120,8 @@ func _unhandled_input(ev: InputEvent) -> void:
 		get_viewport().set_input_as_handled(); palco.parar(); m.interagir()
 	elif ev.is_action_pressed("caderno"):
 		get_viewport().set_input_as_handled(); abrir_caderno()
+	elif ev.is_action_pressed("voltar"): # a mão esquerda
+		get_viewport().set_input_as_handled(); palco.parar(); m.mao_esquerda()
 	elif ev is InputEventMouseButton and ev.pressed and ev.button_index == MOUSE_BUTTON_LEFT: palco.clicar(palco.get_global_mouse_position())
 
 func abrir(c: Control) -> void:
@@ -274,6 +276,8 @@ func efeito(nome: String, d: Dictionary) -> void:
 		"quadro":
 			if quadro_ != null: await quadro_.fechar(); quadro_ = null
 			if d.a[0] != "fim": quadro_ = Quadro.abrir(d.a[0], m); camada_quadro.add_child(quadro_); await espera(0.45)
+		"mao": await palco.mao.voar(palco.eu, palco.nos[m.coisas.find(d.coisa)], d.volta)
+		"maoVista": await palco.mao.flagrar(palco.nos[m.coisas.find(d.quem)])
 		_: push_warning("efeito sem tela: " + nome)
 
 var _fila_avisos: Array = []
