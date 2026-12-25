@@ -182,6 +182,7 @@ func ir(id: String, marca: String) -> void:
 
 func encontrar(c: Dictionary) -> void:
 	await rodar(func():
+		if c.has("corre"): e.bandeiras["pego"] = 1
 		if c.has("cena"): await Roteiro.rodar(c.cena, self)
 		var r: String = await batalhar(c.luta, c)
 		if r == "vitoria": e.vencidos["%s:%s" % [e.mapa, c.id]] = 1
@@ -193,7 +194,7 @@ func encontrar(c: Dictionary) -> void:
 func tique() -> void:
 	if ocupado: return
 	for c in coisas:
-		if c.tipo != "bicho" or not ativa(c): continue
+		if c.tipo != "bicho" or c.has("corre") or not ativa(c): continue
 		if c.pausa > 0:
 			c.pausa -= 1; continue
 		var d := aqui() - Vector2i(c.x, c.y)
@@ -210,8 +211,47 @@ func tique() -> void:
 		if livre(p, true) and absi(p.x - c.x0) + absi(p.y - c.y0) <= int(c.get("raio", 5)):
 			c.x = p.x; c.y = p.y
 
-## Caminho mais curto até p. Se não dá para pisar lá, para ao lado. Devolve null se não há.
+## Perseguição: quem tem corre=1 acha o caminho até você, passo a passo, até perder o rastro.
+const FAREJA := 13
+const RASTRO := 20
+func corrida() -> void:
+	if ocupado: return
+	var gs := coisas.filter(func(c): return c.tipo == "bicho" and c.has("corre") and ativa(c))
+	if gs.is_empty(): return
+	var campo := _campo(RASTRO)
+	for c in gs:
+		if c.pausa > 0:
+			c.pausa -= 1; continue
+		var p := Vector2i(c.x, c.y)
+		c.viu = campo.get(p, 99) <= (RASTRO if c.get("viu", false) else FAREJA)
+		var vai := p
+		if c.viu:
+			for d in DIRS.values():
+				if p + d == aqui(): await encontrar(c); return
+				if campo.get(p + d, 99) < campo.get(vai, 99) and livre(p + d, true): vai = p + d
+		elif dado.randf() < 0.22:
+			var q: Vector2i = p + DIRS.values()[dado.randi() % 4]
+			if livre(q, true) and absi(q.x - c.x0) + absi(q.y - c.y0) <= int(c.get("raio", 5)): vai = q
+		if vai != p:
+			c.dir = DIRS.find_key(vai - p); c.x = vai.x; c.y = vai.y
+## Quantos passos cada casa está de você.
+func _campo(ate: int) -> Dictionary:
+	var r := { aqui(): 0 }; var fila: Array[Vector2i] = [aqui()]
+	while fila.size():
+		var a: Vector2i = fila.pop_front()
+		if r[a] >= ate: continue
+		for d in DIRS.values():
+			var b: Vector2i = a + d
+			if r.has(b): continue
+			var c = coisa_em(b)
+			if livre(b, true) or c != null and c.tipo == "bicho": r[b] = r[a] + 1; fila.append(b)
+	return r
+
+## Caminho mais curto até p, sem pisar em goteira se der para evitar. Se não dá para pisar lá, para ao lado. Devolve null se não há.
 func caminho(p: Vector2i):
+	var r = _caminho(p, ["porta", "bicho", "goteira"])
+	return r if r != null else _caminho(p, ["porta", "bicho"])
+func _caminho(p: Vector2i, evita: Array):
 	var alvo = coisa_em(p)
 	var pisa: bool = livre(p) and (alvo == null or alvo.tipo != "bicho")
 	var porta: bool = alvo != null and alvo.tipo == "porta"
@@ -231,7 +271,7 @@ func caminho(p: Vector2i):
 			var b: Vector2i = a + d
 			if veio.has(b): continue
 			var c = coisa_em(b)
-			var ok: bool = livre(b) and (b == p or c == null or not c.tipo in ["porta", "bicho"])
+			var ok: bool = livre(b) and (b == p or c == null or not c.tipo in evita)
 			if ok or (porta and b == p):
 				veio[b] = a; fila.append(b)
 	return null
@@ -424,6 +464,8 @@ func batalhar(lista: Array, op := {}) -> String:
 	if b.fim == "vitoria":
 		e.zerados += b.conta.zerados; e.igualados += b.conta.igualados
 		e.vigiar(b.conta.operacoes / 2 + 4 * b.conta.zerados - 5 * b.conta.igualados)
+		b.conta.estilo = b.estilo()
+		b.conta.virgulas += int(b.conta.virgulas * [0.0, 0.1, 0.25, 0.5][b.conta.estilo])
 		e.virgulas += b.conta.virgulas
 		for x in b.conta.vestigios: e.guardar_vestigio(x)
 		var subiu := e.ganhar_xp(b.conta.xp)

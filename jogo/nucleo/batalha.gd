@@ -20,7 +20,7 @@ var itens := {}
 var rodada := 1
 var fim := ""
 var dado := RandomNumberGenerator.new()
-var conta := { "operacoes": 0, "zerados": 0, "igualados": 0, "xp": 0, "virgulas": 0, "vestigios": [] }
+var conta := { "operacoes": 0, "zerados": 0, "igualados": 0, "moscas": 0, "esquivas": 0, "ilesas": 0, "xp": 0, "virgulas": 0, "vestigios": [] }
 var serie := 0
 
 static func dano_de(v, forca := 1.0) -> int:
@@ -230,17 +230,38 @@ func ferir(h: Dictionary, d: int, ev: Array, motivo := "") -> void:
 	ev.append({ "t": "feriu", "heroi": h.id, "dano": d, "texto": motivo })
 	if h.vida == 0: ev.append({ "t": "caiu", "heroi": h.id })
 
+## Quem vai bater nesta rodada, para a esquiva em tempo real.
+func atacantes() -> Array:
+	return vivos().filter(func(i): return not i.perde_vez and i.intencao.get("t", "") == "atacar").map(func(i): return { "uid": i.uid, "tipo": i.get("tipo", ""), "valor": i.valor, "alvo": i.intencao.get("alvo", ""), "golpe": golpe(i) })
+## Quanto dói cada pancada levada na esquiva. Desviar mal sai mais caro do que o automático.
+func golpe(i: Dictionary) -> int: return ceili(dano(i) * 1.2)
+
+## Apertar na hora em que a conta chega devolve tinta.
+func na_mosca() -> void: tinta = mini(tinta_max, tinta + 1); conta.moscas += 1
+func pingo() -> void: tinta = mini(tinta_max, tinta + 1)
+
+## De 0 a 3: o quanto a luta foi bonita. Conta golpes na mosca e rodadas sem levar nada.
+func estilo() -> int:
+	var chances: int = conta.operacoes + conta.esquivas
+	if chances == 0 or conta.esquivas == 0 and conta.moscas == 0: return 0
+	var f: float = (conta.moscas + conta.ilesas * 1.5) / float(chances)
+	return 3 if f >= 0.85 else 2 if f >= 0.55 else 1 if f >= 0.25 else 0
+
 ## Fim da vez do grupo: os inimigos fazem o que mostraram e começa outra rodada.
-func passar() -> Array:
+## pancadas: uid -> quantas pegaram, quando a esquiva foi jogada; null = o ataque acerta em cheio.
+func passar(pancadas = null) -> Array:
 	if fim != "": return []
 	var ev := []
+	if pancadas != null and not pancadas.is_empty():
+		conta.esquivas += 1
+		if pancadas.values().all(func(n): return n == 0): conta.ilesas += 1; tinta = mini(tinta_max, tinta + 1); ev.append({ "t": "ileso" })
 	for i in vivos():
 		if fim != "" or not i.vivo: continue
 		if i.perde_vez:
 			i.perde_vez = false
 			ev.append({ "t": "perdeu_vez", "uid": i.uid }); continue
 		var p: Dictionary = i.intencao
-		if p.get("fala", "") != "": ev.append({ "t": "disse", "uid": i.uid, "texto": p.fala })
+		if p.get("fala", "") != "": ev.append({ "t": "disse", "uid": i.uid, "texto": p.fala, "golpe": p.t == "atacar" })
 		match p.t:
 			"atacar":
 				var alvos := []
@@ -249,7 +270,9 @@ func passar() -> Array:
 					var h = heroi(p.alvo)
 					alvos = [h if h != null and h.vida > 0 else de_pe()[0]]
 				ev.append({ "t": "atacou", "uid": i.uid, "alvos": alvos.map(func(a): return a.id) })
-				for a in alvos: ferir(a, dano(i), ev)
+				for a in alvos:
+					if pancadas == null or not pancadas.has(i.uid): ferir(a, dano(i), ev)
+					elif pancadas[i.uid] > 0: ferir(a, golpe(i) * pancadas[i.uid], ev)
 				if N.negativo(i.valor) and tinta > 0:
 					tinta -= 1
 					ev.append({ "t": "sugou", "uid": i.uid, "tinta": 1 })

@@ -62,7 +62,8 @@ func intencao() -> String:
 	match i.get("t", ""):
 		"atacar":
 			var quem = luta.b.heroi(i.get("alvo", ""))
-			return "vai bater em %s: %d" % ["todos" if i.get("todos", false) else (quem.nome if quem != null else "alguém"), luta.b.dano(dados)]
+			var em: String = "todos" if i.get("todos", false) else (quem.nome if quem != null else "alguém")
+			return "vai bater em %s: %d" % [em, luta.b.dano(dados)] if luta.casa.ajustes.esquiva == false else "vai pra cima de %s: %d por golpe" % [em, luta.b.golpe(dados)]
 		"operar": return "vai fazer %s %s" % [i.sinal, Luta.par(i.com)]
 		"fechar": return "fechado para %s" % dados.fechado
 		"sugar": return "vai beber sua tinta"

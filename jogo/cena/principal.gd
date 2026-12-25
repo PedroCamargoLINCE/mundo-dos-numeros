@@ -20,7 +20,7 @@ var iris := ColorRect.new()
 var luta: Luta
 var aberto: Control ## caderno, mesa ou loja na tela
 var titulo_: Titulo
-var ajustes := { "musica": 0.6, "efeitos": 0.8, "texto": 1.0, "cheia": false }
+var ajustes := { "musica": 0.6, "efeitos": 0.8, "texto": 1.0, "cheia": false, "esquiva": true }
 
 func _ready() -> void:
 	_teclas()
@@ -223,6 +223,7 @@ func efeito(nome: String, d: Dictionary) -> void:
 			var g := ["+%d de experiência" % d.xp]
 			if d.virgulas: g.append("+%d vírgulas" % d.virgulas)
 			for v in d.vestigios: g.append("vestígio de %s" % N.texto(v))
+			if d.get("esquivas", 0): g.append("estilo: %s" % ["meia-boca", "decente", "FODA", "PUTA QUE PARIU"][d.estilo])
 			aviso("Subiu para o nível %d" % d.nivel if d.subiu else "Fim da luta", Estilo.SOL if d.subiu else Estilo.PAPEL, ", ".join(g))
 			if d.subiu: Som.toque("nivel")
 		"memoria": await Cartoes.memoria(self, d.id)

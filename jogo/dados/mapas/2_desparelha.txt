@@ -50,9 +50,9 @@ c porta toca s:c trancada=tocaFechada
 2 bicho resto@2 resto@1
 3 bicho resto@3 resto@3
 4 bicho resto@4 resto@2
-5 bicho dado
+5 bicho dado dado@2
 6 bicho resto@5
-7 bicho fiscalTres fiscal=1
+7 bicho fiscalTres resto@4 fiscal=1
 m item memoria memoria=passagens
 r item vestigio vestigio=5 texto="Um vestígio de *5*, com marca de dentada. Resto não gosta de cinco."
 x item vestigio virgulas=7 texto="Sete vírgulas caídas de alguma frase comprida. Provavelmente um discurso do Onze."
@@ -252,6 +252,70 @@ M objeto mesa se="festa" chao=;
 n npc "Trinta e Três" cena=trintaTres se="festa" chao=;
 o npc "Alfaiate Vinte e Um" cena=alfaiateFesta se="festa" chao=;
 r objeto bandeirinhas se="festa" chao=; atravessa=1
+
+mapa fundos
+nome Becos de Desparelha
+regiao desparelha
+musica fuga
+abrigo
+entrar entrarFundos
+base :
+grade
+############################################
+######################################T#####
+##:::::::::::::::5::::::::q:::::::::::::::##
+##w:::::q::::::::::::::::::::::::::q::i:::##
+##::A::::::::B:::::::::C::::::::D:::::::7:##
+##::::::::::::::::::::::::::::::::::::::::##
+##:::::::::::::::::::qq:::::::::::::::::::##
+##::::::::::::::::::::::::::::::::::::::::##
+#p::::::::::3::::::::::::::::q::::4:::::::##
+##::::::::::::::q::::::::::::::::::::q::::##
+##:rE::::::F::::::::G:::::::::H:::::::::::##
+##:::::::::::::::::r::::::::::::::::::::::##
+##qq::::::::::::::q:::::::::::::::::::::::##
+##::::::::::::::::::::::::::::::::::::::::##
+##y:::q::::::::::::::6::::2::::::q::::::z:##
+##::::::::::::::::::::::qq::::::::::::::::##
+##::I::::::::::J::::::::K:::::::L:::::::::##
+##:::::::::::r::::::::::::::::::::::::::qq##
+##::::::::::::::::::::::::::::::::::::::::##
+##::::::::::::::::::::::::::::::::::::::::##
+##:::::::q:::::::::::::::::q::::::::1:::x:##
+##::::::::q:::::::::q:::::::::::::::::::::##
+#####b######################################
+############################################
+############################################
+coisas
+b porta assembleia s:c trancada=fundosTrancada
+T porta torre1 s:c
+p porta desparelha N:b trancada=fundosPraca
+i marca chao=:
+A casa 7x4 cor1 placa="17" torta=7
+B casa 8x4 cor2 torta=-5
+C casa 8x4 cor3 placa="SEBO" torta=9
+D casa 8x4 cor1 torta=-5
+E casa 5x4 cor2 placa="29" torta=9
+F casa 7x4 cor3 placa="BICHO" torta=9
+G casa 8x4 cor1 torta=9
+H casa 10x4 cor2 placa="TIA 3" torta=7
+I casa 9x4 cor3 torta=-9
+J casa 7x4 cor1 placa="7 LÉGUAS" torta=5
+K casa 6x4 cor2 torta=-7
+L casa 8x4 cor3 placa="TROCO 2" torta=9
+q objeto caixote chao=:
+r objeto bueiro chao=:
+6 bicho fiscalTres corre=1 fiscal=1 raio=9 chao=:
+7 bicho fiscalSeis corre=1 fiscal=1 raio=9 chao=:
+1 bicho fiscalTres corre=1 fiscal=1 raio=9 chao=:
+2 bicho fiscalTres resto@3 valor=3 cor=regua veste=quepe corre=1 fiscal=1 raio=9 chao=:
+3 bicho fiscalSeis fiscalTres valor=6 cor=regua veste=quepe corre=1 fiscal=1 raio=9 chao=:
+4 bicho fiscalNove corre=1 fiscal=1 raio=9 chao=:
+5 bicho fiscalTres fiscalTres valor=3 cor=regua veste=quepe corre=1 fiscal=1 raio=9 chao=:
+x item vestigio virgulas=13 chao=: texto="Treze vírgulas dentro de uma meia. A meia está quente. Melhor não pensar nisso."
+y item vestigio vestigio=6 chao=: texto="Um vestígio de *6*, com um bilhete: “pra depois da reunião de condomínio”."
+z item cafe chao=:
+w item vestigio vestigio=1/2 chao=: texto="Meio vestígio. Alguém começou e se arrependeu."
 
 mapa taverna
 nome O Sobrante
@@ -469,9 +533,9 @@ q npc "Doze" cena=dozePorao
 X mesa
 2 goteira 2
 3 bicho resto@4 resto@3 resto@2
-4 bicho dado dado@5
+4 bicho dado dado@5 dado@3
 5 bicho relogio@3 resto@6
-6 bicho restao@8 valor=8 visual=resto raio=2
+6 bicho restao@8 resto@3 valor=8 visual=resto raio=2
 r item vestigio vestigio=9 texto="Um vestígio de *9* boiando numa poça. Você prova. Você não devia ter provado. Tem gosto de sopa da Vó."
 1 goteira 1
 M mesa
@@ -525,6 +589,7 @@ regiao torre
 musica torre
 dentro
 abrigo
+entrar entrarTorre
 base _
 grade
 !!!!!!!!!!!!!!!!!

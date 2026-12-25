@@ -1,0 +1,126 @@
+class_name Caixa
+extends Control
+## Desenha os Golpes e entrega a eles as teclas. Setas mexem, Z dá um pulo que atravessa.
+
+signal fim
+var g: Golpes
+var p: Dictionary
+var quem: Dictionary ## aparência de quem está desviando
+var robo := false
+var piloto := Callable() ## quem desvia nos testes: recebe os Golpes, devolve [direção, pular]
+var ensina := false
+var _pessoa: Pessoa
+var _abre := 0.0
+var _parando := false
+var _reage := 0.0
+var _ordem := [Vector2.ZERO, false]
+var _faiscas: Array[Dictionary] = []
+
+func _ready() -> void:
+	custom_minimum_size = Golpes.TAM; size = Golpes.TAM; pivot_offset = size / 2; mouse_filter = MOUSE_FILTER_IGNORE
+	_pessoa = Pessoa.criar(quem, p, 58); _pessoa.sombra = false; add_child(_pessoa); _pessoa.z_index = 1
+	create_tween().tween_property(self, "_abre", 1.0, 0.28).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	Som.toque("encontro")
+
+func _process(d: float) -> void:
+	scale = Vector2(_abre, 0.25 + 0.75 * _abre)
+	if not _parando:
+		var mexe := Vector2.ZERO; var pula := false
+		if not robo:
+			mexe = Input.get_vector("esquerda", "direita", "cima", "baixo", 0.25)
+			pula = Input.is_action_just_pressed("confirmar") or Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT)
+			if mexe == Vector2.ZERO and Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT): mexe = ((get_local_mouse_position() - g.eu) / 14.0).limit_length(1)
+		elif piloto.is_valid():
+			_reage += d
+			if _reage > 0.12: _reage = 0.0; _ordem = piloto.call(g)
+			mexe = _ordem[0]; pula = _ordem[1]
+		for ev in g.passo(minf(d, 0.04), mexe, pula):
+			match ev[0]:
+				"acerto": Som.toque("dano"); _sacode(); _estoura(g.eu, Estilo.CORAL, 14)
+				"gota": Som.toque("pega"); _estoura(g.eu, Color("#2456c9"), 10)
+				"pulo": Som.toque("lanca")
+		if g.acabou(): _fechar()
+	for q in _faiscas: q.p += q.v * d; q.t += d
+	_faiscas = _faiscas.filter(func(q): return q.t < 0.45)
+	_pessoa.position = g.eu + Vector2(0, 27); _pessoa.olhar = g.olhar; _pessoa.andando = g.olhar != Vector2.ZERO
+	_pessoa.modulate.a = 0.35 if g.pulo > 0 or g.intocavel > 0 and fmod(g.tempo, 0.16) < 0.08 else 1.0
+	queue_redraw()
+
+func _fechar() -> void:
+	_parando = true
+	if g.ileso(): Som.toque("nivel")
+	await get_tree().create_timer(0.25).timeout
+	var t := create_tween(); t.tween_property(self, "_abre", 0.0, 0.18); await t.finished
+	fim.emit()
+
+func _sacode() -> void:
+	var o := position; var t := create_tween()
+	for i in 5: t.tween_property(self, "position", o + Vector2(randf_range(-12, 12), randf_range(-9, 9)), 0.03)
+	t.tween_property(self, "position", o, 0.03)
+func _estoura(o: Vector2, cor: Color, n: int) -> void:
+	for i in n: _faiscas.append({ "p": o, "v": Vector2.from_angle(randf() * TAU) * randf_range(60, 260), "t": 0.0, "cor": cor })
+
+func _draw() -> void:
+	var ink := Color(Estilo.TINTA); var q := Rect2(Vector2.ZERO, size)
+	draw_rect(q.grow(11).grow_individual(0, 0, 6, 6), Color(ink, 0.35)); draw_rect(q.grow(9), ink); draw_rect(q, Color("#fdfaf0"))
+	for x in range(32, int(size.x), 32): draw_line(Vector2(x, 0), Vector2(x, size.y), Color("#dfe6f7"), 2)
+	for y in range(30, int(size.y), 32): draw_line(Vector2(0, y), Vector2(size.x, y), Color("#dfe6f7"), 2)
+	for l in g.linhas: _linha(l, ink)
+	for a in g.aneis:
+		draw_arc(a.p, a.r, a.buraco + a.abre, a.buraco + TAU - a.abre, 48, ink, 15, true); draw_arc(a.p, a.r, a.buraco + a.abre, a.buraco + TAU - a.abre, 48, Color(p.cor2), 7, true)
+	for b in g.balas: _bala(b, ink)
+	if g.gota != null and g.tempo > g.gota.em and (g.gota.vida > 0.7 or fmod(g.tempo, 0.16) < 0.08):
+		var o: Vector2 = g.gota.p + Vector2(0, sin(g.tempo * 5) * 3)
+		draw_circle(o, 15, Color("#2456c9", 0.18), true, -1, true); draw_colored_polygon(PackedVector2Array([o + Vector2(0, -17), o + Vector2(8, 0), o + Vector2(-8, 0)]), Color("#2456c9")); draw_circle(o + Vector2(0, 3), 9, Color("#2456c9"), true, -1, true); draw_circle(o + Vector2(-3, 1), 2.4, Color.WHITE, true, -1, true)
+	for f in _faiscas: draw_circle(f.p, 5.0 * (1 - f.t / 0.45), f.cor, true, -1, true)
+	draw_circle(g.eu, 4.5, Color.WHITE, true, -1, true); draw_circle(g.eu, 3, Estilo.CORAL, true, -1, true)
+	# quanto falta
+	draw_rect(Rect2(0, size.y - 5, size.x * clampf(1 - g.tempo / (g.dura + g.espera), 0, 1), 5), Color(p.cor1))
+	if ensina: _escrito("SETAS desviam · Z atravessa", Vector2(size.x / 2, -22), 24, Color.WHITE)
+
+func _escrito(t: String, o: Vector2, tam: int, cor: Color, borda := 10) -> void:
+	var f: Font = Estilo.titulo(); var w := f.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, tam).x
+	draw_string_outline(f, o + Vector2(-w / 2, tam * 0.36), t, HORIZONTAL_ALIGNMENT_LEFT, -1, tam, borda, Color(Estilo.TINTA)); draw_string(f, o + Vector2(-w / 2, tam * 0.36), t, HORIZONTAL_ALIGNMENT_LEFT, -1, tam, cor)
+
+func _bala(b: Dictionary, ink: Color) -> void:
+	match b.forma:
+		"boca": # um pedaço de número que abre e fecha
+			var a: float = b.v.angle(); var ab := 0.32 + 0.3 * absf(sin(b.idade * 13)); var r: float = b.r + 3
+			var q := PackedVector2Array([b.p])
+			for i in 17: q.append(b.p + Vector2.from_angle(a + ab + (TAU - 2 * ab) * i / 16.0) * r)
+			draw_colored_polygon(q, ink); q = PackedVector2Array([b.p - Vector2.from_angle(a) * 1.0])
+			for i in 17: q.append(b.p + Vector2.from_angle(a + ab + 0.12 + (TAU - 2 * ab - 0.24) * i / 16.0) * (r - 4.5))
+			draw_colored_polygon(q, Color.WHITE); draw_circle(b.p + Vector2.from_angle(a - 1.35) * r * 0.45, 2.6, ink, true, -1, true)
+		"texto": _escrito(b.texto, b.p, 34, Color(p.cor1), 12)
+		"barra":
+			var c := Rect2(b.p - b.caixa / 2, b.caixa).intersection(Rect2(Vector2.ZERO, size))
+			if c.has_area(): draw_rect(c.grow(3.5), ink); draw_rect(c, Color(p.cor2))
+		"dado":
+			draw_set_transform(b.p, b.idade * signf(b.v.x) * 4.0)
+			draw_rect(Rect2(-18, -18, 36, 36), ink); draw_rect(Rect2(-14, -14, 28, 28), Color.WHITE)
+			for o in [[], [[0, 0]], [[-1, -1], [1, 1]], [[-1, -1], [0, 0], [1, 1]], [[-1, -1], [1, 1], [-1, 1], [1, -1]], [[-1, -1], [1, 1], [-1, 1], [1, -1], [0, 0]], [[-1, -1], [1, 1], [-1, 1], [1, -1], [-1, 0], [1, 0]]][b.face]:
+				draw_circle(Vector2(o[0], o[1]) * 7.5, 3.2, Color("#e8213a"), true, -1, true)
+			draw_set_transform(Vector2.ZERO)
+		_: draw_circle(b.p, b.r, ink, true, -1, true)
+
+func _linha(l: Dictionary, ink: Color) -> void:
+	var avisa: bool = l.avisa > 0
+	match l.forma:
+		"regua":
+			var dir: Vector2 = (l.b - l.a).normalized(); var n: Vector2 = dir.orthogonal() * l.larg / 2; var tam: float = l.a.distance_to(l.b)
+			if avisa:
+				draw_colored_polygon(PackedVector2Array([l.a + n, l.b + n, l.b - n, l.a - n]), Color(Estilo.CORAL, 0.12 + 0.12 * sin(g.tempo * 22)))
+				for i in range(0, int(tam), 26): draw_line(l.a + dir * i, l.a + dir * (i + 13), Estilo.CORAL, 4)
+			else:
+				var k := clampf((0.2 - l.ativa) / 0.06, 0, 1); var b: Vector2 = l.a.lerp(l.b, k)
+				draw_colored_polygon(PackedVector2Array([l.a + n * 1.12, b + n * 1.12, b - n * 1.12, l.a - n * 1.12]), ink)
+				if k > 0.05: draw_colored_polygon(PackedVector2Array([l.a + n * 0.9, b + n * 0.9, b - n * 0.9, l.a - n * 0.9]), Color("#ffd97a"))
+				for i in range(10, int(tam * k), 16): draw_line(l.a + dir * i + n * 0.9, l.a + dir * i + n * (0.1 if i % 80 == 10 else 0.5), ink, 3)
+		"ponteiro":
+			if avisa: draw_dashed_line(l.a, l.b, Color(Estilo.CORAL, 0.6 + 0.3 * sin(g.tempo * 22)), 5, 14)
+			else: draw_line(l.a, l.b, ink, l.larg + 6, true); draw_line(l.a, l.b, Color(p.cor1), l.larg - 2, true)
+			draw_circle(l.a, 15, ink, true, -1, true); draw_circle(l.a, 7, Color(p.cor2), true, -1, true)
+		"carimbo":
+			var r: float = l.larg / 2
+			if avisa: draw_circle(l.a, r, Color(Estilo.CORAL, 0.14), true, -1, true); draw_arc(l.a, r, 0, TAU, 32, Estilo.CORAL, 4, true); draw_arc(l.a, r * (1 + l.avisa), 0, TAU, 32, Color(Estilo.CORAL, 0.5), 3, true)
+			else: draw_circle(l.a, r + 3, Color("#e8213a"), true, -1, true); draw_circle(l.a, r - 5, Color("#fdfaf0"), true, -1, true); _escrito("NÃO", l.a, 24, Color("#e8213a"), 0)

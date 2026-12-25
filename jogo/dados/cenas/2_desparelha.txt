@@ -651,8 +651,45 @@ cena urna
     marca documentoOito
     Fiscal Oito: Ei. {valor}. Isto caiu do meu bolso. Eu não vi cair.
     item documento
+  > Nove chuta uma estante. Atrás da estante tem uma porta. Atrás da porta tem um cheiro.
+  Conselheiro Nove: Saída dos fundos. Todo político tem uma. A minha dá num beco, a do Onze dá num paraíso fiscal.
+  vai fundos b:c
+
+# ---------- becos ----------
+cena entrarFundos
+  se !entrouFundos
+    marca entrouFundos
+    Alto-falante: Atenção, becos. Fugitivo de valor {valor}. Não tentem somar com ele. Repito: NÃO tentem somar com ele, Jurandir.
+    som apito
+    Cinco: Eles não param de vir! Isso é fiscal ou é barata?
+    Cinco: A porta da torre é lá em cima, no canto direito. Segura o *Shift* e CORRE, PORRA!
+
+cena fundosTrancada
+  > Trancada por dentro. Do outro lado, a Assembleia discute se “trancada” é adjetivo ou emenda.
+
+cena fundosPraca
+  > Um vão entre duas casas. Dá na praça. Dá também para ver a bunda da estátua do Resto Desconhecido, que ninguém tinha notado que era tão boa.
+  escolha : Sair para a praça?
+    - Sair
+      vai desparelha N:b
+    - Ficar no beco
+      > Você fica. O beco agradece com um cheiro novo.
 
 # ---------- torre ----------
+cena entrarTorre
+  se entrouFundos e !saiuFundos
+    marca saiuFundos
+    som porta
+    se !pego
+      > A porta bate atrás de você. Do lado de fora, sete fiscais dão de cara nela, um por um, em ordem crescente.
+      Cinco: NENHUM! Nenhum encostou! Eu nunca corri tanto! Eu acho que deixei um rim no beco!
+      Fiscal Três: (do lado de fora) Chefe, o suspeito escapou. Sim, os sete. Sim, a pé. Não, chefe, eu não quero preencher isso.
+      virgulas 60
+      vestigio 7
+    senao
+      > A porta bate atrás de você. Lá fora, um apito desafina e desiste.
+      Cinco: Me lembra de nunca mais correr atrás de sinal. Ou na frente de fiscal.
+
 cena mesaTorre
   > A bancada do relojoeiro. Entre as engrenagens, uma mesa de conta que ele usava para acertar as horas, e outras coisas.
   > Num canto, um bilhete: “Q., hoje depois das treze? Leva as luvas. Só as luvas. U.”

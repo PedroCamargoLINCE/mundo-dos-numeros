@@ -27,6 +27,7 @@ var foco_sinal := ""
 var modo := "" ## "" animando, "acao" escolhendo sinal, "alvo" escolhendo inimigo
 var robo := false ## joga sozinha (testes de tela)
 var alvo_robo := 0
+var piloto := Callable() ## robô que também joga a esquiva
 
 func _ready() -> void:
 	set_anchors_and_offsets_preset(PRESET_FULL_RECT)
@@ -73,7 +74,7 @@ func _por_inimigo(i: Dictionary) -> void:
 
 func _arrumar(anima := true) -> void:
 	var w := size.x if size.x > 0 else 1280.0
-	var base := (size.y if size.y > 0 else 720.0) - maxf(320.0, mesa.get_combined_minimum_size().y + 124)
+	var base := (size.y if size.y > 0 else 720.0) - maxf(maxf(320.0, mesa.get_combined_minimum_size().y + 124), 366.0 if em_caixa else 0.0)
 	var v := inim.values().filter(func(l): return l.dados.vivo)
 	var xs: Array = [[0.28], [0.18, 0.4], [0.12, 0.28, 0.44], [0.09, 0.21, 0.33, 0.45]][clampi(v.size() - 1, 0, 3)]
 	for k in v.size(): v[k].mover(Vector2(w * xs[k], base - (34 if k % 2 else 0)), anima)
@@ -89,7 +90,8 @@ func _rodar() -> void:
 		if b.fim != "": break
 		_mesa(false)
 		await casa.espera(0.2)
-		await _animar(b.passar())
+		var pancadas = await _esquivar()
+		em_acao = pancadas != null; await _animar(b.passar(pancadas)); em_acao = false
 	_mesa(false); dica.visible = false
 	await casa.espera(0.55)
 	acabou.emit()
@@ -142,6 +144,24 @@ func _vez_do_grupo() -> void:
 		if res.is_empty() or not res.ok: Som.toque("nao"); continue
 		_mesa(false)
 		await _animar(res.eventos)
+
+## A vez deles: a mesa sai, a caixa entra. Devolve quantas pancadas cada um acertou, ou null se o ataque é automático.
+func _esquivar():
+	var at := b.atacantes()
+	if at.is_empty() or robo and not piloto.is_valid() or casa.ajustes.esquiva == false: return null
+	mesa.visible = false; dica.visible = false; em_caixa = true; _arrumar()
+	for i in vivos_com_fala(): await inim[i.uid].dizer(i.intencao.fala, robo)
+	var c := Caixa.new(); c.g = Golpes.new(at); c.p = p; c.robo = robo; c.piloto = piloto
+	var alvo = b.heroi(at[0].alvo)
+	if alvo == null or alvo.vida <= 0: alvo = b.de_pe()[0]
+	c.quem = Gente.HEROIS[alvo.id].merged({ "valor": alvo.valor }, true)
+	c.ensina = not casa.m.v("sabeDesviar"); casa.m.e.bandeiras["sabeDesviar"] = 1
+	add_child(c); c.position = Vector2((size.x - c.size.x) / 2, size.y - c.size.y - 34)
+	await c.fim
+	c.queue_free(); mesa.visible = true; em_caixa = false; _arrumar()
+	if c.g.pegou_gota: b.pingo(); tinta.tem = b.tinta
+	return c.g.acertos
+func vivos_com_fala() -> Array: return b.vivos().filter(func(i): return not i.perde_vez and i.intencao.get("t", "") == "atacar" and i.intencao.get("fala", "") != "")
 
 func _pedir() -> Dictionary:
 	if robo: return await _pedir_robo()
@@ -262,6 +282,8 @@ func _conta_na_faixa(t: String, tempo := 1.0) -> void:
 	var w := create_tween(); w.tween_property(faixa, "modulate:a", 1.0, 0.1); w.parallel().tween_property(faixa, "scale", Vector2.ONE, 0.35).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	w.tween_interval(tempo); w.tween_property(faixa, "modulate:a", 0.0, 0.25)
 
+var em_caixa := false
+var em_acao := false ## a esquiva já mostrou os ataques
 func _animar(ev: Array) -> void:
 	for e in ev:
 		match e.t:
@@ -290,12 +312,14 @@ func _animar(ev: Array) -> void:
 					_por_inimigo(b.inimigo(e.novos[k])); inim[e.novos[k]].position = inim[e.uid].position + Vector2(-40 + 80 * k, 0)
 				_manchas(inim[e.uid].position + Vector2(0, -90), Color(inim[e.uid].gente.cor)); _arrumar(); await casa.espera(0.8)
 			"atacou":
-				var l: Lugar = inim[e.uid]; await l.investir(her[e.alvos[0]].position)
+				var l: Lugar = inim[e.uid]
+				if not em_acao: await l.investir(her[e.alvos[0]].position)
+			"ileso": _conta_na_faixa(["NEM ENCOSTOU!", "LISO!", "ERROU, TROUXA!", "CADÊ? CADÊ?"].pick_random(), 0.7); tinta.tem = b.tinta; await casa.espera(0.5)
 			"feriu":
 				var l: Lugar = her[e.heroi]; Som.toque("dano"); l.avisar(("%s: −%d" % [e.texto, e.dano]) if e.texto != "" else "−%d" % e.dano, Estilo.CORAL); l.tremer(); await casa.espera(0.4)
 			"caiu": her[e.heroi].gente.humor = "dorme"; Som.toque("caiu"); her[e.heroi].avisar("Sem forças", Estilo.TINTA); await casa.espera(0.5)
 			"sugou": tinta.tem = b.tinta; Som.toque("suga"); inim[e.uid].avisar("Bebeu %d de tinta" % e.tinta, Color("#2456c9")); await casa.espera(0.5)
-			"disse": await inim[e.uid].dizer(e.texto, robo)
+			"disse": if not (em_acao and e.get("golpe", false)): await inim[e.uid].dizer(e.texto, robo)
 			"perdeu_vez": inim[e.uid].avisar("Ainda não sabe quem é", Color("#8a2be2")); await casa.espera(0.7)
 			"respirou": Som.toque("respira"); her[e.heroi].avisar("+2 de tinta", Color("#2456c9")); tinta.tem = b.tinta; await casa.espera(0.35)
 			"levantou": her[e.quem].gente.humor = ""; tinta.tem = b.tinta; Som.toque("respira"); her[e.quem].avisar("De pé! +%d" % e.cura, Estilo.VERDE); await casa.espera(0.5)
@@ -318,11 +342,34 @@ func _voar(de: Lugar, para: Lugar, e: Dictionary) -> void:
 	var g := Pessoa.criar(Gente.HEROIS.una if e.una else { "valor": e.operando, "cor": de.gente.cor }, p, 86); g.sombra = false; g.position.y = 40; n.add_child(g)
 	n.scale = Vector2.ZERO
 	var t := create_tween(); t.tween_property(n, "scale", Vector2.ONE, 0.18).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-	t.tween_property(n, "position", para.position + Vector2(20, -110), 0.32).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
-	await t.finished
+	t.tween_property(n, "position", para.position + Vector2(20, -110), 0.5).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	if robo: await t.finished
+	else: await _mirar(para, 0.68)
 	n.queue_free(); Som.toque("acerta" if e.sinal in ["−", "÷", "√"] else "cresce")
 	_manchas(para.position + Vector2(0, -90), Color(de.gente.cor))
 	await para.trocar(e.depois)
+
+## Um anel fecha em cima do alvo. Apertar quando ele encosta é acertar na mosca.
+func _mirar(para: Lugar, dura: float) -> void:
+	var m := Mira.new(); m.position = para.position + Vector2(0, -90); arena.add_child(m)
+	var t := 0.0; var nota := ""
+	while t < dura + 0.09:
+		await get_tree().process_frame
+		t += get_process_delta_time(); m.falta = clampf(1 - t / dura, 0, 1)
+		if nota == "" and t > 0.14 and (Input.is_action_just_pressed("confirmar") or Input.is_action_just_pressed("ui_accept")):
+			nota = "mosca" if absf(t - dura) < 0.085 else "cedo"; m.nota = nota
+			if nota == "mosca": break
+	m.queue_free()
+	if nota == "mosca":
+		b.na_mosca(); tinta.tem = b.tinta; Som.toque("nota"); casa.tremer(5)
+		para.avisar(["NA MOSCA!", "TOMA!", "ISSO, PORRA!", "NO MEIO!"].pick_random() + " +1 tinta", Estilo.SOL)
+class Mira extends Node2D:
+	var falta := 1.0; var nota := ""
+	func _process(_d: float) -> void: queue_redraw()
+	func _draw() -> void:
+		var c := Color(Estilo.CORAL) if nota == "" else Color("#9aa5c8")
+		draw_arc(Vector2.ZERO, 46, 0, TAU, 40, Color(Estilo.TINTA, 0.9), 9, true); draw_arc(Vector2.ZERO, 46, 0, TAU, 40, Color.WHITE, 4, true)
+		draw_arc(Vector2.ZERO, 46 + 130 * falta, 0, TAU, 48, Color(Estilo.TINTA, 0.9), 11, true); draw_arc(Vector2.ZERO, 46 + 130 * falta, 0, TAU, 48, c, 6, true)
 
 func _manchas(onde: Vector2, cor: Color) -> void:
 	var m := Manchas.new(); m.position = onde; m.cor = cor; m.tinta = Color(p.tinta); arena.add_child(m)

@@ -26,7 +26,7 @@ static func desparelha(r) -> void:
 
 static func porao(r) -> void:
 	await r.ir("q 2 X[+3] c 3 4 m r 1 v M[+9,+1] 5 7 K k Z[base] E 6 2 0 f 1 4 m t 1 4 X[+1] s M s b")
-	await r.ir("O 8 3 V s t")
+	await r.ir("O 8 3 V x T")
 
 static func torre(r) -> void:
 	await r.ir("a b 1 3 e 7 X[+7] 7 X[+7] 4 X[-4] c d f e O")

@@ -57,6 +57,22 @@ func _ir() -> void:
 				while Time.get_ticks_msec() < ate: await seg(0.12); if pr.aberto == null and pr.luta == null: tecla("confirmar")
 				await foto("c_%s_%02d" % [a[4], i])
 				if fim[0]: break
+		"esquiva": # esquiva <estado.json> <mapa> <marca> <bicho@v,bicho@v>
+			var es := Estado.de_dados(JSON.parse_string(FileAccess.get_file_as_string(a[1])).estado); es.mapa = a[2]; es.valor = "3"; es.curar(); es.bandeiras.erase("sabeDesviar")
+			Mundo.new(null, es).por(a[3]); await jogar(es)
+			pr.m.batalhar(Array(a[4].split(",")), {}); await seg(1.2)
+			for h in pr.luta.b.herois: h.agiu = true
+			for i in pr.luta.b.inimigos: i.perde_vez = false; if i.intencao.t != "atacar": i.intencao = { "t": "atacar", "alvo": "voce" }
+			pr.luta.escolheu.emit({ "t": "passar" }); await seg(1.75); await foto("q_%s_0" % a[4]); await seg(0.95); await foto("q_%s_1" % a[4])
+		"fuga": # fuga <estado.json>: os becos, com fiscais no rastro
+			var es := Estado.de_dados(JSON.parse_string(FileAccess.get_file_as_string(a[1])).estado); es.mapa = "fundos"; es.missoes.una = "torre"; es.bandeiras.entrouFundos = 1
+			Mundo.new(null, es).por("b:c"); await jogar(es); await foto("fuga0")
+			for i in 3:
+				var alvo: Vector2i = [Vector2i(14, 15), Vector2i(19, 9), Vector2i(31, 5)][i]; pr.palco.rota = pr.m.caminho(alvo) if pr.m.caminho(alvo) != null else []
+				await seg(1.5); await foto("fuga%d" % (i * 2 + 1)); await seg(1.1); await foto("fuga%d" % (i * 2 + 2))
+		"mira":
+			await jogar(estado("vila", "8:b", { "valor": "2", "sinais": ["+", "−"], "pode_igualar": true })); pr.m.batalhar(["resto@3"], {}); await seg(1.6)
+			pr.luta.escolheu.emit({ "t": "operar", "sinal": "−" }); await seg(0.42); await foto("mira")
 		"fala":
 			await jogar(estado("casaVo", "9:b", { "bandeiras": { "acordou": 1 } })); pr.palco.eu.position += Vector2(0, 0); pr.m.e.dir = "c"
 			tecla("confirmar"); await seg(1.6); await foto("fala")

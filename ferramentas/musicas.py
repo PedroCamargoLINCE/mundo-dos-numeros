@@ -238,4 +238,16 @@ def valsa():
     return m
 
 
-TODAS = {f.__name__: f for f in (titulo, casa, vila, pomar, escola, perigo, luta, chefe, estrada, desparelha, taverna, porao, somados, torre, onze, valsa)}
+def fuga(): # frevo de quem deve
+    m = Musica(168, 57, "harmonica", "1 1 5 5 1 1 5 1 4 4 1 1 2 5 1 5", tempos=4, eco=(0.3, 0.14), alvo=0.14)
+    m.voz("clarinete", 0.46, "1 2 3 5 4 3 2 3 | 1 . 5 . 8 . 5 . | 7 6 5 4 5 4 2 4 | 5 . 2 . 7 . . . | 1 2 3 5 4 3 2 3 | 5 . 8 . 10 . 8 . | 9 8 7 5 4 2 7 9 | 8 . . 8 8 . . . |"
+          "11 10 9 8 6 8 9 10 | 11 . 8 . 6 . 4 . | 10 9 8 7 5 7 8 9 | 10 . 8 . 5 . 3 . | 6 . 6 5 4 . 4 3 | 2 4 7 9 11 9 7 5 | 8 7 8 5 3 5 1 3 | 5 . 7 . 5 . . .", oitava=1, pan=-0.15, curto=0.7)
+    m.voz("sanfona", 0.3, ". [3 5] . [3 5] . [3 5] . [3 5]", rel=True, oitava=1, pan=0.3, curto=0.5)
+    m.voz("sopro", 0.2, "8 - - - 5 - - - | 8 - - - 10 - - - | 7 - - - 9 - - - | 7 - - - 5 - 2 - ", oitava=1, pan=0.4, de=8)
+    m.voz("baixo", 0.95, "1 . 5 . 1 . 5 5", rel=True, oitava=-1).voz("surdo", 0.8, "x...x..x")
+    m.voz("caixa", 0.42, "x.xxx.xx | x.xxxoxx", pan=0.1).voz("pandeiro", 0.2, "xoxxxoxx", pan=-0.45).voz("tamborim", 0.24, "x.x.xx.x", pan=0.45)
+    m.voz("prato", 0.24, "x....... | ........ | ........ | ........")
+    return m
+
+
+TODAS = {f.__name__: f for f in (titulo, casa, vila, pomar, escola, perigo, luta, chefe, estrada, desparelha, taverna, porao, somados, torre, onze, valsa, fuga)}

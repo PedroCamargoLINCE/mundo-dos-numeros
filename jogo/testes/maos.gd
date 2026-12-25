@@ -3,6 +3,8 @@ extends RefCounted
 ## Joga pela interface de verdade: clica no chão, aperta teclas, passa as falas e deixa a luta se jogar.
 ## Entende os mesmos pedidos do Robo, então faz o mesmo Percurso.
 
+const Esquiva := preload("res://testes/esquiva.gd")
+var desvia := false ## joga também a esquiva, em vez do dano automático
 var pr: Principal
 var m: Mundo:
 	get: return pr.m
@@ -32,7 +34,9 @@ func um() -> void:
 	## Um quadro do jogo, fazendo o que a tela pedir.
 	await pr.get_tree().process_frame
 	quadros += 1; _quadro += 1
-	if pr.luta != null: pr.luta.robo = true
+	if pr.luta != null:
+		pr.luta.robo = true
+		if desvia: pr.luta.piloto = func(g): return Esquiva.pensar(g, true)
 	if pr.m == null: return
 	if guardar != "": _anotar()
 	if _quadro % 7: return

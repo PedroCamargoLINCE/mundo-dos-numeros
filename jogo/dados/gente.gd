@@ -21,6 +21,7 @@ const PESSOAS := {
 	"Dona Cinco": { "valor": "5", "cor": "cor3", "veste": "oculos" },
 	"Dois": { "valor": "2", "cor": "cor3", "veste": "chapeu" },
 	"Fiscal Seis": { "valor": "6", "cor": "regua", "veste": "quepe" },
+	"Fiscal Três": { "valor": "3", "cor": "regua", "veste": "quepe" },
 	# Estrada da Reta e portão de Desparelha
 	"Caixeiro Vinte": { "valor": "20", "cor": "cor2", "veste": "mochila" },
 	"Porteiro Vinte e Três": { "valor": "23", "cor": "cor1", "veste": "gorro" },

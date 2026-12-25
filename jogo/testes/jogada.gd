@@ -1,6 +1,6 @@
 extends SceneTree
 ## Joga pela tela de verdade, sem ninguém tocar. O que vem antes do trecho pedido é feito às pressas pelo Robo.
-## Uso: godot --headless --fixed-fps 60 --path . -s testes/jogada.gd [-- trecho [pasta]]   (trechos: ver Percurso.TRECHOS)
+## Uso: godot --headless --fixed-fps 60 --path . -s testes/jogada.gd [-- trecho [pasta [desvia]]]   (trechos: ver Percurso.TRECHOS)
 func _init() -> void: _ir.call_deferred()
 func _ir() -> void:
 	seed(5)
@@ -10,6 +10,7 @@ func _ir() -> void:
 	await process_frame
 	var r := Maos.new(pr)
 	if a.size() > 1: r.guardar = a[1]
+	r.desvia = a.size() > 2
 	var ate := Percurso.TRECHOS.find(trecho)
 	if ate:
 		var antes := Robo.new(5)

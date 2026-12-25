@@ -23,6 +23,7 @@ var rota: Array[Vector2i] = []
 var alvo = null ## coisa para mexer ao fim da rota
 var travado := false
 var _tique := 0.0
+var _passada := 0.0
 var _confere := 0.0
 var _passo := 0.0
 signal pisou
@@ -171,6 +172,8 @@ func _process(d: float) -> void:
 	if not m.ocupado and not travado:
 		_tique += d
 		if _tique > 0.42: _tique = 0.0; m.tique()
+		_passada += d
+		if _passada > 0.2: _passada = 0.0; m.corrida()
 	_andar(d)
 	camera.position = eu.position + Vector2(0, -24) + desvio
 	_dica()
@@ -186,12 +189,21 @@ func _bichos(d: float) -> void:
 		var para := pe(c.x, c.y)
 		var dist := n.position.distance_to(para)
 		n.andando = dist > 2
-		n.position = n.position.move_toward(para, (170.0 if c.tipo == "bicho" else 130.0) * d)
+		n.position = n.position.move_toward(para, (330.0 if c.has("corre") else 170.0 if c.tipo == "bicho" else 130.0) * d)
+		if c.has("corre") and c.get("viu", false) != n.has_meta("viu"): _exclama(n, c.viu)
 		if n.andando: n.olhar = (para - n.position).normalized()
 		elif c.tipo != "bicho" and n.position.distance_to(eu.position) < 150: n.olhar = (eu.position - n.position).normalized()
 		elif c.tipo == "bicho" and c.get("viu", false): n.olhar = (eu.position - n.position).normalized()
 		else: n.olhar = Vector2(Mundo.DIRS[c.dir])
 		if c.tipo == "bicho" and not m.ocupado and not travado and m.ativa(c) and c.pausa <= 0 and n.position.distance_to(eu.position) < 40: parar(); m.encontrar(c)
+
+## Um “!” quando o fiscal acha você e um “?” quando perde.
+func _exclama(n: Pessoa, viu: bool) -> void:
+	if viu: n.set_meta("viu", true); Som.toque("apito")
+	else: n.remove_meta("viu")
+	var l := Estilo.rotulo("!" if viu else "?", 54, Estilo.CORAL if viu else Color.WHITE, Estilo.titulo())
+	l.add_theme_constant_override("outline_size", 20); l.add_theme_color_override("font_outline_color", Estilo.TINTA); l.position = Vector2(-10, -170); l.z_index = 20; n.add_child(l)
+	var t := create_tween(); t.tween_property(l, "position:y", -205.0, 0.18).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT); t.tween_interval(0.5); t.tween_property(l, "modulate:a", 0.0, 0.2); t.tween_callback(l.queue_free)
 
 func parar() -> void: rota = []; alvo = null
 
