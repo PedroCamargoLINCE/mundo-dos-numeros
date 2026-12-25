@@ -2,7 +2,17 @@
 
 **Pedido do Pedro (25/12/2026):** o jogo tem de ser *bem divertido*, com piada pra caralho, palavrão e ação. Ser sobre números não faz dele um jogo educativo. O público inclui gente madura, e a trama e a fantasia são adultas onde cabe.
 
+**Ajuste do Pedro (mesmo dia):** ele teve medo de ficar *muito forçado*. Tinha razão: a primeira versão tinha palavrão em uma fala a cada seis, piada de banheiro e um remate engraçadinho no fim de quase toda linha. Cortamos quatro de cada cinco palavrões. As regras em "Contra o forçado" valem para tudo que vier.
+
 Tudo abaixo é [Claude], para cumprir isso.
+
+## Contra o forçado
+- **O narrador nunca xinga.** Ele descreve com calma as coisas mais absurdas. É daí que vem a graça dele.
+- **Palavrão é reação.** Medo, raiva, susto, alegria grande. Se a frase funciona sem ele, ele sai. No máximo duas falas com palavrão por cena (o teste confere).
+- **Guardar para valer.** O Fiscal Oito xinga uma vez no prólogo inteiro. O Um da Direita espera trinta anos para dizer "a palavra". A primeira coisa que a Una diz de dentro de você é "filhos da puta". Isso só funciona porque o resto da cidade fala como gente.
+- **Um remate por conversa.** Se a linha já teve graça, a próxima não precisa ter. Nem todo mundo é engraçado: em cada lugar há alguém que fala sério.
+- **Nada de piada de banheiro.** E bebida é assunto de poucos, não o tique de todos.
+- **O leitor é esperto.** "Não chegue perto daquele arbusto" ganha de explicar o arbusto.
 
 ## O que o jogo é
 Uma fuga. Um filme de estrada criminoso, engraçado e triste, num país onde encostar em alguém dá cadeia. As pessoas são números. Ninguém nele está aprendendo matemática: estão bebendo, devendo, votando, traindo, enterrando gente e tentando não ser presos.

@@ -68,7 +68,7 @@ M objeto mesaQuebrada cena=mesaPraca chao=;
 w objeto poco cena=poco
 P cartaz texto="“CADA NÚMERO NO SEU LUGAR.” Embaixo, o retrato do Infinito: um oito deitado, de olhos fechados."
 Q cartaz texto="“SOMOU, SUMIU. Viu alguém operando? Avise a Régua.” Alguém desenhou no retrato do Infinito um bigode e outra coisa."
-R cartaz texto="“DOIS VIRAM UM. UM VIRA NENHUM. Denuncie.” A conta do cartaz está errada pra cacete, mas apontar isso também é crime."
+R cartaz texto="“DOIS VIRAM UM. UM VIRA NENHUM. Denuncie.” A conta do cartaz está errada, mas apontar isso também é crime."
 7 npc "Seu Sete" cena=seuSete chao=;
 q npc "Um do Correio" cena=umCorreio chao=;
 3 npc Três cena=tres

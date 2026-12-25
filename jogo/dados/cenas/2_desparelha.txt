@@ -3,15 +3,15 @@
 # ---------- estrada ----------
 cena placaReta
   > “RETA. Ande sempre em frente. À direita você cresce, à esquerda você deve.”
-  > Embaixo, a lápis: “e se eu quiser só mijar?”
+  > Embaixo, a lápis: “e se eu quiser só sentar?”
 
 cena tocaFechada
   > Uma casa abandonada na beira da estrada. De dentro vem um barulho de quem mastiga giz. Ou osso. Tomara que giz.
   escolha : A porta está sem trinco.
-    - Entrar, porque você é idiota
+    - Entrar
       abre estrada:c
       vai toca s:c
-    - Deixar essa porra quieta
+    - Deixar quieto
 
 cena restaoToca
   > No meio da toca, um Restão do tamanho de um armário dorme em cima de um monte de contas malfeitas. E de um sapato. Só um, e com o pé.
@@ -36,9 +36,9 @@ cena porteiro
       Porteiro Vinte e Três: Documento? Não precisa, dá para ver daqui. {valor}. Sobra um. Que beleza de cidadão.
       Porteiro Vinte e Três: Passa, passa. E pisa torto, que a rua não vai com a cara de gente reta.
       fim
-    Porteiro Vinte e Três: Vai entrar ou vai ficar me fazendo companhia? As duas coisas ao mesmo tempo é coisa de par, e eu tenho uma arma.
+    Porteiro Vinte e Três: Vai entrar ou vai ficar me fazendo companhia? As duas coisas ao mesmo tempo é coisa de par.
     fim
-  Porteiro Vinte e Três: Opa, opa, opa. {valor}? Isso se divide por dois e não sobra porra nenhuma.
+  Porteiro Vinte e Três: Opa, opa, opa. {valor}? Isso se divide por dois e não sobra nada.
   Porteiro Vinte e Três: Aqui em Desparelha sempre sobra um. É a nossa dignidade. Quem não sobra não entra.
   eu: E quem mora lá dentro e tem um amigo par?
   Porteiro Vinte e Três: Tem saudade. Também sobra.
@@ -52,7 +52,7 @@ cena fogueira
 
 cena emprestado
   rodizio
-    - Emprestado: Cinco. Hoje eu sou Cinco. Ontem eu fui Doze. Doze é foda, cara. Doze tem um gosto de domingo.
+    - Emprestado: Cinco. Hoje eu sou Cinco. Ontem eu fui Doze. Doze é bom, cara. Doze tem gosto de domingo.
       Emprestado: Tem um golinho aí? De qualquer um. Eu não sou exigente. Eu não sou nem… eu não sou…
     - Emprestado: Eu era alguém antes dos vestígios. Era um número bom. Eu lembro que a minha mãe gostava.
       > Ele olha para as próprias mãos, procurando onde estaria escrito.
@@ -61,12 +61,12 @@ cena emprestado
 cena quatroBarraca
   rodizio
     - Quatro da Barraca: Vim entregar uma mesa. Quatro pernas. Pediram para eu voltar quando ela tivesse três. Eu perguntei se era piada. Trouxeram um serrote.
-    - Quatro da Barraca: Estou aqui há dois anos. A minha mulher acha que eu tenho outra. Eu tenho é uma barraca, uma frieira e um pombo.
+    - Quatro da Barraca: Estou aqui há dois anos. A minha mulher acha que eu tenho outra. Eu tenho é uma barraca e um pombo.
     - Quatro da Barraca: O Vinte entra e sai quando quer. Ninguém pergunta como. A gente é educado. E ele vende cachaça fiado.
 
 cena donaDez
   se missao.meia = "par"
-    Dona Dez: Meia? Tenho. Mas vendo só o par, meu bem. Separar meia é coisa daqueles tarados lá de dentro.
+    Dona Dez: Meia? Tenho. Mas vendo só o par, meu bem. Separar meia é coisa daquele povo lá de dentro.
     escolha Dona Dez: São dez vírgulas, uma vírgula para cada um de mim.
       - [se virgulas >= 10] Comprar o par
         virgulas -10
@@ -77,7 +77,7 @@ cena donaDez
     fim
   rodizio
     - Dona Dez: Dizem que eu sou redonda. Redonda é a cabeça da minha sogra, que era Oito.
-    - Dona Dez: Minha filha casou com um Cinco aí de dentro. Mandou carta: “mãe, sou feliz e sobro”. Chorei duas vezes, uma de cada lado. Depois bebi quatro.
+    - Dona Dez: Minha filha casou com um Cinco aí de dentro. Mandou carta: “mãe, sou feliz e sobro”. Chorei duas vezes, uma de cada lado.
 
 cena quarentaDois
   se missao.quarenta = "achar"
@@ -100,9 +100,9 @@ cena quarentaDois
           cena quarentaVira
         - Ainda não
       fim
-    Quarenta e Dois: Um ímpar. Era só pedir a merda de um ímpar. Três anos, cara. Três ANOS.
+    Quarenta e Dois: Um ímpar. Era só pedir um ímpar. Três anos, cara. Três ANOS.
     fim
-  Quarenta e Dois: Trinta mais doze, quarenta e dois. Par. Vinte e oito mais catorze, quarenta e dois. Par, caralho. Quarenta mais dois. PAR.
+  Quarenta e Dois: Trinta mais doze, quarenta e dois. Par. Vinte e oito mais catorze, quarenta e dois. Par. Quarenta mais dois. PAR.
   Quarenta e Dois: Faço isso há três anos com os vestígios que os pares me emprestam. Uma hora vai dar ímpar. É estatística.
   escolha Quarenta e Dois: O que foi? Que cara é essa?
     - “Par com par dá par, amigo. Sempre.”
@@ -123,11 +123,11 @@ cena quarentaVira
   missao quarenta feita
   Quarenta e Três: Quarenta e… três.
   Quarenta e Três: Sobra um. Sobra um em mim! Que sensação HORRÍVEL. Estou incompleto, estou sozinho, estou com vontade de discutir política. ADOREI.
-  Quarenta e Três: Sabe o que é foda? Agora que eu posso entrar, não sei se quero. Eu só queria poder.
+  Quarenta e Três: Sabe o que é pior? Agora que eu posso entrar, não sei se quero. Eu só queria poder.
 
 cena quarentaTres
   rodizio
-    - Quarenta e Três: Os pares do acampamento ainda falam comigo. Só que agora falam mais alto e mais devagar, como se eu fosse surdo ou corno.
+    - Quarenta e Três: Os pares do acampamento ainda falam comigo. Só que agora falam mais alto e mais devagar, como se eu fosse surdo.
     - Quarenta e Três: Sou primo, sabia? Três anos tentando ser ímpar e virei primo de brinde. A minha mãe vai ter um troço.
 
 cena vinte
@@ -136,10 +136,10 @@ cena vinte
     Caixeiro Vinte: Pão! Café! Cachaça! Remédio para aquilo! Boa tarde, freguês par.
     Caixeiro Vinte: Quer entrar em Desparelha? Não diga nada. Não me diga NADA. Eu vou falar uma coisa para a minha mula, e se você ouvir é porque tem orelha boa.
     Caixeiro Vinte: MULA, A PORTA DA CARROÇA ESTÁ ABERTA, E QUEM ENTRAR LÁ SENDO UMA COISA PODE MUITO BEM SAIR SENDO OUTRA.
-    Caixeiro Vinte: Não tenho mula. A Régua prendeu a mula. Ela não falou nada. Era uma mula do caralho.
+    Caixeiro Vinte: Não tenho mula. A Régua prendeu a mula. Ela não falou nada. Grande mula.
   senao
     rodizio
-      - Caixeiro Vinte: Vinte é um número ótimo para viajar. Divide por tudo que é hospedaria e quase tudo que é viúva.
+      - Caixeiro Vinte: Vinte é um número ótimo para viajar. Divide por quase tudo que é hospedaria.
       - Caixeiro Vinte: Vestígio eu vendo um por freguês. Aquele rapaz ali da fogueira comprava dez por dia. Eu parei de vender. Ele não parou de comprar.
 
 cena primeiraGoteira
@@ -177,10 +177,10 @@ cena casaHorta
   > Uma placa na porta: “Fomos três. Agora somos três e um cachorro. Procura-se mais um. Não perguntar pelo primeiro.”
 
 cena casaDezenove
-  > Trancada. Pela fresta sai cheiro de bolo e uma voz: “se for para falar de política, vai tomar no meio”.
+  > Trancada. Pela fresta sai cheiro de bolo e uma voz: “se for para falar de política, não tem ninguém em casa”.
 
 cena placaSul
-  > “PARELHA, 1 légua. Portão de saída: SÓ PARES. Se você saiu, não era daqui. Se era, foda-se.”
+  > “PARELHA, 1 légua. Portão de saída: SÓ PARES. Se você saiu, não era daqui. Se era, azar.”
 
 cena portaoSul
   > O portão do sul só abre para pares. Desparelha não prende ninguém. Só faz questão de não reconhecer quem vai embora.
@@ -199,7 +199,7 @@ cena assembleiaFechada
 cena casaQuinzeFechada
   se missao.una = "quinze"
     se tem.cinco
-      Cinco: A Quinze deixa a chave debaixo do terceiro vaso. Todo mundo aqui deixa. A gente é uma merda em segredo.
+      Cinco: A Quinze deixa a chave debaixo do terceiro vaso. Todo mundo aqui deixa. A gente é péssimo em segredo.
     senao
       > A chave está debaixo do terceiro vaso, com uma etiqueta: “chave”.
     abre desparelha:f
@@ -212,7 +212,7 @@ cena torreFechada
     abre desparelha:t
     vai torre1 s:c
     fim
-  > A Torre das Treze Horas. Uma corrente na porta e um aviso: “Só o presidente dá corda no tempo.” Alguém acrescentou: “e no rabo dele, quem dá?”
+  > A Torre das Treze Horas. Uma corrente na porta e um aviso: “Só o presidente dá corda no tempo.” Alguém acrescentou: “e no presidente, quem dá?”
 
 cena bueiro
   se missao.una = "porao" e !tem.cinco
@@ -222,7 +222,7 @@ cena bueiro
     escolha : A tampa está solta. Lá embaixo, goteiras, e alguma coisa que não é goteira.
       - Descer
         vai porao1 s:c
-      - Nem fodendo
+      - Nem pensar
     fim
   > Um bueiro com a tampa solta. Lá de baixo vem música, muito longe, e o eco conta até quatro.
 
@@ -242,18 +242,18 @@ cena dezessete
       - Dezessete: Abriram as janelas. Todas. Até as pares.
     fim
   se festa
-    Dezessete: OITO A SETE, CARALHO! Nunca vi um placar tão bonito! Me abraça! Me solta! Me abraça!
+    Dezessete: OITO A SETE! Nunca vi um placar tão bonito! Me abraça! Me solta! Me abraça!
     fim
   rodizio
-    - Dezessete: Você soube da merda? A Assembleia empatou. Em Desparelha! Catorze conselheiros, porque a Quinze sumiu. Sete a sete, há nove dias. Ninguém dorme, ninguém transa, ninguém vende um peixe.
-    - Dezessete: Se empatar até a décima terceira hora de amanhã, quem decide é o Onze. E o Onze já mandou engomar a faixa e a cueca.
+    - Dezessete: Você soube? A Assembleia empatou. Em Desparelha! Catorze conselheiros, porque a Quinze sumiu. Sete a sete, há nove dias. Ninguém dorme, ninguém casa, ninguém vende um peixe.
+    - Dezessete: Se empatar até a décima terceira hora de amanhã, quem decide é o Onze. E o Onze já mandou engomar a faixa.
     - Dezessete: O violeiro da praça? É doido. Toca de um jeito que o pé direito quer uma coisa e o esquerdo quer outra. Eu danço com o esquerdo. O direito eu trouxe por educação.
 
 cena conselheiroSete
   se festa
     Conselheiro Sete: Eu votei sim. Hoje votaria não. Amanhã, não sei. Me deram uma cadeirada muito convincente.
     fim
-  Conselheiro Sete: Votei a favor do Pacto. A Régua promete ordem. O senhor já tentou estacionar uma carroça nesta porra desta cidade?
+  Conselheiro Sete: Votei a favor do Pacto. A Régua promete ordem. O senhor já tentou estacionar uma carroça nesta cidade?
 
 cena conselheiraTres
   se festa
@@ -263,7 +263,7 @@ cena conselheiraTres
 
 cena conselheiroNove
   se festa
-    Conselheiro Nove: No meu tempo a gente fugia de casa para operar. Hoje foge para votar. Progresso é isso, meu filho: a putaria vai ficando mais séria.
+    Conselheiro Nove: No meu tempo a gente fugia de casa para operar. Hoje foge para votar. Progresso é isso, meu filho.
     fim
   Conselheiro Nove: Nove dias de empate e eu só vim molhar a palavra. A palavra é “não”. Ela está encharcada.
 
@@ -271,16 +271,16 @@ cena dezenove
   se festa
     Conselheira Dezenove: A cadeira da Quinze continua vazia. A gente vai deixar assim. Uma cadeira vazia também sobra.
     fim
-  Conselheira Dezenove: Não é que eu goste da Régua. Quero que a Régua se foda. É que eu tenho medo do Rasgo. Eu vi o céu daquele dia. Tinha uma cidade ali, e eu lembro que eu ia lá toda semana, e eu não sei visitar quem.
+  Conselheira Dezenove: Não é que eu goste da Régua. É que eu tenho medo do Rasgo. Eu vi o céu daquele dia. Tinha uma cidade ali, e eu lembro que eu ia lá toda semana, e eu não sei visitar quem.
 
 cena trintaTres
   se missao.meia = "feita"
     Trinta e Três: Estou com as duas neste exato momento. Ninguém percebe. É a coisa mais safada que já me aconteceu.
     fim
   se missao.meia = "entregar"
-    Trinta e Três: Trouxe? As DUAS? Fala baixo, porra.
+    Trinta e Três: Trouxe? As DUAS? Fala baixo!
     item meia -1
-    > Ele calça as duas ali mesmo, atrás da moita, e solta um gemido que faz um cachorro olhar.
+    > Ele calça as duas ali mesmo, atrás da moita. Demora mais do que o necessário.
     Trinta e Três: Elas combinam. É isso que elas fazem. Elas *combinam*.
     missao meia feita
     fim
@@ -322,12 +322,12 @@ cena trocoLoja
       - Dona Vinte e Nove: Documento serve para blitz. É falso, mas é um falso honesto: está escrito “falso” atrás. Fiscal não vira a folha. Virar a folha é outro departamento.
 
 cena pensaoDona
-  Dezessete: Faço bico aqui de manhã. Sete vírgulas a noite. Cama de solteiro, todas são. Se ouvir barulho no quarto três, é o quarto três. Não bata. Eles gostam.
+  Dezessete: Faço bico aqui de manhã. Sete vírgulas a noite. Cama de solteiro, todas são. Se ouvir barulho no quarto três, é o quarto três.
 
 # ---------- praça e taverna ----------
 cena cincoPraca
   se missao.una = "sinais"
-    > Um violeiro toca no meio da praça. Um, dois, três, quatro, *cinco*. Um, dois, três, quatro, *cinco*. Ao redor, gente tropeçando com muita alegria e pouca roupa de frio.
+    > Um violeiro toca no meio da praça. Um, dois, três, quatro, *cinco*. Um, dois, três, quatro, *cinco*. Ao redor, gente tropeçando com muita alegria.
     Cinco: Obrigado, obrigado! Vocês são lindos e não têm ritmo nenhum! A próxima é igual, mas eu começo do dois.
     eu: Procuro os Sinais.
     Cinco: …
@@ -352,7 +352,7 @@ cena cincoPraca
   se missao.una = "porao"
     cena cincoEntra
     fim
-  Cinco: Um, dois, três, quatro, cinco. É tão simples. Por que ninguém acerta a porra do cinco?
+  Cinco: Um, dois, três, quatro, cinco. É tão simples. Por que ninguém acerta o cinco?
 
 cena sobrante
   se missao.racha = "feita"
@@ -362,12 +362,12 @@ cena sobrante
     fim
   rodizio
     - Sobrante: Senta, senta! A mesa é de três, tem três sentados, então falta… Eu fico em pé. Eu sou bom nisso. Tenho panturrilha.
-      Sobrante: Me chamam de Sobrante. Toda conta da cidade, quando não fecha, sobra um. Prazer, sou eu, o idiota do troco.
-    - Sobrante: Não é triste, não. Pensa: em todo grupo que se divide, tem um que *não* foi dividido. Também sou eu. Inteirinho. Olha que lombo.
+      Sobrante: Me chamam de Sobrante. Toda conta da cidade, quando não fecha, sobra um. Prazer, sou eu.
+    - Sobrante: Não é triste, não. Pensa: em todo grupo que se divide, tem um que *não* foi dividido. Também sou eu. Inteirinho.
     - Sobrante: Sabe por que a taverna tem o meu nome? Eu dormia aqui na calçada antes de construírem. Construíram em volta.
 
 cena mesaTaverna
-  > Uma mesa de três pernas. Fica em pé melhor que as de quatro, e ninguém aqui perde a chance de esfregar isso na sua cara.
+  > Uma mesa de três pernas. Fica em pé melhor que as de quatro, e ninguém aqui perde a chance de comentar.
 
 cena mesaOito
   > Um copo de água mineral, um guardanapo dobrado em oito e um relatório em branco. Na margem, muito pequeno, várias vezes: “igual”.
@@ -384,12 +384,12 @@ cena mesaRacha
     fim
   > Na mesa, a conta: “10 dividido por 3”. E, embaixo dela, alguma coisa se mexendo.
   escolha : Dez rachado em três deixou um Resto. Ele está comendo o cinzeiro.
-    - Descer a porrada no Resto
+    - Enfrentar o Resto
       luta resto@10 resto@1
       se venceu
         > A mesa para de tremer. O Sobrante, que sempre pagava a sobra, já estava com a mão no bolso.
         escolha Sobrante: Pode deixar que essa é minha. É a minha função.
-          - [se virgulas >= 1] “Hoje não, porra.” Pagar a sobra por ele
+          - [se virgulas >= 1] “Hoje não.” Pagar a sobra por ele
             virgulas -1
             marca pagouSobrante
             Sobrante: …
@@ -435,7 +435,7 @@ cena vinteCinco
       - “Não sei. Perdi uma pessoa numa conta e queria achar.”
         marca senhaVerdade
         Dona Vinte e Cinco: …
-        Dona Vinte e Cinco: Não era essa a senha. Era melhor. Abaixem essa merda, gente.
+        Dona Vinte e Cinco: Não era essa a senha. Era melhor. Pode abaixar, gente.
     Dona Vinte e Cinco: Escuta enquanto eu enxugo este copo. A nossa Assembleia tem quinze cadeiras, para nunca empatar. Faz nove dias que a Conselheira *Quinze* não aparece. Catorze votos. Sete a sete.
     Dona Vinte e Cinco: O que se vota é o Pacto da Régua. Se passar, eles instalam aqui a tal da Derivada. Eu vi o que ela fez em Vintena. Eu conhecia gente em Vintena.
     Dona Vinte e Cinco: Se empatar até a décima terceira hora, quem decide é o Onze. E o Onze já decidiu, já assinou e já gastou o dinheiro.
@@ -450,7 +450,7 @@ cena vinteCinco
     Dona Vinte e Cinco: Vai para a Assembleia, e vai *ímpar*. O porão é seu. E a gente conversa quando isso acabar.
     fim
   se missao.una = "torre"
-    Dona Vinte e Cinco: O filho da puta correu para a torre! Se ele adiantar o relógio até as treze, o seu voto vira papel higiênico! SOBE!
+    Dona Vinte e Cinco: O Onze correu para a torre! Se ele adiantar o relógio até as treze, o seu voto vira papel de embrulho! SOBE!
     fim
   rodizio
     - Dona Vinte e Cinco: Aqui a gente serve qualquer um. É a política da casa. O “qualquer” é sagrado, o “um” é por conta da cidade.
@@ -479,7 +479,7 @@ cena poltronasQuinze
 
 cena cartaQuinze
   marca pistaCarta
-  > Uma carta começada: “Colegas, eu renuncio. Não por covardia, seus merdas. É que a partir de amanhã eu vou ser…”
+  > Uma carta começada: “Colegas, eu renuncio. Não por covardia. É que a partir de amanhã eu vou ser…”
   > A frase acaba aí. Embaixo, um desenho de bueiro e quatro tracinhos riscados em par.
   cena pistasQuinze
 
@@ -497,7 +497,7 @@ cena cincoEntra
   Cinco: Então ela foi para os *Somados*. Eu achava que era história de ninar. Eu ensaio lá embaixo, é o único lugar que aguenta o meu compasso, e às vezes alguém bate palma no escuro. Sempre em número par. Eu saía correndo.
   Cinco: Vou com você. Não é coragem. É que a minha última namorada disse que eu nunca vou até o fundo de nada. Aí está. Um bueiro.
   entra cinco
-  Cinco: E escuta, tem um jeito de fazer conta que ninguém proibiu, porque ninguém sabe que existe. Dois malucos, um golpe só. Eu digo o meu número, você diz o seu, e o que vai na cara do sujeito é o *resultado*. Ninguém some. Só fica todo mundo suado.
+  Cinco: E escuta, tem um jeito de fazer conta que ninguém proibiu, porque ninguém sabe que existe. Dois malucos, um golpe só. Eu digo o meu número, você diz o seu, e o que vai na cara do sujeito é o *resultado*. Ninguém some.
   podeconluio
   Cinco: Chama *conluio*. A minha avó chama de “formação de quadrilha”.
   marca cincoEntrou
@@ -508,15 +508,15 @@ cena portaoPorao1
   se !dicaPorao e impar
     marca dicaPorao
     se tem.cinco
-      Cinco: A goteira daqui só pinga *dois*. Você é ímpar. Bebe dois, continua ímpar. Bebe mais dois, continua ímpar e com vontade de mijar. Dá para ficar nisso até o Natal.
+      Cinco: A goteira daqui só pinga *dois*. Você é ímpar. Bebe dois, continua ímpar. Bebe mais dois, continua ímpar e enjoado. Dá para ficar nisso até o Natal.
       Cinco: Precisa de um vestígio ímpar. A Dona Vinte e Nove vende, embrulhado em jornal.
 
 cena dozePorao
   se achouSomados
-    Doze: Achou o caminho, então. Eu vou e volto por aqui. Gosto de lembrar como era ficar do lado de fora. Era uma bosta.
+    Doze: Achou o caminho, então. Eu vou e volto por aqui. Gosto de lembrar como era ficar do lado de fora. Era frio.
     fim
   Doze: Psiu. Você também está tentando? Eu fui um Cinco e um Sete. Dois soldados, em trincheira. Fazia muito frio. Agora sou Doze, e a cidade lá em cima acabou para mim.
-  Doze: O caminho para casa tem três portões. O último pede duas coisas ao mesmo tempo, e só existe um filho da puta no mundo que é as duas.
+  Doze: O caminho para casa tem três portões. O último pede duas coisas ao mesmo tempo, e só existe uma pessoa no mundo que é as duas.
 
 cena trintaPorao
   se achouSomados
@@ -539,7 +539,7 @@ cena placaDoisPortoes
 cena portaoDois
   > O portão lê você: *{valor}*. Não abre.
   se tem.cinco
-    Cinco: Primo e par. Não existe essa merda. Primo ninguém divide. Par qualquer dois dividem.
+    Cinco: Primo e par. Isso não existe. Primo ninguém divide. Par qualquer dois dividem.
     Cinco: A não ser que… que o cara já *seja* o dois.
     Cinco: Nossa. Eu sou inteligente. Eu sou inteligente e bonito. Alguém anota.
 
@@ -557,7 +557,7 @@ cena dezesseis
     fim
   rodizio
     - Dezesseis: Tem dia que eu acordo mais Quinze. Tem dia que acordo mais Um. Nos dias bons, só acordo. Nos dias ótimos, acordo ao meio-dia.
-    - Dezesseis: Ela era a Conselheira. Ele consertava o relógio. Todo mundo via os dois na mesma rua e ninguém nunca viu os dois. Já pensou o tesão que é um segredo desses?
+    - Dezesseis: Ela era a Conselheira. Ele consertava o relógio. Todo mundo via os dois na mesma rua e ninguém nunca viu os dois.
 
 cena dezesseisConta
   marca achouSomados
@@ -574,7 +574,7 @@ cena dezesseisConta
   Dezesseis: Mas você quer de volta alguém para *olhar*. Eu entendo. Eu tenho saudade do nariz dele. Era um nariz horroroso.
   Dezesseis: Isso é a Integral, e eu não sei fazer. Quem sabe por onde começa é a Mais.
   eu: E a Assembleia? Está empatada. Se ninguém votar, a Régua instala a Derivada.
-  Dezesseis: Eu não posso votar. Sou par. No momento em que eu entrar por aquela porta, sou a prova do crime, e o Onze goza na faixa.
+  Dezesseis: Eu não posso votar. Sou par. No momento em que eu entrar por aquela porta, sou a prova do crime, e aquele filho da puta engomado ganha de presente.
   Cinco: CONSELHEIRA!
   Dezesseis: Desculpa. Isso foi ele.
   Dezesseis: Mas cadeira vazia não some. Pega o meu crachá, ali na caixa. O regimento diz que o Conselheiro pode mandar um *representante*. Só exige uma coisa.
@@ -590,12 +590,12 @@ cena pegouCracha
 cena dozeSomados
   rodizio
     - Doze: Aqui embaixo mora uma Cem. Ela foi uma família inteira. Fala devagar, porque todos querem falar. No jantar é um inferno.
-    - Doze: Lá em cima dizem “somou, sumiu”. Aqui a gente diz “somou, fodeu, e olha que beleza”.
+    - Doze: Lá em cima dizem “somou, sumiu”. Aqui a gente diz “somou, agora divide a louça”.
 
 cena trintaSomados
   Trinta: Então você sabia quem era.
   eu: Eu desfiz tudo e voltei a ser Dois.
-  Trinta: Não se desfaz porra nenhuma. Você só lembrou.
+  Trinta: Não se desfaz nada. Você só lembrou.
 
 cena entrarAssembleia
   se missao.una = "voto" e !entrouAssembleia
@@ -632,7 +632,7 @@ cena urna
   marca votou
   se votoForma
     Conselheira Três: “Nem fodendo”. Pelo regimento, isso conta como não. Tem jurisprudência.
-  Conselheira Três: Contagem! Sete a favor. Contra… *oito*. OITO CONTRA, CARALHO!
+  Conselheira Três: Contagem! Sete a favor. Contra… *oito*. OITO CONTRA!
   > A Assembleia explode. Cadeiras de três pernas voam, o que em Desparelha é sinal de respeito.
   Presidente Onze: ORDEM! Eu impugno este voto! Fiscal Oito! Olhe para este sujeito. Ontem mesmo, no portão, ele era PAR. Eu tenho informantes!
   Presidente Onze: Diga à Assembleia, fiscal: este não é o Dois da ponte?
@@ -644,7 +644,7 @@ cena urna
   > O presidente sai pela porta dos fundos, com a faixa voando. Lá fora, os ponteiros da torre começam a correr.
   musica perigo
   som apito
-  Cinco: Ele vai adiantar o tempo! Ele pode adiantar a porra do TEMPO?
+  Cinco: Ele vai adiantar o tempo! Ele pode adiantar o TEMPO?
   Conselheiro Nove: Nesta cidade, pode. É atrás da praça. E ele soltou os cachorros. Os cachorros são fiscais. CORRE!
   missao una torre
   se !documentoOito
@@ -668,7 +668,7 @@ cena fundosTrancada
   > Trancada por dentro. Do outro lado, a Assembleia discute se “trancada” é adjetivo ou emenda.
 
 cena fundosPraca
-  > Um vão entre duas casas. Dá na praça. Dá também para ver a bunda da estátua do Resto Desconhecido, que ninguém tinha notado que era tão boa.
+  > Um vão entre duas casas. Dá na praça. Dá também para ver o monumento ao Resto Desconhecido por trás, que é o lado em que o escultor mais se dedicou.
   escolha : Sair para a praça?
     - Sair
       vai desparelha N:b
@@ -709,7 +709,7 @@ cena bancoTorre
   > Um banquinho de relojoeiro, com almofada. Daqui se vê a cidade inteira, torta e acesa.
   se !conversaTorre
     marca conversaTorre
-    Cinco: Posso confessar uma merda? Eu sei tocar valsa.
+    Cinco: Posso confessar uma coisa? Eu sei tocar valsa.
     Cinco: Um, dois, três. Qualquer um sabe. A minha mãe cantava uma. Levaram ela no meio do segundo compasso, na nossa cozinha. Eu tinha cinco anos. Eu sempre tive cinco anos.
     Cinco: Aí eu toco em cinco. Sobram dois tempos no fim. É para ver se dá tempo de ela voltar.
     eu: …
@@ -735,7 +735,7 @@ cena doisUns
   musica somados
   > Onde havia um presidente há dois Uns, com a mesma faixa rasgada ao meio, olhando um para o outro.
   Um da Esquerda: Você… você é baixinho.
-  Um da Direita: Você é que ficou do lado do dez a vida toda e achou que o dez era você. Seu bosta.
+  Um da Direita: Você é que ficou do lado do dez a vida toda e achou que o dez era você.
   Um da Esquerda: Trinta anos. Eu achava que se a gente se olhasse, somava.
   Um da Direita: E se somasse?
   Um da Esquerda: Aí não seríamos mais Onze.
@@ -743,7 +743,7 @@ cena doisUns
   escolha Um da Direita: O que você acha? Você que já fez. A gente soma?
     - “Só se os dois quiserem.”
       marca unsConselho 1
-      Um da Direita: Então a gente vai perguntar um para o outro. Vai demorar. Nunca perguntamos porra nenhuma.
+      Um da Direita: Então a gente vai perguntar um para o outro. Vai demorar. Nunca perguntamos nada.
       Um da Esquerda: Você falou a palavra!
       Um da Direita: Falei. Trinta anos que eu quero falar a palavra. PORRA!
     - “Não precisa. Olhar já é bastante.”
@@ -760,7 +760,7 @@ cena doisUns
 
 # ---------- a praça ----------
 cena festaNaPraca
-  > A praça está cheia. Alguém trouxe três bolos, alguém trouxe trinta e três garrafas, e a política acabou em pegação.
+  > A praça está cheia. Alguém trouxe três bolos, alguém trouxe trinta e três garrafas, e tem conselheiro dançando com quem tentou estrangular.
   Conselheira Dezenove: OITO A SETE! O PACTO QUE VÁ PARA A PUTA QUE O PARIU!
   Sobrante: E aqui está quem desempatou! Eu sabia. Eu disse: esse aí conta por dois.
   Sobrante: Vem, vem. A mesa é de três, somos quatro. Pela primeira vez na vida eu vou buscar uma cadeira para MIM. Olha que chique.
@@ -791,7 +791,7 @@ cena festaNaPraca
   Alto-falante: A Derivada mede o quanto uma coisa *muda*. Um número sozinho, no seu lugar, não muda. Logo, o que resta de um número é…
   Dona Vinte e Cinco: TODO MUNDO NO CHÃO!
   Unzinho: Que carro engraçado!
-  Sobrante: Ei. Ei! EI! Vocês três, saiam da frente dessa porra!
+  Sobrante: Ei. Ei! EI! Vocês três, saiam da frente disso!
   anda Sobrante 0 1
   anda Setinha -1 0
   anda Unzinho 1 -1
@@ -808,7 +808,7 @@ cena festaNaPraca
   > Silêncio.
   > O Sobrante está de pé, no mesmo lugar, com o braço esticado. O chapéu continua na cabeça. No rosto não tem mais nada escrito.
   Cinco: Sobrante?
-  Cinco: Ei, seu merda. Termina a frase.
+  Cinco: Ei. Termina a frase.
   Cinco: Termina a FRASE.
   Cinco: Ele… ele é *zero*.
   marca viuDerivada
@@ -828,7 +828,7 @@ cena sobranteZerado
   > O Sobrante. A mão dele está fria e leve, como uma casa com a luz apagada.
   se !unaSobrante
     marca unaSobrante
-    Una: Fica um pouco. Não fala nada. Você fala merda quando fica nervoso.
+    Una: Fica um pouco. Não fala nada.
     > Você fica um pouco.
     fim
   > Você segura por um tempo. Não sobra ninguém na praça sem fazer isso, um por vez, todos os dias.
@@ -848,7 +848,7 @@ cena mais
   Dona Vinte e Cinco: Dá. Pela Integral. É a conta contrária. Só que ela nunca devolve a pessoa inteira. Devolve a pessoa *mais um pedaço que ninguém sabe*. Os antigos escreviam “+ C”.
   Dona Vinte e Cinco: Quem preenche esse pedaço é quem conheceu. Quem lembra. Então lembra, menino. Lembra de cada coisinha da sua Una, até das que te davam vontade de matar ela. Vai fazer falta.
   Dona Vinte e Cinco: Se faz com seis coisas, e cada Sinal guardou uma. A primeira ficou comigo.
-  > Ela tira de dentro do sutiã um S muito comprido, fino, dobrado como uma receita.
+  > Ela tira do avental um S muito comprido, fino, dobrado como uma receita.
   item esse
   Dona Vinte e Cinco: É um S de *soma*. Esticaram, para caber todo mundo. A maior soma que existe, feita de pedacinhos pequenos demais para ter medo.
   Cinco: Vó, eu vou com ele.

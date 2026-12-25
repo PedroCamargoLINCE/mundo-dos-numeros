@@ -15,7 +15,7 @@ const TODAS := {
 		"porao": "Desça pelo bueiro ao sul da cidade, com o violeiro.",
 		"cracha": "Pegue o crachá da Quinze na caixa dos Somados.",
 		"voto": "Vote no lugar da Quinze, na Assembleia. É preciso ser ímpar.",
-		"torre": "O filho da puta do Onze está adiantando o relógio. Suba a Torre das Treze Horas!",
+		"torre": "O Onze está adiantando o relógio. Suba a Torre das Treze Horas!",
 		"parelha": "Saia de Desparelha pelo sul, sendo par, e vá para Parelha.",
 	} },
 	"fila": { "nome": "O tracinho do Seu Sete", "passos": {

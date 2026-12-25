@@ -82,11 +82,17 @@ func levantar() -> void:
 func roteiros() -> void:
 	teste("cenas")
 	for x in Roteiro.erros: e(false, x)
-	for nome in Roteiro.cenas: _cena(Roteiro.cenas[nome], nome)
+	for nome in Roteiro.cenas:
+		xingos = 0; _cena(Roteiro.cenas[nome], nome); e(xingos <= 2, "%s: %d falas com palavrão, o tom pede no máximo 2 (docs/TOM.md)" % [nome, xingos])
 	Roteiro.ler("cena teste_x\n  se valor > 0 e !nada e (missao.nada = \"\" ou falso)\n    marca passou 3\n")
 	var m := Mundo.new(Robo.new()); Roteiro.rodar("teste_x", m); ig(m.v("passou"), 3, "condição")
 	Roteiro.cenas.erase("teste_x")
 
+var xingos := 0
+var _feio := RegEx.create_from_string("(?i)porra|caralh|merda|\\bputa|fod[aei]|\\bcu\\b|cacete|bosta|\\bcag")
+func _tom(x: Dictionary) -> void:
+	if _feio.search(x.texto) == null: return
+	xingos += 1; e(x.quem != "", "%s: o narrador não xinga (docs/TOM.md)" % x.n)
 func _cena(bloco: Array, nome: String) -> void:
 	for x in bloco:
 		match x.t:
@@ -94,7 +100,9 @@ func _cena(bloco: Array, nome: String) -> void:
 			"escolha", "rodizio":
 				for o in x.opcoes: _cena(o.bloco, nome)
 				if x.t == "escolha" and x.quem != "": _pessoa(x.quem, x.n)
-			"fala": if x.quem != "": _pessoa(x.quem, x.n)
+			"fala":
+				_tom(x)
+				if x.quem != "": _pessoa(x.quem, x.n)
 			"cena": e(Roteiro.cenas.has(x.a[0]), "%s chama a cena %s, que não existe" % [x.n, x.a[0]])
 			"missao": e(Missoes.TODAS.has(x.a[0]) and (x.a[1] == "feita" or Missoes.TODAS[x.a[0]].passos.has(x.a[1])), "%s: missão %s" % [x.n, x.a])
 			"item": e(Itens.TODOS.has(x.a[0]), "%s: item %s" % [x.n, x.a])

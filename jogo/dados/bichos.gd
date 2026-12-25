@@ -4,14 +4,14 @@ class_name Bichos
 
 static var TODOS := {
 	"resto": { "nome": "Resto", "valor": "1", "visual": "resto", "resto": true, "xp": 2, "virgulas": 2, "padrao": ["atacar", "atacar", { "t": "operar", "sinal": "+", "com": "1" }],
-		"sobre": "O que sobra quando uma conta dá merda. Não tem facção, não tem nome e não tem educação. Só fome." },
+		"sobre": "O que sobra quando uma conta dá errado. Não tem facção, não tem nome e não tem educação. Só fome." },
 	"restao": { "nome": "Restão", "valor": "7", "visual": "resto", "resto": true, "xp": 6, "virgulas": 6, "padrao": ["atacar", { "t": "operar", "sinal": "+", "com": "1" }],
 		"sobre": "Vários Restos que se juntaram. Ninguém ali dentro concorda com nada, exceto que você parece gostoso." },
 	"fiscalSeis": { "nome": "Fiscal Seis", "valor": "6", "veste": "quepe", "cor": "regua", "xp": 7, "padrao": ["atacar", { "t": "fechar", "sinal": "−" }],
 		"sobre": "Agente da Régua. Mede tudo. Não pergunte onde ele guarda a trena." },
 	"oito": { "nome": "Fiscal Oito", "valor": "8", "veste": "quepe", "cor": "regua", "forca": 1.15, "xp": 16, "virgulas": 8, "regras": { "nao_zera": true },
 		"padrao": [
-			{ "t": "atacar", "fala": "Cada número no seu lugar, porra! Perdão. Cada número no seu lugar." },
+			{ "t": "atacar", "fala": "Cada número no seu lugar! Por favor!" },
 			{ "t": "operar", "sinal": "+", "com": "1", "fala": "Isto não é uma operação. É um… reforço regulamentar." },
 			"atacar",
 			{ "t": "fechar", "sinal": "−", "fala": "Artigo primeiro: ninguém tira porcaria nenhuma de ninguém." },
@@ -80,14 +80,14 @@ static func _onze(b: Batalha, i: Dictionary, _antes: Vector3i, ev: Array) -> voi
 		var n := b.entrar(d); b.planejar(n); n.novato = true; novos.append(n.uid)
 	ev.append({ "t": "partiu", "uid": i.uid, "novos": novos })
 	ev.append({ "t": "disse", "uid": novos[0], "texto": "Eu sou o DEZ. Ele é só o um. Nunca vi esse sujeito na minha vida." })
-	ev.append({ "t": "disse", "uid": novos[1], "texto": "Trinta anos colado na sua bunda e você nunca me viu? A gente é o MESMO RISCO, seu merda!" })
+	ev.append({ "t": "disse", "uid": novos[1], "texto": "Trinta anos do seu lado e você nunca me viu? A gente é o MESMO RISCO!" })
 
 ## Na primeira vez que ficam iguais, os Uns se olham e se assustam: trocam de lugar, e quem valia um passa a valer dez.
 static func _uns(b: Batalha, i: Dictionary, outro: Dictionary, ev: Array) -> bool:
 	if i.memoria.get("olhou", false): return false
 	var esq: Dictionary = i if i.tipo == "umDez" else outro
 	var dir: Dictionary = outro if i.tipo == "umDez" else i
-	ev.append({ "t": "disse", "uid": esq.uid, "texto": "Ei. Espera. Você tem a minha cara. Eu sou bonito pra caralho." })
+	ev.append({ "t": "disse", "uid": esq.uid, "texto": "Ei. Espera. Você tem a minha cara. Eu sou bonito." })
 	ev.append({ "t": "disse", "uid": dir.uid, "texto": "Então agora EU fico na frente! Trinta anos! MINHA VEZ!" })
 	for p in [[esq, "1"], [dir, "10"]]:
 		var antes: Vector3i = p[0].valor
@@ -107,5 +107,5 @@ static func _pular(i: Dictionary, para: Vector3i, sinal: String, com: String, fa
 static func _oito(_b: Batalha, i: Dictionary, _antes: Vector3i, ev: Array) -> void:
 	if not N.zero(i.valor): return
 	i.valor = N.de(8)
-	ev.append({ "t": "disse", "uid": i.uid, "texto": "Zerar um fiscal? O regulamento não prevê. Então essa merda não aconteceu." })
+	ev.append({ "t": "disse", "uid": i.uid, "texto": "Zerar um fiscal? O regulamento não prevê. Então não aconteceu." })
 	ev.append({ "t": "cresceu", "uid": i.uid, "sinal": "+", "com": N.de(8), "antes": N.de(0), "depois": N.de(8) })

@@ -336,6 +336,7 @@ func operandos(id: String) -> Array:
 		if vestigios[k] > 0: r.append({ "heroi": id, "vestigio": k, "rotulo": "vestígio", "valor": N.de(k), "quantos": vestigios[k] })
 	return r
 
+var apego := 6.0 ## quanto quem joga sozinho evita gastar vestígio
 ## Jogador automático, usado nos testes de equilíbrio e na dica da tela. Devolve { t, … }.
 func melhor_jogada(prefere_igual := true) -> Dictionary:
 	if prefere_igual:
@@ -357,7 +358,7 @@ func melhor_jogada(prefere_igual := true) -> Dictionary:
 					var p := prever(a)
 					if not p.ok: continue
 					var n: float = _nota(p.valor, valores, prefere_igual, i) - p.custo
-					if a.has("vestigio"): n -= 6
+					if a.has("vestigio"): n -= apego
 					if a.has("parceiro"): n -= 4
 					if a.has("una"): n -= 1
 					if p.resto != null: n -= 8

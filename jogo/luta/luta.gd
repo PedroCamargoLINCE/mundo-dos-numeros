@@ -168,6 +168,7 @@ func _pedir() -> Dictionary:
 	return await escolheu
 func _pedir_robo() -> Dictionary:
 	await casa.espera(0.05)
+	if piloto.is_valid(): b.apego = 60.0
 	var j := b.melhor_jogada()
 	alvo_robo = j.get("alvo", j.get("acao", {}).get("alvo", 0))
 	if j.t == "operar":
