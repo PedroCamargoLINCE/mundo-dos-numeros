@@ -30,7 +30,7 @@ static func ler(texto: String, origem := "texto") -> void:
 		var p := s.get_slice(" ", 0)
 		var resto := s.substr(p.length()).strip_edges()
 		if p == "mapa" and resto != "" and not (fase == "coisas" and resto.get_slice(" ", 0) in TIPOS):
-			m = { "id": resto, "nome": "", "regiao": "", "musica": "", "base": ".", "dentro": false, "entrar": "", "abrigo": false, "tapete": "", "chapas": "", "noite": "", "vidro": "", "patio": "", "crivo": "", "passo": "", "patioFim": "", "refugio": "s:c", "segura": "", "mudo": false, "lotes": "", "grade": [], "coisas": {}, "extras": [], "origem": origem }
+			m = { "id": resto, "nome": "", "regiao": "", "musica": "", "base": ".", "dentro": false, "entrar": "", "abrigo": false, "tapete": "", "chapas": "", "noite": "", "vidro": "", "patio": "", "crivo": "", "passo": "", "patioFim": "", "refugio": "s:c", "segura": "", "mudo": false, "clarao": false, "lotes": "", "grade": [], "coisas": {}, "extras": [], "origem": origem }
 			if todos.has(resto): erros.append("%s:%d: o mapa %s já existe" % [origem, n, resto])
 			todos[resto] = m; fase = "cabeca"
 		elif p == "em" and resto != "" and not resto.contains(" "): alvo = resto; fase = "em"
@@ -42,11 +42,11 @@ static func ler(texto: String, origem := "texto") -> void:
 				c.x = int(a.pos[0]); c.y = int(a.pos[1]); c.tipo = a.pos[2]; c.pos = a.pos.slice(3); c.id = p
 				_completar(c)
 				emendas.append({ "mapa": alvo, "nova": c })
-			elif p.length() == 1 and a.pos.is_empty() and not c.is_empty(): emendas.append({ "mapa": alvo, "id": p, "troca": c }) # símbolo chave=valor: troca um detalhe de quem já está lá
+			elif p.length() == 1 and a.pos.is_empty() and c.size() > 1: emendas.append({ "mapa": alvo, "id": p, "troca": c }) # símbolo chave=valor: troca um detalhe de quem já está lá
 			else: erros.append("%s:%d: não entendi “%s”" % [origem, n, s])
 		elif fase == "cabeca":
 			if p == "grade": fase = "grade"
-			elif p in ["dentro", "abrigo", "mudo"]: m[p] = true
+			elif p in ["dentro", "abrigo", "mudo", "clarao"]: m[p] = true
 			elif m.has(p): m[p] = resto
 			else: erros.append("%s:%d: não entendi “%s”" % [origem, n, s])
 		elif fase == "coisas":

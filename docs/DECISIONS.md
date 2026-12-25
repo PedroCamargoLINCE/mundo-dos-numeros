@@ -27,6 +27,9 @@
 | 2026-12-25 | **Trabalho em frentes paralelas** (pedido do Pedro): design e interface, mecânicas, jogabilidade, progressão, combate, conteúdo paralelo, testes | "vamos lateralizar tudo para deixar o jogo mais cheio". A história segue na `main`, as outras trazem pull requests. Regras em `docs/FRENTES.md` |
 | 2026-12-25 | **Coisa nova entra pela experiência, e a tela não enche** (pedido do Pedro) | "nao deixar a interface carregada demais", "introduzida pela experiência de um jeito que nem outros jogos de videogame muito bons fazem". Lugar seguro primeiro, motivo do mundo, quatro tempos, ninguém explica |
 | 2026-12-25 | Os atalhos de teste moram em `ferramentas/bin/` | Antes ficavam só na máquina de quem fazia. Com várias frentes, todo mundo precisa dos mesmos |
+| 2026-12-25 | X no mapa é a mão esquerda, que é da Una | Dois botões, duas pessoas: você fala, ela afana. A mecânica conta a história de quem está dentro de você sem uma linha de explicação. Ver `docs/MECANICAS.md` |
+| 2026-12-25 | A mão não tem dado nem castigo: ou ninguém está vendo, ou ela não vai | O jogo é de pensar. O risco fica na vigilância, que sobe a cada bolso, e na conta de afanados que a história pode cobrar |
+| 2026-12-25 | Quem olha para o fundo do mapa aparece sem olhos | Era preciso dar para ler quem está de costas. Vale para todo mundo, você também |
 | 2026-12-25 | **Frente de arte e animação** (aberta com a liberdade que o Pedro deu: "abra quantas frentes quiser") | Desenho pedido por nome aparece rosa até chegar, e ninguém espera ninguém. Guia em `docs/ARTE.md` |
 | 2026-12-25 | Abaixo de zero a luz é escura: a `cor2` da paleta `abaixo` é quase preta | Todo objeto que acende (poste, fogueira, janela) passa a jogar sombra sem ninguém redesenhar nada |
 | 2026-12-25 | Subir de nível dá um risco no batente, gasto ao dormir, em vez de só somar vida para todos | Retoma a memória “A marca na porta” e faz o crescimento ser uma cena de família. O nível baixou de +4 para +3 de vida por pessoa e cada risco dá +5 a uma só |
@@ -34,3 +37,6 @@
 | 2026-12-25 | Conteúdo paralelo mora em arquivos `lado_*.txt` e entra nos mapas da história por blocos `em mapa` | Sete frentes mexendo nos mesmos arquivos de ato dariam conflito toda hora. A emenda põe gente e troca cenas sem tocar na grade de ninguém (ver ROTEIRO.md) |
 | 2026-12-25 | Missão paralela não tem marcador no mapa nem aviso na tela: começa numa segunda conversa, numa porta que responde, num envelope | Pedido do Pedro: mundo cheio sem interface cheia. Quem conversa duas vezes acha; quem passa direto não perde nada da história |
 | 2026-12-25 | A carta para “Um” atravessa o jogo sem ninguém dizer de quem é nem para quem | Combinado com a frente da história, que fecha isso no ato 8. Regras em docs/PARALELO.md |
+| 2026-12-25 | Cada versão sai numa página aberta de downloads, em Releases (autorizado pelo Pedro) | "pode publicar numa pagina aberta sim" |
+| 2026-12-25 | Dividir por um número maior que o inimigo é recusado: "Não cabe nem uma vez." | 48 ÷ 65 dava zero e deixava um Resto 48: derrubava qualquer não primo de uma vez, e a luta podia não acabar |
+| 2026-12-25 | Jogo salvo até a 0.4.0 mantém a vida de antes até a primeira medida no batente | Sem isso, quem parou logo depois da ponte perdia todas as lutas da estrada |

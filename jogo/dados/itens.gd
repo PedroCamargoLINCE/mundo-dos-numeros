@@ -31,4 +31,6 @@ const TODOS := {
 	"cartaUm": { "nome": "Carta para “Um”", "chave": true, "sobre": "Sem rua e sem remetente. No lugar da assinatura, a marca redonda de um copo. Quem lê diz que não é sua, e lê até o fim." },
 	"ervilha": { "nome": "Sopa de ervilha", "cura": 20, "sobre": "Recupera 20 de integridade. Debulhada à mão, uma por uma, por alguém que estava pensando em outra coisa." },
 	"bolo": { "nome": "Bolo de fubá", "cura": 24, "sobre": "Recupera 24 de integridade. Duas fatias é desfeita, quatro é gula. Veio embrulhado num pano de prato." },
+	"cachimbo": { "nome": "Cachimbo da Vó", "chave": true, "sobre": "Apagado, mordido na ponta. Não é seu. A mão esquerda acha que é dela." },
+	"canhoto": { "nome": "Canhoto do correio", "chave": true, "sobre": "Está no bolso de trás. Toda vez que você vai pegar para ler, a mão esquerda arranja outra coisa para fazer." },
 }

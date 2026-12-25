@@ -189,6 +189,9 @@ cena voNove
   se !caderno
     cena voNoveSoma
     fim
+  se item.cachimbo > 0 e visto.maoCachimboPedido < 2
+    cena maoCachimboPedido
+    fim
   rodizio
     - Vó Nove: A ponte fica ao sul. Se o fiscal estiver lá, lembre que ele também é filho de alguém. De dois Quatros, se bem me lembro. Um casal insuportável.
     - Vó Nove: Descansa na poltrona, se precisar. Ela já escondeu coisa pior que você.
@@ -223,6 +226,7 @@ cena voNoveSoma
   missao una ponte
   Vó Nove: E vem cá. Me dá um abraço. Nos dois.
   cena medirVo
+  cena maoAbraco
 
 cena escolaAinda
   > A escola velha. A porta está encostada, e lá dentro alguma coisa range no ritmo de quem está esperando.

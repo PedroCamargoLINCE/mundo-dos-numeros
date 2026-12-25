@@ -93,6 +93,26 @@ func ate(id: String) -> void:
 		return
 	falhas.append("não cheguei em %s" % id)
 
+## A mão esquerda em quem tem o símbolo id: acha um lado de onde ninguém vê, anda até lá e aperta X.
+func mao(id: String) -> void:
+	var q = lugar_da_mao(m, id)
+	if q == null: falhas.append("a mão não alcança %s em %s sem ser vista" % [id, m.e.mapa]); return
+	for p in m.caminho(q[0]): m.e.dir = _lado(p - m.aqui()); await m.pisar(p)
+	m.e.dir = q[1]
+	if not await m.mao_esquerda(): falhas.append("a mão não quis %s em %s" % [id, m.e.mapa])
+## [casa onde ficar, lado para olhar], ou null se de todo lado alguém vê.
+static func lugar_da_mao(m: Mundo, id: String):
+	for c in m.coisas:
+		if c.id != id or not m.ativa(c): continue
+		var antes := m.aqui()
+		for d in Mundo.DIRS:
+			var p: Vector2i = Vector2i(c.x, c.y) - Mundo.DIRS[d]
+			if p != antes and (not m.livre(p) or m.coisa_em(p) != null): continue
+			m.e.x = p.x; m.e.y = p.y; var da: bool = Mao.olhar(m, c).t in ["afanar", "devolver", "deixar"]
+			m.e.x = antes.x; m.e.y = antes.y
+			if da and m.caminho(p) != null: return [p, d]
+	return null
+
 ## Resolve a sala do espelho: você e o reflexo nas chapas ao mesmo tempo.
 func espelho() -> void:
 	var passos = m.resolver_espelho()
@@ -108,12 +128,13 @@ func esperar_patio() -> void:
 		m.passar_patio(0.05)
 	falhas.append("o Pátio não acabou")
 
-## "=" resolve o espelho da sala, "~" espera a última noite do Pátio. "a b M[+3,-1] L[pao,v3]": vai até cada símbolo; entre colchetes, as contas da mesa ou as compras. "x*3" vai três vezes.
+## "=" resolve o espelho da sala, "~" espera a última noite do Pátio, "9!" usa a mão esquerda em quem tem o símbolo 9. "a b M[+3,-1] L[pao,v3]": vai até cada símbolo; entre colchetes, as contas da mesa ou as compras. "x*3" vai três vezes.
 func ir(ids: String) -> void:
 	for id in ids.split(" ", false):
 		if falhas.size() > 5: return
 		if id == "=": await espelho(); continue
 		if id == "~": esperar_patio(); continue
+		if id.ends_with("!"): await mao(id[0]); continue
 		if id.contains("["): pedidos = Array(id.get_slice("[", 1).trim_suffix("]").split(","))
 		if id.begins_with("+"): await ate(id.get_slice("[", 0)) # coisa posta por um bloco “em mapa”: o nome inteiro
 		else: for i in (int(id.substr(2)) if id.length() > 2 and id[1] == "*" else 1): await ate(id[0])

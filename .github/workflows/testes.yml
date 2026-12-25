@@ -1,15 +1,10 @@
-# Confere cada pull request e cada mudança na main. Publicar uma versão é só à mão: aba Actions, "Testes", "Run workflow".
+# Confere cada pull request e cada mudança na main. Na main, com tudo certo e o número da versão novo, publica em Releases
+# (escolha do Pedro em 25/12/2026). O número está em jogo/project.godot, e a nota da versão, em docs/VERSOES.md.
 name: Testes
 on:
   pull_request:
   push:
     branches: [main]
-  workflow_dispatch:
-    inputs:
-      publicar:
-        description: Publicar a versão do project.godot em Releases, se os testes passarem
-        type: boolean
-        default: false
 permissions:
   contents: read
 concurrency:
@@ -29,6 +24,8 @@ jobs:
           r=0; for s in 1 7 42; do wait ${p[$s]} || r=1; echo "== semente $s"; cat saida_$s.txt; done; exit $r
       - name: Histórias de lado
         run: T=300 ferramentas/bin/gd lados
+      - name: Jogo salvo de versão antiga continua
+        run: T=400 ferramentas/bin/antigos
   tela:
     name: O robô joga pela tela
     runs-on: ubuntu-latest
@@ -50,10 +47,24 @@ jobs:
       - run: ferramentas/exportar.sh
       - uses: actions/upload-artifact@v5
         with: { name: windows, path: exportado/*.zip, retention-days: 7, compression-level: 0, if-no-files-found: error }
+  windows:
+    name: Abrir num Windows de verdade
+    needs: programa
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/download-artifact@v5
+        with: { name: windows, path: exportado }
+      - run: ferramentas/windows.ps1 exportado
+        shell: pwsh
+      - if: always()
+        uses: actions/upload-artifact@v5
+        with: { name: fotos-do-windows, path: fotos, retention-days: 7 }
   publicar:
-    name: Publicar a versão
-    if: github.event_name == 'workflow_dispatch' && inputs.publicar && github.ref == 'refs/heads/main'
-    needs: [regras, tela, programa]
+    name: Publicar a versão nova
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: [regras, tela, programa, windows]
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
