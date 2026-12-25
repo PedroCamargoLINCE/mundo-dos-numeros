@@ -34,6 +34,9 @@ var travado := false
 var corre_sempre := false
 var poeira := Poeira.new()
 var ensino := Ensino.new()
+var deitado: Deitado
+var _na_cama := Vector2.ZERO ## onde a câmera fica enquanto você dorme
+func deitar(cama: String) -> void: _na_cama = eu.position + Vector2(0, -24); deitado = Deitado.criar(self, cama)
 var pegadas := Pegadas.new()
 var rastro_ := Rastro.new() ## o medo de quem está sendo perseguido
 var zoom_base := 1.0
@@ -64,7 +67,7 @@ func montar(mundo: Mundo) -> void:
 	m = mundo; p = Paletas.TODAS[m.mapa().regiao + "_noite"] if de_noite() else Paletas.de(m.mapa())
 	RenderingServer.set_default_clear_color(Color(p.fora))
 	for f in pilha.get_children(): f.queue_free()
-	nos = {}; rota = []; alvo = null; escorrega = null; desvio = Vector2.ZERO; danca = false; _v = Vector2.ZERO; _frente = Vector2.ZERO; _quer = 0.0; na_mao = null; poeira.cor = Color(p.papel) if p.has("papel") else Color.WHITE
+	deitado = null; nos = {}; rota = []; alvo = null; escorrega = null; desvio = Vector2.ZERO; danca = false; _v = Vector2.ZERO; _frente = Vector2.ZERO; _quer = 0.0; na_mao = null; poeira.cor = Color(p.papel) if p.has("papel") else Color.WHITE
 	chao.preparar(m, p); pedras.m = m; pedras.p = p; pedras._pos = {}; pedras.visible = m.patio != null
 	var g: Array = m.mapa().grade
 	for y in g.size(): for x in g[y].length():
@@ -240,6 +243,8 @@ func _process(d: float) -> void:
 		if m.patio != null: _patio(m.passar_patio(d))
 	_livre_ha = 0.0 if m.ocupado or travado else _livre_ha + d
 	if m.ocupado and rota.size(): parar() # depois de uma luta ou conversa, ninguém sai andando sozinho
+	if deitado != null: # ainda na cama: nada anda, até alguém levantar
+		deitado.passo(d); camera.position = _na_cama; balao.visible = false; return
 	_andar(d)
 	_olhar_adiante(d)
 	camera.position = eu.position + Vector2(0, -24) + desvio + _frente
@@ -413,6 +418,7 @@ func _chegou() -> void:
 
 ## Clique do mouse: anda até lá e, se houver alguém, conversa.
 func clicar(onde: Vector2) -> void:
+	if deitado != null: deitado.levantar(); return
 	if m.ocupado or travado or escorrega != null: return
 	_arrasta = 0.0
 	var c := Vector2i(floori(onde.x / T), floori(onde.y / T))
@@ -459,6 +465,7 @@ func ao_alcance():
 
 ## Z no mapa. Logo depois de uma conversa espera um instante, para quem está passando as falas não puxar a mesma de novo.
 func agir() -> void:
+	if deitado != null: deitado.levantar(); return
 	if _livre_ha < 0.25: return
 	var c = ao_alcance()
 	if c == null: _quer = GUARDA
