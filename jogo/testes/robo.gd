@@ -25,7 +25,7 @@ func escolha(q, t: String, ops: Array) -> int:
 	diario.append("? %s -> %s" % [t, ops[r]])
 	return r
 func batalha(b: Batalha, _op: Dictionary) -> void:
-	var n := 0
+	var n := 0; b.apego = 60.0
 	while b.fim == "":
 		n += 1
 		if n > 500:

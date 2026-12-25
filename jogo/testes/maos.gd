@@ -35,7 +35,7 @@ func um() -> void:
 	await pr.get_tree().process_frame
 	quadros += 1; _quadro += 1
 	if pr.luta != null:
-		pr.luta.robo = true
+		pr.luta.robo = true; pr.luta.b.apego = 60.0 # os vestígios são para as mesas do percurso
 		if desvia: pr.luta.piloto = func(g): return Esquiva.pensar(g, true)
 	if pr.m == null: return
 	if guardar != "": _anotar()
@@ -71,6 +71,7 @@ func _atender(x: String) -> void:
 	var alvo := "Desfazer"
 	if x == "base" and m.e.valor == m.e.valor_base: return
 	if x != "base":
+		if m.e.vestigios.get(x.substr(1), 0) < 1: falhas.append("mesa em %s: falta o vestígio de %s" % [m.e.mapa, x.substr(1)]); return
 		b.sinal = Robo.SINAL[x[0]]; b.vest = x.substr(1); b._mesa(); alvo = "Fazer a conta"
 	for f in b.corpo.get_children(): if f is Button and f.text.begins_with(alvo):
 		if f.disabled: falhas.append("mesa em %s recusou %s sendo %s" % [m.e.mapa, x, m.e.valor]); return
@@ -99,6 +100,9 @@ func ate(id: String) -> void:
 			var k = m.caminho(Vector2i(c.x, c.y))
 			if k != null and (melhor == null or k.size() < melhor.size()): melhor = k; alvo = c
 		if alvo == null and m.coisas.any(func(c): return c.id == id and c.tipo == "bicho" and not m.ativa(c)): return # já lutamos no caminho
+		if alvo == null and tentativa < 12 and m.coisas.any(func(c): return c.id == id and m.ativa(c)): # alguém parado no único caminho: espera sair
+			for i in 40: await um()
+			continue
 		if alvo == null: falhas.append("sem caminho até %s em %s saindo de %s" % [id, m.e.mapa, m.aqui()]); return
 		var onde := Palco.pe(alvo.x, alvo.y); var tranca := "visto.%s" % alvo.get("trancada", ""); var vista: int = m.e.bandeiras.get(tranca, 0)
 		_mexeu = null
