@@ -28,6 +28,10 @@ func _ir() -> void:
 	var a := OS.get_cmdline_user_args(); var caso: String = a[0] if a.size() else "titulo"
 	match caso:
 		"titulo": await foto("titulo")
+		"quadro": # quadro <nome> [valor] [segundos]: uma ilustração de tela cheia, com uma fala por cima
+			await jogar(estado("vila", "8:b", { "valor": a[2] if a.size() > 2 else "2", "bandeiras": { "acordou": 1 } }))
+			pr.m.rodar(func(): await pr.m.comando("quadro", [a[1]], {}); await pr.m.narrar("Uma linha de narração, para ver a ilustração com a caixa de fala por cima."))
+			await seg(float(a[3]) if a.size() > 3 else 1.6); await foto("quadro_" + a[1])
 		"mapa":
 			await jogar(estado(a[1], a[2], { "vigilancia": 30, "missoes": { "una": "procurar" }, "ordem_missoes": ["una"], "bandeiras": { "acordou": 1, "falouVo": 1, "somou": 1 if a.size() > 3 else 0, "caderno": 1 } }))
 			await seg(0.8); await foto("mapa_" + a[1])
@@ -71,10 +75,10 @@ func _ir() -> void:
 			if como != "igual": bs.conheceIgual = 1
 			if como not in ["muda", "igual"]: bs.unaVoz = 1
 			if como not in ["aula", "muda", "igual"]: bs.sabeSoltar = 1
-			await jogar(estado("vila", "8:b", { "valor": "2", "sinais": ["+", "−"], "pode_igualar": true, "grupo": ["voce"], "bandeiras": bs }))
+			await jogar(estado("vila", "8:b", { "valor": "2", "sinais": ["+", "−"], "pode_igualar": true, "grupo": ["voce"] + Array(a).filter(func(x): return Corpo.FALA.has(x)), "bandeiras": bs }))
 			for x in a: if x.begins_with("clima="): Mapas.todos.vila.clima = x.trim_prefix("clima="); como += "_" + Mapas.todos.vila.clima; bs["clima_" + Mapas.todos.vila.clima] = 1
 			pr.m.batalhar({ "aula": ["grude@14", "grude@21"], "igual": ["oito"], "una": ["umUm@17"], "muda": ["umUm@17"], "avesso": ["juros@-12"] }.get(como, Array(como.get_slice("_", 0).split(","))), {}); await seg(1.2)
-			for i in pr.luta.b.inimigos: i.intencao = { "t": "atacar", "alvo": "voce" }; i.memoria.golpes = 1 if "segundo" in a else 0
+			for i in pr.luta.b.inimigos: i.intencao = { "t": "atacar", "alvo": pr.m.e.grupo[-1] }; i.memoria.golpes = 1 if "segundo" in a else 0
 			for x in a: if x.begins_with("moldura="): pr.luta.b.inimigos[0].intencao.merge({ "moldura": x.trim_prefix("moldura="), "jeito": "chaveiros" if a[1].begins_with("carcereiro") else Golpes.JEITO[a[1].get_slice("@", 0)] }, true)
 			var cx: Caixa = null
 			for q in 900:
@@ -91,7 +95,7 @@ func _ir() -> void:
 		"miras": # miras <heroi> <tempos>: o jeito de cada um acertar
 			var h: String = a[1]
 			await jogar(estado("vila", "8:b", { "valor": "2", "sinais": ["+", "−"], "pode_igualar": true, "grupo": ["voce"] + ([] if h == "una" else [h]), "bandeiras": { "acordou": 1, "somou": 1, "mira_" + h: 1 } })); pr.m.batalhar(["oito@28"], {}); await seg(1.6)
-			var mi := Miras.criar(h, 0.4); mi.position = pr.luta.inim[1].position + Vector2(0, -90); pr.luta.arena.add_child(mi)
+			var mi := Miras.criar(h, 0.4); mi.muda = "muda" in a; mi.position = pr.luta.inim[1].position + Vector2(0, -90); pr.luta.arena.add_child(mi)
 			for s in a[2].split(","):
 				while mi.t < float(s): mi.passo(0.02, false, true); if h == "treze": mi.segurando = 0.1
 				await foto("m_%s_%s" % [h, s])
@@ -118,6 +122,15 @@ func _ir() -> void:
 			await jogar(estado("casaVo", "9:b", { "bandeiras": { "acordou": 1 } })); pr.palco.eu.position += Vector2(0, 0); pr.m.e.dir = "c"
 			tecla("confirmar"); await seg(1.6); await foto("fala")
 			pr.fala_.escolher(pr.m.quem("Seu Sete"), "Você, que tem perna boa, não quer procurar no *pomar* para mim?", ["Procuro, sim", "Agora não"]); await seg(2.4); await foto("escolha")
+		"efeitos": # efeitos [segundos depois do começo]: cada efeito de golpe (luta/efeitos.gd) em cima de um inimigo, uma foto por efeito
+			await jogar(estado("vila", "8:b", { "valor": "2", "sinais": ["+", "−"], "grupo": ["voce"], "bandeiras": { "acordou": 1, "somou": 1 } }))
+			pr.m.batalhar(["grude@14", "grude@21"], {}); await seg(1.4)
+			var ls: Array = pr.luta.inim.values(); var eu_: Lugar = pr.luta.her.values()[0]; var tp := Color(pr.luta.p.tinta)
+			for s in ["+", "−", "×", "÷", "√", "="]:
+				Efeitos.golpe(pr.luta.arena, ls[0], s, Color(eu_.gente.cor), tp); Efeitos.dano(pr.luta.arena, eu_, tp)
+				if ls.size() > 1 and s in ["+", "×", "√"]: Efeitos.cresceu(pr.luta.arena, ls[1], Color(ls[1].gente.cor), tp)
+				elif ls.size() > 1: Efeitos.zerou(pr.luta.arena, ls[1], tp)
+				await seg(float(a[1]) if a.size() > 1 else 0.22); await foto("efeito_" + str(["+", "−", "×", "÷", "√", "="].find(s))); await seg(0.8)
 		"luta":
 			var e := estado("vila", "8:b", { "valor": "2", "sinais": ["+", "−", "×", "÷"], "pode_igualar": true, "pode_conluio": true, "grupo": ["voce", "cinco"], "vestigios": { "3": 2, "1": 1 }, "itens": { "pao": 2 } })
 			await jogar(e); pr.m.batalhar(["oito", "resto@3"], { "tutorial": "igual" }); await seg(2.2); await foto("luta1")
