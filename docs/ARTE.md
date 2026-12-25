@@ -49,3 +49,11 @@ O que se mexe sozinho no mapa, sem ser jogo: não bloqueia, não informa e não 
 - **O ar da região**, na tabela `Vida.AR`: pólen na vila, folha no pomar, pó na estrada, confete em Desparelha, pétala em Parelha, vaga-lume de noite, cinza abaixo de zero, neve deitada na nevasca, boleto voando no Vermelho, e no avesso o pó sobe. Dentro de casa, só um pó leve.
 
 Região nova ganha ar com uma linha em `Vida.AR`. Árvore plantada por código entra no vento com `set_meta("arvore", true)`.
+
+## Efeitos de golpe (`jogo/luta/efeitos.gd`)
+Cada conta que acerta ganha um recorte de papel com a cara do sinal: `+` solta cruzinhas, `−` é um corte que atravessa e derruba lascas, `×` é um xis com dois ecos, `÷` é a barra com os dois pontos se afastando, `√` é o risco do radical e `=` são duas barras que se fecham. Quem do grupo apanha leva a estrela de papel, inimigo que cresce ganha três divisas subindo, e quem zera ganha um anel que fecha.
+
+- Chamar: `Efeitos.golpe(arena, lugar, sinal, cor, tinta)`, `Efeitos.dano(arena, lugar, tinta)`, `Efeitos.cresceu(...)`, `Efeitos.zerou(...)`. A luta já chama nos eventos `operou`, `feriu`, `cresceu` e `zerou`.
+- Tudo dura menos de um segundo, entra com mola e sai seco, e se mede por `lugar.alto_()`, para não subir até as etiquetas em cima dos inimigos.
+- Efeito novo é um caso a mais no `match` de `Recorte._draw`, feito com `_traco` (linha com contorno) e `_forma` (recorte com a cor fora de registro).
+- Para ver todos: `tela telas efeitos` fotografa um por um em `/tmp/f_efeito_N.png`.

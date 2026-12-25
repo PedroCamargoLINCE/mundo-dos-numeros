@@ -113,6 +113,15 @@ func _ir() -> void:
 			await jogar(estado("casaVo", "9:b", { "bandeiras": { "acordou": 1 } })); pr.palco.eu.position += Vector2(0, 0); pr.m.e.dir = "c"
 			tecla("confirmar"); await seg(1.6); await foto("fala")
 			pr.fala_.escolher(pr.m.quem("Seu Sete"), "Você, que tem perna boa, não quer procurar no *pomar* para mim?", ["Procuro, sim", "Agora não"]); await seg(2.4); await foto("escolha")
+		"efeitos": # efeitos [segundos depois do começo]: cada efeito de golpe (luta/efeitos.gd) em cima de um inimigo, uma foto por efeito
+			await jogar(estado("vila", "8:b", { "valor": "2", "sinais": ["+", "−"], "grupo": ["voce"], "bandeiras": { "acordou": 1, "somou": 1 } }))
+			pr.m.batalhar(["grude@14", "grude@21"], {}); await seg(1.4)
+			var ls: Array = pr.luta.inim.values(); var eu_: Lugar = pr.luta.her.values()[0]; var tp := Color(pr.luta.p.tinta)
+			for s in ["+", "−", "×", "÷", "√", "="]:
+				Efeitos.golpe(pr.luta.arena, ls[0], s, Color(eu_.gente.cor), tp); Efeitos.dano(pr.luta.arena, eu_, tp)
+				if ls.size() > 1 and s in ["+", "×", "√"]: Efeitos.cresceu(pr.luta.arena, ls[1], Color(ls[1].gente.cor), tp)
+				elif ls.size() > 1: Efeitos.zerou(pr.luta.arena, ls[1], tp)
+				await seg(float(a[1]) if a.size() > 1 else 0.22); await foto("efeito_" + str(["+", "−", "×", "÷", "√", "="].find(s))); await seg(0.8)
 		"luta":
 			var e := estado("vila", "8:b", { "valor": "2", "sinais": ["+", "−", "×", "÷"], "pode_igualar": true, "pode_conluio": true, "grupo": ["voce", "cinco"], "vestigios": { "3": 2, "1": 1 }, "itens": { "pao": 2 } })
 			await jogar(e); pr.m.batalhar(["oito", "resto@3"], { "tutorial": "igual" }); await seg(2.2); await foto("luta1")
