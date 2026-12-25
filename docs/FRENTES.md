@@ -60,6 +60,7 @@ Vale para toda frente. Uma mecânica, ação ou interação nova:
 Exemplos que já estão no jogo: o Pátio (a primeira noite só pede três lanternas e mostra que a casa 91 cai com o 7; a segunda tira a luz; a terceira junta tudo com alguém correndo atrás) e o `=` (a Vó ensina, o fiscal da ponte é a primeira vez, e é uma cena).
 
 ## Tela cheia de jogo, não de botão
+As regras completas, o que cada tela pode ter e as peças prontas estão em [`docs/INTERFACE.md`](INTERFACE.md). O resumo:
 - Andando: o cartão de quem você é, o recado da missão e mais nada fixo. Aviso novo aparece, diz e some.
 - Sistema novo não ganha medidor permanente. Mostra só quando importa, de preferência no mundo (na cara de alguém, no chão, numa placa) e não no canto da tela.
 - Na luta: uma linha de "com quanto", uma de sinais, uma de "o resto" com no máximo quatro botões. Lista que não cabe vira gaveta (conluio, vestígios e bolso já são).
