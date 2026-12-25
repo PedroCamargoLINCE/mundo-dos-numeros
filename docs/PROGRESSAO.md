@@ -116,6 +116,8 @@ Medida com `eq`, com os riscos repartidos por igual. Jogador distraído perde de
 | 2, Parelha | 9 | 330 |
 | 3, O Crivo | 11 | 850 |
 
+**Com tudo ligado de uma vez** (`eq -- "4 torre" tudo`: todas as manias, todas as duplas, colcha, vidro, avental e adereços), medido depois que a frente de combate reforçou o ato 3: as lutas comuns do Palácio e do Crivo caem de 8–24% para 4–16% da vida perdida, o prefeito de 28% para 22% e a Madrinha de 19% para 12%. É o limite. **Coisa nova de progressão, daqui em diante, ajuda fora da luta** ou troca uma coisa por outra.
+
 **Ato 4, com quatro no grupo e juros 3.** Três ou quatro inimigos entre −25 e −70 tiram de 9% a 24% da vida. Com o Treze na frente dói menos, com a Meia no lugar dele dói mais. A Conta sozinha tira 10%, pouco para chefe. `eq -- "5"` mede as formações de exemplo.
 
 Hoje sobra dinheiro do ato 2 em diante, porque há pouco para comprar. É o que os adereços, o fiado e as cartas da Vó vêm resolver.
