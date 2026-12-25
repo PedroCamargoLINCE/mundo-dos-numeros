@@ -47,7 +47,8 @@ var tempo := 0.0
 func _init() -> void:
 	vida = { "voce": vida_max("voce") }
 
-func vida_max(id: String) -> int: return 16 + Gente.HEROIS[id].vida + nivel * 3 + riscos.get(id, 0) * Batente.VIDA + passivo("vida")
+## Até a 0.4.0 o nível sozinho dava 4 de vida. Quem vem de lá fica com isso até a primeira medida, para não acordar mais fraco no meio da estrada.
+func vida_max(id: String) -> int: return 16 + Gente.HEROIS[id].vida + nivel * (4 if bandeiras.has("deAntes") else 3) + riscos.get(id, 0) * Batente.VIDA + passivo("vida")
 func riscos_livres() -> int: return nivel - 1 - riscos.values().reduce(func(a, b): return a + b, 0)
 func dom(id: String) -> bool: return id in grupo and riscos.get(id, 0) >= Batente.DOM
 ## Soma do que os adereços guardados no bolso dão.
@@ -93,6 +94,7 @@ static func de_dados(d) -> Estado:
 	var e := Estado.new()
 	for c in CAMPOS:
 		if d.has(c): e.set(c, _inteiros(d[c]) if c != "tempo" else float(d[c]))
+	if not d.has("riscos"): e.bandeiras.deAntes = 1 # salvo até a 0.4.0
 	for id in e.vida: if Gente.HEROIS.has(id): e.vida[id] = mini(e.vida[id], e.vida_max(id))
 	return e
 
@@ -106,17 +108,25 @@ static func _inteiros(v):
 		return r
 	return v
 
+## Grava ao lado e só então troca, guardando a gravação anterior. Se a luz cair no meio, um dos dois arquivos está inteiro.
 func salvar(vaga: int) -> bool:
-	var f := FileAccess.open(caminho(vaga), FileAccess.WRITE)
+	var c := caminho(vaga); var novo := c + ".novo"
+	var f := FileAccess.open(novo, FileAccess.WRITE)
 	if f == null: return false
 	var d := para_dados()
 	d.quando = Time.get_datetime_string_from_system(false, true)
-	f.store_string(JSON.stringify(d))
-	return true
+	f.store_string(JSON.stringify(d)); f.flush()
+	var certo := f.get_error() == OK; f.close()
+	if not certo: return false
+	if not _abrir(c).is_empty(): DirAccess.rename_absolute(c, c + ".antes") # um arquivo estragado não toma o lugar da cópia boa
+	return DirAccess.rename_absolute(novo, c) == OK
 
 static func caminho(vaga: int) -> String: return "user://caderno_%d.json" % vaga
 static func ler(vaga: int) -> Dictionary:
-	if not FileAccess.file_exists(caminho(vaga)): return {}
-	var d = JSON.parse_string(FileAccess.get_file_as_string(caminho(vaga)))
-	return d if d is Dictionary else {}
+	var d := _abrir(caminho(vaga))
+	return d if not d.is_empty() else _abrir(caminho(vaga) + ".antes")
+static func _abrir(arq: String) -> Dictionary:
+	if not FileAccess.file_exists(arq): return {}
+	var j := JSON.new() # o parse_string enche o registro de erro quando o arquivo está cortado
+	return j.data if j.parse(FileAccess.get_file_as_string(arq)) == OK and j.data is Dictionary and j.data.has("mapa") else {}
 static func carregar(vaga: int) -> Estado: return de_dados(ler(vaga))

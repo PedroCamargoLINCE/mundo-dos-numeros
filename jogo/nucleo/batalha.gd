@@ -148,6 +148,8 @@ func prever(a: Dictionary) -> Dictionary:
 	if i.regras.get("jura", false) and a.sinal == "÷" and N.inteiro(op.valor) and op.valor != N.de(1) and not exata: return _nao("Ele jura que é primo.", base)
 	if i.regras.get("confessa", false) and exata: base.confessa = true
 	if r.valor == i.valor and r.resto == null: return _nao("Não muda nada.", base)
+	# 48 ÷ 65 dá zero e sobra 48: derrubava qualquer um não primo de uma vez, e o Resto igual voltava para sempre
+	if r.resto != null and N.zero(r.valor): return _nao("Não cabe nem uma vez.", base)
 	base.merge(r)
 	return base
 
