@@ -1,0 +1,36 @@
+# Na main, com tudo certo e o número da versão novo, publica em Releases (escolha do Pedro em 25/12/2026).
+# O número está em jogo/project.godot, e a nota da versão, em docs/VERSOES.md.
+name: Main
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  testes:
+    uses: ./.github/workflows/testes.yml
+  publicar:
+    name: Publicar a versão nova
+    if: github.ref == 'refs/heads/main'
+    needs: testes
+    concurrency: publicar # dois envios seguidos para a main não publicam a mesma versão ao mesmo tempo
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/download-artifact@v5
+        with: { name: windows, path: exportado }
+      - run: |
+          V=$(grep -oP 'config/version="\K[^"]+' jogo/project.godot)
+          if gh release view "v$V" > /dev/null 2>&1; then echo "v$V já saiu"; exit 0; fi
+          python3 - "$V" > nota.md <<'P'
+          import re, sys
+          t = open("docs/VERSOES.md", encoding="utf-8").read(); m = re.search(r"## " + re.escape(sys.argv[1]) + r"\n(.*?)(?=\n## |\Z)", t, re.S)
+          print(m[1].strip() if m else "")
+          P
+          gh release create "v$V" "exportado/o-crime-de-somar-$V-windows.zip" --target "$GITHUB_SHA" --title "O Crime de Somar $V" --notes-file nota.md
