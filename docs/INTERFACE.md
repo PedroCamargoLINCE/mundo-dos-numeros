@@ -24,7 +24,7 @@ O painel do mapa volta inteiro quando o jogador fica três segundos parado, e ao
 
 ## Como pôr uma coisa nova na tela
 1. Pergunte se precisa. Se cabe num balão em cima de alguém, no próprio cenário ou no caderno, não vai para o painel.
-2. **Recurso novo** (algo que sobe e desce): um selo em `Painel.selos`, igual ao das vírgulas, que aparece quando o valor muda. Peça à frente de design.
+2. **Recurso novo** (algo que sobe e desce): um selo em `Painel.selos`, igual ao das vírgulas, que aparece quando o valor muda. Use `Painel.selo(id, peças, le, pinta, fixo)` depois da cena que apresenta o recurso, e avise a frente de design para o desenho.
 3. **Ação nova na luta**: entra na fila de ações da direita (`Luta._mais`). Passou de quatro botões, o grupo vira gaveta, como o bolso. Operando novo entra em `linha_op`, que vira gaveta sozinha com mais de quatro opções.
 4. **Estado novo de inimigo**: muda a cor do selo de intenção (`dados.memoria.animo`: `raiva`, `medo`) e ele diz em voz alta na hora. Não ganha ícone próprio.
 5. **Ganhou, perdeu, aprendeu**: `Principal.aviso(titulo, cor, detalhe)`. Não crie outro sistema de aviso.

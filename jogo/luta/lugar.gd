@@ -11,6 +11,7 @@ var previsao := "": set = _prev
 var previsao_ok := false
 var curta := "" ## a previsão em poucas letras, para quando há gente demais na tela
 var sobre := false ## o mouse está em cima
+var falando := false ## o balão de fala está no lugar do selo
 var balao: PanelContainer
 
 func _ready() -> void:
@@ -64,8 +65,9 @@ func _draw() -> void:
 	var cheio: bool = luta.cabe_tudo()
 	var animo: String = dados.memoria.get("animo", "")
 	var cor_selo := Color("#e7d2ff") if dados.perde_vez else Color("#ffc9bd") if animo == "raiva" else Color("#cfe6ff") if animo == "medo" else Estilo.AVISO
-	_texto(intencao() if perto or cheio else selo(), Vector2(0, -alto - 30), 19, Estilo.TINTA, cor_selo)
+	if not falando: _texto(intencao() if perto or cheio else selo(), Vector2(0, -alto - 30), 19, Estilo.TINTA, cor_selo)
 	if luta.ks.size() and luta.b.vai_ser_riscado(dados, dados.valor, luta.ks): _risco(alto)
+	elif luta.b.leva_baixa(dados, dados.valor): _texto("leva baixa", Vector2(0, 80), 18, Color.WHITE, Estilo.VERDE)
 	if previsao != "":
 		var t := previsao if perto or cheio or curta == "" else curta
 		if previsao_ok: _texto(t, Vector2(0, -alto - 78), 30 if perto or cheio else 26, Color.WHITE, Estilo.TINTA if not has_focus() else Estilo.CORAL, Estilo.titulo())
@@ -166,6 +168,7 @@ func ir_embora(espera := 0.0) -> void:
 func dizer(texto: String, rapido := false) -> void:
 	var c := PanelContainer.new(); c.add_theme_stylebox_override("panel", Estilo.caixa(Color.WHITE, 14, 5, 4, 14))
 	var r := Estilo.rico(texto, 23); r.custom_minimum_size.x = clampf(texto.length() * 11.0, 160, 400); c.add_child(r)
+	falando = true
 	luta.add_child(c); c.reset_size(); c.position = Vector2(clampf(position.x + 40, 20, luta.size.x - 460), position.y - alto_() - 120)
 	Som.voz(int(absf(N.real(dados.valor))) + 1)
 	var espera := 0.05 if rapido else 0.9 + texto.length() * 0.042
@@ -173,4 +176,4 @@ func dizer(texto: String, rapido := false) -> void:
 	while espera > 0 and not pulou:
 		await luta.get_tree().process_frame
 		espera -= luta.get_process_delta_time(); pulou = espera < 0.8 and Input.is_action_just_pressed("confirmar")
-	c.queue_free()
+	c.queue_free(); falando = false

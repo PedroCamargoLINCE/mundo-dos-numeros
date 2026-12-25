@@ -30,5 +30,7 @@
 | 2026-12-25 | X no mapa é a mão esquerda, que é da Una | Dois botões, duas pessoas: você fala, ela afana. A mecânica conta a história de quem está dentro de você sem uma linha de explicação. Ver `docs/MECANICAS.md` |
 | 2026-12-25 | A mão não tem dado nem castigo: ou ninguém está vendo, ou ela não vai | O jogo é de pensar. O risco fica na vigilância, que sobe a cada bolso, e na conta de afanados que a história pode cobrar |
 | 2026-12-25 | Quem olha para o fundo do mapa aparece sem olhos | Era preciso dar para ler quem está de costas. Vale para todo mundo, você também |
+| 2026-12-25 | **Frente de arte e animação** (aberta com a liberdade que o Pedro deu: "abra quantas frentes quiser") | Desenho pedido por nome aparece rosa até chegar, e ninguém espera ninguém. Guia em `docs/ARTE.md` |
+| 2026-12-25 | Abaixo de zero a luz é escura: a `cor2` da paleta `abaixo` é quase preta | Todo objeto que acende (poste, fogueira, janela) passa a jogar sombra sem ninguém redesenhar nada |
 | 2026-12-25 | Subir de nível dá um risco no batente, gasto ao dormir, em vez de só somar vida para todos | Retoma a memória “A marca na porta” e faz o crescimento ser uma cena de família. O nível baixou de +4 para +3 de vida por pessoa e cada risco dá +5 a uma só |
 | 2026-12-25 | Progressão não tem tela própria nem mostra o que falta desbloquear | A tela não enche, e descobrir vira história em vez de lista |

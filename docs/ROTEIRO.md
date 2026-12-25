@@ -62,6 +62,7 @@ base .               chão debaixo das coisas
 entrar acordar       cena que roda sempre ao entrar
 chapas chapas1       cena que roda quando você e o reflexo pisam nas duas chapas
 noite noiteParelha   com essa condição, usa a paleta `<regiao>_noite`
+clarao               nevasca: tudo branco, menos em volta de quem tem escuro=<raio> e de você com a lanternaEscura
 tapete 3 3 5 2 cor1  x y largura altura cor, em casas
 lotes 1 2 10 10      x y largura altura: a placa de cada lote vazio mostra o número dele
 refugio s:c          onde quem cai em luta volta
@@ -75,7 +76,7 @@ a npc "Seu Sete" cena=seuSete se="!somou"
 s porta casa b:c trilha
 ```
 ### Chão
-`.` papel · `,` mato · `*` flor · `"` plantação · `:` trilha · `;` calçada · `=` tábuas · `_` piso · `^` árvore · `%` pedra · `#` muro · `~` água · `|` cerca · `!` parede · `@` armário · `&` balcão (dá para conversar por cima) · `/` poste · `)` banco · `(` vaso · `>` caixote · `$` vidro de espelho · espaço é vazio. Letras e algarismos são as coisas, listadas embaixo.
+`.` papel · `,` mato · `*` flor · `"` plantação · `:` trilha · `;` calçada · `=` tábuas · `_` piso · `^` árvore · `%` pedra · `#` muro · `~` água · `|` cerca · `!` parede · `@` armário · `&` balcão (dá para conversar por cima) · `/` poste · `)` banco · `(` vaso · `>` caixote · `$` vidro de espelho · `-` gelo (quem pisa escorrega até bater ou sair; veja `docs/MECANICAS.md`) · espaço é vazio. Letras e algarismos são as coisas, listadas embaixo.
 
 ### O Pátio (`nucleo/patio.gd`)
 Um chão de 10×10 com números de 1 a 100. `patio x y chamadas…` diz onde fica a casa 1 e que primos são chamados, em ordem: `2 3 2+5` chama o 2, depois o 3, depois o 2 e o 5 juntos. Quando um primo é chamado, os múltiplos dele acendem e caem (o próprio primo fica). `passo 3.3` são os segundos entre chamadas, `mudo` tira a luz e deixa só a voz, `segura 1` é uma casa que nunca cai, `patioFim cena` faz a lista acabar e chama a cena. `crivo 2+3` põe a mesma regra nas lutas do mapa: no fim de cada rodada, quem for múltiplo do primo chamado perde vida, dos dois lados. A marca `patioParado` pausa tudo.
@@ -95,7 +96,7 @@ Um chão de 10×10 com números de 1 a 100. `patio x y chamadas…` diz onde fic
 | `gatilho cena=x` · `marca` | roda ao pisar · ponto de chegada |
 | `bicho resto@2 resto@1 [manso=1] [raio=3]` | passeia e persegue; todos os nomes entram na mesma luta. `corre=1` acha o caminho até você e corre (perseguição) |
 
-Qualquer coisa aceita `se="condição"` e `chao=:`.
+Qualquer coisa aceita `se="condição"` e `chao=:`. Num mapa com `clarao`, `escuro=3` faz a coisa abrir uma sombra de três casas em volta dela, parada ou andando.
 
 ## O resto
 O que cada pessoa leva no bolso, para a mão esquerda, fica em `bolsos.gd`, e as regras em `docs/MECANICAS.md`. Gente e heróis em `gente.gd` (`chama` é o nome que aparece quando a mesma pessoa tem duas roupas), inimigos em `bichos.gd`, missões em `missoes.gd`, itens em `itens.gd`, memórias da Una em `memorias.gd`. Músicas em `ferramentas/musicas.py`; depois de mexer, `python3 ferramentas/som.py nome`.

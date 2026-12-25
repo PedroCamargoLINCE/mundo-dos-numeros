@@ -24,8 +24,17 @@ O que se faz fora da luta, além de andar e conversar. Tudo aqui é [Claude], da
 
 **Para escrever um bolso.** Uma linha em `dados/bolsos.gd`, pelo nome da pessoa em `gente.gd`: o que leva (`virgulas`, `item` ou `vestigio`), o texto do narrador e o texto de devolver, ou uma cena no lugar. Quem não tem linha leva uns trocados. O narrador conta o que a mão fez; a mão nunca fala. O melhor bolso diz alguma coisa sobre o dono que ele não diria.
 
+## Gelo (`nucleo/gelo.gd`)
+Pedido da história para o ato 4. O chão `-` dos mapas. Pisou, você desliza na mesma direção até bater em algo sólido ou numa coisa, ou até sair do gelo. Porta e gatilho no caminho seguram quem passa. Parado em cima do gelo, você escolhe para onde dar o próximo passo. Bicho não entra no gelo.
+
+Vale igual para o teclado, o controle, o clique e o robô, porque `Mundo.caminho` já devolve o trajeto com os escorregões dentro e só promete parar onde o gelo deixa. Durante o escorregão ninguém muda de ideia, e os pés ficam parados.
+
+Para a prova de cada sala: `m.resolver_gelo(casa)` devolve as teclas para parar naquela casa, ou `null`. O `tj` também confere sozinho todo mapa que tenha gelo: entrando por qualquer porta ou marca, não pode existir uma parada de onde não se chega mais a porta nenhuma (`Gelo.presos`).
+
+## Clarão (`nucleo/clarao.gd`, `cena/clarao_no.gd`)
+Pedido da história para o ato 4. Com `clarao` no cabeçalho do mapa, a neve deixa tudo branco. Só se enxerga dentro das sombras: em volta de qualquer coisa com `escuro=<raio em casas>` (um poste, alguém parado, alguém que anda) e em volta de você, se tiver o item `lanternaEscura` (raio de 2,6 casas). Sem a lanterna sobra meia casa, o bastante para ver o próprio lenço e não se perder de si. Quem está fora da sombra não aparece, mas está lá: bicho pega do mesmo jeito. `Clarao.na_sombra(m, casa)` diz se uma casa está à vista.
+
 ## Na fila
-- **Gelo e clarão**, pedidos pela história para o ato 4 (`docs/atos/4_abaixo.md`).
 - **A viola do Cinco** fora da luta: quem ouve vira para a música.
 - **A Meia em frestas** e **o Treze derrubando coisa**.
 - **Caixotes numerados**: empurrou um contra o outro, somou.

@@ -78,6 +78,11 @@ func _draw() -> void:
 				var pe := Vector2(q + k * 0.8, 117 - maxf(0, k) * 0.8)
 				draw_polyline([Vector2(q, 90), pe, pe + Vector2(dir if dir else (-4.0 if i == 0 else 4.0), 0)], c[0], c[1], true)
 				draw_circle(pe, c[1] / 2, c[0], true, -1, true); draw_circle(pe + Vector2(dir if dir else (-4.0 if i == 0 else 4.0), 0), c[1] / 2, c[0], true, -1, true)
+		if "descalco" in veste: # pé no chão: a ponta do sapato vira pele, com dedão
+			for i in 2:
+				var k: float = s * (-9.0 if i == 0 else 9.0); var q: float = _f.pes[i]; var lado: float = dir if dir else (-4.0 if i == 0 else 4.0)
+				var pe := Vector2(q + k * 0.8 + lado, 117 - maxf(0, k) * 0.8)
+				draw_circle(pe, 2.9, Color("#ffd9c4"), true, -1, true); draw_circle(pe + Vector2(signf(lado) * 4.6, -3.2), 2.4, ink, true, -1, true); draw_circle(pe + Vector2(signf(lado) * 4.6, -3.2), 1.2, Color("#ffd9c4"), true, -1, true)
 	var tex := Arte.corpo(valor, cor, tinta, resto)
 	draw_texture_rect(tex, Rect2(-Arte.MARGEM, Vector2(_f.larg, 100) + Arte.MARGEM * 2), false)
 	var costas := de_costas()

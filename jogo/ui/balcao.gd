@@ -78,22 +78,33 @@ func _gente(v, quem := "") -> Control:
 func _sinal(s: String) -> TextureRect:
 	var t := TextureRect.new(); t.texture = Arte.sinal(s, "#ff5a47", "#17246b"); t.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; t.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED; t.custom_minimum_size = Vector2(76, 160); return t
 
+var _item := 0 ## em que linha da loja o foco estava
 func _loja() -> void:
 	_limpar()
 	var e := casa.m.e
-	var h := HBoxContainer.new(); corpo.add_child(h)
+	var h := HBoxContainer.new(); h.add_theme_constant_override("separation", 8); corpo.add_child(h)
 	var a := Estilo.rotulo(c.nome, 34, Estilo.TINTA, Estilo.titulo()); a.size_flags_horizontal = SIZE_EXPAND_FILL; h.add_child(a)
-	h.add_child(Estilo.rotulo("%d vírgulas" % e.virgulas, 24, Color("#3d4a85"), Estilo.texto(750)))
-	var primeiro: Button
-	for id in c.vende.split(","):
-		var d := casa.m.mercadoria(c, id); var preco: int = d.preco
-		var l := HBoxContainer.new(); l.add_theme_constant_override("separation", 18); corpo.add_child(l)
-		var v := VBoxContainer.new(); v.size_flags_horizontal = SIZE_EXPAND_FILL; v.add_theme_constant_override("separation", 0); l.add_child(v)
-		v.add_child(Estilo.rotulo("%s  (você tem %d)" % [d.nome, d.tem], 24, Estilo.TINTA, Estilo.texto(780))); v.add_child(Estilo.rotulo(d.sobre, 20, Color("#3d4a85")))
-		var b := Estilo.botao("Comprar por %d" % preco, 22); b.disabled = e.virgulas < preco; l.add_child(b)
-		b.pressed.connect(func(): casa.m.comprar(c, id); Som.toque("moeda"); _loja())
-		if primeiro == null and not b.disabled: primeiro = b
-	if c.has("dobro") and Roteiro.vale(c.dobro, casa.m): corpo.add_child(Estilo.rotulo("Para gente da sua facção, aqui tudo custa o dobro.", 20, Color("#c02a1c")))
-	if e.vigilancia >= 60: corpo.add_child(Estilo.rotulo("Com tanta vigilância em cima de você, tudo fica mais caro.", 20, Color("#c02a1c")))
+	var mo := Painel.Moeda.new(); mo.size_flags_vertical = SIZE_SHRINK_CENTER; h.add_child(mo)
+	h.add_child(Estilo.rotulo("%d vírgulas" % e.virgulas if e.virgulas != 1 else "1 vírgula", 24, Estilo.TINTA, Estilo.texto(750)))
+	# uma linha por coisa; o que ela faz aparece embaixo, só para a linha em foco. A lista rola quando a loja é grande.
+	var ids: PackedStringArray = c.vende.split(",")
+	var rola := ScrollContainer.new(); rola.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED; rola.follow_focus = true; rola.custom_minimum_size.y = mini(ids.size(), 5) * 64 + 4; corpo.add_child(rola)
+	var lista := VBoxContainer.new(); lista.size_flags_horizontal = SIZE_EXPAND_FILL; lista.add_theme_constant_override("separation", 10); rola.add_child(lista)
+	var sobre := Estilo.rotulo("", 21, Estilo.TINTA_FRACA); sobre.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; sobre.custom_minimum_size.y = 62; corpo.add_child(sobre)
+	var linhas: Array[Button] = []
+	for k in ids.size():
+		var id := ids[k]
+		var d := casa.m.mercadoria(c, id); var preco: int = d.preco; var da: bool = e.virgulas >= preco
+		var b := Estilo.botao("%s%s" % [d.nome, "   (você tem %d)" % d.tem if d.tem else ""], 23); b.alignment = HORIZONTAL_ALIGNMENT_LEFT; b.custom_minimum_size.y = 54; lista.add_child(b); linhas.append(b)
+		var p := Estilo.rotulo(str(preco), 24, Estilo.TINTA if da else Color("#c02a1c"), Estilo.titulo()); p.mouse_filter = MOUSE_FILTER_IGNORE; b.add_child(p)
+		p.set_anchors_and_offsets_preset(PRESET_CENTER_RIGHT); p.grow_horizontal = GROW_DIRECTION_BEGIN; p.offset_right = -18; p.offset_left = -18; p.offset_top = -17
+		b.focus_entered.connect(func(): _item = k; sobre.text = d.sobre.replace("*", "") + ("" if da else "  Faltam %d vírgulas." % (preco - e.virgulas)))
+		b.pressed.connect(func():
+			if casa.m.comprar(c, id): Som.toque("moeda"); _loja()
+			else: Som.toque("nao"))
+	var notas := []
+	if c.has("dobro") and Roteiro.vale(c.dobro, casa.m): notas.append("Para gente da sua facção, aqui tudo custa o dobro.")
+	if e.vigilancia >= 60: notas.append("Com tanta vigilância em cima de você, tudo fica mais caro.")
+	if notas.size(): corpo.add_child(Estilo.rotulo(" ".join(notas), 20, Color("#c02a1c")))
 	var s := Estilo.botao("Sair", 23, Color("#ffd2c4")); s.pressed.connect(func(): fechou.emit()); corpo.add_child(s)
-	_focar(primeiro if primeiro != null else s)
+	_focar(linhas[clampi(_item, 0, linhas.size() - 1)] if linhas.size() else s)
