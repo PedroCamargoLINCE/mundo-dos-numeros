@@ -44,6 +44,8 @@ func _init() -> void:
 	for q in [["Musica", AudioEffectLowPassFilter.new()], ["Ambiente", AudioEffectLowPassFilter.new()], ["Efeitos", AudioEffectReverb.new()]]:
 		if AudioServer.get_bus_index(q[0]) >= 0: continue
 		var i := AudioServer.bus_count; AudioServer.add_bus(i); AudioServer.set_bus_name(i, q[0]); AudioServer.set_bus_send(i, "Master"); AudioServer.add_bus_effect(i, q[1])
+	AudioServer.set_bus_volume_db(AudioServer.get_bus_index("Efeitos"), -3.5) # medido no jogo (`grava`): pancada junto com música passava do ponto
+	if AudioServer.get_bus_effect_count(0) == 0: var teto := AudioEffectHardLimiter.new(); teto.ceiling_db = -1.0; AudioServer.add_bus_effect(0, teto) # nada estoura, por mais coisa que toque junto
 	_filtro("Musica").cutoff_hz = 20000; _filtro("Ambiente").cutoff_hz = 20000
 	var r: AudioEffectReverb = _filtro("Efeitos"); r.dry = 1.0; r.wet = 0.0; r.hipass = 0.2
 func _ready() -> void:
