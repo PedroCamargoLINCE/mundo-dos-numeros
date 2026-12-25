@@ -140,10 +140,13 @@ cena peneirada
     Noventa e Um: Eu sinto cheiro de primo em você, por baixo dessa bagunça. O que você está fazendo na rua, com esse pano no pescoço?
   Una: Eu gosto do lenço.
   Noventa e Um: Primo não dorme no chão. É uma ofensa. Não a mim, a você. Rapazes, ensinem um pouco de respeito ao nosso primo.
-  luta capanga@17 capanga@19 fuga=nao musica=familia
+  luta capanga@17 capanga@19 fuga=nao musica=familia empreitada=velho
   > Ele bate palmas duas vezes, sem barulho.
   Noventa e Um: Bonito. Aquilo que vocês fizeram com a mão foi *conta*. Eu não vi, porque se eu tivesse visto teria de riscar vocês.
   Noventa e Um: O portão é por ali. Primo entra pela frente, como gente. E os cinco nomes ficam para outro dia. Hoje eu sujaria o terno.
+  se levou_velho
+    > Alguém abre a grade do caminhão. O Noventa e Nove desce sozinho, com um sapato só.
+    Noventa e Nove: Tem nome arranhado no banco lá dentro. Com a unha. Eu li *todos*, para alguém ter lido.
   > Ele sai andando. No portão ele para, sem se virar.
   Noventa e Um: Alguém varra isto.
   > O Treze já está varrendo.
@@ -757,8 +760,9 @@ cena batida
   > Ele olha a baqueta apontada para o rosto dele. Alguma coisa quase muda.
   Noventa e Um: Levem os três. E os amigos.
   camera 0 0 0.6
-  luta seguranca capanga@17 fuga=nao musica=familia
-  > Vocês derrubam dois. Atrás deles vêm mais nove. Atrás dos nove, a rua.
+  luta seguranca capanga@17 fuga=nao musica=familia empreitada=salao
+  marca salaoVazio
+  > O salão ficou vazio. Tem uma torneira aberta na cozinha, e só. Pela porta da frente ainda entram mais nove. Atrás dos nove, a rua.
   Meia: Eu conto trinta. Eu paro de contar quando fica deprimente.
   Noventa e Um: Quem põe uma pessoa dentro da outra cai. É a lei, e a lei não sou eu: é o chão. *O Pátio decide.*
   efeito dormir

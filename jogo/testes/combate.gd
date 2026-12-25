@@ -2,7 +2,7 @@ class_name ConfereCombate
 ## Conferências do combate em tempo real e do que ele muda na conta. Chamado por rodar.gd.
 
 static func tudo(t) -> void:
-	_clima(t); _miras(t); _segundo(t); _testemunhas(t); _boato(t); _pressa(t); _juntos(t); _parcela(t); _corpos(t); _moldura(t); _parente(t); _avesso(t); _una(t)
+	_clima(t); _miras(t); _segundo(t); _testemunhas(t); _boato(t); _empreitadas(t); _pressa(t); _juntos(t); _parcela(t); _corpos(t); _moldura(t); _parente(t); _avesso(t); _una(t)
 
 static func _luta(ins: Array, op := {}) -> Batalha:
 	return Batalha.new([{ "id": "voce", "nome": "Você", "valor": "2", "vida": 30, "vida_max": 30 }], ins, { "sinais": ["+", "−"], "tinta": 9, "tinta_max": 9, "semente": 4 }.merged(op, true))
@@ -75,6 +75,25 @@ static func _testemunhas(t) -> void:
 	b = _luta([fiscal.call("12", "duplaA").merged({ "regras": { "elo": "dupla" } }), fiscal.call("18", "duplaB").merged({ "regras": { "elo": "dupla" }, "padrao": [{ "t": "fechar", "sinal": "÷" }] })]); b.herois[0].valor = N.de(1)
 	var ev: Array = b.agir({ "heroi": "voce", "sinal": "−", "alvo": 1 }).eventos; t.e(not ev.any(func(x): return x.t == "viu") and b.vivos().all(func(i): return i.perde_vez), "quem é ligado entra em crise junto, não cobre")
 	for x in Testemunhas.BANDO.values(): t.e(Testemunhas.FALAS.has(x), x)
+
+static func _empreitadas(t) -> void:
+	t.teste("empreitadas")
+	var f := func(v: String) -> Dictionary: return { "valor": v, "tipo": "capanga" }
+	var nova := func(id: String, ins: Array) -> Batalha:
+		var x: Dictionary = Empreitadas.TODAS[id].duplicate(true); if x.has("reforco"): x.reforco = x.reforco.map(func(r): return f.call(r.get_slice("@", 1)))
+		var b := _luta(ins, { "empreitada": x }); b.herois[0].vida = 9999; b.herois[0].vida_max = 9999; return b
+	for id in Empreitadas.TODAS: var x: Dictionary = Empreitadas.TODAS[id]; t.ig(x.falas.size(), x.get("rodadas", x.get("passos")), "uma fala por rodada: " + id)
+	var b: Batalha = nova.call("salao", [f.call("2"), f.call("9")]); b.agir({ "heroi": "voce", "sinal": "−", "alvo": 1 })
+	t.ig(b.vivos().size(), 1, "caiu um"); b.passar(); t.ig(b.vivos().map(func(i): return N.chave(i.valor)), ["9", "19"], "e entra outro pela porta")
+	b = nova.call("salao", [f.call("2")]); b.agir({ "heroi": "voce", "sinal": "−", "alvo": 1 }); t.ig([b.fim, b.vivos().size()], ["", 1], "derrubar todo mundo não acaba nada")
+	for k in 3: b.passar(); t.ig(b.fim, "", "ainda não")
+	var ev := b.passar(); t.ig([b.fim, ev[-1].t, ev[-2].t], ["vitoria", "fim", "recado"], "quatro rodadas de pé, e acabou")
+	b = nova.call("velho", [f.call("9"), f.call("7")]); var quem := b.vivos().filter(func(i): return i.intencao.t == "puxar")
+	t.ig(quem.size(), 1, "um puxa, o outro bate"); b.agir({ "heroi": "voce", "sinal": "−", "alvo": quem[0].uid })
+	t.ig(quem[0].intencao.t, "atacar", "quem apanha larga"); b.passar(); t.ig(b.puxado, 0); var outro := b.vivos().filter(func(i): return i.intencao.t == "puxar")
+	t.e(outro.size() == 1 and outro[0].uid != quem[0].uid, "e na rodada seguinte é a vez do outro")
+	for k in 3: b.passar()
+	t.ig([b.puxado, b.conta.get("levou"), b.vivos().any(func(i): return i.intencao.t == "puxar")], [3, 1, false], "ninguém mexeu: levaram, e a luta segue")
 
 static func _boato(t) -> void:
 	t.teste("o que contam de vocês")

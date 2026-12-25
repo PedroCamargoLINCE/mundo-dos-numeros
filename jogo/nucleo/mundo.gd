@@ -578,17 +578,22 @@ func comprar(c: Dictionary, id: String) -> bool:
 	else: e.guardar_vestigio(id.substr(1))
 	return true
 
+## "capanga@17": a ficha de dados/bichos.gd com aquele valor, já anotada no caderno.
+func _bicho(i: String) -> Dictionary:
+	var t: String = i.get_slice("@", 0)
+	var d: Dictionary = Bichos.TODOS[t].duplicate(true)
+	d.tipo = t
+	if i.contains("@"): d.valor = i.get_slice("@", 1)
+	if Bichos.LOGICA.has(t): d.merge(Bichos.LOGICA[t], true)
+	e.codice[t] = e.codice.get(t, 0) + 1
+	return d
+
 ## lista: ["resto@2", "oito", …]; op: fuga=nao, chefe=1, musica=…, tutorial=…, perder=pode
 func batalhar(lista: Array, op := {}) -> String:
-	var ins := []
-	for i in lista:
-		var t: String = i.get_slice("@", 0)
-		var d: Dictionary = Bichos.TODOS[t].duplicate(true)
-		d.tipo = t
-		if i.contains("@"): d.valor = i.get_slice("@", 1)
-		if Bichos.LOGICA.has(t): d.merge(Bichos.LOGICA[t], true)
-		ins.append(d)
-		e.codice[t] = e.codice.get(t, 0) + 1
+	var ins := lista.map(func(i): return _bicho(i))
+	if op.has("empreitada"):
+		op = op.merged({ "empreitada": Empreitadas.TODAS[op.empreitada].duplicate(true) }, true)
+		if op.empreitada.has("reforco"): op.empreitada.reforco = op.empreitada.reforco.map(func(i): return _bicho(i))
 	var hs := []
 	for id in e.grupo:
 		var g: Dictionary = Gente.HEROIS[id]
@@ -596,7 +601,7 @@ func batalhar(lista: Array, op := {}) -> String:
 	var b: Batalha; var caiu := "caiu:" + ",".join(lista)
 	while true:
 		b = _nova_batalha(hs, ins, op)
-		if not op.has("chefe") and not op.has("tutorial"): Boato.levar(e, b)
+		if not op.has("chefe") and not op.has("tutorial") and not op.has("empreitada"): Boato.levar(e, b)
 		ultima = b
 		await ui.batalha(b, op.merged({ "caiu": v(caiu) }))
 		if b.fim == "vitoria": e.bandeiras.erase(caiu)
@@ -610,6 +615,7 @@ func batalhar(lista: Array, op := {}) -> String:
 	e.habitos = b.habitos; e.manias = b.manias
 	if b.fim == "vitoria": Colcha.anotar(e, b)
 	if b.fim == "vitoria":
+		if b.empreitada.has("marca"): e.bandeiras[b.empreitada.marca] = b.conta.get("levou", 0)
 		if b.conta.has("abriu"): e.bandeiras.abriu91 = 1
 		if b.conta.fugiram: e.bandeiras.fugiram = e.bandeiras.get("fugiram", 0) + b.conta.fugiram # gente que vocês deixaram ir
 		Boato.anotar(e, b); e.zerados += b.conta.zerados; e.igualados += b.conta.igualados
@@ -631,7 +637,7 @@ func _nova_batalha(hs: Array, ins: Array, op: Dictionary) -> Batalha:
 	return Batalha.new(hs, ins, {
 		"sinais": e.sinais, "pode_igualar": e.pode_igualar, "pode_conluio": e.pode_conluio, "pode_una": v("somou") and "voce" in e.grupo, "tinta_max": e.tinta_max(), "ganho": e.ganho_tinta(), "inicio": e.passivo("inicio") + (1 if e.dom("voce") else 0), "azar": Batalha.AZAR + (Batente.AZAR if e.dom("treze") else 0.0), "baixa": Batalha.BAIXA + (Batente.VISTA if e.dom("menosQuatro") else 0),
 		"duplas": Duplas.de(e), "habitos": e.habitos, "manias": e.manias, "pode_mania": bool(v("somou")), "una_fala": bool(v("unaVoz")),
-		"vestigios": e.vestigios, "itens": e.itens, "semente": dado.randi(), "crivo": Array(str(op.crivo).split(" ", false)) if op.has("crivo") else [], "juros": int(op.get("juros", 0)), "pode_fugir": op.get("fuga", "") != "nao" and not op.has("chefe"),
+		"vestigios": e.vestigios, "itens": e.itens, "semente": dado.randi(), "crivo": Array(str(op.crivo).split(" ", false)) if op.has("crivo") else [], "juros": int(op.get("juros", 0)), "empreitada": op.get("empreitada", {}), "pode_fugir": op.get("fuga", "") != "nao" and not op.has("chefe"),
 	})
 
 func _positivos(d: Dictionary) -> Dictionary:
