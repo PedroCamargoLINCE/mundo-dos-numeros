@@ -27,6 +27,11 @@
 | 2026-12-25 | **Trabalho em frentes paralelas** (pedido do Pedro): design e interface, mecânicas, jogabilidade, progressão, combate, conteúdo paralelo, testes | "vamos lateralizar tudo para deixar o jogo mais cheio". A história segue na `main`, as outras trazem pull requests. Regras em `docs/FRENTES.md` |
 | 2026-12-25 | **Coisa nova entra pela experiência, e a tela não enche** (pedido do Pedro) | "nao deixar a interface carregada demais", "introduzida pela experiência de um jeito que nem outros jogos de videogame muito bons fazem". Lugar seguro primeiro, motivo do mundo, quatro tempos, ninguém explica |
 | 2026-12-25 | Os atalhos de teste moram em `ferramentas/bin/` | Antes ficavam só na máquina de quem fazia. Com várias frentes, todo mundo precisa dos mesmos |
+| 2026-12-25 | A primeira esquiva e a primeira mira não têm texto: o tempo para no instante do golpe e só a ação certa o solta | A mão aprende na hora em que precisa. Quem já se mexe sozinho nem percebe a aula (`nucleo/tempo_dela.gd`) |
+| 2026-12-25 | Tecla só aparece no mapa para quem hesita, uma vez (`cena/ensino.gd`, marcas `sabeAndar`, `sabeFalar`, `sabeCorrer`, `sabeCaderno`) | Quem descobre sozinho não é interrompido. Ação nova no mapa ganha um caso ali, não um aviso |
+| 2026-12-25 | Quem cai pode refazer a luta na hora, sem custo; perder vírgulas só acontece a quem desiste | O castigo de repetir a luta já basta. Lutas com `perder=pode` continuam como eram |
+| 2026-12-25 | A ajuda de dificuldade é a Una: depois de cada queda na mesma luta ela segura o tempo na hora do golpe, até três vezes por rodada | Dificuldade que se ajusta sem menu e com motivo na história. Dá para desligar ou deixar sempre ligada em Ajustes |
+| 2026-12-25 | Z no mapa alcança quem está perto, mesmo sem encarar; use `palco.na_mao` em vez de `m.na_frente()` na tela | A mira de quem joga erra por meia casa, e o jogo não deve cobrar por isso |
 | 2026-12-25 | X no mapa é a mão esquerda, que é da Una | Dois botões, duas pessoas: você fala, ela afana. A mecânica conta a história de quem está dentro de você sem uma linha de explicação. Ver `docs/MECANICAS.md` |
 | 2026-12-25 | A mão não tem dado nem castigo: ou ninguém está vendo, ou ela não vai | O jogo é de pensar. O risco fica na vigilância, que sobe a cada bolso, e na conta de afanados que a história pode cobrar |
 | 2026-12-25 | Quem olha para o fundo do mapa aparece sem olhos | Era preciso dar para ler quem está de costas. Vale para todo mundo, você também |
@@ -37,6 +42,10 @@
 | 2026-12-25 | Habilidade passiva nasce do que o jogador repete, e já aparece funcionando | Em vez de ensinar uma regra, o jogo repara num hábito que já é da pessoa. Não há nada para escolher nem tela para abrir |
 | 2026-12-25 | As vírgulas podem ficar abaixo de zero, com uma caderneta que é a mesma em toda loja | Quem joga vive um número negativo no bolso três atos antes de descer ao Abaixo de Zero. Pagar aumenta a página, então dever também é um jeito de crescer |
 | 2026-12-25 | Adereço é de uma pessoa e aparece no desenho dela | Dar um presente e ver o Treze de gorro diz mais do que um número no bolso. A pergunta “com quem fica?” é a única coisa nova na tela, e só na hora em que chega |
+| 2026-12-25 | Segurar X apressa o que não é seu: falas e a vez dos outros na luta. Nunca a esquiva nem a mira | Quem já leu ou já viu não espera, e quem está jogando não perde o tempo do golpe |
+| 2026-12-25 | Na fuga da cama, soltar a tecla no meio do caminho termina de entrar na faixa | Parar entre duas faixas era apanhar das duas |
+| 2026-12-25 | Perseguição se sente no corpo: coração, borda e câmera (`cena/rastro.gd`), sem barra nem aviso | Perigo que se ouve não precisa de medidor |
+| 2026-12-25 | Na aula da esquiva, a seta que afunda é a do lado que escapa | Com as quatro piscando à toa, quem ia para o lado errado apanhava em 83 de 600 aulas simuladas; seguindo a seta, em 4 |
 | 2026-12-25 | Cada versão sai numa página aberta de downloads, em Releases (autorizado pelo Pedro) | "pode publicar numa pagina aberta sim" |
 | 2026-12-25 | Dividir por um número maior que o inimigo é recusado: "Não cabe nem uma vez." | 48 ÷ 65 dava zero e deixava um Resto 48: derrubava qualquer não primo de uma vez, e a luta podia não acabar |
 | 2026-12-25 | Jogo salvo até a 0.4.0 mantém a vida de antes até a primeira medida no batente | Sem isso, quem parou logo depois da ponte perdia todas as lutas da estrada |
