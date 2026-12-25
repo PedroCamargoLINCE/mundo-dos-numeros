@@ -335,7 +335,7 @@ grade
 !__t_____r______!
 !______________b!
 !(_u___n_____c__!
-!____v_______T__!
+!___jv_______T__!
 !______________(!
 !!!!!!!!s!!!!!!!!
 coisas
@@ -351,6 +351,7 @@ v objeto mesa
 b porta porao0 s:c trancada=alcapao
 c npc "Fiscal Oito" cena=oitoTaverna se="!votou"
 T objeto mesa cena=mesaOito
+j npc "Trinta e Nove" cena=parTrintaNove parado=1 dir=d
 
 mapa porao0
 nome Porão do Sobrante

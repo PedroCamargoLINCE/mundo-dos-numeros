@@ -524,6 +524,7 @@ func comando(c: String, a: Array, op: Dictionary) -> void:
 		"batente": await Batente.noite(self, a[0] if a.size() else "")
 		"vale": await Receitas.caixa(self)
 		"mesa": await ui.mesa()
+		"parouimpar": await ParImpar.jogar(self, a[0]) # uma rodada com alguém de dados/apostadores.gd (nucleo/par_impar.gd)
 		"jeito": # jeito <id>: quem sabe mexe na coisa agora, no meio da cena
 			var n = coisa(a[0])
 			if n != null and n.has("jeito"): await Jeito.usar(self, n)

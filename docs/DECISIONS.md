@@ -100,3 +100,4 @@
 | 2026-12-25 | A Derivada, o irmão do Prefeito e a rua do Crivo se juntando têm música própria. O instante em que alguém vira zero continua em silêncio | A mesma música da máquina nos três atos avisa antes da frase. O silêncio depois é o que dói |
 - Arte: quadros ganham `luzes` (brilho chapado que respira ou treme, nunca degradê) e gente que dança. A luz é desenhada pelo jogo por cima da pintura, para a pintura continuar sem animação embutida.
 - Arte: a tira com o nome do chefe é filha do fundo da luta, não da tela: passa atrás dos pés de todo mundo e não cobre etiqueta nenhuma. Espera 0,45 s para a tela acabar de abrir.
+| 2026-12-25 | Par ou ímpar de bar não tem sorte: cada apostador tem um vício de mão fixo, e quem ganha leva a soma dos dedos em vírgulas | Jogo de azar puro seria caça-níquel. Assim é um jogo de ouvir gente, e a soma como prêmio deixa arriscar pouco enquanto se descobre |

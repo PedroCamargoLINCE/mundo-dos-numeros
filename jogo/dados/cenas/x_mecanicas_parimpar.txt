@@ -1,0 +1,25 @@
+# Par ou ímpar nos bares (nucleo/par_impar.gd, dados/apostadores.gd). Desenho em docs/MECANICAS.md.
+# Ninguém explica a regra: da primeira vez você chega no fim de uma rodada dos outros e vê quem leva e quanto.
+
+# O Sobrante, em Desparelha. Ele nunca mostra dedo par, e perde de quem ouviu isso.
+cena parTrintaNove
+  se !visto.parTrintaNove
+    > Na mesa do canto, dois punhos fechados. “Par!” “Ímpar!” As mãos abrem.
+    Trinta e Nove: Cinco seu, três meu: oito. Par. Leva.
+    > O outro recolhe oito vírgulas e sai antes que a sorte repare.
+    Trinta e Nove: Dedo par eu não mostro nem para a minha mãe. É princípio. Senta aí, visita.
+  parouimpar trintaNove
+
+# O Bar 51, no Crivo. Ele põe o que você pôs na vez passada.
+cena parQuarentaQuatro
+  se !visto.parQuarentaQuatro
+    > Ele joga sozinho, uma mão contra a outra. A esquerda abre dois dedos. A direita espera, olha, e abre dois também.
+    Quarenta e Quatro: Empate. Sempre dá empate. Senta, que eu preciso de alguém que comece.
+  parouimpar quarentaQuatro
+
+# O Sete Vidas. Ele põe os próprios algarismos, um por rodada.
+cena parTrintaDois
+  se !visto.parTrintaDois
+    > Ele treina sem adversário: abre três dedos, fecha, abre dois, fecha, abre três. Não erra a ordem nenhuma vez.
+    Trinta e Dois: Aquecimento. Um profissional não improvisa.
+  parouimpar trintaDois

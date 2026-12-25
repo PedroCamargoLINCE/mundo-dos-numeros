@@ -104,5 +104,25 @@ Como entra:
 
 Nada novo no jogo salvo: mora em bandeiras `procurado:<número>`, `procurando`, `procurados`, `duvidas`. Numa cena, `{procurado}` vira “o *5*” ou “o *5* e o *12*”.
 
+## Par ou ímpar nos bares (`nucleo/par_impar.gd`, `dados/apostadores.gd`)
+Cada um abre a mão com um a cinco dedos. Soma par, leva quem pediu par, e leva **a soma** em vírgulas. Por isso a mão cheia é aposta alta e um dedo é aposta baixa: dá para arriscar pouco enquanto se descobre o outro. Não há sorte: cada apostador tem um vício de mão, e ele mesmo conta sem querer.
+
+- **Trinta e Nove** (O Sobrante, Desparelha) pede ímpar e nunca mostra dedo par.
+- **Quarenta e Quatro** (Bar 51, Crivo) pede par e põe o que você pôs na rodada passada.
+- **Trinta e Dois** (Sete Vidas) pede par e põe os próprios algarismos: três, dois, três, dois.
+
+Uma rodada por conversa, pelo menu de escolha de sempre (um, dois, quatro, a mão inteira, hoje não). Precisa de dez vírgulas na mesa. Cada um tem uma bolsa; quando ela acaba ele diz que está limpo e não joga mais (`limpou.<id>`).
+
+Como entra:
+1. *O mundo mostra antes.* Na primeira conversa você chega no fim de uma rodada dos outros: "Cinco seu, três meu: oito. Par. Leva." Dali se tira a regra, quanto se paga e o vício do Trinta e Nove.
+2. *Segura.* O primeiro é o mais fácil e está no bar da primeira cidade. Um dedo custa no máximo seis vírgulas.
+3. *Sozinho.* Os outros dois não têm rodada de mostra: um joga uma mão contra a outra, o outro treina sem adversário.
+4. *Sem palavra.* Os punhos sobem fechados três vezes e abrem com o número em cima de cada um.
+
+Apostador novo: uma linha em `dados/apostadores.gd`, uma em `dados/gente.gd`, uma cena com `parouimpar <id>` e a pessoa num mapa. O `tj` cobra as quatro coisas e confere que quem sabe o vício ganha todas.
+
+Marcas: `parimpar.<id>.saldo`, `parimpar.<id>.rodadas`, `paresOuImpares`, `limpou.<id>`, `limpos`.
+
 ## Na fila
-- **Par ou ímpar** nos bares.
+- Caixote no gelo e balança que quer primo (atos 4 e 5).
+- O olho do painel com o número procurado na pupila (é da frente de design).

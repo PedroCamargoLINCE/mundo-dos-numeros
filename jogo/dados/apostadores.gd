@@ -1,0 +1,11 @@
+class_name Apostadores
+## Quem joga par ou ímpar nos bares (nucleo/par_impar.gd). Cada um tem um vício de mão, e é ouvindo que se descobre.
+## nome: como está em dados/gente.gd. lado: o que ele pede (você fica com o outro). bolsa: quanto ele aguenta perder.
+## mania: "impares" (nunca mostra dedo par), "copia" (põe o que você pôs na rodada passada), "proprio" (põe os próprios
+## algarismos, um por rodada; diga quais em dedos). chama: o que ele diz antes de abrir a mão (a pista mora aqui).
+## ganha / perde: uma por rodada, em rodízio. limpo: quando a bolsa acaba. duro: quando você tem menos de dez vírgulas.
+const TODOS := {
+	"trintaNove": { "nome": "Trinta e Nove", "lado": "impar", "bolsa": 24, "mania": "impares", "chama": "Visita joga de par, que ímpar aqui é todo mundo. Um, dois, três e...", "ganha": ["Ímpar não perde em casa.", "A casa agradece. A casa sou eu."], "perde": ["Sorte de principiante. Par, ainda por cima.", "De novo. Eu podia mostrar dois dedos, mas tenho vergonha na cara.", "Não mudo. Meu pai perdeu assim e o pai dele também."], "limpo": "Limpo. Três gerações perdendo no ímpar, e eu não ia ser o primeiro a aprender.", "duro": "Com menos de dez vírgulas eu não abro nem a mão." },
+	"quarentaQuatro": { "nome": "Quarenta e Quatro", "lado": "par", "bolsa": 36, "mania": "copia", "chama": "Eu sou par. Imaginação eu não tenho, tenho memória. Um, dois, três e...", "ganha": ["Viu? Você já tinha me contado.", "Eu só devolvo o que me dão."], "perde": ["Você mudou. Gente que muda me dá prejuízo.", "Da vez passada era outra coisa.", "Eu lembro de tudo e não adianta nada."], "limpo": "Acabou. Eu lembro de cada vírgula que saiu daqui, pela ordem.", "duro": "Dez vírgulas na mesa, ou eu só lembro de você." },
+	"trintaDois": { "nome": "Trinta e Dois", "lado": "par", "bolsa": 45, "mania": "proprio", "dedos": [3, 2], "chama": "Par é meu. Eu só sei contar até mim: três, dois, três, dois. Um, dois, três e...", "ganha": ["Três, dois. Funciona.", "Dois, três. Também funciona."], "perde": ["Era a vez do outro algarismo.", "Eu sabia o que ia pôr. Você também, pelo visto.", "Três, dois. Não sei fazer diferente."], "limpo": "Trinta e duas vezes eu disse que parava. Parei na trinta e três.", "duro": "A casa pede dez vírgulas de quem senta. A casa sou eu, sentado." },
+}

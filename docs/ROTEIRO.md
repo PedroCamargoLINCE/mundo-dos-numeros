@@ -49,6 +49,7 @@ O recuo diz o que está dentro do quê. `*palavra*` sai colorida. `{valor}` vira
 | `corrida fuga` | a fuga em faixas (`nucleo/corrida.gd`); as ondas ficam em `Bichos.FUGA` |
 | `espelho` | põe o reflexo de volta onde começou |
 | `viola [raio] [tiques]` | o Cinco toca na casa da sua frente (ou atrás, se a da frente estiver ocupada); quem está até `raio` casas vira para ouvir. A música segue depois da cena e acaba sozinha (`docs/MECANICAS.md`) |
+| `parouimpar id` | uma rodada de par ou ímpar com alguém de `dados/apostadores.gd` |
 | `jeito símbolo` | quem sabe mexe agora na coisa do mapa que tem `jeito=` (a Meia na fresta, o Treze na pilha) |
 | `risca id` · `batente "no poste"` | risca alguém no batente na hora (mesmo sem nível sobrando) · faz a noite de medir, se houver risco para gastar (veja `docs/PROGRESSAO.md`) |
 | `vale` | a caixa de correio que manda dinheiro para a Vó. Marcas: `receitas` (quantas cartas chegaram), `vale` (envelope a caminho), `semCorreio` (a história põe onde carta não chega) |

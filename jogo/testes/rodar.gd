@@ -23,6 +23,7 @@ func _tudo() -> void:
 	await TesteJeito.conferir(self)
 	await TesteCaixote.conferir(self)
 	await TesteProcurado.conferir(self)
+	await TesteParImpar.conferir(self)
 	TesteGelo.conferir(self)
 	rumo()
 	if not "regras" in OS.get_cmdline_user_args(): await historia()
@@ -505,6 +506,7 @@ func historia() -> void:
 		for q in ["quarenta", "meia", "racha"]: ig(r.m.e.missoes.get(q), "feita", "missão " + q)
 		ig([r.m.v("violaSolta"), r.m.v("visto.violaEstreia"), r.m.v("violas")], [1, 1, 1], "a viola do Cinco: estreou na praça e tocou de novo com um estalo"); e(r.m.v("chapeu") > 0, "e a praça pôs vírgula no chapéu")
 		ig([r.m.v("pesou:fundoFalso:K"), r.m.v("pesou:fundoFalso2:L"), r.m.v("somasDeCaixote"), r.m.v("pegou:fundoFalso3:x"), r.m.v("visto.caixoteSoma")], [1, 1, 3, 1, 1], "os caixotes do Vinte: três somas, duas balanças e a lata do terceiro fundo")
+		ig([r.m.v("paresOuImpares"), r.m.v("parimpar.trintaNove.saldo")], [1, 4], "par ou ímpar no Sobrante: um dedo contra três, quatro, par")
 		for l in r.lutas: e(l.fim == "vitoria", str(l))
 		teste("Parelha, semente %d" % semente)
 		r.lutas = []
