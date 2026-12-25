@@ -45,7 +45,7 @@ func _ready() -> void:
 	lugar_.add_theme_constant_override("outline_size", 20); lugar_.add_theme_color_override("font_outline_color", Estilo.TINTA)
 
 func lugar(t: String) -> void:
-	lugar_.text = t
+	lugar_.text = t; lugar_.add_theme_font_size_override("font_size", 40 if t.length() <= 24 else 31) # nome comprido não atravessa a tela inteira
 	var w := create_tween(); w.tween_property(lugar_, "modulate:a", 1.0, 0.35); w.tween_interval(1.7); w.tween_property(lugar_, "modulate:a", 0.0, 0.6)
 
 ## Um recurso novo do jogo ganha um selo aqui, e não um mostrador fixo. O selo aparece quando o valor muda e some sozinho.
