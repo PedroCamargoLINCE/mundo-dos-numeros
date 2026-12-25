@@ -31,6 +31,8 @@ var travado := false
 var corre_sempre := false
 var poeira := Poeira.new()
 var ensino := Ensino.new()
+var rastro_ := Rastro.new() ## o medo de quem está sendo perseguido
+var zoom_base := 1.0
 var na_mao = null ## com o que Z mexe agora
 var _v := Vector2.ZERO ## a sua velocidade, com arranque e freio
 var _frente := Vector2.ZERO ## a câmera olha um pouco para onde você vai
@@ -45,7 +47,7 @@ signal pisou
 signal mexer(c)
 
 func _ready() -> void:
-	add_child(chao); add_child(pedras); pedras.z_index = -1; add_child(pilha); add_child(camera); add_child(balao); add_child(ensino); ensino.palco = self; ensino.z_index = 51; add_child(poeira); poeira.z_index = -1
+	add_child(chao); add_child(pedras); pedras.z_index = -1; add_child(pilha); add_child(camera); add_child(balao); add_child(ensino); add_child(rastro_); rastro_.palco = self; ensino.palco = self; ensino.z_index = 51; add_child(poeira); poeira.z_index = -1
 	pilha.y_sort_enabled = true
 	camera.position_smoothing_enabled = true; camera.position_smoothing_speed = 7.0
 	balao.z_index = 50; chao.z_index = -2 # tapetes de saída e chapas ficam em -1, entre o chão e os pés
@@ -82,7 +84,7 @@ func montar(mundo: Mundo) -> void:
 	var tam := Vector2(g[0].length(), g.size()) * T
 	# lugar pequeno aparece de perto, para não sobrar tela vazia em volta
 	var z := clampf(minf(get_viewport_rect().size.x / (tam.x + 96), get_viewport_rect().size.y / (tam.y + 40)), 1.0, 1.5)
-	camera.zoom = Vector2(z, z)
+	camera.zoom = Vector2(z, z); zoom_base = z; rastro_.novo_mapa()
 	var tela := get_viewport_rect().size / z
 	camera.limit_left = 0 if tam.x > tela.x else int((tam.x - tela.x) / 2); camera.limit_right = int(tam.x) if tam.x > tela.x else int((tam.x + tela.x) / 2)
 	camera.limit_top = -30 if tam.y > tela.y else int((tam.y - tela.y) / 2) - 20; camera.limit_bottom = int(tam.y) if tam.y > tela.y else int((tam.y + tela.y) / 2) - 20
@@ -228,6 +230,7 @@ func _process(d: float) -> void:
 		if _passada > 0.2: _passada = 0.0; m.corrida()
 		if m.patio != null: _patio(m.passar_patio(d))
 	_livre_ha = 0.0 if m.ocupado or travado else _livre_ha + d
+	if m.ocupado and rota.size(): parar() # depois de uma luta ou conversa, ninguém sai andando sozinho
 	_andar(d)
 	_olhar_adiante(d)
 	camera.position = eu.position + Vector2(0, -24) + desvio + _frente

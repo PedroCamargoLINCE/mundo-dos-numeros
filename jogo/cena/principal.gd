@@ -109,8 +109,9 @@ func _notification(q: int) -> void:
 	if q == NOTIFICATION_WM_CLOSE_REQUEST and m != null and not m.ocupado: salvar()
 
 func _process(d: float) -> void:
+	_apressar()
 	if m == null: return
-	m.e.tempo += d
+	m.e.tempo += d / Engine.time_scale
 	painel.mostrar(m, not m.ocupado and aberto == null, palco.eu.get_global_transform_with_canvas().origin - Vector2(0, 30) if palco.eu != null else Vector2(-999, -999))
 
 func _input(ev: InputEvent) -> void:
@@ -131,10 +132,16 @@ func pausar() -> void:
 var _seco := 0
 func golpe_seco(tempo: float) -> void:
 	if robo or tempo <= 0: return
-	_seco += 1; Engine.time_scale = 0.05
+	_seco += 1; _acertar_tempo()
 	await get_tree().create_timer(tempo, true, false, true).timeout
-	_seco -= 1
-	if _seco == 0: Engine.time_scale = 1.0
+	_seco -= 1; _acertar_tempo()
+## Segurar X enquanto os outros agem passa a luta depressa. Nunca na esquiva nem na mira, que são suas.
+const PRESSA := 2.6
+var _pressa := false
+func _acertar_tempo() -> void: Engine.time_scale = 0.05 if _seco > 0 else PRESSA if _pressa else 1.0
+func _apressar() -> void:
+	var quer: bool = not robo and luta != null and luta.assistindo() and pausa == null and Input.is_action_pressed("voltar")
+	if quer != _pressa: _pressa = quer; _acertar_tempo()
 
 func _unhandled_input(ev: InputEvent) -> void:
 	if ev is InputEventKey and ev.pressed and ev.physical_keycode == KEY_F11: ajustes.cheia = not ajustes.cheia; aplicar_ajustes(); return

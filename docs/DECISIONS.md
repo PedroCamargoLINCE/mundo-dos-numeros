@@ -34,3 +34,6 @@
 | 2026-12-25 | Z no mapa alcança quem está perto, mesmo sem encarar; use `palco.na_mao` em vez de `m.na_frente()` na tela | A mira de quem joga erra por meia casa, e o jogo não deve cobrar por isso |
 | 2026-12-25 | Subir de nível dá um risco no batente, gasto ao dormir, em vez de só somar vida para todos | Retoma a memória “A marca na porta” e faz o crescimento ser uma cena de família. O nível baixou de +4 para +3 de vida por pessoa e cada risco dá +5 a uma só |
 | 2026-12-25 | Progressão não tem tela própria nem mostra o que falta desbloquear | A tela não enche, e descobrir vira história em vez de lista |
+| 2026-12-25 | Segurar X apressa o que não é seu: falas e a vez dos outros na luta. Nunca a esquiva nem a mira | Quem já leu ou já viu não espera, e quem está jogando não perde o tempo do golpe |
+| 2026-12-25 | Na fuga da cama, soltar a tecla no meio do caminho termina de entrar na faixa | Parar entre duas faixas era apanhar das duas |
+| 2026-12-25 | Perseguição se sente no corpo: coração, borda e câmera (`cena/rastro.gd`), sem barra nem aviso | Perigo que se ouve não precisa de medidor |

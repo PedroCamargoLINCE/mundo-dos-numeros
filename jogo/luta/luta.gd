@@ -52,6 +52,10 @@ func _ready() -> void:
 	elif op.get("tutorial", "") == "igual": _dizer_dica("Você é *2*. Ele é *8*. Tire de dois em dois até ele ficar igual a você, e então mostre o *=*.")
 	_rodar.call_deferred()
 
+## Nada para apertar agora: só animação.
+func assistindo() -> bool: return modo == "" and not em_caixa and not mirando
+var mirando := false
+
 ## Devolve o foco a um botão da mesa, depois de uma pausa.
 func focar() -> void:
 	if modo == "alvo":
@@ -422,6 +426,7 @@ func _voar(de: Lugar, para: Lugar, e: Dictionary) -> void:
 
 ## Um anel fecha em cima do alvo. Apertar quando ele encosta é acertar na mosca.
 func _mirar(para: Lugar, dura: float) -> void:
+	mirando = true
 	var m := Mira.new(); m.position = para.position + Vector2(0, -90); arena.add_child(m)
 	var t := 0.0; var nota := ""
 	# na primeira vez o tempo para no instante certo e espera a mão; na segunda, só passa devagar por ele
@@ -438,7 +443,7 @@ func _mirar(para: Lugar, dura: float) -> void:
 		if ja > 0 and nota == "" and t > 0.14 and (Input.is_action_just_pressed("confirmar") or Input.is_action_just_pressed("ui_accept")):
 			nota = "mosca" if absf(t - dura) < 0.085 else "cedo"; m.nota = nota
 			if nota == "mosca": break
-	m.queue_free(); casa.m.e.bandeiras["sabeMirar"] = mini(2, ja + 1)
+	mirando = false; m.queue_free(); casa.m.e.bandeiras["sabeMirar"] = mini(2, ja + 1)
 	if tecla != null: tecla.some = true
 	if nota == "mosca":
 		b.na_mosca(); tinta.tem = b.tinta; Som.toque("nota"); casa.tremer(5); Controle.vibrar(0.7, 0.3, 0.12); casa.golpe_seco(0.06)

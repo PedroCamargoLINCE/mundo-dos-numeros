@@ -210,4 +210,4 @@ func _ajustes() -> void:
 		for q in par:
 			var b := Estilo.botao(Pausa.rotulo(casa, q), 22); l.add_child(b); b.pressed.connect(func(): Pausa.girar(casa, q); b.text = Pausa.rotulo(casa, q))
 	_txt("O jogo salva sozinho toda vez que você troca de lugar ou descansa.", 19, Color("#3d4a85"))
-	_txt("Teclas: setas ou WASD andam, Z ou Enter confirma, X volta, C abre o caderno, Shift corre. Na luta, setas desviam e Z atravessa; aperte Z quando o anel fechar no inimigo e Esc para pausar. Nas conversas, segure X para passar depressa. Mouse e controle também funcionam.", 19, Color("#3d4a85"))
+	_txt("Teclas: setas ou WASD andam, Z ou Enter confirma, X volta, C abre o caderno, Shift corre. Na luta, setas desviam e Z atravessa; aperte Z quando o anel fechar no inimigo e Esc para pausar. Segurar X passa depressa as conversas e a vez dos outros. Mouse e controle também funcionam.", 19, Color("#3d4a85"))

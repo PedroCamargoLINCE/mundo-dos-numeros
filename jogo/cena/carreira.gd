@@ -23,7 +23,9 @@ var algoz: Node2D
 var algoz_gente: Array[Pessoa] = []
 var faixas: Array[Node2D] = []
 var falando: Label
-var dica: Label
+var tecla: Tecla ## só até a mão achar as faixas
+var _mexeu := 0.0
+var _vento := 0.0
 var _anda := 0.0
 var _vez := {}
 var _cai := 0.0
@@ -43,8 +45,7 @@ func _ready() -> void:
 	for id in casa.m.e.grupo.slice(1): gente.append([Gente.HEROIS[id].merged({ "visual": id }), -6 - 38 * (gente.size() - 2), -48])
 	for q in gente: var n := Pessoa.criar(q[0], p, 60); n.sombra = false; n.position = Vector2(q[1], q[2]); n.olhar = Vector2(1, 0); cama.add_child(n)
 	falando = Estilo.rotulo("", 23, Estilo.TINTA, Estilo.texto(720)); falando.add_theme_stylebox_override("normal", Estilo.caixa(Estilo.PAPEL, 12, 4, 4, 10)); falando.visible = false; falando.z_index = 40; add_child(falando)
-	dica = Estilo.rotulo("↑ ↓ trocam de faixa     ← → adiantam e atrasam     passe pelas caixas certas", 21, Color.WHITE, Estilo.texto(760)); dica.add_theme_constant_override("outline_size", 9); dica.add_theme_color_override("font_outline_color", Color(p.tinta))
-	dica.position = Vector2(230, 684); dica.z_index = 41; add_child(dica)
+	if not robo and not casa.m.v("sabeFugir"): tecla = Tecla.criar("andar"); tecla.z_index = 42; add_child(tecla)
 
 func ys(f: float) -> float: return Y0 + f * PASSO
 
@@ -55,7 +56,11 @@ func _process(d: float) -> void:
 		var mexe := c.piloto() if robo else Input.get_vector("esquerda", "direita", "cima", "baixo", 0.25)
 		if not robo and mexe == Vector2.ZERO and Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT):
 			var alvo := (get_local_mouse_position().y - Y0 + 20) / PASSO; mexe.y = clampf((alvo - c.y) * 6, -1, 1)
+		if tecla != null:
+			tecla.position = Vector2(c.x + 10, ys(c.y) - 118); _mexeu += d * absf(mexe.y)
+			if _mexeu > 0.25: tecla.some = true; tecla = null; casa.m.e.bandeiras["sabeFugir"] = 1
 		for ev in c.passo(d, mexe): _evento(ev)
+	_vento = move_toward(_vento, 0, d * 3)
 	_salto = move_toward(_salto, 0, d * 2.4); _pancada = move_toward(_pancada, 0, d * 2.0)
 	cama.position = Vector2(c.x, ys(c.y) + 20 - absf(sin(_anda * 0.021)) * 4 - sin(_salto * PI) * 26); cama.rotation = sin(_anda * 0.013) * 0.018 + _pancada * 0.16 * sin(_pancada * 24)
 	cama.z_index = roundi(c.y) * 3 + 1; cama.modulate.a = 0.45 if c.intocavel > 0 and fmod(c.tempo, 0.18) < 0.09 else 1.0
@@ -88,6 +93,7 @@ func _evento(ev: Array) -> void:
 		"bateu": Som.toque("dano"); Controle.vibrar(0.5, 1.0, 0.25); casa.golpe_seco(0.07 if not robo else 0.0); _pancada = 1.0; _salto = 1.0; casa.tremer(7); if c.dado.randf() < 0.5: _diz("bateu", cama)
 		"trocou": Som.toque("rasga"); _diz("trocou", cama)
 		"roda": Som.toque("pega")
+		"raspou": if _vento <= 0: _vento = 1.0; Som.toque("passa", 0.7, 0.7); Controle.vibrar(0.3, 0.0, 0.08)
 		"largou":
 			_cai = 0.0; _cai_como = ev[2]; Som.toque("soma2" if ev[2] != "desistiu" else "porta"); if FALAS.has("largou%d" % ev[1]): _diz("largou%d" % ev[1], algoz)
 		"venceu": await casa.espera(0.7); acabou.emit()
@@ -152,6 +158,8 @@ class Faixa extends Node2D:
 			if o.tipo == "caixa":
 				var s := "%s%s" % [o.sinal, o.num]; var ft: Font = Estilo.titulo(); var w := ft.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, 34).x
 				draw_string(ft, Vector2(o.x - w / 2, y - 26), s, HORIZONTAL_ALIGNMENT_LEFT, -1, 34, Color("#1f7a4d") if boa else Color("#c22a17"))
+		if tela._vento > 0 and f == roundi(tela.c.y): # passou raspando
+			for i in 4: draw_line(Vector2(tela.c.x - 70 - i * 26 - 50 * (1 - tela._vento), y - 64 + i * 17), Vector2(tela.c.x - 130 - i * 26 - 90 * (1 - tela._vento), y - 64 + i * 17), Color(1, 1, 1, 0.85 * tela._vento), 5, true)
 		if f == Corrida.FAIXAS - 1: _placar(ink)
 	func _placar(ink: Color) -> void:
 		for i in Corrida.RODAS:

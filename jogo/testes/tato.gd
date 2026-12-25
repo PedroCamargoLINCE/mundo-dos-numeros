@@ -29,7 +29,7 @@ func entrar(mapa: String, marca: String, op := {}) -> void:
 func _ir() -> void:
 	pr = load("res://cena/principal.tscn").instantiate(); root.add_child(pr); await q(5)
 	pr.ajustes = { "musica": 0.0, "efeitos": 0.0, "texto": 1.0, "cheia": false, "esquiva": true, "una": 1, "corre": false, "vibra": true }
-	await andar(); await conversa(); await aula(); await mira(); await pausar(); await refazer()
+	await andar(); await conversa(); await aula(); await mira(); await pausar(); await refazer(); await rastro(); await cama()
 	print("tato: %d conferências certas, %d erradas" % [certas, erros]); quit(1 if erros else 0)
 
 func andar() -> void:
@@ -120,3 +120,25 @@ func refazer() -> void:
 	if pr.luta == null: return
 	e(pr.luta.op.caiu == 1 and pr.luta.b.herois[0].vida > 1 and pr.luta.b.vestigios.get("3", 0) == 1 and pr.m.e.virgulas == 40, "do jeito que entrou, sem perder nada")
 	e(pr.iris.material.get_shader_parameter("raio") > 1000.0, "e a tela está aberta")
+
+## A perseguição mexe com o coração e com a câmera, e tudo se acalma quando ninguém vê você.
+func rastro() -> void:
+	await entrar("fundos", "b:c", { "vencidos": { "fundos:1": 1, "fundos:2": 1, "fundos:3": 1, "fundos:4": 1, "fundos:5": 1, "fundos:6": 1 }, "bandeiras": { "entrouFundos": 1, "acordou": 1, "somou": 1 }, "valor": "3" }); var r := pr.palco.rastro_
+	for x in pr.m.coisas: if x.tipo == "bicho": x.pausa = 9999; x.viu = false
+	await q(120); e(r.medo < 0.05, "ninguém viu, ninguém corre"); var c = null
+	for x in pr.m.coisas: if x.id == "7": c = x
+	c.x = pr.m.e.x - 3; c.y = pr.m.e.y; c.viu = true; c.pausa = 0; pr.palco.nos[pr.m.coisas.find(c)].position = Palco.pe(c.x, c.y)
+	var z := pr.palco.camera.zoom.x; await q(14); e(r.medo > 0.2 or pr.luta != null, "o coração dispara (%.2f)" % r.medo); await foto("rastro")
+	e(pr.palco.camera.zoom.x < z or pr.luta != null, "a câmera se afasta"); c.pausa = 9999
+	if pr.luta == null: await q(120); e(r.medo < 0.1, "e se acalma")
+
+## Na fuga, soltar a tecla no meio do caminho termina de entrar na faixa.
+func cama() -> void:
+	var c := Corrida.new(Bichos.FUGA, 3); c.y = 1.0
+	for i in 5: c.passo(1 / 60.0, Vector2(0, 1))
+	var meio := c.y
+	for i in 20: c.passo(1 / 60.0, Vector2.ZERO)
+	e(meio < 1.6 and c.y == 2.0, "um toque troca de faixa inteira (%.2f, %.2f)" % [meio, c.y])
+	c.y = 2.1; c._rumo = 1.0
+	for i in 20: c.passo(1 / 60.0, Vector2.ZERO)
+	e(c.y == 2.0, "esbarrar na tecla não troca")
