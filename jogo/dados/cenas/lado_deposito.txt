@@ -1,0 +1,58 @@
+# Conteúdo paralelo: o Depósito dos Riscados, na Baixa (docs/PARALELO.md). Os caixotes são da frente de mecânicas (nucleo/caixote.gd).
+
+cena depositoPorta
+  se !depositoVisto
+    marca depositoVisto
+    > Uma porta de lata com placa do Crivo: “DEPÓSITO DOS RISCADOS. RETIRADA: SOMENTE VOLUME PRIMO.” O cadeado está aberto. Ninguém achou que precisava fechar.
+    fim
+  missao deposito entrar
+  vai deposito1 s:c
+
+cena regraDeposito
+  > “QUEM É RISCADO DEIXA O QUE TEM. O QUE TEM VAI NUM CAIXOTE COM O NÚMERO DO DONO. A BALANÇA SÓ LIBERA CAIXOTE PRIMO.”
+  > Embaixo, a lápis, com outra letra: “então nunca”.
+
+cena arrumaDeposito
+  > Uma vassoura com etiqueta de patrimônio do Crivo. Você arruma. Os caixotes voltam para o lugar, cada um com o número que tinha.
+
+cena gradeDeposito
+  > Uma porta de grade, sem maçaneta. No chão, perto dela, a balança.
+
+cena gradeMeioDeposito
+  > Uma grade no meio do depósito, com placa do Regime: “SÓ INTEIROS”. Está presa por baixo, num trilho que vem da balança.
+
+cena balancaDeposito1
+  > O mostrador demora. *Treze.* A balança afunda um dedo e trava. Lá no fundo, alguém bate um carimbo.
+  se tem.treze
+    Treze: Tem o meu número. Não é meu. Eu saí sem nada.
+
+cena balancaDeposito2
+  > *Cento e trinta e sete.* A balança confere duas vezes, como quem não acredita, e afunda. Outro carimbo, lá longe.
+
+cena balancaDepositoMeio
+  > *Oitenta e três.* A balança trava. A grade do meio solta do trilho.
+  efeito conferir
+
+cena balancaDeposito3
+  > *Cento e cinquenta e um.* A balança trava. Lá no fundo o carimbo bate duas vezes.
+
+cena conferente
+  se !depositoLivre
+    marca depositoLivre
+    Conferente Cento e Vinte e Um: Quatro volumes primos num dia só. Em dezenove anos de balcão, eu tinha conferido nenhum.
+    Conferente Cento e Vinte e Um: O regulamento manda conferir o que chega na balança. O que os caixotes fizeram no caminho não é do meu setor.
+    > Ele carimba quatro guias. No campo “dono” de cada uma escreve, com capricho, todos os números que estavam por baixo da tinta fresca.
+    Conferente Cento e Vinte e Um: Vai dar briga de meia. Sempre dá. Mas vai ser do lado de fora.
+    > Ele abre a gaveta e tira uma viseira igual à dele, ainda no plástico.
+    Conferente Cento e Vinte e Um: A de reserva. Nunca precisei.
+    item viseiraConferente
+    missao deposito feita
+    fim
+  rodizio
+    - Conferente Cento e Vinte e Um: Eu tenho raiz. Para o Crivo isso é pior que riscado: é riscado com diploma.
+    - Conferente Cento e Vinte e Um: Dezenove anos guardando a meia dos outros. Amanhã eu não sei o que eu guardo.
+
+cena registroDeposito
+  rodizio
+    - > O livro de volumes. A coluna “entrada” está cheia até a última linha. A coluna “retirada” está em branco, com as linhas já traçadas a régua.
+    - > Volume 81: “uma cadeira, um chapéu”. Volume 38: “feijão, para plantio”. Volume 4: “ferramenta de pedreiro, um nível”. Volume 9: “brinquedos. Dona menor de idade.”

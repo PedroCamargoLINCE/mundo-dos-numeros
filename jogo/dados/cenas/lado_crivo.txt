@@ -63,11 +63,24 @@ cena cinquentaDois
     - > Ele mede o próprio lote com passos. Dá o mesmo que dava. Ele mede de novo, por gosto.
 
 cena quatroLote
+  se depositoLivre e !quatroCaixote
+    marca quatroCaixote
+    Quatro do Lote: Chegou o meu caixote. Veio com treze na tampa e os brinquedos da Novinha por cima das minhas ferramentas.
+    Quatro do Lote: O nível estava no fundo. Funciona. A menina já conferiu o lote inteiro.
+    fim
+  se !depositoLivre e !quatroSemCaixote
+    marca quatroSemCaixote
+    Quatro do Lote: O que eu tinha ficou no depósito da Baixa. Caixote quatro. De lá só sai caixote primo, e eu sou quatro.
+    fim
   rodizio
     - Quatro do Lote: Parede eu sei fazer. Tenho quatro de nascença. O telhado eu vou ter de pedir a um Três, e eles vão cobrar.
     - Quatro do Lote: Olha aí a marca da porta, no chão. Era virada para o nascente. Ninguém aqui sabia o que era nascente. Agora eu sei que acertaram.
 
 cena novinha
+  se depositoLivre e !novinhaCaixote
+    marca novinhaCaixote
+    Novinha: O meu caixote veio junto com o do seu Quatro! Dentro tinha um nível. A bolha fica no meio se a gente não respira.
+    fim
   rodizio
     - Novinha: Lá dentro eles contam dois, três, cinco, sete. Eu grito “*nove*!” da calçada. Hoje responderam “presente”.
     - Novinha: O meu lote é este. Não tem casa, mas tem eco. Quer ouvir? NOVE!
@@ -150,6 +163,10 @@ cena dezoitoLote
     - Dezoito: Me ofereceram o lote dezenove, que é maior. O dezenove tem dono. O meu é este. Eu esperei por *este*.
 
 cena trintaOitoLote
+  se depositoLivre e !trintaOitoCaixote
+    marca trintaOitoCaixote
+    Trinta e Oito: O feijão que eu plantei é o do meu caixote. Veio no mesmo volume que a cadeira do Oitenta e Um. A cadeira chegou com terra, e ele não reclamou.
+    fim
   rodizio
     - Trinta e Oito: Plantei feijão. Dizem que precisa de sol. Vamos ver se esse aí é de confiança.
     - > Ela cavou a cova do feijão no lugar exato da antiga soleira. Para entrar na casa que ainda não tem, vai ser preciso pular a horta.

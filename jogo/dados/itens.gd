@@ -13,6 +13,7 @@ const TODOS := {
 	"esse": { "nome": "S comprido", "chave": true, "sobre": "Primeira peça da Integral. É um S de soma, esticado para caber todo mundo." },
 	"caderno": { "nome": "Caderno da Una", "chave": true, "sobre": "Metade desenhos, metade crimes. Alguns desenhos também são crimes." },
 	"alianca": { "nome": "Aliança que gira", "preco": 60, "guarda": true, "adereco": { "lugar": "mao", "veste": "alianca", "vida": 18 }, "sobre": "Gravado por dentro: um seis. Ou um nove. Quem usa ganha 18 de integridade máxima." },
+	"viseiraConferente": { "nome": "Viseira de reserva", "guarda": true, "adereco": { "lugar": "cabeca", "veste": "viseira", "inicio": 1 }, "sobre": "Dezenove anos na gaveta, ainda no plástico. Com quem usa por perto, as lutas começam com 1 de tinta a mais." },
 	"buque": { "nome": "Buquê pego no ar", "guarda": true, "adereco": { "lugar": "mao", "veste": "buque", "vida": 16 }, "sobre": "Dizem que quem pega é o próximo. A mão esquerda pegou, e vocês já foram. Quem usa ganha 16 de integridade máxima." },
 	"palha": { "nome": "Braçada de palha", "chave": true, "sobre": "Seca, dourada, sem opinião própria. Material de primeira para um primo." },
 	"chapeuPalha": { "nome": "Chapéu de espantalho", "chave": true, "sobre": "Ainda tem um corvo desenhado no forro. O antigo dono tinha senso de humor." },
