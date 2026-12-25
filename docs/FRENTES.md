@@ -14,6 +14,7 @@ Este arquivo é o mapa para quem trabalha em paralelo. A história e os atos seg
 | Progressão | Níveis, itens, lojas, recompensas, o que muda em você ao longo do jogo | `nucleo/estado.gd`, `dados/itens.gd`, o caderno |
 | Combate | Regras da luta, inimigos, ataques em tempo real, equilíbrio | `nucleo/batalha.gd`, `nucleo/golpes.gd`, `jogo/luta/`, `dados/bichos.gd` |
 | Conteúdo paralelo | Missões paralelas, segredos, gente e lugares fora do caminho | arquivos novos em `dados/cenas/` e `dados/mapas/`, `dados/missoes.gd`, `dados/gente.gd` |
+| Arte e animação | Personagens, inimigos, cenários, fundos de luta, vida de cenário, efeitos de golpe e as ilustrações de tela cheia (quadros). Segue o traço que o design dita em `docs/INTERFACE.md` | `jogo/arte/`, `cena/vida.gd`, `luta/efeitos.gd`, e o fim de cada bloco de `cena/arte.gd`, `cena/paletas.gd` e `luta/cenario.gd`. Guia em `docs/ARTE.md` |
 | Testes e estabilidade | A `main` jogável do começo ao fim, checagens nos pull requests, o programa de Windows | `jogo/testes/`, `.github/`, `ferramentas/exportar.sh` |
 
 Quando duas frentes precisam do mesmo arquivo, quem não é o dono faz a mudança menor possível e avisa a outra.
