@@ -6,6 +6,29 @@ class_name Quadros
 ##   luzes:   [x, y, raio, cor, camada] ou [..., "fogo"]: uma luz que respira (ou treme) por cima da pintura
 ##   gente também aceita "danca": true (balança no um, dois, três)
 ##   camera:  de onde [x, y, aproximação] até onde [x, y, aproximação], em quantos segundos
+## As camadas são grandes. Para a ilustração não dar tranco ao abrir, a cena pede a carga em segundo plano umas falas antes
+## (Roteiro chama `adiante`), o Quadro pega pronta (`pegar`), e o que foi pedido e não foi usado é solto (`soltar`).
+static var _pedidas: Array[String] = []
+static func arquivo(camada: String) -> String: return "res://arte/quadros/%s.png" % camada
+## Olha os próximos comandos do bloco: se vem `quadro nome`, começa a carregar as camadas dele.
+static func adiante(bloco: Array, i: int) -> void:
+	if DisplayServer.get_name() == "headless": return # teste sem tela não abre ilustração: não há o que adiantar
+	for k in range(i + 1, mini(i + 4, bloco.size())):
+		var c: Dictionary = bloco[k]
+		if c.t != "quadro" or c.a.is_empty() or c.a[0] == "fim" or not TODOS.has(c.a[0]): continue
+		for camada in TODOS[c.a[0]].get("camadas", []):
+			var arq := arquivo(camada[0])
+			if arq in _pedidas or ResourceLoader.has_cached(arq) or not ResourceLoader.exists(arq): continue
+			if ResourceLoader.load_threaded_request(arq) == OK: _pedidas.append(arq)
+		return
+static func pegar(arq: String) -> Texture2D:
+	if arq in _pedidas: _pedidas.erase(arq); return ResourceLoader.load_threaded_get(arq)
+	return load(arq)
+## Solta o que foi pedido e ninguém usou (a cena foi por outro caminho).
+static func soltar() -> void:
+	for arq in _pedidas: ResourceLoader.load_threaded_get(arq)
+	_pedidas.clear()
+
 const TODOS := {
 	"vilaManha": { "paleta": "vila", "camadas": [["vilaManha_0", 0.1], ["vilaManha_1", 0.3], ["vilaManha_2", 0.7], ["vilaManha_3", 1.0]], "clima": "po", "camera": [46, 6, 1.12, -30, 0, 1.0, 22] },
 	"mesaSoma": { "paleta": "pomar_dentro", "camadas": [["mesaSoma_0", 0.25], ["mesaSoma_1", 0.6], ["mesaSoma_2", 0.8], ["mesaSoma_3", 1.0]], "gente": [{ "q": "eu", "x": 432, "y": 452, "alt": 236, "olhar": [1, 0.1], "humor": "triste", "camada": 1 }], "clima": "po", "camera": [-40, 0, 1.16, 50, 0, 1.04, 18] },

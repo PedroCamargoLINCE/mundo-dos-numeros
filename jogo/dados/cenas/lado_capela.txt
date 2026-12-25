@@ -1,0 +1,334 @@
+# Conteúdo paralelo: a Capela da Soma (docs/PARALELO.md). Um casamento escondido fora da Estrada das Duas Mãos.
+
+# ---------- o arroz na estrada ----------
+cena arrozUm
+  se casouCapela
+    > Arroz. Os passarinhos já acharam.
+    fim
+  > Arroz cru, um punhado, na beira da estrada. Ninguém cozinha aqui.
+
+cena arrozDois
+  > Mais arroz. Quem passou levava o saco furado, ou muita pressa.
+
+cena arrozTres
+  > Arroz, e uma pétala branca por cima. Atrás daquela árvore o mato está pisado.
+
+# ---------- o terreiro ----------
+cena placaCapela
+  > Uma placa da Régua num toco: “CAPELA INTERDITADA. LEI DO LUGAR. AQUI NÃO SE SOMA.”
+  > A tinta tem trinta anos. O prego é novo.
+
+cena fonteCapela
+  > Uma pia de pedra com água de chuva. No fundo, vírgulas de quem fez pedido. Ficaram verdes de esperar.
+
+cena capelaPregada
+  > A porta da frente tem tábuas em cruz e pregos de trinta anos. Por cima de tudo, um prego novo, brilhando, que não segura nada.
+
+cena capelaLado
+  > A porta da sacristia, baixa, inchada de chuva. Do outro lado alguém anda entre os bancos, de dois em dois passos.
+  > Você ainda não tem nada para fazer aí dentro.
+
+cena maeNoiva
+  se !maeFalou
+    marca maeFalou
+    Dona Sessenta e Cinco: Fala baixo. Tem um fiscal na porta da frente desde que a gente chegou.
+    Dona Sessenta e Cinco: A juíza não entra, o noivo não aparece e a minha filha está calma. Das três coisas, é a terceira que me preocupa.
+    fim
+  rodizio
+    - Dona Sessenta e Cinco: Lá em casa a gente votou este casamento. Deu dois a um. O um fui eu.
+    - Dona Sessenta e Cinco: Dizem que quem soma some. Os dois. Fica um estranho com a roupa deles.
+    - Dona Sessenta e Cinco: Eu trouxe arroz. Vim jogando pelo caminho, de nervoso. Sobrou um punhado.
+
+cena noivaFora
+  se !noivaFalou
+    marca noivaFalou
+    Quarenta e Cinco: Você veio pelo arroz. Minha mãe não guarda segredo nem com a mão.
+    Quarenta e Cinco: Eu sou a noiva. Cheguei faz quinze minutos. Ele chegou faz quarenta e cinco e ainda não deu a volta na capela.
+    > Ela não olha para a frente da capela. Olha para o buquê, e está achando graça.
+    fim
+  se noivoContou
+    rodizio
+      - Quarenta e Cinco: Ele falou do muro? Quarenta e quatro, quarenta e cinco. Na Reta a gente mora de parede. No mapa puseram uma cidade para cada um.
+      - Quarenta e Cinco: Minha mãe acha que ele é o fiscal que veio fechar a capela. Ele é. Faz onze anos. É ele que troca o prego.
+    fim
+  rodizio
+    - Quarenta e Cinco: Tem um fiscal no degrau da frente. Vai ver se ele precisa de alguma coisa. Coragem, por exemplo.
+    - Quarenta e Cinco: Depois de hoje ninguém separa a gente. Eu fiz a conta. Não digo qual.
+
+cena noivoPorta
+  se !noivoContou
+    Fiscal Quarenta e Quatro: Circulando. Capela interditada, Lei do Lugar, artigo… Eu sei o artigo. Eu sei de cor.
+    > Ele tem uma flor presa no quepe. Está torta, e ele sabe.
+    escolha Fiscal Quarenta e Quatro: Lá atrás. Tem alguém lá atrás?
+      - Tem uma noiva
+        marca noivoContou
+        Fiscal Quarenta e Quatro: Ela veio.
+        > Ele se senta no degrau. Levanta. Ajeita a flor, que entorta para o outro lado.
+        Fiscal Quarenta e Quatro: A vida inteira do lado dela na Reta, com um muro no meio. Agora é só dar a volta numa capela, e eu não consigo.
+        Fiscal Quarenta e Quatro: Diz para ela que eu já estou indo. Não diz que eu estou sentado.
+      - Não vi ninguém
+        Fiscal Quarenta e Quatro: Certo. Melhor assim. Então eu fico de guarda mais um pouco.
+        > Ele não parece aliviado.
+    fim
+  rodizio
+    - Fiscal Quarenta e Quatro: A ronda desta capela é minha faz onze anos. Todo ano eu troco o prego da placa. É o único serviço que eu faço malfeito de propósito.
+    - Fiscal Quarenta e Quatro: Em Parelha ninguém faz nada sozinho. Eu vim sozinho. Já comecei errado, e nunca me senti tão bem.
+    - Fiscal Quarenta e Quatro: Já vou. É que daqui dá para ver se vem alguém pela estrada.
+
+cena juizaFora
+  se !missao.capela
+    se valor = 2
+      Dona Noventa e Três: Testemunha tem de ser duas, e de fora. Você é de fora e é *Dois*. Eu aceito.
+    senao
+      Dona Noventa e Três: Testemunha tem de ser duas, e de fora. Você é de fora e tem cara de quem não anda sozinho. Eu aceito.
+    Dona Noventa e Três: Mas antes alguém tem de entrar ali, e não vou ser eu. Faz trinta anos que eu não passo daquela porta.
+    Dona Noventa e Três: Vai pela sacristia. Vê se a mesa do altar está inteira e se o sino ainda tem corda. Sem mesa não tem soma. Sem sino não vale.
+    missao capela ver
+    abre capelaFora:l
+    fim
+  se sinoTocou
+    cena juizaChamada
+    fim
+  rodizio
+    - Dona Noventa e Três: Fiz quatrocentos e doze casamentos naquela mesa. E um descasamento, amigável, que foi o meu.
+    - Dona Noventa e Três: A torre tem duas escadas. As duas cidades pagaram a obra, e nenhuma quis subir pela escada da outra.
+    - Dona Noventa e Três: Sem sino não vale. Não é lei, é costume. Lei eu já estou desobedecendo bastante por hoje.
+
+cena juizaChamada
+  Dona Noventa e Três: Esse sino eu conheço. Da última vez que ele tocou, eu estava correndo.
+  escolha Dona Noventa e Três: A mesa. Está inteira?
+    - Está. Tem dois em cima dela
+      Dona Noventa e Três: De mãos dadas.
+      > Não foi pergunta.
+      Dona Noventa e Três: No dia da Lei eu estava no meio de um casamento. A Régua entrou pela frente. Eu disse “um instante” e saí pela sacristia.
+      Dona Noventa e Três: Trinta anos de instante.
+      > Ela tira os óculos, limpa, põe de volta. Depois vai até a porta de lado e entra. Não precisa do ombro.
+      marca juizaEntrou
+      missao capela casar
+      efeito conferir
+    - Está inteira
+      Dona Noventa e Três: E o resto? Você está me escondendo o resto.
+
+# ---------- a nave ----------
+cena capelaNaveEntra
+  se juizaEntrou e !altarFeito
+    cena altarVelho
+    fim
+  se !viuNave
+    marca viuNave
+    > Bancos dos dois lados, um tapete no meio e, no fim do tapete, a mesa. Tem gente andando entre os bancos, de dois em dois, sem se soltar.
+
+cena doAltar
+  se !viuAltar
+    marca viuAltar
+    > Dois números, um de cada lado da mesa do altar, de mãos dadas por cima dela. Tem poeira nos ombros dos dois. Nas mãos, não.
+    Trinta e Dois: Já voltou?
+    Cinquenta e Cinco: Não é ela. É visita.
+    Trinta e Dois: Ela disse “um instante”. A gente está no instante.
+    se missao.capela = "ver"
+      missao capela sino
+    fim
+  se sinoTocou
+    Cinquenta e Cinco: Foi bonito, o sino. Agora só falta quem saiu.
+    fim
+  rodizio
+    - Cinquenta e Cinco: Ela parou em “de hoje em diante”. A gente não sabe o que vinha depois, então não soltou.
+    - Trinta e Dois: Os da fila cansaram de esperar a vez e foram namorar pelos bancos. Não julgo. Banco de capela sempre serviu para isso.
+    - Cinquenta e Cinco: Se você achar a corda do sino, puxa. Aqueles ali só vão embora ouvindo o sino. Vão achar que é para eles.
+
+cena altarCapela
+  se casouCapela
+    > A mesa do altar. Tem marcas de mão novas por cima das velhas.
+    fim
+  > A mesa do altar é uma mesa de conta, das antigas, e está inteira. A Régua quebrou todas as outras. Nesta, pregou a porta e foi almoçar.
+
+cena livroAssentos
+  rodizio
+    - > O livro de assentos, aberto na última página escrita. “Nove e Dezesseis. De hoje em diante, Vinte e Cinco.” Do lado, a lápis: “os três com raiz. Teve fotógrafo”.
+    - > “Dois e Três. De hoje em diante, Cinco.” Na margem, a letra da juíza: “vieram a pé e voltaram a pé, só que mais devagar”.
+    - > “Seis e Sete.” A linha do resultado ficou em branco. Embaixo: “desistiram na porta. Continuam amigos. Ele ainda deve o arroz”.
+    - > A última linha: “Trinta e Dois e Cinquenta e Cinco. De hoje em diante,” e a tinta arrasta até a borda da folha, de quem levantou a pena correndo.
+
+cena retratosCapela
+  > Retratos de casamento. Em cada moldura, dois números de um lado e um só do outro. Embaixo de todos o fotógrafo escreveu a mesma coisa: “os mesmos”.
+
+cena cordaNave
+  se casouCapela
+    > A corda do sino. Hoje ela já tocou o que tinha de tocar.
+    fim
+  se sinoTocou
+    > A corda do sino. Melhor não gastar antes da hora.
+    fim
+  marca sinoTocou
+  > Você puxa. Lá em cima o sino pensa um pouco e toca. Uma vez, torto, com trinta anos de ferrugem na voz.
+  som sinal
+  > Os casais param entre os bancos e escutam. Depois vão saindo pela sacristia, de dois em dois, e nenhum se solta para passar na porta.
+  efeito conferir
+  se !altarFeito
+    Trinta e Dois: É para a gente?
+    Cinquenta e Cinco: Ainda não. Falta ela.
+  missao capela chamar
+
+cena altarVelho
+  > Dona Noventa e Três está parada no meio da nave. Não passou do terceiro banco.
+  Cinquenta e Cinco: Olha quem voltou.
+  Trinta e Dois: A gente guardou o lugar.
+  Dona Noventa e Três: Eu saí pela sacristia. Eu ia voltar no mesmo dia.
+  > Do altar ninguém responde. Os dois continuam de mãos dadas em cima da mesa, do jeito que ela deixou.
+  Dona Noventa e Três: Onde foi que eu parei?
+  Cinquenta e Cinco: “De hoje em diante.”
+  anda J 0 -5
+  Dona Noventa e Três: De hoje em diante. Era só o que faltava dizer: os dois que entraram são os dois que saem.
+  som soma1
+  espera 0.8
+  marca altarFeito
+  efeito conferir
+  som soma2
+  > Onde havia dois, tem um. Está de cartola e de véu, e olha para as próprias mãos, que agora não têm o que segurar.
+  Oitenta e Sete: Demorou. Mas a gente não tinha outro compromisso.
+  > Oitenta e Sete dá a volta na mesa e se senta no primeiro banco. Do lado da noiva. E do lado do noivo.
+  Dona Sessenta e Cinco: Os dois estão aí?
+  Oitenta e Sete: Estamos. Ninguém saiu. Só ficou mais perto.
+
+cena noivoNave
+  Fiscal Quarenta e Quatro: Eu dei a volta. Você viu que eu dei a volta.
+
+cena noivaNave
+  Quarenta e Cinco: Fala com a juíza quando estiver pronto. A gente esperou a vida inteira. Mais cinco minutos é troco.
+
+cena maeNave
+  se casouCapela
+    rodizio
+      - Dona Sessenta e Cinco: Ela ri igual. Ele pede licença para tudo. Eu sei quem é quem. Mãe sabe.
+      - Dona Sessenta e Cinco: Diziam que quem soma some. Disseram muita coisa.
+    fim
+  Dona Sessenta e Cinco: Eu sento na frente. Se for para perder uma filha, eu quero ver de perto.
+
+cena oitentaSete
+  se casouCapela
+    rodizio
+      - Oitenta e Sete: A gente vai ficar. Alguém tem de tocar o sino, e a gente já conhece a casa.
+      - Oitenta e Sete: Trinta anos em pé. Hoje a gente descobriu o banco.
+    fim
+  Oitenta e Sete: Agora os novos. Se precisar, a gente guarda o lugar deles também.
+
+cena juizaNave
+  se casouCapela
+    rodizio
+      - Dona Noventa e Três: Quatrocentos e catorze. Dois num dia só. Fazia trinta anos que eu não tinha um dia assim.
+      - Dona Noventa e Três: Vou deixar a sacristia destrancada. Quem quiser casar que traga a testemunha. Juíza tem.
+    fim
+  escolha Dona Noventa e Três: Estão todos. A mesa está limpa. A testemunha está pronta?
+    - Pode começar
+      cena casamentoCapela
+    - Ainda não
+      Dona Noventa e Três: Sem pressa. Eu já fiz gente esperar mais.
+
+cena casamentoCapela
+  anda G 1 -2
+  anda B -1 -2
+  > Os dois param um de cada lado da mesa. Ele tira o quepe, não sabe onde pôr e põe de volta.
+  Dona Noventa e Três: Quarenta e Quatro, de Parelha. Quarenta e Cinco, de Desparelha. Vizinhos de Reta, com um muro no meio.
+  Dona Sessenta e Cinco: Puta que me somou. O noivo é o fiscal.
+  Quarenta e Cinco: É, mãe.
+  Dona Sessenta e Cinco: O da porta.
+  Quarenta e Cinco: É, mãe.
+  > A mãe olha o quepe. Olha a flor torta. Olha a filha. Senta de novo.
+  Dona Sessenta e Cinco: Pelo menos chegou cedo.
+  Dona Noventa e Três: Mãos na mesa.
+  > Eles põem. A dele treme. A dela segura.
+  Dona Noventa e Três: Os dois que entram são os dois que saem. De hoje em diante.
+  som soma1
+  espera 0.8
+  marca casouCapela
+  efeito conferir
+  som soma2
+  > Do outro lado da mesa tem um número só, de quepe e de véu, com a flor finalmente no lugar.
+  > Oitenta e Nove olha para a mão direita, depois para a esquerda, e apresenta uma à outra.
+  som sinal
+  > No primeiro banco, Oitenta e Sete já levantou e já está na corda. O sino toca. Desta vez acerta.
+  Dona Sessenta e Cinco: Filha?
+  Oitenta e Nove: Estou aqui, mãe. Estamos.
+  > A mãe joga o arroz que sobrou. É um punhado só, e pega quase todo em você.
+  > O buquê vem por cima da mesa, alto, sem aviso. A mão esquerda pega. Ninguém pediu.
+  item buque
+  missao capela feita
+
+cena oitentaNove
+  rodizio
+    - Oitenta e Nove: A gente ainda está decidindo quem fala. Por enquanto fala quem começou a frase.
+    - Oitenta e Nove: Em Parelha a gente não entra mais, que virou ímpar. Em Desparelha entra, mas de quepe ninguém senta perto. Então fizemos outra conta. *Primo*. Ninguém divide.
+    - Oitenta e Nove: Dizem que no Crivo tem uma casa com o nosso número na placa. Vamos ver se a casa sabe disso.
+
+# ---------- a torre ----------
+cena mesaTorreCapela
+  > Uma mesa de conta pequena, de canto, com o tampo riscado de nomes. Era onde os padrinhos esperavam. Alguns esperaram somando.
+
+cena portaoImparesCapela
+  > Na verga, em letra de Desparelha: “ESCADA DOS ÍMPARES”. O portão lê você: *{valor}*.
+
+cena portaoParesCapela
+  > Na verga, em letra de Parelha, escrito duas vezes: “ESCADA DOS PARES”. O portão lê você: *{valor}*.
+
+cena portaoCamarote
+  > “CAMAROTE DOS QUADRADOS.” Fica no meio do coro, de frente para o altar, com a corda do sino do lado de dentro. O portão lê você, *{valor}*, e nem range.
+  se tem.cinco e !dicaCamarote
+    marca dicaCamarote
+    Cinco: Quem tem raiz senta no meio e manda no sino. O resto sobe de lado e escuta.
+
+cena sinoCapela
+  se cordaSolta
+    > O sino. Por dentro ele está todo arranhado de unha.
+    fim
+  > O sino da capela. Não balança com o vento. Tem alguma coisa pesando dentro dele.
+
+cena cordaSino
+  se cordaSolta
+    > A corda desce pelo buraco do assoalho até a nave. Lá de baixo qualquer um alcança.
+    fim
+  > A corda do sino, enrolada na viga e presa com nó de fiscal. Nó de quem não queria barulho por aqui.
+  > Você desfaz o nó. A corda corre, o sino balança e não toca. O sino *resmunga*.
+  luta restao@24 resto@7 resto@7
+  se venceu
+    marca cordaSolta
+    missao capela tocar
+    > O que morava dentro do sino sai pela janela da torre, cada pedaço para um lado.
+    > A corda terminou de cair. A ponta dela está lá embaixo, na nave.
+  senao
+    > Você refaz o nó como dá. O sino volta a pesar.
+
+# ---------- depois: notícias do Oitenta e Nove ----------
+cena ladoPorteiroPar
+  se casouCapela e !porteiroSoube44
+    marca porteiroSoube44
+    Porteiro Vinte e Dois: O Quarenta e Quatro faltou à ronda. Em onze anos, é a primeira vez.
+    Porteiro Vinte e Dois: Levou o quepe. Quem falta e leva o quepe não está doente.
+  cena porteiroPar
+
+cena oitentaNoveCrivo
+  se !oitentaNoveChegou
+    marca oitentaNoveChegou
+    Oitenta e Nove: O porteiro leu a gente, leu a lista e disse “você já entrou, primo”. A gente disse que não. Ele disse que não faz a lista, faz a porta.
+    > A casa ao lado tem 89 na placa e a janela acesa. Oitenta e Nove está no lote vazio do vizinho, olhando para ela.
+    Oitenta e Nove: Tem um de nós aí dentro. A gente ainda não decidiu se pede licença ou se pede desculpa.
+    fim
+  rodizio
+    - Oitenta e Nove: Metade de mim já passou quarenta e cinco minutos na frente de uma porta. A outra metade está achando graça de novo.
+    - Oitenta e Nove: Se ele perguntar “primo de quem”, a gente responde o quê? “De você”?
+
+cena casa89
+  se !casouCapela
+    cena casaQualquer
+    fim
+  se !amanheceu
+    > Você bate no 89. Lá dentro alguém para de mexer a colher. “Primo de quem?” Do lote ao lado, um Oitenta e Nove de quepe faz sinal para você não responder por ele.
+    fim
+  se !casa89Aberta
+    marca casa89Aberta
+    > A porta do 89 está aberta. Na cozinha, dois Oitenta e Nove tomam café: um de pijama, o outro de quepe e de véu.
+    Oitenta e Nove: Entra! Ele bateu na nossa janela de manhã. Disse que a casa sempre foi grande para um.
+    > A mesa está posta para três.
+    fim
+  rodizio
+    - > Da cozinha do 89 vem conversa de três vozes. Duas delas saem da mesma cadeira.
+    - Oitenta e Nove: O porteiro quer saber qual de nós é o da lista. A gente respondeu que sim.

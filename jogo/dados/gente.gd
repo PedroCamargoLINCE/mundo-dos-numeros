@@ -63,6 +63,14 @@ const PESSOAS := {
 	"Dona Noventa e Cinco": { "valor": "95", "cor": "cor1", "veste": "coque" },
 	# Gente que aparece em mais de um ato (conteúdo paralelo)
 	"Colador": { "valor": "243", "cor": "regua", "veste": "boina" },
+	"Fiscal Quarenta e Quatro": { "valor": "44", "cor": "regua", "veste": "quepe flor" },
+	"Quarenta e Cinco": { "valor": "45", "cor": "cor1", "veste": "veuNoiva" },
+	"Dona Sessenta e Cinco": { "valor": "65", "cor": "cor3", "veste": "coque xale" },
+	"Dona Noventa e Três": { "valor": "93", "cor": "cor2", "veste": "coque monoculo" },
+	"Trinta e Dois": { "valor": "32", "cor": "cor2", "veste": "cartola" },
+	"Cinquenta e Cinco": { "valor": "55", "cor": "cor3", "veste": "veuNoiva" },
+	"Oitenta e Sete": { "valor": "87", "cor": "cor2", "veste": "cartola veuNoiva" },
+	"Oitenta e Nove": { "valor": "89", "cor": "cor1", "veste": "quepe veuNoiva flor" },
 	"Madame Trinta e Seis": { "valor": "36", "cor": "cor2", "veste": "turbante leque" },
 	# Parelha
 	"Duzentos e Vinte": { "valor": "220", "cor": "cor2", "veste": "avental" },

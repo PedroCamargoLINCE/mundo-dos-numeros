@@ -142,8 +142,10 @@ static func rodar(nome: String, m: Mundo) -> void:
 	m.e.bandeiras["visto." + nome] = m.e.bandeiras.get("visto." + nome, 0) + 1
 
 static func _executar(bloco: Array, m: Mundo, cena: String) -> String:
-	for c in bloco:
+	for passo in bloco.size():
+		var c: Dictionary = bloco[passo]
 		if m.abortou: return "fim"
+		Quadros.adiante(bloco, passo) # ilustração que vem logo depois começa a carregar agora
 		var r := ""
 		match c.t:
 			"fala": await m.falar(c.quem, c.texto)

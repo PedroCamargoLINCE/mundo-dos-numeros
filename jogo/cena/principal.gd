@@ -354,7 +354,7 @@ func efeito(nome: String, d: Dictionary) -> void:
 		"derivar": await Cartoes.derivar(self)
 		"gesto": if not robo: await Gesto.fazer(self, d.a)
 		"quadro":
-			if quadro_ != null: await quadro_.fechar(); quadro_ = null
+			if quadro_ != null: await quadro_.fechar(); quadro_ = null; await get_tree().process_frame # sai inteiro da memória antes do seguinte
 			if d.a[0] != "fim": quadro_ = Quadro.abrir(d.a[0], m); camada_quadro.add_child(quadro_); await espera(0.45)
 		"mao": await palco.mao.voar(palco.eu, palco.nos[m.coisas.find(d.coisa)], d.volta)
 		"maoVista": await palco.mao.flagrar(palco.nos[m.coisas.find(d.quem)])
