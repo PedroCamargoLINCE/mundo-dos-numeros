@@ -62,6 +62,11 @@ func montar() -> void:
 				if c.tipo == "casa":
 					for j in int(c.h):
 						for i in int(c.w): fixo[Vector2i(x + i, y + j)] = c
+	for x in m.extras: # o que os blocos “em mapa” puseram aqui
+		var c: Dictionary = x.duplicate(true)
+		c.merge({ "x0": c.x, "y0": c.y, "sumiu": false, "pausa": 0 }, true)
+		c.merge({ "dir": "b" })
+		coisas.append(c)
 	Viola.fixa(self)
 
 ## Põe o reflexo (e você) de volta no começo da sala.
@@ -615,6 +620,7 @@ func batalhar(lista: Array, op := {}) -> String:
 	e.vestigios = _positivos(b.vestigios); e.itens = _positivos(b.itens)
 	e.contas += b.conta.operacoes
 	e.habitos = b.habitos; e.manias = b.manias
+	if b.fim == "vitoria": Colcha.anotar(e, b)
 	if b.fim == "vitoria":
 		if b.conta.has("abriu"): e.bandeiras.abriu91 = 1
 		if b.conta.fugiram: e.bandeiras.fugiram = e.bandeiras.get("fugiram", 0) + b.conta.fugiram # gente que vocês deixaram ir
@@ -635,7 +641,7 @@ func batalhar(lista: Array, op := {}) -> String:
 ## Tudo que o seu estado e o lugar põem numa luta.
 func _nova_batalha(hs: Array, ins: Array, op: Dictionary) -> Batalha:
 	return Batalha.new(hs, ins, {
-		"sinais": e.sinais, "pode_igualar": e.pode_igualar, "pode_conluio": e.pode_conluio, "pode_una": v("somou") and "voce" in e.grupo, "tinta_max": e.tinta_max(), "ganho": e.ganho_tinta(), "inicio": e.passivo("inicio") + (1 if e.dom("voce") else 0), "azar": Batalha.AZAR + (Batente.AZAR if e.dom("treze") else 0.0),
+		"sinais": e.sinais, "pode_igualar": e.pode_igualar, "pode_conluio": e.pode_conluio, "pode_una": v("somou") and "voce" in e.grupo, "tinta_max": e.tinta_max(), "ganho": e.ganho_tinta(), "inicio": e.passivo("inicio") + (1 if e.dom("voce") else 0), "azar": Batalha.AZAR + (Batente.AZAR if e.dom("treze") else 0.0), "baixa": Batalha.BAIXA + (Batente.VISTA if e.dom("menosQuatro") else 0),
 		"habitos": e.habitos, "manias": e.manias, "pode_mania": bool(v("somou")), "una_fala": bool(v("unaVoz")),
 		"vestigios": e.vestigios, "itens": e.itens, "semente": dado.randi(), "crivo": Array(str(op.crivo).split(" ", false)) if op.has("crivo") else [], "juros": int(op.get("juros", 0)), "pode_fugir": op.get("fuga", "") != "nao" and not op.has("chefe"),
 	})
@@ -669,6 +675,7 @@ func descansar(c: Dictionary) -> void:
 	marcar_descanso()
 	ui.salvar()
 	await narrar("%s. A vigilância baixou, e os Restos voltaram a circular." % ("Vocês descansaram" if e.grupo.size() > 1 else "Você descansou"))
+	await Colcha.noite(self)
 	await Fiado.noite(self)
 	await Batente.noite(self, c.get("batente", ""))
 	ui.salvar()

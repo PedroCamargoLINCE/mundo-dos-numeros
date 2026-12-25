@@ -16,7 +16,9 @@ var _tocava := false
 var _som := AudioStreamPlayer.new()
 var _abafa: Tween
 
-func _ready() -> void: add_child(_som)
+func _ready() -> void:
+	add_child(_som)
+	if AudioServer.get_bus_index("Musica") >= 0: _som.bus = "Musica" # o volume da música do jogo vale para a viola também
 
 ## O Cinco que anda atrás de você, ou null.
 func cinco():
@@ -28,7 +30,9 @@ func cinco():
 func segura(n) -> bool: return _tocava and n == cinco()
 
 func _process(d: float) -> void:
-	if palco == null or palco.m == null or palco.eu == null: return
+	if palco == null or palco.m == null or palco.eu == null:
+		if _tocava: _tocava = false; _ligar(false) # saiu do jogo no meio da música
+		return
 	var m: Mundo = palco.m; var v: Viola = m.viola; var n = cinco()
 	var toca: bool = v.tocando() and n != null
 	_solta -= d
@@ -65,8 +69,8 @@ func _ligar(sim: bool) -> void:
 	if sim:
 		var arq := "res://som/m_ponteio.ogg"
 		if ResourceLoader.exists(arq) and Som.no != null:
-			var s = load(arq); s.loop = true; _som.stream = s; _som.volume_db = Som.db(Som.volume_musica); _som.play()
-		Som.abafar(0.3)
+			var s = load(arq); s.loop = true; _som.stream = s; _som.volume_db = 0.0; _som.play()
+		Som.abafar(0.25)
 	else:
 		_abafa = create_tween(); _abafa.tween_property(_som, "volume_db", -60.0, 0.5); _abafa.tween_callback(_som.stop)
 		Som.abafar(1.0)

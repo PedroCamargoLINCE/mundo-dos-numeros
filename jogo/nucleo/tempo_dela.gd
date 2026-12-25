@@ -3,7 +3,8 @@ extends RefCounted
 ## O tempo da esquiva, sem tela. Duas coisas moram aqui:
 ## 1. A primeira vez: quando o primeiro golpe vai pegar, o mundo quase para e só anda quando você se mexe.
 ##    Depois vem uma parede sem buraco, e o mundo só anda quando você atravessa. Quem já se vira sozinho nem percebe.
-## 2. Quando você já caiu nesta luta, a Una segura o tempo por um instante, algumas vezes por rodada.
+## 2. A primeira vez que o golpe vai pegar só o seu reflexo, o mundo para de novo, com a luz nele.
+## 3. Quando você já caiu nesta luta, a Una segura o tempo por um instante, algumas vezes por rodada.
 
 const VE := 0.17 ## quantos segundos antes da pancada
 const ESPERA := 9.0 ## ninguém fica preso: depois disso o tempo volta sozinho
@@ -11,6 +12,8 @@ const SEGURA := 0.42
 
 var g: Golpes
 var ensina := false
+var vidro := false ## a caixa tem espelho e você ainda não apanhou por ele
+var onde := Vector2.ZERO ## quem o golpe vai pegar: você, ou o reflexo
 var ajudas := 0 ## quantas vezes ela ainda pode segurar nesta rodada
 var pede := "" ## "andar" ou "confirmar": o que o mundo está esperando
 var saida := Vector2.ZERO ## enquanto o mundo espera você andar: para que lado o golpe não pega
@@ -27,13 +30,23 @@ func _init(golpes: Golpes, primeira := false, quantas := 0) -> void:
 
 ## Quanto o tempo anda neste quadro, de 0 a 1. d é o tempo de verdade.
 func ritmo(d: float, mexe: Vector2, pular: bool) -> float:
+	onde = g.eu if pede == "" or not vidro else g.reflexo()
 	if ensina: _aula(d, mexe, pular)
+	elif vidro: _aula_do_vidro(d, mexe)
 	if pede != "": return 0.0
 	if _folga > 0: _folga -= d; return 0.45
 	if segurando > 0: segurando -= d; return 0.25
-	if not ensina and ajudas > 0 and g.intocavel <= 0 and g.pulo <= 0 and _vem(VE * 0.8):
+	if not ensina and pede == "" and ajudas > 0 and g.intocavel <= 0 and g.pulo <= 0 and _vem(VE * 0.8):
 		ajudas -= 1; segurando = SEGURA; return 0.25
 	return 1.0
+
+## Só vale quando é o reflexo sozinho que vai apanhar: aí não há como achar que foi outra coisa.
+func _aula_do_vidro(d: float, mexe: Vector2) -> void:
+	if pede == "":
+		if g.intocavel <= 0 and g.pulo <= 0 and vai_pegar(g.reflexo(), VE) and not vai_pegar(g.eu, VE * 1.6): pede = "andar"; saida = Pressente.saida(g); onde = g.reflexo()
+		return
+	parado += d
+	if parado > ESPERA or parado > 0.35 and mexe != Vector2.ZERO: aprendeu.vidro = true; vidro = false; pede = ""; parado = 0.0; _folga = 0.3
 
 func _aula(d: float, mexe: Vector2, pular: bool) -> void:
 	if pede != "":
@@ -60,7 +73,7 @@ func _aula(d: float, mexe: Vector2, pular: bool) -> void:
 func acabou() -> bool: return not ensina or aprendeu.size() >= 2
 
 ## Vem pancada em algum dos seus lugares? Separado da Una, você está em dois.
-func _vem(em: float) -> bool: return g.corpos().any(func(o): return vai_pegar(o, em))
+func _vem(em: float) -> bool: return g.corpos().any(func(o): return vai_pegar(o, em) or g.espelhada and vai_pegar(Vector2(Golpes.TAM.x - o.x, o.y), em))
 ## Alguma coisa vai pegar em o daqui a pouco, se ninguém sair do lugar?
 func vai_pegar(o: Vector2, em: float) -> bool:
 	for b in g.balas:

@@ -581,6 +581,7 @@ cena meiaFila
     Meia: O balcão é ali. Fala com o Doutor. E leva paciência, que a dele acabou antes de mim.
     fim
   marca falouMeia
+  musica meia
   > No meio da fila, entre o primeiro e o segundo, tem uma moça de tranças. Ninguém parece ter reparado nela.
   Meia: Quer passar na frente? Dez vírgulas.
   eu: Como você…?
@@ -599,6 +600,7 @@ cena meiaFila
   abre cartorio:G
   som portao
   Meia: Pronto. Seja educado. Ele é.
+  musica cartorio
 
 cena portaoCartorio
   se falouMeia
@@ -977,7 +979,7 @@ cena irmao
 
 # ---------- a praça ----------
 cena execucao
-  musica silencio
+  musica parelhaNoite
   camera 0 4 1.4
   > É noite. A praça está cheia. Gente de mãos dadas, gente sozinha, gente que acabou de se conhecer direito. O Dividido está partindo um pão. A Vezes está fazendo ele render.
   Vezes: Olha quem voltou! Deu certo? Deu certo! Come alguma coisa!

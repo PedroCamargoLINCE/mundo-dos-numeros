@@ -817,7 +817,7 @@ cena festaNaPraca
   anda J 0 5
   marca maquina 0
   efeito conferir
-  musica escola
+  musica lutoSobrante
   camera 0 1 1.2
   Unzinho: Zerinho ou um?
   > Ninguém responde. O menino fica com a mão estendida, mostrando um dedo.
@@ -880,4 +880,4 @@ cena unaFala
   Cinco: Diz que eu mandei um oi.
   Una: Diz que a valsa estava bonita.
   marca unaVoz
-  musica desparelha
+  musica lutoSobrante

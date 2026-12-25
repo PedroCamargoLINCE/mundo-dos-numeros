@@ -81,3 +81,16 @@ cena dom_treze
   > É um gato preto. Ele olha para o Treze como quem finalmente achou serviço.
   Treze: Eu posso devolver.
   > Ninguém sabe a quem. O gato dorme.
+
+cena medir_menosQuatro
+  rodizio
+    - > O risco do Menos Quatro sai abaixo do rodapé. Ele confere, tampa a caneta e agradece.
+    - Menos Quatro: Cresci. Para baixo, mas cresci.
+    - Menos Quatro: Põe a data. Risco sem data não vale em lugar nenhum.
+
+cena dom_menosQuatro
+  > O terceiro risco do Menos Quatro fica dentro do chão. Ninguém viu como ele fez.
+  Menos Quatro: Em casa quem media era ela.
+  eu: Ela quem?
+  > Ele abre o carnê, conta umas folhas e arranca. São as fininhas.
+  Menos Quatro: Até seis, eu não vi.
