@@ -65,7 +65,7 @@ noite noiteParelha   com essa condição, usa a paleta `<regiao>_noite`
 clarao               nevasca: tudo branco, menos em volta de quem tem escuro=<raio> e de você com a lanternaEscura
 tapete 3 3 5 2 cor1  x y largura altura cor, em casas
 lotes 1 2 10 10      x y largura altura: a placa de cada lote vazio mostra o número dele
-clima tique          o lugar também briga: tique, vento, lampada, holofote ou fio (nucleo/clima.gd)
+clima tique          o lugar também briga: tique, vento, lampada, holofote, fio ou gelo (nucleo/clima.gd)
 refugio s:c          onde quem cai em luta volta
 patio 6 6 2 3 2+3    canto x y da casa 1 e a ordem das chamadas (veja O Pátio)
 grade

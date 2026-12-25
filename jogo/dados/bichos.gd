@@ -122,7 +122,7 @@ static var TODOS := {
 		"sobre": "Deve, não nega, e tem um fiador. Enquanto o fiador estiver de pé, ele assobia." },
 	"avesso": { "nome": "Avesso", "valor": "-5", "veste": "capuz", "cor": "#8f86b8", "forca": 1.45, "xp": 26, "virgulas": 9, "regras": { "sem_crise": true, "sem_vestigio": true },
 		"sobre": "Escolhe alguém e vira o contrário dele. Somar com o próprio avesso não deixa ninguém. É rápido, e depois não tem conserto." },
-	"conta": { "nome": "A Conta", "valor": "-48", "veste": "papelada coco", "cor": "#fffdf2", "forca": 0.85, "xp": 100, "virgulas": 0, "regras": { "nao_zera": true, "com_baixa": true, "sem_igual": true, "sem_crise": true, "sem_azar": true, "sem_vestigio": true },
+	"conta": { "nome": "A Conta", "valor": "-48", "veste": "papelada coco", "cor": "#fffdf2", "forca": 1.1, "xp": 100, "virgulas": 0, "regras": { "nao_zera": true, "com_baixa": true, "sem_igual": true, "sem_crise": true, "sem_azar": true, "sem_vestigio": true },
 		"padrao": [
 			{ "t": "atacar", "fala": "Eu sou só o que você fez. Somado. Com a sua letra." },
 			{ "t": "sugar", "quanto": 2, "fala": "Taxa de emissão." },
