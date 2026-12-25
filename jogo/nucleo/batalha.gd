@@ -442,6 +442,13 @@ func sortear() -> Array:
 ## Quem vai bater nesta rodada, para a esquiva em tempo real.
 func atacantes() -> Array:
 	return vivos().filter(func(i): return not i.perde_vez and i.intencao.get("t", "") == "atacar" and corre(i)).map(func(i): return { "uid": i.uid, "tipo": i.get("tipo", ""), "valor": i.valor, "alvo": i.intencao.get("alvo", ""), "golpe": golpe(i), "vez": i.memoria.get("golpes", 0), "animo": i.memoria.get("animo", "") }.merged({ "jeito": i.intencao.jeito } if i.intencao.has("jeito") else {}))
+## Dois do mesmo bando que atacam na mesma rodada, e já bateram antes, podem juntar os números numa conta só: [um, outro], ou [].
+func dupla() -> Array:
+	var vao := vivos().filter(func(i): return not i.perde_vez and i.intencao.get("t", "") == "atacar" and i.memoria.get("golpes", 0) > 0 and i.memoria.get("animo", "") != "duvida" and N.inteiro(i.valor)) if correndo.is_empty() else []
+	for i in vao:
+		for o in vao: if o.uid > i.uid and Testemunhas.bando(i) != "" and Testemunhas.bando(i) == Testemunhas.bando(o): return [i, o]
+	return []
+
 # ---------- quem chega batendo ----------
 ## Alguns têm pressa (`pressa` em dados/bichos.gd): batem uma vez, mais fraco, antes da primeira conta. Depois a luta segue como estava combinada.
 ## Só com companhia: na estrada, sozinho, você ainda está aprendendo a desviar.
@@ -477,9 +484,16 @@ func _bater(i: Dictionary, pancadas, ev: Array) -> void:
 	var na_frente: bool = p.has("guarda") and alvos[0].id == p.alvo
 	if na_frente and (pancadas == null or pancadas.get(i.uid, 1) > 0): Manias.contar(self, "escudo", ev)
 	var alivio := 2 / 3.0 if na_frente and "escudo" in manias else 1.0
+	var doeu := 0
 	for a in alvos:
-		if pancadas == null or not pancadas.has(i.uid): ferir(a, ceili(dano(i) * alivio), ev)
-		elif pancadas[i.uid] > 0: ferir(a, ceili(golpe(i) * pancadas[i.uid] * alivio), ev)
+		var d := ceili(dano(i) * alivio) if pancadas == null or not pancadas.has(i.uid) else ceili(golpe(i) * pancadas[i.uid] * alivio)
+		if d > 0: doeu += mini(d, a.vida); ferir(a, d, ev)
+	# dívida: o que ele tira de vocês é parcela paga, e sai do valor dele
+	doeu = mini(doeu, absi(i.valor.x) - 1) if i.regras.get("amortiza", false) and N.inteiro(i.valor) else 0
+	if doeu > 0:
+		var antes: Vector3i = i.valor; i.valor = N.operar(antes, "−", doeu, true).valor
+		ev.append({ "t": "cresceu", "uid": i.uid, "sinal": "−", "com": N.de(doeu), "antes": antes, "depois": i.valor })
+		if not i.memoria.has("recebeu"): i.memoria.recebeu = true; ev.append({ "t": "disse", "uid": i.uid, "texto": i.get("ao_receber", "") })
 
 ## Quanto dói cada pancada levada na esquiva. Desviar mal sai mais caro do que o automático.
 func golpe(i: Dictionary) -> int: return ceili(dano(i) * 1.2)

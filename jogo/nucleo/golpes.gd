@@ -55,6 +55,7 @@ var folego := 0.0 ## quanto falta para poder de novo
 var abertura := 0.0 ## a que distância do meio cada metade está
 var clima := "" ## o lugar da luta mexendo na caixa (nucleo/clima.gd)
 var porta = null ## uma grade com dois furos em que só passa quem se separa: { uid, y, x, v, aula }
+var duo = null ## dois que atacam juntos: os números deles se encontram no meio e fazem uma conta (_juntos)
 var dado := RandomNumberGenerator.new()
 
 ## atacantes: [{ uid, tipo, valor }]; op: parente = { uid, valor, persegue }, soltar = true, porta = "aula" ou "sim"
@@ -73,6 +74,7 @@ func _init(atacantes: Array, semente := 0, op := {}) -> void:
 	if op.get("curta", false): dura = 2.9
 	dura += 0.5 * (atacantes.size() - 1)
 	pode_soltar = op.get("soltar", false); clima = op.get("clima", "")
+	if op.has("juntos"): duo = { "a": _fonte(op.juntos[0]), "b": _fonte(op.juntos[1]), "va": N.de(op.juntos[2]), "vb": N.de(op.juntos[3]), "eu": op.juntos[4], "fase": "", "t": espera, "i": 0, "sinal": "", "p": TAM / 2 }
 	if op.has("porta"): porta = { "uid": atacantes[0].uid, "y": -22.0, "x": TAM.x / 2, "v": 150.0, "aula": op.porta == "aula", "em": 1.4 if op.porta == "aula" else dado.randf_range(1.6, 2.6) }
 	if op.has("parente"):
 		var q: Dictionary = op.parente; var lado := 1 if dado.randf() < 0.5 else -1
@@ -100,7 +102,8 @@ func passo(d: float, mexe: Vector2, pular := false, soltar := false) -> Array:
 	eu = (eu + mexe * VEL * (2.3 if pulo > 0 else 1.0) * d).clamp(Vector2(RAIO + 4, RAIO + 4), TAM - Vector2(RAIO + 4, RAIO + 4))
 	_separar(d, soltar, ev)
 	if tempo < dura + espera - 0.5 and not calma():
-		for f in fontes: _atacar(f, d)
+		if duo != null: _juntos(d, ev)
+		for f in fontes: if duo == null or f != duo.a and f != duo.b: _atacar(f, d)
 	_impactos()
 	var inteiro := d; d *= Clima.passo(clima, tempo); var sopra := Clima.rajada(clima, tempo) * inteiro
 	eu.x = clampf(eu.x + sopra * 0.8, RAIO + 4, TAM.x - RAIO - 4)
@@ -177,6 +180,37 @@ func _parente(d: float, ev: Array) -> void:
 	if corpos().any(func(o): return q.p.distance_to(o) < 27): pegos[q.uid] = q.valor; parente = null; ev.append(["igual", q.uid])
 	elif not q.persegue and (q.p.x < -40 or q.p.x > TAM.x + 40): parente = null
 
+func _fonte(uid: int) -> Dictionary: return fontes.filter(func(f): return f.uid == uid)[0]
+## Dois do mesmo bando, um de cada lado. O sinal aparece no ponto do encontro, e você lê a conta antes de ela acontecer.
+## +: vira um número maior que vem atrás de você, e a batida abre uma onda com um vão. −: sobra um número pequeno e ligeiro.
+## Se não sobra nada, tudo o que estava na caixa some junto. Se o que sobra é você, não machuca: é um pedaço igual.
+func _juntos(d: float, ev: Array) -> void:
+	duo.t -= d
+	if duo.t > 0: return
+	match duo.fase:
+		"":
+			duo.i += 1; duo.sinal = "+" if duo.i % 2 else "−"; duo.fase = "avisa"; duo.t = 0.75
+			if duo.sinal == "−" and N.real(duo.vb) > N.real(duo.va): var x = duo.a; duo.a = duo.b; duo.b = x; x = duo.va; duo.va = duo.vb; duo.vb = x # o maior perde o menor
+			duo.p = Vector2(TAM.x / 2 + dado.randf_range(-110, 110), clampf(eu.y, 40, TAM.y - 40))
+			for k in 2: linhas.append({ "a": Vector2(0.0 if k == 0 else TAM.x, duo.p.y), "b": duo.p, "larg": 0.0, "avisa": 0.75, "ativa": 0.01, "uid": [duo.a, duo.b][k].uid, "forma": "mira" })
+		"avisa":
+			duo.fase = "voa"; duo.t = 0.6
+			for k in 2:
+				var de := Vector2(-30.0 if k == 0 else TAM.x + 30.0, duo.p.y); balas.append({ "p": de, "v": (duo.p - de) / 0.6, "r": 20.0, "forma": "conta", "texto": [duo.a, duo.b][k].texto, "dura": 0.6, "uid": [duo.a, duo.b][k].uid })
+		"voa":
+			duo.fase = ""; duo.t = 1.55; ev.append(["conta", duo.p])
+			var r := N.operar(duo.va, duo.sinal, duo.vb, true)
+			if not r.ok: return
+			var u: int = [duo.a, duo.b][duo.i % 2].uid
+			if N.zero(r.valor): balas.clear(); aneis.clear(); return
+			if parente == null and duo.eu != null and r.valor == duo.eu:
+				parente = { "uid": u, "valor": r.valor, "texto": N.texto(r.valor), "persegue": false, "em": tempo, "idade": 0.0, "p": duo.p, "v": Vector2(70 * (1 if duo.p.x < TAM.x / 2 else -1), 0) }; return
+			var vem: Vector2 = (eu - duo.p).normalized() if eu.distance_to(duo.p) > 1 else Vector2.UP
+			if duo.sinal == "+":
+				aneis.append({ "p": duo.p, "r": 24.0, "v": 190.0, "buraco": vem.angle() + dado.randf_range(-0.7, 0.7), "abre": 0.7, "uid": u })
+				balas.append({ "p": duo.p, "v": vem * 95, "r": 24.0, "forma": "conta", "texto": N.texto(r.valor), "dura": 1.9, "uid": u })
+			else: balas.append({ "p": duo.p, "v": vem.rotated(dado.randf_range(-0.5, 0.5)) * 265, "r": 12.0, "quica": true, "teto": true, "forma": "conta", "texto": N.texto(r.valor), "dura": 2.6, "uid": u })
+
 ## Quem está abaixo de zero ataca do avesso: o ataque é o mesmo, com o chão no teto.
 func _atacar(f: Dictionary, d: float) -> void:
 	var nb := balas.size(); var nl := linhas.size(); var na := aneis.size()
@@ -225,7 +259,9 @@ func _pancada_em(eu: Vector2):
 
 func _quicar(b: Dictionary) -> void:
 	if b.p.x < b.r and b.v.x < 0 or b.p.x > TAM.x - b.r and b.v.x > 0: b.v.x *= -1; b.bateu = b.idade
-	if b.has("avesso"):
+	if b.has("teto"):
+		if b.p.y < b.r and b.v.y < 0 or b.p.y > TAM.y - b.r and b.v.y > 0: b.v.y *= -1; b.bateu = b.idade
+	elif b.has("avesso"):
 		if b.p.y < b.r and b.v.y < 0: b.v.y = minf(absf(b.v.y), 430.0) * 0.98; b.bateu = b.idade; b.face = dado.randi_range(1, 6)
 	elif b.p.y > TAM.y - b.r and b.v.y > 0: b.v.y = -minf(absf(b.v.y), 430.0) * 0.98; b.bateu = b.idade; b.face = dado.randi_range(1, 6)
 

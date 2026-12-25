@@ -62,6 +62,7 @@ func _process(d: float) -> void:
 			match ev[0]:
 				"acerto": Som.toque("dano"); Controle.vibrar(0.4, 0.9, 0.22); _tranco(); _sacode(); _estoura(g.eu, Estilo.CORAL, 14)
 				"gota": Som.toque("pega"); _estoura(g.eu, Color("#2456c9"), 10)
+				"conta": Som.toque("carimbo", 0.8 if g.duo.sinal == "+" else 1.3); _sacode(); _estoura(ev[1], Color(p.cor2), 16)
 				"pulo": Som.toque("lanca")
 				"igual": Som.toque("igualou"); dentro.guardou(); _estoura(g.eu, Estilo.SOL, 18)
 				"solta": Som.toque("rasga", 1.5, 0.6)
@@ -171,6 +172,7 @@ func _bala(b: Dictionary, ink: Color) -> void:
 			for i in 17: q.append(b.p + Vector2.from_angle(a + ab + 0.12 + (TAU - 2 * ab - 0.24) * i / 16.0) * (r - 4.5))
 			draw_colored_polygon(q, Color.WHITE); draw_circle(b.p + Vector2.from_angle(a - 1.35) * r * 0.45, 2.6, ink, true, -1, true)
 		"texto": _escrito(b.texto, b.p, 34, Color(p.cor1), 12)
+		"conta": _escrito(b.texto, b.p, int(b.r * (2.3 if b.texto.length() < 3 else 1.75) * (1 + 0.35 * maxf(0, 1 - b.idade / 0.15))), Color(p.cor1) if b.r > 15 else Estilo.CORAL, 13)
 		"gancho":
 			draw_set_transform(b.p, b.v.angle() - PI / 2, Vector2(b.lado, 1))
 			draw_line(Vector2(0, -30), Vector2(0, 2), ink, 9, true); draw_arc(Vector2(-9, 2), 9, 0, PI, 12, ink, 9, true); draw_line(Vector2(0, -30), Vector2(0, 2), Color("#c9d2e6"), 4, true); draw_arc(Vector2(-9, 2), 9, 0, PI, 12, Color("#c9d2e6"), 4, true)

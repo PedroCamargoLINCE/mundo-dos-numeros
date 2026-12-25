@@ -14,6 +14,15 @@ const COBRE := {
 	"familia": ["Primo em crise, primo na frente.", "Olha para mim, não para eles. Deixa comigo.", "Ele está bem. *Ele está bem.* Não está vendo que ele está bem?"],
 }
 
+## Na primeira vez que dois do mesmo bando fazem uma conta juntos, um deles diz.
+const JUNTOS := {
+	"regua": "Em duas vias. Eu entro por um lado, ele entra pelo outro.",
+	"familia": "Você fecha a esquerda, primo. A gente se encontra no meio *deles*.",
+	"casal": "Vem, meu bem. *Um, dois, já.*",
+	"riscados": "Sozinho eu não sou ninguém. Encosta aqui.",
+	"juros": "Somos *compostos*, afinal.",
+}
+
 const FALAS := {
 	"regua": {
 		"medo": ["Eu sou *estagiário*. Isso não estava no edital.", "Vou ali conferir uma coisa. Em outra cidade.", "Tem formulário para isso? Eu vou buscar o formulário."],

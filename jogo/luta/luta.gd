@@ -193,6 +193,9 @@ func _esquivar():
 	var alvo = b.heroi(at[0].alvo)
 	if alvo == null or alvo.vida <= 0: alvo = b.de_pe()[0]
 	c.g = Golpes.new(at, 0, _dentro_da_caixa(alvo, c))
+	if not _dizem_juntos.is_empty():
+		var bando := Testemunhas.bando(_dizem_juntos); casa.m.e.bandeiras["juntos_" + bando] = 1
+		await inim[_dizem_juntos.uid].dizer(Testemunhas.JUNTOS[bando], robo); _dizem_juntos = {}
 	c.quem = Vestir.heroi(casa.m.e, alvo.id).merged({ "valor": alvo.valor }, true)
 	if "voce" in casa.m.e.grupo and casa.m.v("somou"): c.no_vidro = Gente.HEROIS.una
 	c.ensina = not casa.m.v("sabeDesviar"); c.casa = casa
@@ -215,6 +218,7 @@ func _clima_novo() -> void:
 		var una: bool = f[0] == "una"; var quem: String = "voce" if una else f[0]
 		if una and (not m.v("unaVoz") or m.v("unaCalada")) or not her.has(quem) or b.heroi(quem).vida <= 0: continue
 		await her[quem].dizer(f[1], robo, una); return
+var _dizem_juntos := {}
 var pegos := {} ## os pedaços iguais que alguém guardou nesta esquiva
 ## O que a história já trouxe para dentro da caixa: o pedaço igual a você, a voz da Una, o jeito de se separar dela.
 func _dentro_da_caixa(alvo: Dictionary, c: Caixa) -> Dictionary:
@@ -225,7 +229,10 @@ func _dentro_da_caixa(alvo: Dictionary, c: Caixa) -> Dictionary:
 	if c.una == 2 and not m.v("sabeSoltar"):
 		m.e.bandeiras["sabeSoltar"] = 1; q.soltar = true; q.porta = "aula"
 	elif q.soltar and b.dado.randf() < 0.5 and b.atacantes().any(func(a): return N.par(a.valor) and absi(a.valor.x) >= 10): q.porta = "sim"
-	if not q.has("porta") and b.pode_igualar and (m.v("conheceIgual") and b.dado.randf() < 0.4 or not m.v("conheceIgual") and voce):
+	var par := b.dupla(); var nova: bool = par.size() > 0 and not m.v("juntos_" + Testemunhas.bando(par[0]))
+	if par.size() and not q.has("porta") and (nova or b.dado.randf() < 0.45):
+		q.juntos = [par[0].uid, par[1].uid, par[0].valor, par[1].valor, alvo.valor if b.pode_igualar and m.v("conheceIgual") else null]; if nova: _dizem_juntos = par[0]
+	elif not q.has("porta") and b.pode_igualar and (m.v("conheceIgual") and b.dado.randf() < 0.4 or not m.v("conheceIgual") and voce):
 		var de := b.parente(alvo)
 		if not de.is_empty(): q.parente = de.merged({ "persegue": not m.v("conheceIgual") })
 	return q

@@ -2,7 +2,7 @@ class_name ConfereCombate
 ## Conferências do combate em tempo real e do que ele muda na conta. Chamado por rodar.gd.
 
 static func tudo(t) -> void:
-	_clima(t); _miras(t); _segundo(t); _testemunhas(t); _pressa(t); _parente(t); _avesso(t); _una(t)
+	_clima(t); _miras(t); _segundo(t); _testemunhas(t); _pressa(t); _juntos(t); _parcela(t); _parente(t); _avesso(t); _una(t)
 
 static func _luta(ins: Array, op := {}) -> Batalha:
 	return Batalha.new([{ "id": "voce", "nome": "Você", "valor": "2", "vida": 30, "vida_max": 30 }], ins, { "sinais": ["+", "−"], "tinta": 9, "tinta_max": 9, "semente": 4 }.merged(op, true))
@@ -82,6 +82,32 @@ static func _pressa(t) -> void:
 	b.chegada({ 1: 0 }); t.ig([_vidas(b), b.inimigo(1).intencao.t, b.rodada, b.largar()], [60, "operar", 1, false], "desviou, e a luta segue como estava combinada")
 	b = junto.call([{ "valor": "6", "pressa": "já" }]); b.largar(); var d := b.dano(b.inimigo(1)); b.chegada(); t.ig(_vidas(b), 60 - d); t.e(d < b.dano(b.inimigo(1)), "bate mais fraco do que na vez dele")
 	t.e(not junto.call([{ "valor": "9" }]).largar(), "sem pressa ninguém larga na frente"); t.e(not _luta([{ "valor": "6", "pressa": "já" }]).largar(), "nem contra quem está sozinho")
+
+static func _parcela(t) -> void:
+	t.teste("parcela paga")
+	var b := _luta([{ "valor": "50", "tipo": "juros", "regras": { "amortiza": true } }]); var d := b.dano(b.inimigo(1)); b.passar()
+	t.ig([N.chave(b.inimigo(1).valor), b.herois[0].vida], [str(50 - d), 30 - d], "o que ele tira de você sai da dívida")
+	b = _luta([{ "valor": "50", "regras": { "amortiza": true } }]); b.passar({ 1: 0 }); t.ig(N.chave(b.inimigo(1).valor), "50", "quem desvia não paga")
+
+static func _juntos(t) -> void:
+	t.teste("dois que fazem uma conta")
+	var b := _luta([{ "valor": "12", "tipo": "duplaA" }, { "valor": "18", "tipo": "duplaB" }, { "valor": "7", "tipo": "resto" }])
+	t.ig(b.dupla(), [], "na primeira vez cada um bate sozinho"); b.passar(); t.ig(b.dupla().map(func(i): return i.uid), [1, 2], "depois, os dois da Régua")
+	for x in Testemunhas.BANDO.values(): t.e(Testemunhas.JUNTOS.has(x), x)
+	var at := func(x: int, y: int) -> Array: return [{ "uid": 1, "tipo": "duplaA", "valor": N.de(x) }, { "uid": 2, "tipo": "duplaB", "valor": N.de(y) }]
+	for q in [[12, 18], [29, 31], [-12, -30], [100, 3]]:
+		var ganhou := 0
+		for s in 8:
+			var g := Golpes.new(at.call(q[0], q[1]), s + 1, { "juntos": [1, 2, q[0], q[1], null] }); var r := [Vector2.ZERO, false]; var n := 0
+			while not g.acabou() and n < 900: n += 1; if n % 7 == 0: r = preload("res://testes/esquiva.gd").pensar(g, true); g.passo(1 / 60.0, r[0], r[1])
+			if g.ileso(): ganhou += 1
+		t.e(ganhou >= 3, "dá para sair ileso de %s: %d de 8" % [q, ganhou])
+	var g := Golpes.new(at.call(12, 18), 3, { "juntos": [1, 2, 12, 18, N.de(6)] }); var visto := false
+	while not g.acabou(): g.passo(1 / 60.0, Vector2.ZERO); if g.parente != null and g.parente.texto == "6" or g.pegos.size(): visto = true
+	t.e(visto, "18 − 12 é você: não machuca, dá para guardar")
+	g = Golpes.new(at.call(5, 5), 3, { "juntos": [1, 2, 5, 5, null] }); var sumiu := false; g.balas.append({ "p": Vector2(20, 20), "v": Vector2.ZERO, "r": 5.0, "forma": "bola", "dura": 99.0, "uid": 1 })
+	while not g.acabou(): for ev in g.passo(1 / 60.0, Vector2.ZERO): if ev[0] == "conta" and g.duo.sinal == "−": sumiu = g.balas.is_empty()
+	t.e(sumiu, "5 − 5: some tudo")
 
 static func _vidas(b: Batalha) -> int: return b.herois.reduce(func(s, h): return s + h.vida, 0)
 

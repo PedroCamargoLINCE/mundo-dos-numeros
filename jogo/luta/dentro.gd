@@ -59,6 +59,9 @@ func _draw() -> void:
 		var q: Dictionary = g.parente; var k := 0.5 + 0.5 * sin(g.tempo * 7)
 		draw_circle(q.p, 27 + 3 * k, Color(Estilo.SOL, 0.3), true, -1, true); draw_arc(q.p, 27 + 3 * k, 0, TAU, 32, Estilo.SOL, 3, true)
 		c_escrito(q.texto, q.p, 36, Estilo.SOL)
+	if g.duo != null and g.duo.fase != "": # o sinal da conta que vem aí
+		var k := clampf(1 - g.duo.t / 0.18, 0, 1) if g.duo.fase == "voa" else 0.0
+		c_escrito(g.duo.sinal, g.duo.p, int(84 + 14 * sin(g.tempo * 9) * (1 - k) + 26 * k), Color(c.p.cor2))
 	if _guardou < 0.7:
 		var k := _guardou / 0.7
 		draw_arc(g.eu, 20 + 150 * k, 0, TAU, 48, Color(Estilo.SOL, 1 - k), 10 * (1 - k) + 1, true)
