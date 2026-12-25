@@ -54,7 +54,8 @@ function Abrir() {
   if ($p.HasExited) { throw "o programa fechou sozinho ao abrir, código $($p.ExitCode)" }
   if ($p.MainWindowHandle -eq 0) { throw "a janela não apareceu em 60 segundos" }
   "janela em $([math]::Round(((Get-Date) - $t).TotalSeconds, 1)) s: $($p.MainWindowTitle)" | Out-Host
-  $script:janela = $p.MainWindowHandle; [W]::SetForegroundWindow($script:janela) | Out-Null; Start-Sleep 6
+  Start-Sleep 5; $p.Refresh() # sem placa de vídeo a Godot troca de janela logo ao abrir
+  $script:janela = $p.MainWindowHandle; [W]::SetForegroundWindow($script:janela) | Out-Null; Start-Sleep 1
   return $p
 }
 function Vivo($p, $onde) { $p.Refresh(); if ($p.HasExited) { throw "o programa caiu em: $onde (código $($p.ExitCode))" }; if (-not $p.Responding) { $script:falhas += "não responde em: $onde" } }
