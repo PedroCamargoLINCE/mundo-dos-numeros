@@ -390,8 +390,8 @@ func meu_nome() -> String:
 	return "Você" if e.grupo.any(func(id): return id != "voce" and Gente.HEROIS[id].nome == n) else n
 func quem(q: String):
 	if q == "": return null
-	if q == "eu": return { "nome": meu_nome(), "valor": valor(), "visual": "voce" }.merged(Gente.HEROIS.voce)
-	for id in Gente.HEROIS: if Gente.HEROIS[id].nome == q: return Gente.HEROIS[id].merged({ "visual": id })
+	if q == "eu": return { "nome": meu_nome(), "valor": valor(), "visual": "voce" }.merged(Vestir.heroi(e, "voce"))
+	for id in Gente.HEROIS: if Gente.HEROIS[id].nome == q: return Vestir.heroi(e, id).merged({ "visual": id })
 	if Gente.PESSOAS.has(q): return Gente.PESSOAS[q].merged({ "nome": Gente.PESSOAS[q].get("chama", q) })
 	return { "nome": q }
 
@@ -419,7 +419,9 @@ func comando(c: String, a: Array, op: Dictionary) -> void:
 		"item":
 			var q := int(a[1]) if a.size() > 1 else 1
 			e.guardar_item(a[0], q)
-			if q > 0: await ui.efeito("item", { "id": a[0], "quantos": q })
+			if q > 0:
+				await ui.efeito("item", { "id": a[0], "quantos": q })
+				await Vestir.oferecer(self, a[0])
 		"virgulas":
 			e.virgulas += int(a[0])
 			await ui.efeito("virgulas", { "quantas": int(a[0]) })
@@ -526,6 +528,7 @@ func mercadoria(c: Dictionary, id: String) -> Dictionary:
 	return { "nome": "Vestígio de %s" % N.texto(k), "sobre": "Embrulhado em jornal. O vendedor nunca viu.", "preco": preco(c, 4 + int(absf(N.real(k)))), "tem": e.vestigios.get(k, 0) }
 func comprar(c: Dictionary, id: String) -> bool:
 	var d := mercadoria(c, id)
+	if d.tem and Vestir.e_adereco(id): return false # de cada adereço só existe um
 	match Fiado.como(self, c, d.preco):
 		"compra": pass
 		"fiado": Fiado.anotar(self)
@@ -549,7 +552,7 @@ func batalhar(lista: Array, op := {}) -> String:
 	var hs := []
 	for id in e.grupo:
 		var g: Dictionary = Gente.HEROIS[id]
-		hs.append({ "id": id, "nome": meu_nome() if id == "voce" else g.nome, "valor": e.valor_de(id), "vida": maxi(1, e.vida.get(id, e.vida_max(id))), "vida_max": e.vida_max(id), "vocacao": g.get("vocacao", ""), "guarda": g.has("guarda") })
+		hs.append({ "id": id, "nome": meu_nome() if id == "voce" else g.nome, "valor": e.valor_de(id), "vida": maxi(1, e.vida.get(id, e.vida_max(id))), "vida_max": e.vida_max(id), "vocacao": g.get("vocacao", ""), "guarda": g.has("guarda"), "gratis": Vestir.soma(e, id, "gratis") > 0, "disfarce": Vestir.soma(e, id, "disfarce") > 0, "abafa": Vestir.soma(e, id, "abafa") > 0, "firme": Vestir.soma(e, id, "firme") > 0 })
 	var b := Batalha.new(hs, ins, {
 		"sinais": e.sinais, "pode_igualar": e.pode_igualar, "pode_conluio": e.pode_conluio, "pode_una": v("somou") and "voce" in e.grupo, "tinta_max": e.tinta_max(), "ganho": e.ganho_tinta(), "inicio": e.passivo("inicio") + (1 if e.dom("voce") else 0), "azar": Batalha.AZAR + (Batente.AZAR if e.dom("treze") else 0.0),
 		"habitos": e.habitos, "manias": e.manias, "pode_mania": bool(v("somou")), "una_fala": bool(v("unaVoz")),

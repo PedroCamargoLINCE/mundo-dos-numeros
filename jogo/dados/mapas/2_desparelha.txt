@@ -422,7 +422,7 @@ grade
 !!!!!!s!!!!!!
 coisas
 s porta desparelha c:b saida
-A loja "Alfaiate Vinte e Um" cena=alfaiate vende=gorro,cachecol dobro=par fiado=fiadoAlfaiate
+A loja "Alfaiate Vinte e Um" cena=alfaiate vende=gorro,cachecol,luvaAvulsa dobro=par fiado=fiadoAlfaiate
 v objeto varalMeias cena=varal
 m item memoria memoria=meias
 

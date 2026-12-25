@@ -71,7 +71,7 @@ func _sair() -> void:
 func _gente(v, quem := "") -> Control:
 	var x := Control.new(); x.custom_minimum_size = Vector2(150, 160)
 	var q := { "valor": v, "cor": "cor3" }
-	if quem != "": q = Gente.HEROIS[quem].merged({ "valor": v }, true)
+	if quem != "": q = Vestir.heroi(casa.m.e, quem).merged({ "valor": v }, true)
 	var g := Pessoa.criar(q, Paletas.TODAS.vila, 136); g.position = Vector2(75, 152); x.add_child(g)
 	if g._f.larg * g.escala() > 150: g.scale = Vector2.ONE * 150 / (g._f.larg * g.escala())
 	return x
@@ -94,18 +94,21 @@ func _loja() -> void:
 	var linhas: Array[Button] = []
 	for k in ids.size():
 		var id := ids[k]
-		var d := casa.m.mercadoria(c, id); var preco: int = d.preco; var como := Fiado.como(casa.m, c, preco)
-		var b := Estilo.botao("%s%s" % [d.nome, "   (você tem %d)" % d.tem if d.tem else ""], 23); b.alignment = HORIZONTAL_ALIGNMENT_LEFT; b.custom_minimum_size.y = 54; lista.add_child(b); linhas.append(b)
-		var p := Estilo.rotulo(str(preco), 24, Estilo.TINTA if como == "compra" else Color("#c02a1c"), Estilo.titulo()); p.mouse_filter = MOUSE_FILTER_IGNORE; b.add_child(p)
+		var d := casa.m.mercadoria(c, id); var preco: int = d.preco; var unico: bool = d.tem and Vestir.e_adereco(id); var como := "tem" if unico else Fiado.como(casa.m, c, preco)
+		var b := Estilo.botao("%s%s" % [d.nome, "   (você tem %d)" % d.tem if d.tem and not unico else ""], 23); b.alignment = HORIZONTAL_ALIGNMENT_LEFT; b.custom_minimum_size.y = 54; lista.add_child(b); linhas.append(b)
+		var p := Estilo.rotulo("já é de vocês" if unico else str(preco), 20 if unico else 24, Estilo.TINTA_FRACA if unico else Estilo.TINTA if como == "compra" else Color("#c02a1c"), Estilo.titulo()); p.mouse_filter = MOUSE_FILTER_IGNORE; b.add_child(p)
 		p.set_anchors_and_offsets_preset(PRESET_CENTER_RIGHT); p.grow_horizontal = GROW_DIRECTION_BEGIN; p.offset_right = -18; p.offset_left = -18; p.offset_top = -17
-		b.focus_entered.connect(func(): _item = k; sobre.text = d.sobre.replace("*", "") + { "compra": "", "fiado": "  Vai para a caderneta.", "cheia": "  Não cabe na sua página da caderneta." }.get(como, "  Faltam %d vírgulas." % (preco - maxi(0, e.virgulas))))
+		b.focus_entered.connect(func(): _item = k; sobre.text = d.sobre.replace("*", "") + { "compra": "", "tem": "", "fiado": "  Vai para a caderneta.", "cheia": "  Não cabe na sua página da caderneta." }.get(como, "  Faltam %d vírgulas." % (preco - maxi(0, e.virgulas))))
 		b.pressed.connect(func():
 			if como == "oferece":
 				visible = false
 				var assinou := await Fiado.oferecer(casa.m, c)
 				visible = true
 				if not assinou: _loja(); return
-			if casa.m.comprar(c, id): Som.toque("moeda"); _loja()
+			if casa.m.comprar(c, id):
+				Som.toque("moeda")
+				if Vestir.e_adereco(id): visible = false; await Vestir.oferecer(casa.m, id); visible = true
+				_loja()
 			else: Som.toque("nao"))
 	var notas := []
 	if c.has("dobro") and Roteiro.vale(c.dobro, casa.m): notas.append("Para gente da sua facção, aqui tudo custa o dobro.")

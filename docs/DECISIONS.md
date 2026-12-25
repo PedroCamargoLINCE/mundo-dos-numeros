@@ -33,3 +33,4 @@
 | 2026-12-25 | Progressão não tem tela própria nem mostra o que falta desbloquear | A tela não enche, e descobrir vira história em vez de lista |
 | 2026-12-25 | Habilidade passiva nasce do que o jogador repete, e já aparece funcionando | Em vez de ensinar uma regra, o jogo repara num hábito que já é da pessoa. Não há nada para escolher nem tela para abrir |
 | 2026-12-25 | As vírgulas podem ficar abaixo de zero, com uma caderneta que é a mesma em toda loja | Quem joga vive um número negativo no bolso três atos antes de descer ao Abaixo de Zero. Pagar aumenta a página, então dever também é um jeito de crescer |
+| 2026-12-25 | Adereço é de uma pessoa e aparece no desenho dela | Dar um presente e ver o Treze de gorro diz mais do que um número no bolso. A pergunta “com quem fica?” é a única coisa nova na tela, e só na hora em que chega |

@@ -42,7 +42,7 @@ func _ready() -> void:
 	dica.add_theme_stylebox_override("panel", Estilo.caixa(Color("#fff3c4"), 12, 5, 4, 14)); dica.mouse_filter = MOUSE_FILTER_IGNORE; add_child(dica)
 	dica_t.custom_minimum_size.x = 510; dica.add_child(dica_t); dica.set_anchors_and_offsets_preset(PRESET_TOP_RIGHT); dica.grow_horizontal = GROW_DIRECTION_BEGIN; dica.offset_left = -26; dica.offset_right = -26; dica.offset_top = 20; dica.visible = false
 	for h in b.herois:
-		var g: Dictionary = Gente.HEROIS[h.id].merged({ "valor": h.valor }, true)
+		var g: Dictionary = Vestir.heroi(casa.m.e, h.id).merged({ "valor": h.valor }, true)
 		var l := Lugar.new(); l.dados = h; l.heroi = true; l.luta = self
 		l.gente = Pessoa.criar(g, p, 168); l.gente.olhar = Vector2(-1, 0); her[h.id] = l; arena.add_child(l)
 	for i in b.inimigos: _por_inimigo(i)
@@ -171,7 +171,7 @@ func _esquivar():
 	var alvo = b.heroi(at[0].alvo)
 	if alvo == null or alvo.vida <= 0: alvo = b.de_pe()[0]
 	c.g = Golpes.new(at, 0, _dentro_da_caixa(alvo, c))
-	c.quem = Gente.HEROIS[alvo.id].merged({ "valor": alvo.valor }, true)
+	c.quem = Vestir.heroi(casa.m.e, alvo.id).merged({ "valor": alvo.valor }, true)
 	if "voce" in casa.m.e.grupo and casa.m.v("somou"): c.no_vidro = Gente.HEROIS.una
 	c.ensina = not casa.m.v("sabeDesviar"); casa.m.e.bandeiras["sabeDesviar"] = 1
 	add_child(c); c.position = Vector2((size.x - c.size.x) / 2, size.y - c.size.y - 34)

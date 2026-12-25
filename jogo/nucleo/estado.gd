@@ -7,7 +7,7 @@ const GRUPO := 4 ## quantos andam e lutam juntos; o resto espera na reserva
 const CAMPOS := ["valor", "valor_base", "nivel", "xp", "virgulas", "vigilancia", "grupo", "reserva", "vida", "sinais",
 	"pode_igualar", "pode_conluio", "vestigios", "itens", "bandeiras", "vencidos", "missoes", "ordem_missoes", "memorias",
 	"codice", "mapa", "x", "y", "dir", "descanso", "zerados", "igualados", "contas", "valores", "passos", "tempo", "riscos",
-	"habitos", "manias", "maior_divida"]
+	"habitos", "manias", "maior_divida", "vestidos"]
 
 var valor := "1"
 var valor_base := "1"
@@ -43,19 +43,20 @@ var valores: Array = ["1"]
 var passos := 0
 var habitos := {} ## quantas vezes cada coisa se repetiu nas lutas (nucleo/manias.gd)
 var manias: Array = []
+var vestidos := {} ## adereço → quem usa (nucleo/vestir.gd)
 var riscos := {} ## id → quantas vezes a pessoa se mediu no batente (nucleo/batente.gd)
 var tempo := 0.0
 
 func _init() -> void:
 	vida = { "voce": vida_max("voce") }
 
-func vida_max(id: String) -> int: return 16 + Gente.HEROIS[id].vida + nivel * 3 + riscos.get(id, 0) * Batente.VIDA + passivo("vida")
+func vida_max(id: String) -> int: return 16 + Gente.HEROIS[id].vida + nivel * 3 + riscos.get(id, 0) * Batente.VIDA + Vestir.soma(self, id, "vida")
 func riscos_livres() -> int: return nivel - 1 - riscos.values().reduce(func(a, b): return a + b, 0)
 func dom(id: String) -> bool: return id in grupo and riscos.get(id, 0) >= Batente.DOM
-## Soma do que os adereços guardados no bolso dão.
+## Soma do que os adereços de quem está no grupo dão para todos.
 func passivo(q: String) -> int:
 	var s := 0
-	for id in itens: s += Itens.TODOS[id].get("passivo", {}).get(q, 0)
+	for id in grupo: s += Vestir.soma(self, id, q)
 	return s
 func tinta_max() -> int: return 8 + nivel / 2
 func ganho_tinta() -> int: return 3 + nivel / 5
@@ -95,6 +96,7 @@ static func de_dados(d) -> Estado:
 	var e := Estado.new()
 	for c in CAMPOS:
 		if d.has(c): e.set(c, _inteiros(d[c]) if c != "tempo" else float(d[c]))
+	if not d.has("vestidos"): Vestir.arrumar(e)
 	for id in e.vida: if Gente.HEROIS.has(id): e.vida[id] = mini(e.vida[id], e.vida_max(id))
 	return e
 

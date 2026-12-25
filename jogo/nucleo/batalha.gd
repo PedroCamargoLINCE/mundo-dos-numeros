@@ -49,7 +49,7 @@ func _init(hs: Array, ins: Array, op := {}) -> void:
 	for h in hs:
 		var c: Dictionary = h.duplicate()
 		c.valor = N.de(h.valor)
-		c.merge({ "agiu": false, "respira": false, "vocacao": "" })
+		c.merge({ "agiu": false, "respira": false, "vocacao": "", "gratis": false, "disfarce": false, "abafa": false, "firme": false })
 		herois.append(c)
 	for i in ins: entrar(i)
 	for i in vivos(): planejar(i)
@@ -86,6 +86,7 @@ func planejar(i: Dictionary) -> void:
 	if p.t == "atacar" and not p.get("todos", false):
 		var alvos := de_pe()
 		var h: Dictionary = alvos[dado.randi() % alvos.size()] if alvos.size() else {}
+		if h.get("disfarce", false) and dado.randf() < 0.5: h = alvos[dado.randi() % alvos.size()] # viu a si mesmo e pensou melhor
 		p.alvo = h.get("id", "")
 		# quem tem "guarda" se mete na frente de quem está nas últimas
 		if h.size() and h.vida * 3 <= h.vida_max:
@@ -94,7 +95,7 @@ func planejar(i: Dictionary) -> void:
 	i.intencao = p
 
 func dano(i: Dictionary) -> int: return dano_de(i.valor, i.forca * i.intencao.get("vezes", 1.0))
-func custo(h: Dictionary, sinal: String) -> int: return maxi(1, CUSTO[sinal] - (1 if h.vocacao == sinal else 0) - (1 if sinal == "÷" and h.id == "meia" and "corte" in manias else 0))
+func custo(h: Dictionary, sinal: String) -> int: return 0 if h.gratis else maxi(1, CUSTO[sinal] - (1 if h.vocacao == sinal else 0) - (1 if sinal == "÷" and h.id == "meia" and "corte" in manias else 0))
 
 func _nao(m: String, base := {}) -> Dictionary:
 	var r := { "ok": false, "motivo": m, "eventos": [] }
@@ -161,7 +162,7 @@ func agir(a: Dictionary) -> Dictionary:
 	var mania := Manias.da_conta(a)
 	if mania != "" and Manias.contar(self, mania, ev): p = prever(a) # a mania já vale nesta conta
 	tinta -= p.custo
-	h.agiu = true
+	h.agiu = true; h.gratis = false
 	if p.parceiro != null: p.parceiro.agiu = true
 	if a.has("vestigio"):
 		if "gole" in manias and not conta.has("gole"): conta.gole = 1
@@ -298,6 +299,8 @@ func usar(id: String, item: String, def: Dictionary) -> Dictionary:
 
 func ferir(h: Dictionary, d: int, ev: Array, motivo := "") -> void:
 	if h.respira: d = ceili(d / 2.0)
+	if h.abafa: d = ceili(d * 0.75)
+	if h.firme and d >= h.vida and h.vida > 0: d = h.vida - 1; h.firme = false; motivo = "Firme"
 	h.vida = maxi(0, h.vida - d)
 	ev.append({ "t": "feriu", "heroi": h.id, "dano": d, "texto": motivo })
 	if h.vida == 0: ev.append({ "t": "caiu", "heroi": h.id })

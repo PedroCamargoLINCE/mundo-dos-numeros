@@ -17,7 +17,7 @@ func _tudo() -> void:
 	Roteiro.carregar(); Mapas.carregar()
 	numeros(); batalha(); pares(); primos(); negativos(); levantar(); roteiros(); mapas(); salvar()
 	ConfereCombate.tudo(self)
-	await batente(); await fiado(); manias()
+	await batente(); await fiado(); await vestir(); manias()
 	if not "regras" in OS.get_cmdline_user_args(): await historia()
 	for x in erros: printerr("FALHOU  ", x)
 	print("%d conferências certas, %d erradas" % [ok, erros.size()])
@@ -325,6 +325,28 @@ func fiado() -> void:
 	await Fiado.fechar_conta(m, loja); ig(m.v("fiadoPago"), 1, "uma vez por conta")
 	await m.comando("virgulas", ["-305"], {}); ig([a.virgulas, Fiado.como(m, loja, 6)], [-300, "cheia"], "a história passa do teto"); await Fiado.noite(m); ig(a.virgulas, -300, "e os juros param")
 	r.respostas = {}; await m.cair(); ig(a.virgulas, -300, "cair não mexe no que se deve")
+
+## Adereços: cada um é de uma pessoa, aparece no desenho, e o que faz vale para ela.
+func vestir() -> void:
+	teste("vestir")
+	var d := Estado.new().para_dados(); d.erase("vestidos"); d.nivel = 5; d.grupo = ["voce", "cinco"]; d.itens = { "gorro": 1, "colete": 1, "alianca": 1, "novelo": 1, "pao": 2 }; d.bandeiras = { "somou": 1 }
+	var a := Estado.de_dados(JSON.parse_string(JSON.stringify(d))); var r := Robo.new(1, a); var m := r.m
+	ig(a.vestidos, { "gorro": "voce", "colete": "cinco", "alianca": "voce", "novelo": "cinco" }, "jogo de antes: cada coisa acha dono"); ig(a.vida_max("voce") - Estado.new().vida_max("voce"), 12 + 12 + 18)
+	r.respostas = { "Com quem fica": 1 }; await m.comando("item", ["cachecol"], {}); ig(a.vestidos.get("cachecol"), "cinco"); ig(a.passivo("inicio"), 1); a.grupo = ["voce"]; ig(a.passivo("inicio"), 0, "na reserva não vale"); a.grupo = ["voce", "cinco"]
+	Vestir.por(a, "gorro", "cinco"); var roupa: String = Vestir.heroi(a, "cinco").veste; e(not roupa.contains("chapeu ") and roupa.contains("violao") and roupa.contains("gorroOrelha"), "o gorro entra no lugar do chapéu: " + roupa); ig(Gente.HEROIS.cinco.veste, "chapeu violao")
+	Vestir.por(a, "novelo", "voce"); e(not a.vestidos.has("alianca") and a.vida.voce <= a.vida_max("voce"), "duas coisas não cabem na mesma mão")
+	r.respostas = { "Com quem fica": 2 }; await m.comando("item", ["compacto"], {}); e(not a.vestidos.has("compacto"), "dá para guardar no bolso")
+	a.virgulas = 999; e(not m.comprar({ "nome": "A" }, "gorro") and m.comprar({ "nome": "A" }, "guardaChuva"), "de cada adereço só existe um")
+	for id in Itens.TODOS:
+		if not Vestir.e_adereco(id): continue
+		var q: Dictionary = Vestir.de(id); e(q.lugar in ["cabeca", "rosto", "pescoco", "corpo", "mao"] and q.size() == 3, "adereço " + id); e(q.veste == "espelhados" or Arte.veste(q.veste, "#000").size() == 2, "falta o desenho de " + q.veste)
+	for q in Gente.HEROIS: if q != "una": e(Roteiro.cenas.has("vestir_" + q), "falta a fala de " + q)
+	var hs := [h("a", 2).merged({ "gratis": true, "vida": 5, "firme": true }, true), h("b", 3).merged({ "abafa": true, "vida": 20 }, true)]
+	var b := luta(hs, [40], { "tinta": 3 }); b.agir({ "heroi": "a", "sinal": "−", "alvo": 1 }); ig(b.tinta, 3, "a primeira conta sai de graça"); e(b.custo(b.heroi("a"), "−") > 0, "a segunda não")
+	var ev := []; b.ferir(b.heroi("a"), 50, ev); ig([b.heroi("a").vida, ev.size()], [1, 1], "firme"); b.ferir(b.heroi("a"), 50, ev); ig(b.heroi("a").vida, 0, "uma vez só"); b.ferir(b.heroi("b"), 8, ev); ig(b.heroi("b").vida, 14, "a ombreira")
+	var miras := { "a": 0, "b": 0 }
+	for s in 200: miras[luta([h("a", 2).merged({ "disfarce": true }, true), h("b", 3)], [9], { "semente": s }).inimigo(1).intencao.alvo] += 1
+	e(miras.a > 20 and miras.a < 80, "miram menos em quem usa os óculos: %s" % miras)
 
 func salvar() -> void:
 	teste("salvar")

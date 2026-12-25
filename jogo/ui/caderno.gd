@@ -110,7 +110,7 @@ func _grupo() -> void:
 	for s in e.sinais + (["="] if e.pode_igualar else []):
 		var i := TextureRect.new(); i.texture = Arte.sinal(s, "#ff5a47" if s != "=" else "#ffc21f", "#17246b"); i.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; i.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED; i.custom_minimum_size = Vector2(38, 38); ss.add_child(i)
 	for id in e.grupo + e.reserva:
-		var g: Dictionary = Gente.HEROIS[id]
+		var g := Vestir.heroi(e, id)
 		var q := g.merged({ "valor": e.valor_de(id) }, true)
 		var b: Button = null
 		if e.reserva.size() and id != "voce":
@@ -132,6 +132,14 @@ func _trocar(id: String) -> void:
 		e.reserva.erase(id); e.grupo.append(id)
 	_abrir(0); _entrar()
 
+## O adereço vai para a próxima pessoa do grupo, e depois da última volta para o bolso.
+func _passar(id: String) -> void:
+	var e := casa.m.e; var ordem: Array = e.grupo + [""]
+	Vestir.por(e, id, ordem[(ordem.find(e.vestidos.get(id, "")) + 1) % ordem.size()])
+	Som.toque("pega"); casa.palco.grupo(); _abrir(1)
+	var b := corpo.find_child("de_" + id, true, false)
+	if b != null: b.grab_focus()
+
 func _bolso() -> void:
 	var e := casa.m.e
 	var hv := HBoxContainer.new(); hv.add_theme_constant_override("separation", 8); corpo.add_child(hv)
@@ -152,6 +160,10 @@ func _bolso() -> void:
 					e.guardar_item(id, -1); Som.toque("respira")
 					for h in e.grupo: e.vida[h] = mini(e.vida_max(h), e.vida[h] + ceili(d.cura / float(e.grupo.size())))
 					_abrir(1); botoes[1].grab_focus())
+			if Vestir.e_adereco(id):
+				var com: String = e.vestidos.get(id, "")
+				b = Estilo.botao("No bolso" if com == "" else "Com você" if com == "voce" else "Com %s" % Gente.HEROIS[com].nome, 20); b.name = "de_" + id
+				b.pressed.connect(func(): _passar(id))
 			_linha(null, "%s%s" % [d.nome, " ×%d" % e.itens[id] if e.itens[id] > 1 else ""], d.sobre.replace("*", ""), b)
 	_sec("Vestígios")
 	if e.vestigios.is_empty(): _txt("Nenhum. Eles ficam para trás quando alguém opera ou quando você iguala um inimigo.", 20, Estilo.TINTA_FRACA)

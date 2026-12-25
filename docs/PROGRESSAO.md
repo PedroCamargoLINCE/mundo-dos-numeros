@@ -36,8 +36,29 @@ A primeira coisa negativa do jogo é a sua carteira. Quando falta dinheiro numa 
 - **Para as cenas:** `devendo` (quanto deve, 0 se não deve), `maiorDivida`, `fiado` (quantas vezes), `caderneta`, `fiadoPago`. Em Parelha, a marca `divida` é outra coisa: são os “grátis” do Oitocentos.
 - **Perdoar numa cena:** `virgulas` até zerar e `marca fiadoDevia 0`. Sem a segunda linha, a próxima loja trata como conta paga.
 
-## 4. Adereços vestidos (a fazer)
-Quem ganha um adereço decide de quem ele é, numa cena curta. A pessoa passa a usar, e dá para ver no desenho.
+## 4. Adereços vestidos (pronto)
+Um adereço é de uma pessoa. Quando ele chega (comprado, dado ou achado), o jogo pergunta com quem fica. A pessoa aparece com ele no mapa, na fala, na luta e no caderno, e diz alguma coisa (`nucleo/vestir.gd`, falas em `x_progressao_vestir.txt`).
+
+- **Só vale para quem usa**, e só com a pessoa no grupo. Antes, o gorro no bolso dava vida a todos.
+- **Um por lugar do corpo:** `cabeca`, `rosto`, `pescoco`, `corpo`, `mao`. O que sai volta para o bolso. Chapéu de quem ganha gorro também sai.
+- **Trocar de dono:** o botão ao lado do adereço, no Bolso do caderno, passa para a próxima pessoa.
+- **De cada um só existe um.** A loja mostra “já é de vocês”.
+- **Jogo salvo antigo:** o que estava no bolso acha dono sozinho ao abrir.
+- **Adereço novo:** em `itens.gd`, `adereco` com lugar, desenho e **uma** coisa que faz (`vida`, `inicio`, `gratis`, `disfarce`, `abafa`, `firme`), e o desenho em `Arte.veste`. O teste acusa se faltar. Fala própria é opcional: `veste_<item>_<quem>`.
+- **Foto de todos em todo mundo:** `tela telas_progressao vestir`.
+
+| Adereço | Onde | Preço | O que faz |
+|---|---|---|---|
+| Gorro de uma orelha só | Alfaiate; Oitocentos | 32 | +12 de vida |
+| Cachecol sem fim | Alfaiate; Baixa | 40 | +1 de tinta no começo |
+| Luva avulsa | Alfaiate | 55 | a primeira conta da luta sai de graça |
+| Aliança que gira | a escada dos dois números | | +18 de vida |
+| Óculos espelhados | Vinte da Fila | 110 | os outros miram menos |
+| Colete de crochê | Banca | 90 | +26 de vida |
+| Paletó com ombreira | Baixa | 160 | sofre um quarto a menos |
+| Guarda-chuva sem pano | Banca | 280 | uma vez por luta, não cai |
+| Compacto do Quinteto | o baile | | +2 de tinta no começo |
+| Novelo branco | a Madrinha | | +24 de vida |
 
 ## Curva
 Medida com `eq`, com os riscos repartidos por igual. Jogador distraído perde de 5% a 30% da vida nas lutas comuns e de 15% a 40% nos chefes.

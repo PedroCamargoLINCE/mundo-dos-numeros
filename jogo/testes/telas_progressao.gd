@@ -1,5 +1,5 @@
 extends "res://testes/telas.gd"
-## Fotos da progressão: tela telas_progressao -- batente | mania | fiado | padaria | caderno   (salvam em /tmp/f_*.png)
+## Fotos da progressão: tela telas_progressao -- batente | mania | fiado | vestir | presente | padaria | caderno   (salvam em /tmp/f_*.png)
 func _ir() -> void:
 	pr = load("res://cena/principal.tscn").instantiate(); root.add_child(pr); await seg(0.6)
 	var caso: String = OS.get_cmdline_user_args()[0]
@@ -19,6 +19,20 @@ func _ir() -> void:
 			for i in 20: if pr.fala_.ops.get_child_count() == 0 or not pr.fala_.ops.is_visible_in_tree(): await tecla("confirmar"); await seg(0.3)
 			await foto("fiado3"); await tecla("confirmar"); await seg(1.0); await tecla("confirmar"); await seg(1.6); await tecla("confirmar"); await seg(0.8); await foto("fiado4")
 			await tecla("voltar"); await seg(0.7); await foto("fiado5")
+		"vestir": # cada adereço em cada pessoa, no tamanho do mapa e da fala
+			root.remove_child(pr)
+			var f := ColorRect.new(); f.color = Color("#ffe9c2"); f.size = Vector2(1280, 720); root.add_child(f)
+			var es := Estado.new(); es.valor = "2"; var ids := Itens.TODOS.keys().filter(func(i): return Vestir.e_adereco(i)); var gente := ["voce", "cinco", "meia", "treze", "menosQuatro"]
+			for x in ids.size():
+				es.itens = { ids[x]: 1 }
+				for y in gente.size():
+					es.vestidos = { ids[x]: gente[y] }
+					var g := Pessoa.criar(Vestir.heroi(es, gente[y]).merged({ "valor": es.valor_de(gente[y]) }, true), Paletas.TODAS.vila, 96); g.position = Vector2(66 + x * 127, 130 + y * 140); f.add_child(g)
+			await seg(0.4); await foto("vestir")
+		"presente":
+			op.itens = { "cachecol": 1, "luvaAvulsa": 1, "paleto": 1 }; op.vestidos = { "cachecol": "voce", "luvaAvulsa": "cinco", "paleto": "meia" }; await jogar(estado("alfaiate", "A:b", op)); pr.m.comando("item", ["gorro"], {}); await seg(2.0); await foto("presente1")
+			pr.fala_.ops.get_child(3).pressed.emit(); await seg(1.4); await foto("presente2"); await tecla("confirmar"); await seg(0.3); await tecla("confirmar"); await seg(0.6)
+			pr.abrir_caderno(); await seg(0.5); pr.aberto._abrir(1); await seg(0.3); await foto("presente3")
 		"padaria": await jogar(estado("padaria", "k:b", { "bandeiras": { "acordou": 1 } })); await seg(0.8); await foto("padaria")
 		"caderno":
 			op.manias = ["respiro", "dueto"]
