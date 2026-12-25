@@ -125,6 +125,11 @@ func _ir() -> void:
 			for h in pr.luta.b.herois: h.agiu = true
 			for i in pr.luta.b.inimigos: i.perde_vez = false; if i.intencao.t != "atacar": i.intencao = { "t": "atacar", "alvo": "voce" }
 			pr.luta.escolheu.emit({ "t": "passar" }); await seg(1.75); await foto("caixa0"); await seg(0.95); await foto("caixa1"); await seg(6.0); await foto("caixa2")
+		"narra": # o narrador, a voz de dentro e uma escolha de quatro
+			await jogar(estado("vila", "8:b", { "valor": "2", "bandeiras": { "acordou": 1, "somou": 1 } }))
+			pr.fala_.dizer(null, "A ponte só abre para pares. Você nunca tinha reparado, porque nunca tinha precisado."); await seg(2.6); await foto("narra"); pr.fala_.confirmou.emit(); await seg(0.3)
+			pr.fala_.dizer(Gente.HEROIS.una.merged({ "dentro": true }), "Filhos da puta. *Corre.*"); await seg(1.6); await foto("dentro"); pr.fala_.confirmou.emit(); await seg(0.3)
+			pr.fala_.escolher(pr.m.quem("Seu Sete"), "E então?", ["Procuro, sim", "Agora não", "Quanto o senhor paga?", "O que o senhor fazia no pomar?"]); await seg(1.6); await foto("escolha4")
 		"primeira": # a primeira luta do jogo: a mesa só com o que já foi ensinado
 			await jogar(estado("vila", "8:b", { "valor": "1", "sinais": ["−"] })); pr.m.batalhar(["resto@3"], { "tutorial": "menos" }); await seg(2.2); await foto("primeira")
 		"cheia": # a luta mais cheia que o jogo consegue montar: quatro contra quatro, bolso gordo
