@@ -31,6 +31,8 @@ Fogueira, fogão, goteira, poço, abajur, balanço, a Derivada, água e copa de 
 ## De quem é cada instrumento e cada tema
 Una: assobio, 1 1 2 3 5 8. Vó Nove: nove tempos, de três em três. Fiscal Oito: marcha de fagote. Basílio: trompa com pausas de estadista. Treze: tuba, treze tempos, e o último tropeça. Sete Vidas: canção de cabaré em sete. Dona Vinte e Cinco: cinco vozes que entram uma por vez. Doutor Meia-Meia-Meia: frases de seis compassos. Dividido: a metade dele do bolero do motel, com as pausas do tamanho dela. Inspetora Cem: cem por minuto. Cinco: viola. Treze: tuba. Menos Quatro (camada `quatro`): fagote. Desparelha anda em cinco tempos e sobe pelos ímpares. Parelha anda pelos pares, em espelho. O Crivo usa os primos 2 3 5 7. A cantiga do 91 tem sete notas em treze tempos. O dueto do Cinco com o Trinta e Cinco é cinco contra sete.
 
+A Derivada: cada frase é a diferença entre as notas da anterior, até sobrar uma nota só e depois nenhuma. O irmão do Prefeito: a música dele com os lugares da resposta vazios. A rua do Crivo se juntando (`faltaUm`): nove compassos de onze, noventa e nove tempos, e a melodia nunca chega na última nota.
+
 ## Fazer
 ```
 python3 ferramentas/musica/tocar.py -e a2_parelha   # confere a partitura de um ato: um segundo
