@@ -17,7 +17,7 @@ func _tudo() -> void:
 	Roteiro.carregar(); Mapas.carregar()
 	arquivos(); janela(); numeros(); batalha(); pares(); primos(); negativos(); levantar(); roteiros(); mapas(); salvar()
 	ConfereCombate.tudo(self)
-	await batente(); await fiado(); await vestir(); await colcha(); await duplas(); await receitas(); manias()
+	await batente(); await fiado(); await vestir(); await colcha(); await duplas(); await receitas(); await botoes(); manias()
 	await TesteMao.conferir(self)
 	TesteGelo.conferir(self)
 	rumo()
@@ -429,6 +429,15 @@ func receitas() -> void:
 	a.virgulas = 100; await m.cair(); ig(a.virgulas, 100, "pão com recheio")
 	for x in Receitas.TODAS: e(Roteiro.cenas.has("receita_" + x.id), "receita sem carta: " + x.id)
 	for c in ["desparelha", "parelha", "baixa"]: e(Mapas.todos[c].extras.any(func(x): return x.get("cena", "") == "valeCaixa") or Mapas.todos[c].coisas.values().any(func(x): return x.get("cena", "") == "valeBaixa"), "cidade sem correio: " + c)
+
+## Botões: cada noite no seu número de zerados, uma por vez; o vidro enche e dá tinta, e devolver esvazia.
+func botoes() -> void:
+	teste("botoes")
+	var a := Estado.new(); a.bandeiras = { "somou": 1, "mediu": 1 }; var r := Robo.new(1, a); var m := r.m
+	e(not await Botoes.noite(m), "ninguém zerado, nenhum botão"); a.zerados = 12
+	for i in 3: e(await Botoes.noite(m), "noite %d" % i)
+	e(not await Botoes.noite(m), "a quarta pede mais gente"); ig([a.itens.get("vidroBotoes"), a.vestidos.get("vidroBotoes"), a.passivo("inicio")], [1, "voce", 1], "o vidro")
+	a.zerados = 40; ig(a.passivo("inicio"), 3); e(Vestir.heroi(a, "voce").veste.contains("botoes9"), "cheio no desenho"); a.bandeiras.botoesDevolvidos = 40; ig([a.passivo("inicio"), Botoes.cheio(a)], [0, 0], "devolveu")
 
 func salvar() -> void:
 	teste("salvar")

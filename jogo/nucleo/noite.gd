@@ -2,7 +2,7 @@ class_name Noite
 ## O que acontece quando se dorme, e em que ordem. Tudo o que cresce neste jogo cresce de noite.
 
 static func passar(m: Mundo, onde := "") -> void:
-	if not await Receitas.noite(m): await Duplas.noite(m) # uma conversa comprida por noite
+	if not await Receitas.noite(m) and not await Duplas.noite(m): await Botoes.noite(m) # uma conversa por noite
 	await Colcha.noite(m)
 	await Fiado.noite(m)
 	await Batente.noite(m, onde)

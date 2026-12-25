@@ -42,9 +42,10 @@ static func vez(e: Estado) -> String:
 	return r
 
 ## Uma conversa por noite.
-static func noite(m: Mundo) -> void:
+static func noite(m: Mundo) -> bool:
 	var p := vez(m.e)
-	if p == "": return
+	if p == "": return false
 	m.e.bandeiras["dupla:" + p] = 1
 	await Roteiro.rodar("dupla_" + p, m)
 	await m.ui.efeito("dom", { "nome": NOMES[p], "sobre": "Em cada luta, a primeira conta da dupla não gasta tinta com o conluio." })
+	return true

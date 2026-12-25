@@ -4,7 +4,7 @@ Como o jogador e o grupo crescem. Tudo aqui é [Claude], para o pedido do Pedro:
 
 **A ideia:** o jogo nunca abre uma tela de evolução. Ele *repara* no que você já faz e no que você já é, e alguém comenta. Crescer é ser visto por quem anda com você.
 
-**Tudo cresce de noite.** `nucleo/noite.gd` diz o que acontece ao dormir e em que ordem: carta ou conversa de dupla (uma só por noite), retalhos, juros do fiado, riscos. Quando alguma coisa boa está esperando, as camas soltam uns Z (`cena/sono.gd`). É o único aviso, e fica no mundo. Sistema novo que aconteça à noite entra em `Noite.passar` e em `Noite.espera`.
+**Tudo cresce de noite.** `nucleo/noite.gd` diz o que acontece ao dormir e em que ordem: carta, conversa de dupla ou botões (uma coisa só por noite), retalhos, juros do fiado, riscos. Quando alguma coisa boa está esperando, as camas soltam uns Z (`cena/sono.gd`). É o único aviso, e fica no mundo. Sistema novo que aconteça à noite entra em `Noite.passar` e em `Noite.espera`.
 
 ## 1. Riscos no batente (pronto)
 A Una e você se mediam na porta uma vez por ano: dois riscos na mesma altura, que é o desenho do sinal de igual. Depois da soma, a Vó abraça você, sente a altura errada e risca um só. Ela pede: “onde você dormir, risca”.
@@ -97,6 +97,14 @@ Onde gastar o que sobra do ato 2 em diante. Desparelha, Parelha e a Baixa têm u
 - Na noite em que chega carta, conversa de dupla fica para a seguinte.
 - Com a marca `semCorreio`, que a história põe na queda do ato 4, nenhuma carta sai nem chega. **O motivo só se conta no ato 8**: não escrever resposta da Vó depois da marca `deuNove` nem explicar o silêncio.
 - Fala da Una em cena de progressão: sempre com `se unaVoz e !unaCalada e !unaMente`.
+
+## 8. Vidro de botões (pronto)
+O outro lado da colcha. De cada pessoa zerada sobra um botão no seu bolso, e quem joga só descobre ao esvaziar o bolso para dormir (`nucleo/botoes.gd`, cenas em `x_progressao_botoes.txt`). São quatro noites curtas, com 1, 5, 12 e 25 zerados. Na terceira aparece um vidro de geleia lavado, que vira adereço (lugar `mao`) e **enche no desenho**.
+
+- Dá tinta no começo da luta: +1 a partir de 12 botões, +2 com 20, +3 com 35. A colcha dá vida, o vidro dá tinta: os dois caminhos valem, e nenhum é o certo.
+- Ninguém julga, ninguém explica e ninguém consola. É o único trecho da progressão sem piada.
+- Só acontece em noite sem carta e sem conversa de dupla, e as camas não avisam.
+- **Para a história:** no Lago Zero dá para devolver. A marca `botoesDevolvidos` diz quantos já voltaram, e o vidro esvazia sozinho. `botoes` ainda não é palavra de condição: usar `zerados`.
 
 ## Curva
 Medida com `eq`, com os riscos repartidos por igual. Jogador distraído perde de 5% a 30% da vida nas lutas comuns e de 15% a 40% nos chefes.

@@ -114,6 +114,7 @@ static func sinal(s: String, cor: String, tinta: String) -> Texture2D:
 # ---------- roupas ----------
 ## Cada peça: [âncora, desenho]. A âncora é o topo da cabeça, o rosto (entre os olhos) ou o corpo.
 static func veste(nome: String, t: String) -> Array:
+	if nome.begins_with("botoes"): return ["rosto", _vidro(int(nome.substr(6)), t)]
 	if nome.begins_with("colcha"): return ["rosto", g("rotate(16 -20 22)", _retalho(0, -34, 15, 26, 17, t)) + g("rotate(-16 20 22)", _retalho(1, 8, 15, 26, 17, t)) + ci(0, 28, 6.5, "#ffd23f", t, 3.6)] # as pontas, presas com um botão
 	var v := "#e8213a"
 	match nome:
@@ -202,6 +203,14 @@ static func veste_atras(nome: String, t: String) -> String:
 const RETALHOS := ["#5b7bd5", "#ffd23f", "#8fd14f", "#ff9fb8", "#fffdf2", "#2a9d8f", "#e8213a", "#c9a6f2", "#f2a93b", "#263a7a", "#8fd6f2", "#c08a3a"]
 static func _retalho(i: int, x: float, y: float, w: float, h: float, t: String) -> String:
 	return re(x, y, w, h, 2, RETALHOS[i % RETALHOS.size()], t, 4) + (ci(x + w / 2, y + h / 2, 3.4, "#ffffff") if i % 3 == 1 else li("M%s %s h%s" % [x + 6, y + h / 2, w - 12], "#ffffff", 3, 'stroke-dasharray="3 4"'))
+## Vidro de geleia com os botões de quem foi zerado, na mão.
+static func _vidro(q: int, t: String) -> String:
+	var s := fo("M17 44 H41 Q45 48 45 54 V74 Q45 80 39 80 H19 Q13 80 13 74 V54 Q13 48 17 44 Z", "#e6f4ff", t)
+	for i in q:
+		var x := 20 + i % 3 * 9 + (i / 3 % 2) * 1.5; var y := 73 - i / 3 * 8.5
+		s += ci(x, y, 4.2, RETALHOS[i * 5 % RETALHOS.size()], t, 2) + ci(x - 1.2, y, 0.8, t) + ci(x + 1.2, y, 0.8, t)
+	return s + re(15, 36, 28, 9, 3, "#ff5a47", t) + li("M18 54 V66", "#ffffff", 3)
+
 ## A colcha nas costas, como capa: quatro retalhos por fileira, abrindo para baixo. Cresce com quem foi embora inteiro.
 static func _colcha(q: int, t: String) -> String:
 	var no := func(c: int, l: int) -> Vector2: return Vector2((c / 2.0 - 1) * (36 + l * 11), 20 + l * 25 + absf(c - 2) * -2.5) # canto da costura: coluna, fileira

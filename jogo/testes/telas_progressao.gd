@@ -24,10 +24,10 @@ func _ir() -> void:
 			var f := ColorRect.new(); f.color = Color("#ffe9c2"); f.size = Vector2(1280, 720); root.add_child(f)
 			var es := Estado.new(); es.valor = "2"; var ids := Itens.TODOS.keys().filter(func(i): return Vestir.e_adereco(i)); var gente := ["voce", "cinco", "meia", "treze", "menosQuatro"]
 			for x in ids.size():
-				es.itens = { ids[x]: 1 }; es.retalhos = 12
+				es.itens = { ids[x]: 1 }; es.retalhos = 12; es.zerados = 30
 				for y in gente.size():
 					es.vestidos = { ids[x]: gente[y] }
-					var g := Pessoa.criar(Vestir.heroi(es, gente[y]).merged({ "valor": es.valor_de(gente[y]) }, true), Paletas.TODAS.vila, 96); g.position = Vector2(54 + x * 104, 130 + y * 140); f.add_child(g)
+					var g := Pessoa.criar(Vestir.heroi(es, gente[y]).merged({ "valor": es.valor_de(gente[y]) }, true), Paletas.TODAS.vila, 96); g.position = Vector2(50 + x * 97, 130 + y * 140); f.add_child(g)
 			await seg(0.4); await foto("vestir")
 		"presente":
 			op.itens = { "cachecol": 1, "luvaAvulsa": 1, "paleto": 1, "colcha": 1 }; op.retalhos = 7; op.vestidos = { "colcha": "treze", "cachecol": "voce", "luvaAvulsa": "cinco", "paleto": "meia" }; await jogar(estado("alfaiate", "A:b", op)); pr.m.comando("item", ["gorro"], {}); await seg(2.0); await foto("presente1")
