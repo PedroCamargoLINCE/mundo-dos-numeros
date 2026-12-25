@@ -14,9 +14,10 @@ static func anotar(e: Estado, b: Batalha) -> void:
 		var t: String = i.get("tipo", "")
 		if i.get("saida", "") in SAIDAS and Roteiro.cenas.has("retalho_" + t) and not t in e.poupados: e.poupados.append(t)
 
-static func noite(m: Mundo) -> void:
-	var e := m.e
-	if not m.v("somou"): return
+## Devolve se foi noite de estreia: o primeiro retalho, ou a colcha pronta.
+static func noite(m: Mundo) -> bool:
+	var e := m.e; var tinha := e.retalhos
+	if not m.v("somou"): return false
 	for k in POR_NOITE + int(e.retalhos >= COSTURA):
 		if e.retalhos >= e.poupados.size(): break
 		var t: String = e.poupados[e.retalhos]
@@ -26,8 +27,9 @@ static func noite(m: Mundo) -> void:
 		if e.retalhos == COSTURA:
 			await Roteiro.rodar("colchaPronta", m)
 			await m.comando("item", ["colcha"], {})
-		elif e.retalhos > COSTURA:
-			await m.ui.efeito("dom", { "nome": "Mais um retalho", "sobre": "A colcha tem %d. Integridade máxima de quem usa: +%d." % [e.retalhos, vida(e)] })
-			await m.ui.efeito("vestiu", {})
+	if e.retalhos > maxi(tinha, COSTURA): # um aviso só, no fim
+		await m.ui.efeito("dom", { "nome": "Mais um retalho" if e.retalhos - tinha == 1 else "Mais %d retalhos" % (e.retalhos - tinha), "sobre": "A colcha tem %d. Integridade máxima de quem usa: +%d." % [e.retalhos, vida(e)] })
+		await m.ui.efeito("vestiu", {})
+	return e.retalhos > tinha and tinha < COSTURA and (tinha == 0 or e.retalhos >= COSTURA)
 
 static func vida(e: Estado) -> int: return mini(e.retalhos, CABEM) * VIDA
