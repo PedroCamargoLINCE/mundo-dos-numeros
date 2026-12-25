@@ -10,7 +10,7 @@
 A etapa 5 (ato 4, Abaixo de Zero) está pronta e conferida: `tj` com três sementes, `jgtudo` nos 16 trechos, `gd antigos`, e `eq` nos trechos `5 lago`, `5 cobranças` e `5 cofre`. Se o pull request da 0.5.0 ainda estiver aberto, é só acompanhar a fila: se ele sair dela, o comentário diz por quê; rode `ferramentas/bin/junta`, resolva, envie e ponha a etiqueta `fila` de novo.
 
 O que falta, em ordem:
-1. **Quadros do ato 4 que a arte pintou depois** (`vermelhoVista`, `avessoVista`, `escolaAvesso`, `circoPensao`, `cofreRinque`): entram pelo pull request da arte. Quando estiverem em `jogo/arte/quadros.gd`, pôr as linhas `quadro` nas cenas `entrarVermelho`, `entrarAvesso`, `unaVolta`, `circo` e `cofreChega`.
+1. **Depois que a 0.5.0 sair em Releases:** gravar o jogo salvo dela, `godot --headless --path jogo -s testes/guardar_salvos.gd -- "$PWD/jogo/testes/salvos/0.5.0.jsonl"`, e enviar por pull request (regra em `docs/FRENTES.md`).
 2. **Etapa 6, Entremeio.** A cidade da Meia, entre o zero e o um: frações, denominadores, um mercado sem fim. Começa por escrever `docs/atos/5_entremeio.md`, como foi feito com o ato 4. A porta de entrada é a cena `paraCima`, e o fim provisório é `fimEtapaCinco` (as duas em `5_abaixo.txt`).
 3. **Pontas do ato 4 para os próximos:** quem tira a neve do rosto dos zerados (pegadas redondas, ato 8); o poço sem fundo; a Vó zerada (“Deu nove”); o Oito e o Menos Oito num zero só, no lago; a Inspetora Cem do outro lado da água; o Menos Quatro, que só volta para casa quando souber que menos com menos dá mais.
 

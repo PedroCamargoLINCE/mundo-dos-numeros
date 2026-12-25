@@ -188,3 +188,44 @@ def sobranteZerado():
     frente = fo(f"M{n(TELA[0])} 800 V590 Q20 560 90 640 L150 800 Z", t) + fo(f"M{n(TELA[0] + TELA[2])} 800 V620 Q1280 590 1240 680 L1220 800 Z", t)
     frente += _varal(-90, -30, 420, -40, p, r, 50, [mistura(c, _noite(p), 0.4) for c in [p["cor1"], p["cor2"], "#fffdf2"]], 60)
     return [ceu, longe, meio, chao2, frente]
+
+def _roda(x, y, rr, dentes, cor, t, gira=0.0, tw=6.0):
+    """Engrenagem de recorte."""
+    pts = []
+    for i in range(dentes * 2):
+        a = i * math.pi / dentes + gira
+        for k, da in ((0, -0.2), (1, 0.2)):
+            rad = rr if i % 2 == 0 else rr * 0.84; aa = a + da * math.pi / dentes
+            pts.append(f"{n(x + math.cos(aa) * rad)} {n(y + math.sin(aa) * rad)}")
+    d = "M" + " L".join(pts) + " Z"
+    s = fora(d, cor, t, tw, 4, 4) + ci(x, y, rr * 0.56, mistura(cor, t, 0.3), t, tw - 1) + ci(x, y, rr * 0.16, t)
+    for i in range(5): s += li(f"M{n(x)} {n(y)} L{n(x + math.cos(i * math.tau / 5 + gira) * rr * 0.56)} {n(y + math.sin(i * math.tau / 5 + gira) * rr * 0.56)}", t, tw)
+    return s
+
+def doisUns():
+    """Atrás do relógio de treze horas. Onde havia um presidente há dois Uns."""
+    p = PALETAS["torre_dentro"]; t = p["tinta"]; R = 356.0
+    fundo = parede(p["parede"], R, t, 16, 0)
+    for i in range(8): fundo += li(f"M{n(TELA[0] + i * 200)} {n(TELA[1])} v{n(R - TELA[1])}", mistura(p["parede"], t, 0.3), 14)
+    # o mostrador visto por dentro: a luz do dia atravessa, e as treze horas ficam ao contrário
+    C = (640.0, 150.0); RR = 250.0
+    fundo += ci(*C, RR + 22, t) + ci(*C, RR, "#fff3c4") + ci(*C, RR, "none", "#c08a3a", 10)
+    fundo += op(0.6, ci(C[0], C[1], RR * 0.8, "#fffdf2"))
+    for i in range(13):
+        a = -i * math.tau / 13 - math.pi / 2
+        fundo += li(f"M{n(C[0] + math.cos(a) * RR * 0.84)} {n(C[1] + math.sin(a) * RR * 0.84)} L{n(C[0] + math.cos(a) * RR * 0.95)} {n(C[1] + math.sin(a) * RR * 0.95)}", mistura("#fff3c4", t, 0.55), 9)
+    ang = lambda h: -h * math.tau / 13 - math.pi / 2
+    for a, comp, w in [(ang(12.98), 0.74, 12), (ang(12.2), 0.5, 16)]:
+        fundo += op(0.55, li(f"M{n(C[0])} {n(C[1])} L{n(C[0] + math.cos(a) * RR * comp)} {n(C[1] + math.sin(a) * RR * comp)}", t, w))
+    fundo += op(0.6, ci(*C, 16, t))
+    # as engrenagens, dos dois lados
+    eng = _roda(190, 210, 150, 14, p["cor2"], t, 0.1) + _roda(350, 60, 80, 9, p["cor3"], t, 0.3) + _roda(1090, 190, 170, 16, p["cor1"], t, 0.0) + _roda(930, 40, 70, 8, p["cor2"], t, 0.2)
+    eng += _roda(60, 420, 90, 10, p["cor3"], t, 0.5) + _roda(1240, 430, 100, 11, p["cor3"], t, 0.2)
+    chao = piso(R + 2, p["chao"], p["grade"], 9)
+    # a luz do mostrador no chão, e a sombra dos ponteiros nela
+    chao += op(0.4, el(640, 470, 330, 70, "#fff3c4")) + op(0.3, li("M640 470 L500 446", t, 12))
+    # o pedal que segurava o relógio, e a faixa rasgada ao meio
+    chao += em(960, 462, op(0.2, el(0, 4, 60, 10, t)) + fora("M-50 0 H50 V-14 H-50 Z", "#8a8fb0", t, 5, 3, 3) + g("rotate(-16)", fora("M-44 -16 H40 V-30 H-44 Z", p["cor1"], t, 5, 3, 3)) + li("M40 -26 Q80 -60 70 -130", t, 6))
+    chao += em(640, 486, g("rotate(-8)", fora("M-90 -8 H-6 l8 6 l-8 8 l8 6 H-90 Z", p["cor2"], t, 4, 2, 2)) + g("rotate(6)", fora("M90 -8 H12 l-8 6 l8 8 l-8 6 H90 Z", p["cor2"], t, 4, 2, 2)))
+    frente = fo(f"M{n(TELA[0])} 800 V600 Q0 570 70 660 L110 800 Z", t) + _roda(1330, 760, 170, 14, t, t, 0.3)
+    return [fundo, eng, chao, frente]

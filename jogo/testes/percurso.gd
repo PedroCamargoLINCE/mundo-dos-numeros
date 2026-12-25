@@ -32,7 +32,7 @@ static func prologo(r) -> void:
 static func desparelha(r) -> void:
 	await r.ir("m T 2 3 r 6 5 4 x 7 c")
 	await r.ir("B E s S")
-	await r.ir("p 4 q d B f v 1 X[+1] 1 4 s q b P p S")
+	await r.ir("p 4 q d B f v 1 X[+1] 1 4 T /ddddddddcceeeeeebeecdbdcc g /dddddcceeeeeeeebeecdbdcc h x l s z s s s q b P p S")
 	await r.ir("5 P 7 k a 1 u c p r t M s c A v m s d Q[pao] s f C c l g e s 5 O # x g u N")
 	await r.ir("d d S u y m U V q")
 

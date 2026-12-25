@@ -209,8 +209,11 @@ cena entrarVermelho
     fim
   marca entrouVermelho
   missao una casaCem
+  > Depois do portão a rua desce. Lá embaixo tem luz. Quer dizer: tem escuro, aceso.
+  quadro vermelhoVista
   > *Vermelho.* Lampião que escurece em vez de clarear, letreiro que apaga em vez de acender, e gente. Muita gente, toda abaixo de zero, toda com pressa de chegar atrasada.
   > Ninguém repara no que você carrega. Olham o seu número, fazem uma conta de cabeça e cumprimentam de acordo.
+  quadro fim
   Una: Que calor.
   > Está nevando.
   eu: Calor?
@@ -886,6 +889,7 @@ cena circo
   Menos Quatro: Aqui embaixo não tem circo.
   Menos Oito: E daí?
   musica circo
+  quadro circoPensao
   > E daí que o Cinco afasta as camas. A Meia vende ingresso na porta para um público de ninguém, e dá o troco errado. O Treze faz malabarismo com três sapatos. Os três caem na cabeça dele, um de cada vez, na ordem.
   > O Menos Oito ri. Ri de dobrar. Do outro lado do risco de giz, uma cama feita finge que não escuta.
   musica silencio
@@ -901,6 +905,7 @@ cena circo
   Oito do Guichê: Faltou o palhaço.
   Menos Quatro: Eu estava de palhaço.
   Oito do Guichê: …Estava.
+  quadro fim
   item promessa -1
   missao circo feita
   musica lugar
@@ -920,8 +925,10 @@ cena entrarAvesso
   marca entrouAvesso
   > Vocês andaram para o sul a manhã inteira e chegaram pelo sul.
   Menos Quatro: É assim mesmo.
+  quadro avessoVista
   > Uma vila. Um poço, uma padaria, um correio, um pomar. Você conhece cada telhado, e estão todos do lado errado.
   > Você morou a vida inteira na primeira casa à direita do nada. Aqui ela é a primeira à *esquerda*.
+  quadro fim
   se nogrupo.meia
     Meia: A sua vila tem uma padaria chamada “OÃP”?
     eu: Tem. Ao contrário.
@@ -1112,6 +1119,7 @@ cena unaVolta
   marca leuCartas
   marca unaCalada 0
   > Acima de zero o ar muda de peso. Você espera.
+  quadro escolaAvesso
   Una: Três vírgulas.
   eu: Eu tinha cinco. No bolso de dentro.
   Una: Eu sei. Eu ouvi o barulho quando você disse que não tinha.
@@ -1126,6 +1134,7 @@ cena unaVolta
   eu: E me levou para a escola no dia.
   Una: Achando que a terceira tinha chegado e que eles não vinham mais. Eu queria te mostrar a mesa antes que proibissem de novo. Só isso. Eu queria somar uma vez na vida com alguém vendo.
   > Você não diz nada. Ela também não. É o silêncio de antes, só que agora cabem os dois.
+  quadro fim
   Una: Desculpa pelo pão doce.
   eu: Que pão doce?
   Una: O que você ia comprar com as cinco. Eu comi o de quarta. Estava na sua gaveta.
@@ -1188,6 +1197,7 @@ cena cofre
   > O cofre da Casa. Aberto. Ela não tranca.
 cena cofreChega
   > O cofre da Casa é um rinque. Ela mandou encerar o chão para ninguém chegar depressa.
+  quadro cofreRinque
   > No fim do gelo, uma mesinha, duas xícaras, e a Menos Cem servindo chá na que nunca tinha sido usada.
   Menos Cem: Meu amor. Demorou.
   Menos Cem: O original está ali, no cofre. Aberto. Eu não tranco. Nunca precisei: quem entra aqui me deve, e quem me deve não vai longe.
@@ -1200,6 +1210,7 @@ cena cofreChega
   senao
     Una: Ela está gostando disso.
   Menos Cem: Não leve a mal. Eu não sou o problema de ninguém. Eu sou só a *soma*. Quer ver?
+  quadro fim
   luta menosCem caderneta chefe=1 juros=2 musica=menoscem fuga=nao
   marca venceuCem
   musica silencio

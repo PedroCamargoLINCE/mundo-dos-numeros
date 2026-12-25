@@ -14,6 +14,7 @@ func e(cond: bool, texto: String) -> void:
 
 func _init() -> void: _ir.call_deferred()
 func _ir() -> void:
+	SomSeguro.ligar(self)
 	Roteiro.carregar(); Mapas.carregar()
 	var a := OS.get_cmdline_user_args(); var quais := Array(a[0].split(",")) if a.size() else Array(DirAccess.get_files_at("res://testes/salvos")).map(func(x): return x.get_basename())
 	e(quais.size() > 0, "nenhum jogo salvo para conferir")
@@ -25,7 +26,7 @@ func _ir() -> void:
 		if fins.size(): await _seguir(fins[-1], 99, v); await _tela(fins[-1].estado, v)
 	for x in erros: printerr("FALHOU  ", x)
 	print("%s: %d conferências certas, %d erradas" % [", ".join(quais), ok, erros.size()])
-	quit(1 if erros.size() else 0)
+	SomSeguro.soltar(self); quit(1 if erros.size() else 0)
 
 func _ler(v: String) -> Array:
 	return Array(FileAccess.get_file_as_string("res://testes/salvos/%s.jsonl" % v).split("\n", false)).map(func(l): return JSON.parse_string(l))

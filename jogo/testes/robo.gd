@@ -106,6 +106,14 @@ func viola() -> void:
 	m.viola.parar(m); m.viola.folego = 0
 	if not await m.mao_esquerda() or not m.viola.tocando(): falhas.append("o estalo não chamou a viola em %s (ao lado: %s)" % [m.e.mapa, m.ao_lado()]); return
 	await m.viola.aplauso(m, m.viola.parar(m))
+## Passos contados, um por letra (c b e d). Com um caixote na frente, empurra antes de pisar (nucleo/caixote.gd).
+func passos(letras: String) -> void:
+	for l in letras:
+		var p: Vector2i = m.aqui() + Mundo.DIRS[l]; m.e.dir = l
+		var cx = Caixote.em(m, p)
+		if cx != null and not await m.empurrar(cx): falhas.append("o caixote de %s não foi para %s em %s %s" % [cx.caixote, l, m.e.mapa, p]); return
+		if m.livre(p): await m.pisar(p)
+		else: falhas.append("passo %s em %s bateu em %s" % [l, m.e.mapa, p]); return
 ## [casa onde ficar, lado para olhar], ou null se de todo lado alguém vê.
 static func lugar_da_mao(m: Mundo, id: String):
 	for c in m.coisas:
@@ -134,13 +142,14 @@ func esperar_patio() -> void:
 		m.passar_patio(0.05)
 	falhas.append("o Pátio não acabou")
 
-## "=" resolve o espelho da sala, "~" espera a última noite do Pátio, "9!" usa a mão esquerda em quem tem o símbolo 9, "#" estala os dedos para a viola do Cinco. "a b M[+3,-1] L[pao,v3]": vai até cada símbolo; entre colchetes, as contas da mesa ou as compras. "x*3" vai três vezes.
+## "=" resolve o espelho da sala, "~" espera a última noite do Pátio, "9!" usa a mão esquerda em quem tem o símbolo 9, "#" estala os dedos para a viola do Cinco, "/ccd" dá passos contados (cima, cima, direita) empurrando o caixote que estiver na frente. "a b M[+3,-1] L[pao,v3]": vai até cada símbolo; entre colchetes, as contas da mesa ou as compras. "x*3" vai três vezes.
 func ir(ids: String) -> void:
 	for id in ids.split(" ", false):
 		if falhas.size() > 5: return
 		if id == "=": await espelho(); continue
 		if id == "~": esperar_patio(); continue
 		if id == "#": await viola(); continue
+		if id.begins_with("/"): await passos(id.substr(1)); continue
 		if id.ends_with("!"): await mao(id[0]); continue
 		if id.contains("["): pedidos = Array(id.get_slice("[", 1).trim_suffix("]").split(","))
 		if id.begins_with("+"): await ate(id.get_slice("[", 0)) # coisa posta por um bloco “em mapa”: o nome inteiro
