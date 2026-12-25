@@ -57,7 +57,7 @@ A fila (`.github/workflows/fila.yml`) pega todos os que estão esperando, põe u
 
 - **Entrou:** o pull request aparece como juntado.
 - **Saiu da fila:** a etiqueta some e um comentário diz o motivo. Se for conflito, ele lista os arquivos: rode `ferramentas/bin/junta`, resolva, envie e ponha a etiqueta de novo. Se forem os testes, o comentário traz o endereço da falha.
-- **O conjunto falhou:** a fila tenta um por um, e só sai quem falha sozinho.
+- **O conjunto falhou:** a fila vai tentando pela metade. Quem está bom entra, e só sai quem falha sozinho. Etiqueta em pull request com checagem vermelha faz os outros esperarem mais uma volta.
 - **Um depende do outro:** ponha a etiqueta no segundo depois que o primeiro entrar.
 - **Enviou mais depois da etiqueta:** a fila leva o que viu quando montou o conjunto. O pull request continua aberto com o resto e entra na vez seguinte.
 - **Mudou `.github/workflows`:** a fila não tem permissão para isso. Peça à frente de testes.

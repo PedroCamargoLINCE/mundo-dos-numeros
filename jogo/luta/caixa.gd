@@ -125,6 +125,9 @@ func _draw() -> void:
 	for y in range(30, int(size.y), 32): draw_line(Vector2(0, y), Vector2(size.x, y), Color("#dfe6f7"), 2)
 	if g.espelhada: draw_rect(Rect2(size.x / 2, 0, size.x / 2, size.y), Color("#bfe9fb", 0.45)); draw_line(Vector2(size.x / 2, 0), Vector2(size.x / 2, size.y), ink, 5); draw_line(Vector2(size.x / 2, 0), Vector2(size.x / 2, size.y), Color.WHITE, 2)
 	if not g.tabela.is_empty(): _tabela(ink)
+	if g.gelo():
+		draw_rect(q, Color("#c9ecfb", 0.75))
+		for i in 9: var o := Vector2(fposmod(i * 163.0, size.x - 60) + 10, fposmod(i * 89.0, size.y - 50) + 34); draw_line(o, o + Vector2(38, -24), Color(Color.WHITE, 0.9), 5, true)
 	if g.moldura != "": _moldura(ink)
 	for l in g.linhas: _linha(l, ink)
 	for a in g.aneis:
