@@ -211,6 +211,7 @@ func _memorias() -> void:
 func _encontros() -> void:
 	var e := casa.m.e
 	_txt("Igualados: %d · zerados: %d · contas feitas: %d" % [e.igualados, e.zerados, e.contas], 20, Estilo.TINTA_FRACA)
+	for x in Boato.sabem(e): _txt(x, 20, Estilo.TINTA_FRACA)
 	for t in e.codice: if Bichos.TODOS.has(t): _linha(Bichos.TODOS[t], Bichos.TODOS[t].nome, Bichos.TODOS[t].get("sobre", ""))
 
 func _ajustes() -> void:

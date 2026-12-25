@@ -590,6 +590,7 @@ func batalhar(lista: Array, op := {}) -> String:
 	var b: Batalha; var caiu := "caiu:" + ",".join(lista)
 	while true:
 		b = _nova_batalha(hs, ins, op)
+		if not op.has("chefe") and not op.has("tutorial"): Boato.levar(e, b)
 		ultima = b
 		await ui.batalha(b, op.merged({ "caiu": v(caiu) }))
 		if b.fim == "vitoria": e.bandeiras.erase(caiu)
@@ -605,7 +606,7 @@ func batalhar(lista: Array, op := {}) -> String:
 	if b.fim == "vitoria":
 		if b.conta.has("abriu"): e.bandeiras.abriu91 = 1
 		if b.conta.fugiram: e.bandeiras.fugiram = e.bandeiras.get("fugiram", 0) + b.conta.fugiram # gente que vocês deixaram ir
-		e.zerados += b.conta.zerados; e.igualados += b.conta.igualados
+		Boato.anotar(e, b); e.zerados += b.conta.zerados; e.igualados += b.conta.igualados
 		e.vigiar(b.conta.operacoes / 2 + 4 * b.conta.zerados - 5 * b.conta.igualados)
 		b.conta.estilo = b.estilo()
 		b.conta.virgulas += int(b.conta.virgulas * [0.0, 0.1, 0.25, 0.5][b.conta.estilo])

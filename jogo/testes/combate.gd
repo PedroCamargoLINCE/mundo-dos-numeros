@@ -2,7 +2,7 @@ class_name ConfereCombate
 ## Conferências do combate em tempo real e do que ele muda na conta. Chamado por rodar.gd.
 
 static func tudo(t) -> void:
-	_clima(t); _miras(t); _segundo(t); _testemunhas(t); _pressa(t); _juntos(t); _parcela(t); _corpos(t); _moldura(t); _parente(t); _avesso(t); _una(t)
+	_clima(t); _miras(t); _segundo(t); _testemunhas(t); _boato(t); _pressa(t); _juntos(t); _parcela(t); _corpos(t); _moldura(t); _parente(t); _avesso(t); _una(t)
 
 static func _luta(ins: Array, op := {}) -> Batalha:
 	return Batalha.new([{ "id": "voce", "nome": "Você", "valor": "2", "vida": 30, "vida_max": 30 }], ins, { "sinais": ["+", "−"], "tinta": 9, "tinta_max": 9, "semente": 4 }.merged(op, true))
@@ -75,6 +75,24 @@ static func _testemunhas(t) -> void:
 	b = _luta([fiscal.call("12", "duplaA").merged({ "regras": { "elo": "dupla" } }), fiscal.call("18", "duplaB").merged({ "regras": { "elo": "dupla" }, "padrao": [{ "t": "fechar", "sinal": "÷" }] })]); b.herois[0].valor = N.de(1)
 	var ev: Array = b.agir({ "heroi": "voce", "sinal": "−", "alvo": 1 }).eventos; t.e(not ev.any(func(x): return x.t == "viu") and b.vivos().all(func(i): return i.perde_vez), "quem é ligado entra em crise junto, não cobre")
 	for x in Testemunhas.BANDO.values(): t.e(Testemunhas.FALAS.has(x), x)
+
+static func _boato(t) -> void:
+	t.teste("o que contam de vocês")
+	for x in Testemunhas.BANDO.values(): t.e(Testemunhas.QUEM.has(x) and ["contou", "engano", "medo", "duvida"].all(func(k): return Testemunhas.BOATO[x].has(k)), x)
+	var f := func(v: String) -> Dictionary: return { "valor": v, "tipo": "fiscalNove" }
+	var e := Estado.new(); var b := _luta([f.call("2"), f.call("1"), f.call("9")])
+	b.agir({ "heroi": "voce", "sinal": "−", "alvo": 1 }); b.passar(); Boato.anotar(e, b)
+	t.ig(Boato.de(e, "regua"), { "t": "contou", "sinal": "−" }, "quem fugiu contou"); t.ig([Boato.sabem(e).size(), Boato.de(e, "familia").t], [1, ""], "e só para os dele")
+	b = _luta([{ "valor": "9", "tipo": "capanga" }]); Boato.levar(e, b); t.ig(b.boato, {}, "a Família não ouviu")
+	b = _luta([f.call("5"), f.call("9")]); Boato.levar(e, b)
+	t.ig([b.boato.uid, b.inimigo(2).fechado, Boato.de(e, "regua").t], [2, "−", ""], "o maior chega preparado, e o boato se gasta"); t.e("tirar" in b.boato.texto, b.boato.texto)
+	t.e(not b.agir({ "heroi": "voce", "sinal": "−", "alvo": 2 }).ok, "para a conta de sempre, fechado")
+	var ev: Array = b.agir({ "heroi": "voce", "sinal": "+", "alvo": 2 }).eventos
+	t.e(ev.any(func(x): return x.t == "viu" and x.animo == "duvida"), "para outra, ele não estava pronto"); t.ig(b.inimigo(2).forca, 0.5)
+	b = Batalha.new([b.herois[0], b.herois[0].merged({ "id": "cinco" }, true)], [f.call("9").merged({ "pressa": "já" })], { "sinais": ["+", "−"], "semente": 4 }); e.bandeiras.contou_regua = 2; Boato.levar(e, b); t.e(not b.largar(), "quem sabe espera")
+	e.bandeiras.zerou_regua = Boato.MEDO; b = _luta([f.call("9")]); Boato.levar(e, b); t.ig(b.boato, {}, "sozinho ele não tem para quem deixar")
+	b = _luta([f.call("9"), f.call("5")]); Boato.levar(e, b); t.ig([b.inimigo(2).intencao.t, b.inimigo(1).intencao.t], ["fugir", "atacar"], "o menor já quer ir embora")
+	e.bandeiras.igualou_regua = Boato.DUVIDA; b = _luta([f.call("9")]); Boato.levar(e, b); t.ig([b.inimigo(1).forca, e.bandeiras.size()], [0.5, 0], "quem ouviu dos felizes bate sem convicção")
 
 static func _pressa(t) -> void:
 	t.teste("quem chega batendo")

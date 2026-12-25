@@ -25,7 +25,8 @@ var fim := ""
 var dado := RandomNumberGenerator.new()
 var crivo: Array = [] ## na arena com crivo: que primo ele chama em cada rodada, em ciclo (0 = descansa)
 var azarado := false ## o azar desta rodada já foi sorteado
-var conta := { "operacoes": 0, "zerados": 0, "igualados": 0, "riscados": 0, "moscas": 0, "esquivas": 0, "ilesas": 0, "guardados": 0, "fugiram": 0, "xp": 0, "virgulas": 0, "vestigios": [] }
+var conta := { "operacoes": 0, "zerados": 0, "igualados": 0, "riscados": 0, "moscas": 0, "esquivas": 0, "ilesas": 0, "guardados": 0, "fugiram": 0, "xp": 0, "virgulas": 0, "vestigios": [], "sinais": {} }
+var boato := {} ## o que um deles já sabia de vocês (nucleo/boato.gd)
 var serie := 0
 var habitos := {} ## o que se repete, luta após luta (nucleo/manias.gd)
 var manias: Array = []
@@ -170,7 +171,7 @@ func agir(a: Dictionary) -> Dictionary:
 	if a.has("vestigio"):
 		if "gole" in manias and not conta.has("gole"): conta.gole = 1
 		else: vestigios[a.vestigio] -= 1
-	conta.operacoes += 1
+	conta.operacoes += 1; conta.sinais[a.sinal] = conta.sinais.get(a.sinal, 0) + 1
 	var antes: Vector3i = i.valor
 	i.valor = p.valor; ultimo = p.operando
 	ev.append({ "t": "operou", "heroi": h.id, "parceiro": p.parceiro.id if p.parceiro != null else "", "una": a.has("una"), "alvo": i.uid, "sinal": a.sinal, "operando": p.operando, "antes": antes, "depois": p.valor })
@@ -184,6 +185,9 @@ func agir(a: Dictionary) -> Dictionary:
 	if p.resto != null: _soltar_resto(i, p.resto, h, ev)
 	_conferir(i, antes, ev)
 	_ligados(i, a.sinal, p.operando, ev)
+	if i.vivo and i.memoria.has("sabe") and rodada == 1: # preparou-se para outra conta
+		i.memoria.erase("sabe"); i.memoria.animo = "duvida"; i.forca *= 0.5
+		ev.append({ "t": "viu", "uid": i.uid, "animo": "duvida", "texto": Testemunhas.BOATO[Testemunhas.bando(i)].engano })
 	_conferir_fim(ev)
 	return { "ok": true, "eventos": ev }
 
@@ -461,7 +465,7 @@ func corre(i: Dictionary) -> bool: return correndo.is_empty() or correndo.has(i.
 func largar() -> bool:
 	if rodada != 1 or herois.size() < 2 or fim != "" or not correndo.is_empty() or de_pe().is_empty(): return false
 	for i in vivos():
-		if correndo.size() >= 2 or i.get("pressa", "") == "" or i.perde_vez or i.memoria.has("correu"): continue
+		if correndo.size() >= 2 or i.get("pressa", "") == "" or i.perde_vez or i.memoria.has("correu") or i.uid == boato.get("uid", 0): continue # quem ouviu falar de vocês não vem correndo
 		i.memoria.correu = true; correndo[i.uid] = i.intencao
 		i.intencao = { "t": "atacar", "alvo": de_pe()[dado.randi() % de_pe().size()].id, "vezes": 0.5 }
 	return not correndo.is_empty()

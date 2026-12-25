@@ -112,6 +112,7 @@ func _arrumar(anima := true) -> void:
 # ---------- a vez do grupo ----------
 func _rodar() -> void:
 	await casa.espera(0.55)
+	if b.boato.size(): await inim[b.boato.uid].dizer(b.boato.texto, robo)
 	await _chegar_batendo()
 	while b.fim == "":
 		await _vez_do_grupo()
