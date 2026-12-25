@@ -31,7 +31,7 @@ func _ready() -> void:
 			var arq := "res://arte/quadros/%s.png" % camadas[i][0]
 			if ResourceLoader.exists(arq):
 				var s := Sprite2D.new(); s.texture = load(arq); s.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS # pintada em 3840: sem isto, serrilha quando a câmera anda
-				 s.scale = BASE * SOBRA / s.texture.get_size(); no.add_child(s)
+				s.scale = BASE * SOBRA / s.texture.get_size(); no.add_child(s)
 		_camadas.append([no, acompanha])
 		for g in gente: if int(g.get("camada", camadas.size() - 1)) == i: no.add_child(_pessoa(g, p))
 	if d.has("clima"):
