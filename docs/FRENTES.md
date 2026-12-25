@@ -2,7 +2,7 @@
 
 **Pedido do Pedro (25/12/2026):** "separe frentes de ataque: um para o design e interface, um para mecanicas de jogo, um para jogabilidade, um para progressao, um para combate, vamos lateralizar tudo para deixar o jogo mais 'cheio'. uma parte bem importante eh nao deixar a interface carregada demais pelo jogo estar cheio, alem de implementar novas mecanicas cuidadosamente, com um storytelling. um jogo, acao, interação nova deve vir introduzida pela experiência de um jeito que nem outros jogos de videogame muito bons fazem!"
 
-Este arquivo é o mapa para quem trabalha em paralelo. A história e os atos seguem na `main`; as outras frentes trabalham em ramos próprios e trazem as mudanças por pull request. **Cada frente junta o próprio pull request quando os testes passam** (decisão do Pedro em 25/12/2026, só para este repositório). Ele vê o resultado nas versões jogáveis.
+Este arquivo é o mapa para quem trabalha em paralelo. Todas as frentes, a história também, trabalham em ramos próprios e trazem as mudanças por pull request. **Cada frente põe o próprio pull request na fila, e a fila junta quando os testes passam** (veja "A fila"; o Pedro autorizou juntar sozinho em 25/12/2026). (decisão do Pedro em 25/12/2026, só para este repositório). Ele vê o resultado nas versões jogáveis.
 
 ## As frentes
 | Frente | Cuida de | Mexe principalmente em |
