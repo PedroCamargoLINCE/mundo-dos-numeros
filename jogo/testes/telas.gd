@@ -75,6 +75,7 @@ func _ir() -> void:
 			for x in a: if x.begins_with("clima="): Mapas.todos.vila.clima = x.trim_prefix("clima="); como += "_" + Mapas.todos.vila.clima; bs["clima_" + Mapas.todos.vila.clima] = 1
 			pr.m.batalhar({ "aula": ["grude@14", "grude@21"], "igual": ["oito"], "una": ["umUm@17"], "muda": ["umUm@17"], "avesso": ["juros@-12"] }.get(como, Array(como.get_slice("_", 0).split(","))), {}); await seg(1.2)
 			for i in pr.luta.b.inimigos: i.intencao = { "t": "atacar", "alvo": "voce" }; i.memoria.golpes = 1 if "segundo" in a else 0
+			for x in a: if x.begins_with("moldura="): pr.luta.b.inimigos[0].intencao.merge({ "moldura": x.trim_prefix("moldura="), "jeito": "chaveiros" if a[1].begins_with("carcereiro") else Golpes.JEITO[a[1].get_slice("@", 0)] }, true)
 			var cx: Caixa = null
 			for q in 900:
 				if pr.luta.modo == "acao": pr.luta.escolheu.emit({ "t": "passar" })

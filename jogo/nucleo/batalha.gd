@@ -441,7 +441,7 @@ func sortear() -> Array:
 
 ## Quem vai bater nesta rodada, para a esquiva em tempo real.
 func atacantes() -> Array:
-	return vivos().filter(func(i): return not i.perde_vez and i.intencao.get("t", "") == "atacar" and corre(i)).map(func(i): return { "uid": i.uid, "tipo": i.get("tipo", ""), "valor": i.valor, "alvo": i.intencao.get("alvo", ""), "golpe": golpe(i), "vez": i.memoria.get("golpes", 0), "animo": i.memoria.get("animo", "") }.merged({ "jeito": i.intencao.jeito } if i.intencao.has("jeito") else {}))
+	return vivos().filter(func(i): return not i.perde_vez and i.intencao.get("t", "") == "atacar" and corre(i)).map(func(i): return { "uid": i.uid, "tipo": i.get("tipo", ""), "valor": i.valor, "alvo": i.intencao.get("alvo", ""), "golpe": golpe(i), "vez": i.memoria.get("golpes", 0), "animo": i.memoria.get("animo", "") }.merged(i.intencao.keys().filter(func(k): return k in ["jeito", "moldura"]).reduce(func(d, k): d[k] = i.intencao[k]; return d, {})))
 ## Dois do mesmo bando que atacam na mesma rodada, e já bateram antes, podem juntar os números numa conta só: [um, outro], ou [].
 func dupla() -> Array:
 	var vao := vivos().filter(func(i): return not i.perde_vez and i.intencao.get("t", "") == "atacar" and i.memoria.get("golpes", 0) > 0 and i.memoria.get("animo", "") != "duvida" and N.inteiro(i.valor)) if correndo.is_empty() else []

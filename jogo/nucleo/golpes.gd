@@ -55,6 +55,8 @@ var folego := 0.0 ## quanto falta para poder de novo
 var abertura := 0.0 ## a que distância do meio cada metade está
 var clima := "" ## o lugar da luta mexendo na caixa (nucleo/clima.gd)
 var porta = null ## uma grade com dois furos em que só passa quem se separa: { uid, y, x, v, aula }
+var moldura := "" ## o chefe manda até no papel: corredor, cela ou laco (_apertar)
+var campo := Rect2(Vector2.ZERO, TAM) ## o pedaço da caixa em que dá para pisar agora
 var duo = null ## dois que atacam juntos: os números deles se encontram no meio e fazem uma conta (_juntos)
 var dado := RandomNumberGenerator.new()
 
@@ -73,7 +75,7 @@ func _init(atacantes: Array, semente := 0, op := {}) -> void:
 		if j == "cacos": espelhada = true
 	if op.get("curta", false): dura = 2.9
 	dura += 0.5 * (atacantes.size() - 1)
-	pode_soltar = op.get("soltar", false); clima = op.get("clima", "")
+	pode_soltar = op.get("soltar", false); clima = op.get("clima", ""); moldura = op.get("moldura", "")
 	if op.has("juntos"): duo = { "a": _fonte(op.juntos[0]), "b": _fonte(op.juntos[1]), "va": N.de(op.juntos[2]), "vb": N.de(op.juntos[3]), "eu": op.juntos[4], "fase": "", "t": espera, "i": 0, "sinal": "", "p": TAM / 2 }
 	if op.has("porta"): porta = { "uid": atacantes[0].uid, "y": -22.0, "x": TAM.x / 2, "v": 150.0, "aula": op.porta == "aula", "em": 1.4 if op.porta == "aula" else dado.randf_range(1.6, 2.6) }
 	if op.has("parente"):
@@ -82,6 +84,7 @@ func _init(atacantes: Array, semente := 0, op := {}) -> void:
 			"p": Vector2(TAM.x / 2 - lado * (TAM.x / 2 + 20), dado.randf_range(56, TAM.y - 56)), "v": Vector2(lado * 235, 0) }
 		if parente.persegue: parente.p = Vector2(TAM.x / 2, -24)
 	gota = { "p": Vector2(dado.randf_range(50, TAM.x - 50), dado.randf_range(40, TAM.y - 40)), "em": dado.randf_range(1.2, 2.2), "vida": 2.6 }
+	if moldura != "": gota.p.x = TAM.x / 2 + (gota.p.x - TAM.x / 2) * 0.25
 
 func acabou() -> bool: return tempo >= dura + espera and not calma() and porta == null
 ## O pedaço que vem atrás de você cala todo o resto até encostar.
@@ -99,14 +102,14 @@ func passo(d: float, mexe: Vector2, pular := false, soltar := false) -> Array:
 	if pular and recarga <= 0: pulo = PULO; recarga = 0.75; ev.append(["pulo"])
 	if mexe.length() > 1: mexe = mexe.normalized()
 	if mexe != Vector2.ZERO: olhar = mexe
-	eu = (eu + mexe * VEL * (2.3 if pulo > 0 else 1.0) * d).clamp(Vector2(RAIO + 4, RAIO + 4), TAM - Vector2(RAIO + 4, RAIO + 4))
+	_apertar(); eu = grampo(eu + mexe * VEL * (2.3 if pulo > 0 else 1.0) * d)
 	_separar(d, soltar, ev)
 	if tempo < dura + espera - 0.5 and not calma():
 		if duo != null: _juntos(d, ev)
 		for f in fontes: if duo == null or f != duo.a and f != duo.b: _atacar(f, d)
 	_impactos()
 	var inteiro := d; d *= Clima.passo(clima, tempo); var sopra := Clima.rajada(clima, tempo) * inteiro
-	eu.x = clampf(eu.x + sopra * 0.8, RAIO + 4, TAM.x - RAIO - 4)
+	eu = grampo(eu + Vector2(sopra * 0.8, 0))
 	for b in balas:
 		b.idade = b.get("idade", 0.0) + d
 		if sopra != 0 and not b.has("caixa") and not b.has("pendulo"): b.p.x += sopra
@@ -181,6 +184,17 @@ func _parente(d: float, ev: Array) -> void:
 	elif not q.persegue and (q.p.x < -40 or q.p.x > TAM.x + 40): parente = null
 
 func _fonte(uid: int) -> Dictionary: return fontes.filter(func(f): return f.uid == uid)[0]
+func grampo(o: Vector2) -> Vector2: return o.clamp(campo.position + Vector2(RAIO + 4, RAIO + 4), campo.end - Vector2(RAIO + 4, RAIO + 4))
+## A moldura fecha devagar e empurra quem estiver no caminho; encostar nela não machuca.
+## corredor: fila indiana, no meio · cela: um quadradinho que troca de lugar · laco: o fio aperta e passeia
+func _apertar() -> void:
+	if moldura == "": return
+	var t := tempo - espera - 0.2; var k := smoothstep(0.0, 0.9, t) * (1 - smoothstep(dura - 1.0, dura - 0.4, t)); var fim := Rect2(Vector2.ZERO, TAM)
+	match moldura:
+		"corredor": fim = Rect2(TAM.x / 2 - 130, 0, 260, TAM.y)
+		"cela": fim = Rect2(TAM.x / 2 - 125 + 165 * clampf(sin(t * 1.5) * 1.5, -1, 1), 18, 250, TAM.y - 36)
+		"laco": fim = Rect2(TAM.x / 2 - 190 + 90 * sin(t * 0.9), 22 + 14 * sin(t * 2.1), 380, TAM.y - 44)
+	campo = Rect2(fim.position * k, TAM + (fim.size - TAM) * k)
 ## Dois do mesmo bando, um de cada lado. O sinal aparece no ponto do encontro, e você lê a conta antes de ela acontecer.
 ## +: vira um número maior que vem atrás de você, e a batida abre uma onda com um vão. −: sobra um número pequeno e ligeiro.
 ## Se não sobra nada, tudo o que estava na caixa some junto. Se o que sobra é você, não machuca: é um pedaço igual.

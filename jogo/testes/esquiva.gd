@@ -39,7 +39,7 @@ static func pensar(g: Golpes, atento: bool) -> Array:
 		var dir := Vector2.ZERO if i == 8 else Vector2.from_angle(TAU * i / 8)
 		var n := 0.0
 		for t in ([0.1, 0.2, 0.32, 0.45] if atento else [0.2]):
-			var o: Vector2 = (g.eu + dir * Golpes.VEL * t).clamp(Vector2(13, 13), Golpes.TAM - Vector2(13, 13)); var perto := 200.0
+			var o: Vector2 = g.grampo(g.eu + dir * Golpes.VEL * t); var perto := 200.0
 			for b in g.balas:
 				var p: Vector2 = b.p + b.v * t
 				if b.has("caixa"): var q := Rect2(p - b.caixa / 2, b.caixa); perto = minf(perto, o.distance_to(o.clamp(q.position, q.end)) - 9)

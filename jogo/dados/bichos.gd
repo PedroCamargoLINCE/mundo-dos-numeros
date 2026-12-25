@@ -31,7 +31,7 @@ static var TODOS := {
 		"padrao": [
 			{ "t": "atacar", "fala": "Distância correta!" },
 			{ "t": "operar", "sinal": "+", "com": "2", "fala": "Eu cresço sem deixar de ser ímpar. É uma questão de compostura." },
-			{ "t": "atacar", "todos": true, "vezes": 0.7, "fala": "ORDEM NO RECINTO!" },
+			{ "t": "atacar", "todos": true, "vezes": 0.7, "moldura": "corredor", "fala": "ORDEM NO RECINTO!" },
 			{ "t": "fechar", "sinal": "−", "fala": "Nesta casa ninguém perde nada." },
 		],
 		"sobre": "Dois traços retos, lado a lado, que nunca encostaram. Defende a família. Não disse de quem." },
@@ -61,7 +61,7 @@ static var TODOS := {
 		"padrao": [
 			{ "t": "atacar", "fala": "Eu me dou com todo mundo. Não me obrigue a provar." },
 			{ "t": "fechar", "sinal": "÷", "fala": "Hoje não tem visita." },
-			{ "t": "atacar", "todos": true, "vezes": 0.75, "fala": "RECOLHER! Cada um para a sua cela! Sozinho!" },
+			{ "t": "atacar", "todos": true, "vezes": 0.75, "moldura": "cela", "jeito": "chaveiros", "fala": "RECOLHER! Cada um para a sua cela! Sozinho!" },
 			{ "t": "operar", "sinal": "+", "com": "12" },
 		],
 		"sobre": "Divide por quase tudo e por isso se acha compreensivo. Carrega trezentas chaves e a mágoa de não ter porta em casa." },
@@ -297,7 +297,7 @@ const PONTOS := [
 static func _madrinha(b: Batalha, i: Dictionary):
 	var f: Dictionary = PONTOS[i.memoria.get("pontos", 0)]; var n: int = i.memoria.get("vez", 0); i.memoria.vez = n + 1
 	var p := { "t": "atacar", "crivo": f.ks[n % f.ks.size()], "jeito": "agulhas" if n % 2 == 0 else "crivo" }
-	if n % 3 == 2: p.todos = true; p.vezes = 0.7
+	if n % 3 == 2: p.todos = true; p.vezes = 0.7; p.moldura = "laco"; p.jeito = "agulhas"
 	if f.has("depois"): p.depois = ["+", f.depois]
 	# o fio puxado: o que sobrou da rodada passada se desfaz
 	if i.valor != N.de(f.v): i.valor = N.de(f.v); i.memoria.voltou = true

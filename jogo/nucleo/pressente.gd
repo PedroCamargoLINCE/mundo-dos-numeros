@@ -26,7 +26,7 @@ static func saida(g: Golpes) -> Vector2:
 static func _folga(g: Golpes, dir: Vector2) -> float:
 	var perto := 60.0; var r := Golpes.RAIO
 	for t in OLHA:
-		var o: Vector2 = (g.eu + dir * Golpes.VEL * t).clamp(Vector2(13, 13), Golpes.TAM - Vector2(13, 13))
+		var o: Vector2 = g.grampo(g.eu + dir * Golpes.VEL * t)
 		for b in g.balas:
 			var p: Vector2 = b.p + b.v * t
 			if b.has("caixa"): var q := Rect2(p - b.caixa / 2, b.caixa); perto = minf(perto, o.distance_to(o.clamp(q.position, q.end)) - r)

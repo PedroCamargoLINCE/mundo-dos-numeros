@@ -222,10 +222,11 @@ var _dizem_juntos := {}
 var pegos := {} ## os pedaços iguais que alguém guardou nesta esquiva
 ## O que a história já trouxe para dentro da caixa: o pedaço igual a você, a voz da Una, o jeito de se separar dela.
 func _dentro_da_caixa(alvo: Dictionary, c: Caixa) -> Dictionary:
-	var q := { "clima": op.get("clima", ""), "curta": b.correndo.size() > 0 }; var m: Mundo = casa.m; var voce: bool = alvo.id == "voce"
+	var q := { "clima": op.get("clima", ""), "curta": b.correndo.size() > 0, "moldura": b.atacantes().map(func(a): return a.get("moldura", "")).reduce(func(x, y): return x if x != "" else y, "") }; var m: Mundo = casa.m; var voce: bool = alvo.id == "voce"
 	if voce and m.v("somou") and "voce" in m.e.grupo: c.una = 0 if m.v("unaCalada") else 2 if m.v("unaVoz") else 1
 	c.dentro.mente = bool(m.v("unaMente"))
 	q.soltar = c.una == 2 and bool(m.v("sabeSoltar"))
+	if q.moldura != "": return q # um aperto de cada vez
 	if c.una == 2 and not m.v("sabeSoltar"):
 		m.e.bandeiras["sabeSoltar"] = 1; q.soltar = true; q.porta = "aula"
 	elif q.soltar and b.dado.randf() < 0.5 and b.atacantes().any(func(a): return N.par(a.valor) and absi(a.valor.x) >= 10): q.porta = "sim"

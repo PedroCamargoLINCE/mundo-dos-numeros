@@ -2,7 +2,7 @@ class_name ConfereCombate
 ## Conferências do combate em tempo real e do que ele muda na conta. Chamado por rodar.gd.
 
 static func tudo(t) -> void:
-	_clima(t); _miras(t); _segundo(t); _testemunhas(t); _pressa(t); _juntos(t); _parcela(t); _parente(t); _avesso(t); _una(t)
+	_clima(t); _miras(t); _segundo(t); _testemunhas(t); _pressa(t); _juntos(t); _parcela(t); _moldura(t); _parente(t); _avesso(t); _una(t)
 
 static func _luta(ins: Array, op := {}) -> Batalha:
 	return Batalha.new([{ "id": "voce", "nome": "Você", "valor": "2", "vida": 30, "vida_max": 30 }], ins, { "sinais": ["+", "−"], "tinta": 9, "tinta_max": 9, "semente": 4 }.merged(op, true))
@@ -84,6 +84,19 @@ static func _pressa(t) -> void:
 	b.chegada({ 1: 0 }); t.ig([_vidas(b), b.inimigo(1).intencao.t, b.rodada, b.largar()], [60, "operar", 1, false], "desviou, e a luta segue como estava combinada")
 	b = junto.call([{ "valor": "6", "pressa": "já" }]); b.largar(); var d := b.dano(b.inimigo(1)); b.chegada(); t.ig(_vidas(b), 60 - d); t.e(d < b.dano(b.inimigo(1)), "bate mais fraco do que na vez dele")
 	t.e(not junto.call([{ "valor": "9" }]).largar(), "sem pressa ninguém larga na frente"); t.e(not _luta([{ "valor": "6", "pressa": "já" }]).largar(), "nem contra quem está sozinho")
+
+static func _moldura(t) -> void:
+	t.teste("a caixa também é do chefe")
+	for q in [["onze", "11", "corredor", ""], ["carcereiro", "120", "cela", "chaveiros"], ["carcereiro", "30", "cela", "chaveiros"], ["madrinha", "97", "laco", "agulhas"], ["madrinha", "73", "laco", "agulhas"]]:
+		var ganhou := 0; var saiu := false
+		for s in 10:
+			var a := { "uid": 1, "tipo": q[0], "valor": N.de(q[1]) }; if q[3] != "": a.jeito = q[3]
+			var g := Golpes.new([a], s + 1, { "moldura": q[2] }); var r := [Vector2.ZERO, false]; var n := 0
+			while not g.acabou() and n < 900:
+				n += 1; if n % 7 == 0: r = preload("res://testes/esquiva.gd").pensar(g, true)
+				g.passo(1 / 60.0, r[0], r[1]); if not g.campo.has_point(g.eu): saiu = true
+			if g.ileso(): ganhou += 1
+		t.e(ganhou >= 3, "dá para sair ileso: %s, %d de 10" % [q, ganhou]); t.e(not saiu, "ninguém pisa fora: %s" % q[2])
 
 static func _parcela(t) -> void:
 	t.teste("parcela paga")

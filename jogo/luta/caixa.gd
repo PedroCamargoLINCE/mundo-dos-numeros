@@ -115,6 +115,7 @@ func _draw() -> void:
 	for y in range(30, int(size.y), 32): draw_line(Vector2(0, y), Vector2(size.x, y), Color("#dfe6f7"), 2)
 	if g.espelhada: draw_rect(Rect2(size.x / 2, 0, size.x / 2, size.y), Color("#bfe9fb", 0.45)); draw_line(Vector2(size.x / 2, 0), Vector2(size.x / 2, size.y), ink, 5); draw_line(Vector2(size.x / 2, 0), Vector2(size.x / 2, size.y), Color.WHITE, 2)
 	if not g.tabela.is_empty(): _tabela(ink)
+	if g.moldura != "": _moldura(ink)
 	for l in g.linhas: _linha(l, ink)
 	for a in g.aneis:
 		draw_arc(a.p, a.r, a.buraco + a.abre, a.buraco + TAU - a.abre, 48, ink, 15, true); draw_arc(a.p, a.r, a.buraco + a.abre, a.buraco + TAU - a.abre, 48, Color(p.cor2), 7, true)
@@ -128,6 +129,20 @@ func _draw() -> void:
 	# quanto falta
 	draw_rect(Rect2(0, size.y - 5, size.x * clampf(1 - g.tempo / (g.dura + g.espera), 0, 1), 5), Color(p.cor1))
 	if dela.pede != "" and una != 1 and not una_cara.is_empty(): _escrito("Sai daí!" if dela.pede == "andar" else "Não tem buraco? Vai POR DENTRO!", Vector2(size.x / 2, -24), 26, Color.WHITE)
+
+## O que sobrou da caixa: em volta, papel dobrado que não dá para pisar.
+func _moldura(ink: Color) -> void:
+	var c := g.campo; var escuro := ink.lightened(0.2)
+	var fora := [Rect2(0, 0, c.position.x, size.y), Rect2(c.end.x, 0, size.x - c.end.x, size.y), Rect2(c.position.x, 0, c.size.x, c.position.y), Rect2(c.position.x, c.end.y, c.size.x, size.y - c.end.y)]
+	for r in fora: draw_rect(r, escuro)
+	if g.moldura == "cela": for r in fora.slice(0, 2): for x in range(22, int(size.x), 34): if r.has_point(Vector2(x, 1)) and r.has_point(Vector2(x + 8, 1)): draw_rect(Rect2(x, 0, 8, size.y), ink)
+	draw_rect(c, ink, false, 8)
+	if g.moldura == "laco": # o fio dela, dando a volta
+		var fio := PackedVector2Array(); var cantos := [c.position, Vector2(c.end.x, c.position.y), c.end, Vector2(c.position.x, c.end.y)]
+		for k in 4:
+			var a: Vector2 = cantos[k]; var b: Vector2 = cantos[(k + 1) % 4]; var n := (b - a).normalized().orthogonal(); var q := int(a.distance_to(b) / 9)
+			for x in q: fio.append(a.lerp(b, x / float(q)) + n * 3.5 * sin(x * 1.6 + g.tempo * 5))
+		fio.append(fio[0]); draw_polyline(fio, ink, 9, true); draw_polyline(fio, Color("#ffd3e4"), 4.5, true)
 
 func _escrito(t: String, o: Vector2, tam: int, cor: Color, borda := 10) -> void:
 	var f: Font = Estilo.titulo(); var w := f.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, tam).x
