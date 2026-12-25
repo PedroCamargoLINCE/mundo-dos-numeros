@@ -6,6 +6,8 @@ extends RefCounted
 const TAM := Vector2(640, 236)
 const RAIO := 9.0 ## o seu tamanho para efeito de pancada
 const VEL := 285.0
+const PERTO := 46.0 ## a que distância de quem caiu dá para puxar a pessoa
+const LEVANTA := 1.3 ## segundos ao lado dela; não precisam ser seguidos
 const PULO := 0.2 ## segundos em que o pulo atravessa tudo
 const DIREITO: Array[String] = [] ## jeitos que não viram de cabeça para baixo quando quem ataca é negativo
 const MAX_ACERTOS := 2 ## por inimigo, por rodada
@@ -48,6 +50,8 @@ var recarga := 0.0
 var espelhada := false ## o seu reflexo também está na caixa, e também apanha
 var gota = null ## um pingo de tinta para pegar no meio da confusão
 var pegou_gota := false
+var caido = null ## um de vocês, deitado na caixa: { id, p, em, folego }. Ficar ao lado dele levanta
+var ergueu := "" ## quem você levantou
 var parente = null ## um pedaço que vale o mesmo que você: { uid, valor, texto, p, v, em, persegue }. Encostar não machuca
 var pegos := {} ## uid -> o que você guardou dele
 var pode_soltar := false ## você e a Una sabem se separar por um instante
@@ -87,6 +91,7 @@ func _init(atacantes: Array, semente := 0, op := {}) -> void:
 		parente = { "uid": q.uid, "valor": N.de(q.valor), "texto": N.texto(q.valor), "persegue": q.get("persegue", false), "em": 1.5 if q.get("persegue", false) else dado.randf_range(1.1, 2.2), "idade": 0.0,
 			"p": Vector2(TAM.x / 2 - lado * (TAM.x / 2 + 20), dado.randf_range(56, TAM.y - 56)), "v": Vector2(lado * 235, 0) }
 		if parente.persegue: parente.p = Vector2(TAM.x / 2, -24)
+	if op.has("caido"): caido = { "id": op.caido, "p": Vector2(TAM.x * (0.16 if dado.randf() < 0.5 else 0.84), TAM.y - 58), "em": 0.8, "folego": 0.0 }
 	gota = { "p": Vector2(dado.randf_range(50, TAM.x - 50), dado.randf_range(40, TAM.y - 40)), "em": dado.randf_range(1.2, 2.2), "vida": 2.6 }
 	if moldura != "": gota.p.x = TAM.x / 2 + (gota.p.x - TAM.x / 2) * 0.25
 
@@ -155,6 +160,9 @@ func passo(d: float, mexe: Vector2, pular := false, soltar := false) -> Array:
 			acertos[u] += 1; intocavel = 0.8; ev.append(["acerto", u])
 	if parente != null and tempo > parente.em and (porta == null or tempo < porta.em): _parente(d, ev)
 	if porta != null and tempo > porta.em: _porta(d, ev)
+	if caido != null and tempo > caido.em and corpos().any(func(o): return caido.p.distance_to(o) < PERTO):
+		caido.folego += d / LEVANTA
+		if caido.folego >= 1: ergueu = caido.id; caido = null; ev.append(["ergueu"])
 	if gota != null and tempo > gota.em:
 		gota.vida -= d
 		if corpos().any(func(o): return gota.p.distance_to(o) < 26): gota = null; pegou_gota = true; ev.append(["gota"])

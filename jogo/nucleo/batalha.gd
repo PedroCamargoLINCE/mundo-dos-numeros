@@ -330,6 +330,15 @@ func respirar(id: String) -> Dictionary:
 
 ## Quem está de pé gasta a vez e 2 de tinta para levantar alguém com um terço da integridade.
 func caidos() -> Array: return herois.filter(func(h): return h.vida <= 0)
+## Quem ainda pode ser puxado do chão no meio de uma esquiva: cada um, uma vez por luta.
+func no_chao() -> String:
+	for h in caidos(): if not h.get("puxado", false): return h.id
+	return ""
+func erguer(id: String, por: String) -> Array:
+	var q = heroi(id)
+	if q == null or q.vida > 0 or fim != "": return []
+	q.puxado = true; q.vida = ceili(q.vida_max / 4.0)
+	return [{ "t": "levantou", "heroi": por, "quem": id, "cura": q.vida }]
 func levantar(id: String, quem: String) -> Dictionary:
 	var h = heroi(id); var q = heroi(quem)
 	if h == null or q == null or h.vida <= 0 or h.agiu or q.vida > 0 or fim != "": return _nao("Agora não.")

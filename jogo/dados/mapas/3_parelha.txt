@@ -130,7 +130,7 @@ grade
 ^^^.......:,;;;;;;;;;;;;;;;;;;;;;,:.....5.^^^
 ^^^.......:*;;;;;;);;;;;;;);;q;;;*:.......^^^
 ^^^H...,,.:./;;(;;;;;;;;;;;;;(;;/.:I,,....^^^
-^^^......,:,......,...:...,......,:,......^^^
+^^^......,:,......,...:p..,......,:,......^^^
 ^^...,....:.....*.....:.....*.....:....,...^^
 ^^^.,...,.:...,.......:.4...U.,...:.,...,.^^^
 ^^...,.*..:..,W.......:........,..:..*.,...^^
@@ -196,6 +196,7 @@ m npc "Avulso Dez" chao=; se="noiteParelha" cena=avulsoDez
 n npc "Vinte e Oito" chao=; se="noiteParelha" cena=perfeito
 o npc "Avulsa Trinta e Quatro" chao=; se="noiteParelha" cena=trintaQuatro
 r npc Dividido chao=: se="missao.una = 'reencontro'" cena=dividoPraca
+p objeto procurado procurado=1
 
 mapa loja800
 nome Oitocentos: tudo grátis
