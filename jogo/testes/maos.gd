@@ -190,6 +190,24 @@ func mao(id: String) -> void:
 	await sossegar()
 	if m.v("afanados") + m.v("devolvidos") + m.v("deixados") != feitos + 1: falhas.append("a mão não fez nada com %s em %s" % [id, m.e.mapa])
 
+## Passos contados (c b e d). Com um caixote na frente, segura a seta até ele andar, como quem joga; depois pisa onde ele estava.
+const SETAS := { "c": "cima", "b": "baixo", "e": "esquerda", "d": "direita" }
+func passos(letras: String) -> void:
+	for l in letras:
+		await sossegar()
+		var p: Vector2i = m.aqui() + Mundo.DIRS[l]
+		var cx = Caixote.em(m, p)
+		if cx != null:
+			var antes := [cx.x, cx.y, cx.sumiu]
+			Input.action_press(SETAS[l])
+			for i in 120: if [cx.x, cx.y, cx.sumiu] == antes: await um()
+			Input.action_release(SETAS[l])
+			if [cx.x, cx.y, cx.sumiu] == antes: falhas.append("o caixote de %s não foi para %s em %s %s" % [cx.caixote, l, m.e.mapa, p]); return
+			await sossegar()
+		pr.palco.clicar(Palco.pe(p.x, p.y))
+		for i in 120: if m.aqui() != p or pr.palco.rota.size(): await um()
+		if m.aqui() != p: falhas.append("passo %s em %s não chegou em %s (parei em %s)" % [l, m.e.mapa, p, m.aqui()]); return
+
 ## O estalo, pela tecla: espera a música acabar e o aplauso passar.
 func viola() -> void:
 	await sossegar()
@@ -212,6 +230,7 @@ func ir(ids: String) -> void:
 		if id == "=": await espelho(); continue
 		if id == "~": await esperar_patio(); continue
 		if id == "#": await viola(); continue
+		if id.begins_with("/"): await passos(id.substr(1)); continue
 		if id.ends_with("!"): await mao(id[0]); continue
 		if id.contains("["): pedidos = Array(id.get_slice("[", 1).trim_suffix("]").split(","))
 		if id.begins_with("+"): await ate(id.get_slice("[", 0)) # coisa posta por um bloco “em mapa”: o nome inteiro

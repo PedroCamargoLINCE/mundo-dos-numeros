@@ -70,7 +70,39 @@ Como entram:
 
 Marcas: `jeito:mapa:símbolo`, `jeitos.meia`, `jeitos.treze`, `viuJeito.meia`, `viuJeito.treze`, `azares`.
 
+## Caixotes de empurrar (`nucleo/caixote.gd`)
+Um caixote com um número pintado. Andou contra ele, ele anda uma casa (precisa fazer um instante de força, para não empurrar sem querer; o Z e o clique empurram igual). Empurrou contra outro, os dois viram um, com a soma. É a regra do mundo valendo para madeira: encostar soma. No gelo o caixote escorrega até o chão firme.
+
+- `objeto caixote caixote=<número>` é o caixote. `objeto balanca balanca="=10" abre=<porta do mesmo mapa>` é a balança de chão: o mostrador mostra o que ela quer (as mesmas regras dos portões: `"=10"`, `par`, `primo`, `m3`...), e o caixote certo em cima destranca a porta (`trancada=<cena>`), para sempre. `marca=` marca uma bandeira junto.
+- Somar não tem volta, então toda sala com balança tem um `arruma=1` (a vassoura do Vinte: "bagunçou, arruma"), que põe cada caixote no lugar com o número de antes. Sair e entrar faz o mesmo. O que abriu continua aberto.
+- Caixote não entra em parede, porta, gente nem móvel. Ninguém fica preso: quem empurra está sempre do lado de onde veio.
+
+Como entram:
+1. *O mundo mostra antes.* A tampa no assoalho da carroça do Vinte está lá desde a primeira visita, e só abre depois da mesa de conta, para não disputar com ela. Na sala, a placa do Vinte proíbe ("caixote não encosta em caixote"), e a proibição é a instrução.
+2. *Segura.* `fundoFalso`: dois caixotes (1 e 2), uma balança que quer 3, nenhum bicho, nenhum relógio. A primeira soma tem uma cena curta (`caixoteSoma`), uma vez no jogo.
+3. *Sozinho.* `fundoFalso2`: 2, 3 e 5 para uma balança de 10. Ninguém fala até a porta abrir.
+4. *Paga.* `fundoFalso3`: a lata de vinte vírgulas, um vestígio de 7 no caminho e o livro-caixa do Vinte.
+5. *Misturada.* Fica para os atos seguintes: caixote no gelo, balança que quer primo, caixote que tapa a visão de ronda.
+
+Sala nova com balança precisa da solução escrita em `SAIDAS`, em `testes/caixote.gd` (passos contados desde a porta); o `tj` cobra, e joga cada uma. No percurso, `/ccd` dá passos contados empurrando o que estiver na frente.
+
+Marcas: `pesou:mapa:símbolo`, `aberta:mapa:porta`, `somasDeCaixote`, `desceuFundo`.
+
+## Procurado pelo número (`nucleo/procurado.gd`)
+A Régua não procura gente, procura número. A vigilância (o olho do painel) já existia; agora ela tem alvo.
+
+- Passou de 50 de vigilância, o número que você é vai para o cartaz. Enquanto você for um número do cartaz, vale o que já valia com vigilância alta: fiscal vê de sete casas, a blitz acha (80), a loja cobra mais (60).
+- **Virou outro número numa mesa, é outro cidadão.** Fiscal nenhum vem atrás (esbarrar nele ainda dá luta), a blitz passa, o preço volta. Conta de rua não lê cartaz: continua igual.
+- Ganhou de um fiscal sendo o número novo, ele conta, e esse número entra no cartaz também. Cabem três; o mais velho sai, e dá para voltar a ser ele.
+- A vigilância baixou de 50 (rasgando cartaz, pagando a blitz, dormindo), o cartaz fica em branco.
+
+Como entra:
+1. *O mundo mostra antes.* Há um cartaz de procurado em branco em Desparelha e outro em Parelha (`objeto procurado procurado=1`), e Parelha já tinha o “PROCURA-SE: VEZES”.
+2. *A primeira vez.* Na rua, um apito e um pincel de cola: o cartaz aparece com o seu número (`procuradoEstreia`). A letra miúda é a instrução, escrita como ordem: “quem for, queira deixar de ser”.
+3. *Sem palavra.* Fiscal que acha você mostra o número em cima da cabeça, “5!”. Fiscal que olha e não acha mostra “5?”, para um instante e não vem.
+4. *Paga.* Na primeira dúvida o fiscal pergunta se você viu o procurado passar (`procuradoPassou`). Apontar para o outro lado baixa um pouco a vigilância.
+
+Nada novo no jogo salvo: mora em bandeiras `procurado:<número>`, `procurando`, `procurados`, `duvidas`. Numa cena, `{procurado}` vira “o *5*” ou “o *5* e o *12*”.
+
 ## Na fila
-- **Caixotes numerados**: empurrou um contra o outro, somou.
-- **Procurado pelo número**: o cartaz procura um valor, e você pode deixar de ser ele.
 - **Par ou ímpar** nos bares.
