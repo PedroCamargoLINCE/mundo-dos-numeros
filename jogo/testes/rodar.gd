@@ -17,7 +17,7 @@ func _tudo() -> void:
 	Roteiro.carregar(); Mapas.carregar()
 	arquivos(); numeros(); batalha(); pares(); primos(); negativos(); levantar(); roteiros(); mapas(); salvar()
 	ConfereCombate.tudo(self)
-	await batente()
+	await batente(); await fiado(); await vestir(); manias()
 	await TesteMao.conferir(self)
 	TesteGelo.conferir(self)
 	if not "regras" in OS.get_cmdline_user_args(): await historia()
@@ -256,7 +256,7 @@ func mapas() -> void:
 		for s in m.coisas:
 			var x: Dictionary = m.coisas[s]
 			e(tudo.contains(s), "%s não aparece na grade" % x.linha)
-			for k in ["cena", "trancada"]: if x.has(k): e(Roteiro.cenas.has(x[k]), "%s: cena %s não existe" % [x.linha, x[k]])
+			for k in ["cena", "trancada", "fiado"]: if x.has(k): e(Roteiro.cenas.has(x[k]), "%s: cena %s não existe" % [x.linha, x[k]])
 			if x.tipo == "porta": e(Mapas.todos.has(x.para[0]) and "".join(Mapas.todos[x.para[0]].grade).contains(x.para[1][0]), "%s: leva a %s" % [x.linha, x.para]); _pouso(x.para[0], x.para[1], x.linha)
 			if x.tipo == "bicho": for i in x.luta: e(Bichos.TODOS.has(i.get_slice("@", 0)), "%s: bicho %s" % [x.linha, i])
 			if x.tipo == "portao": Mundo.regra(x.regra)
@@ -303,6 +303,66 @@ func batente() -> void:
 	ig(a.vida.voce, 16 + 4 + 21 + 15, "cresceu e acordou inteiro"); ig(r.diario.filter(func(x): return x.contains("[dom]")).size(), 2, "cada dom aparece uma vez")
 	a.vida.cinco = 10; await r.m.batalhar(["resto@2"], {}); e(a.vida.cinco >= 10 + ceili(a.vida_max("cinco") * Batente.CANTA) - 6, "a viola devolve integridade")
 	for id in Batente.DONS: e(Roteiro.cenas.has("dom_" + id) and Roteiro.cenas.has("medir_" + id), "faltam as falas de " + id)
+
+## Manias: contam entre lutas, nascem já valendo, uma por luta, e só com alguém para reparar.
+func manias() -> void:
+	teste("manias")
+	var op := { "pode_mania": true, "tinta": 5, "habitos": { "respiro": 7, "una": 7, "gole": 9, "dueto": 5, "ajuda": 2, "olho": 9, "mao": 9, "corte": 7 }, "pode_una": true, "vestigios": { "3": 1 } }
+	var nova := func(mais := {}, hs := [h("voce", 2), h("cinco", 5), h("meia", "1/2")], ins := [40]) -> Batalha: return luta(hs, ins, op.merged(mais, true))
+	var b: Batalha = nova.call(); var r := b.respirar("voce")
+	ig([b.tinta, r.eventos[0].t, b.manias, b.habitos.respiro], [8, "mania", ["respiro"], 8], "a oitava vez já devolve 3"); ig(r.eventos[0].quem, "voce", "sem a voz da Una, fala você")
+	b.agir({ "heroi": "cinco", "parceiro": "meia", "interno": "+", "sinal": "−", "alvo": 1 }); ig(b.manias, ["respiro"], "uma por luta")
+	ig((nova.call({ "una_fala": true }) as Batalha).respirar("voce").eventos[0].quem, "una"); ig((nova.call({ "pode_mania": false }) as Batalha).respirar("voce").eventos.size(), 1, "antes da soma, não")
+	b = nova.call(); b.agir({ "heroi": "voce", "una": true, "sinal": "−", "alvo": 1 }); ig([b.tinta, b.manias], [4, ["una"]], "a Una sai de graça")
+	b = nova.call(); b.agir({ "heroi": "voce", "vestigio": "3", "sinal": "−", "alvo": 1 }); ig(b.vestigios["3"], 1, "meio gole volta"); b.agir({ "heroi": "cinco", "vestigio": "3", "sinal": "−", "alvo": 1 }); ig(b.vestigios["3"], 0, "só o primeiro")
+	b = nova.call(); b.agir({ "heroi": "cinco", "parceiro": "voce", "interno": "+", "sinal": "−", "alvo": 1 }); ig(b.tinta, 4, "segunda voz")
+	b = nova.call(); b.agir({ "heroi": "meia", "sinal": "÷", "alvo": 1 }); ig(b.tinta, 4, "atacado")
+	b = nova.call({}, [h("voce", 2), h("cinco", 5).merged({ "vida": 0 }, true)]); b.levantar("voce", "cinco"); ig(b.heroi("cinco").vida, 15, "de pé com metade")
+	b = nova.call({}, [h("voce", 2).merged({ "vida": 10 }, true)], [2, 9]); b.igualar(1); ig([b.heroi("voce").vida, b.tinta], [15, 6], "olho no olho")
+	b = nova.call({}, [h("voce", 2)], [2, 9]); b.agir({ "heroi": "voce", "sinal": "−", "alvo": 1 }); ig([b.tinta, b.manias], [5, ["mao"]], "mão pesada")
+	b = nova.call({ "habitos": { "escudo": 3 }, "semente": 2 }, [h("treze", 13).merged({ "guarda": true }, true), h("a", 2).merged({ "vida": 3 }, true)], [20]); b.inimigo(1).intencao = { "t": "atacar", "alvo": "treze", "guarda": "a" }; b.passar(); ig([b.manias, b.heroi("treze").vida], [["escudo"], 30 - ceili(Batalha.dano_de(20) * 2 / 3.0)], "costas largas")
+	for id in Manias.TODAS: for f in Manias.TODAS[id].falas: e((f[0] == "una" or Gente.HEROIS.has(f[0])) and f[1].length() < 90, "fala da mania " + id)
+
+## Fiado: a primeira vez é uma conversa, a dívida tem teto, cresce ao dormir e se paga sozinha com o que se ganha.
+func fiado() -> void:
+	teste("fiado")
+	var d := Estado.new().para_dados(); d.erase("maior_divida"); d.virgulas = 10; d.nivel = 3; d.bandeiras = { "somou": 1, "mediu": 1 }
+	var a := Estado.de_dados(JSON.parse_string(JSON.stringify(d))); var r := Robo.new(1, a); var m := r.m
+	var loja := { "nome": "A", "fiado": "fiadoVinte" }; var outra := { "nome": "B", "fiado": "fiadoTroco" }; var dura := { "nome": "C" }
+	e(not m.comprar(loja, "gorro") and a.virgulas == 10, "sem assinar, não leva")
+	r.respostas = { "Assinar": 1 }; e(not await Fiado.oferecer(m, loja), "dá para recusar"); ig(Fiado.como(m, loja, 32), "oferece")
+	r.respostas = { "Assinar": 0 }; e(await Fiado.oferecer(m, loja) and m.comprar(loja, "gorro"), "assinou e levou")
+	ig([a.virgulas, a.itens.get("gorro"), m.v("devendo"), m.v("maiorDivida"), m.v("fiado")], [-22, 1, 22, 22, 1])
+	ig([Fiado.como(m, loja, 32), Fiado.como(m, outra, 6), Fiado.como(m, dura, 6), m.comprar(dura, "pao")], ["cheia", "oferece", "nao", false], "a página acaba, e nem toda loja aceita")
+	e(await Fiado.oferecer(m, outra) and m.comprar(outra, "pao"), "a mesma caderneta em outra loja"); ig(a.virgulas, -28)
+	await Fiado.noite(m); ig(a.virgulas, -31); e(m.v("visto.fiadoNoite") > 0, "o papel dobrado"); await Fiado.noite(m); ig(a.virgulas, -35)
+	a.bandeiras.noVermelho = 1; await Fiado.noite(m); ig(a.virgulas, -35, "no Vermelho não tem juros"); a.bandeiras.noVermelho = 0
+	var teto := Fiado.teto(m); await m.comando("virgulas", ["40"], {}); await Fiado.fechar_conta(m, dura); ig(m.v("fiadoPago"), 0); await Fiado.fechar_conta(m, loja); ig([a.virgulas, m.v("fiadoPago"), Fiado.teto(m), m.v("maiorDivida")], [5, 1, teto + 10, 35], "pagou, página maior")
+	await Fiado.fechar_conta(m, loja); ig(m.v("fiadoPago"), 1, "uma vez por conta")
+	await m.comando("virgulas", ["-305"], {}); ig([a.virgulas, Fiado.como(m, loja, 6)], [-300, "cheia"], "a história passa do teto"); await Fiado.noite(m); ig(a.virgulas, -300, "e os juros param")
+	r.respostas = {}; await m.cair(); ig(a.virgulas, -300, "cair não mexe no que se deve")
+
+## Adereços: cada um é de uma pessoa, aparece no desenho, e o que faz vale para ela.
+func vestir() -> void:
+	teste("vestir")
+	var d := Estado.new().para_dados(); d.erase("vestidos"); d.nivel = 5; d.grupo = ["voce", "cinco"]; d.itens = { "gorro": 1, "colete": 1, "alianca": 1, "novelo": 1, "pao": 2 }; d.bandeiras = { "somou": 1 }
+	var a := Estado.de_dados(JSON.parse_string(JSON.stringify(d))); var r := Robo.new(1, a); var m := r.m
+	ig(a.vestidos, { "gorro": "voce", "colete": "cinco", "alianca": "voce", "novelo": "cinco" }, "jogo de antes: cada coisa acha dono"); ig(a.vida_max("voce") - Estado.new().vida_max("voce"), 12 + 12 + 18)
+	r.respostas = { "Com quem fica": 1 }; await m.comando("item", ["cachecol"], {}); ig(a.vestidos.get("cachecol"), "cinco"); ig(a.passivo("inicio"), 1); a.grupo = ["voce"]; ig(a.passivo("inicio"), 0, "na reserva não vale"); a.grupo = ["voce", "cinco"]
+	Vestir.por(a, "gorro", "cinco"); var roupa: String = Vestir.heroi(a, "cinco").veste; e(not roupa.contains("chapeu ") and roupa.contains("violao") and roupa.contains("gorroOrelha"), "o gorro entra no lugar do chapéu: " + roupa); ig(Gente.HEROIS.cinco.veste, "chapeu violao")
+	Vestir.por(a, "novelo", "voce"); e(not a.vestidos.has("alianca") and a.vida.voce <= a.vida_max("voce"), "duas coisas não cabem na mesma mão")
+	r.respostas = { "Com quem fica": 2 }; await m.comando("item", ["compacto"], {}); e(not a.vestidos.has("compacto"), "dá para guardar no bolso")
+	a.virgulas = 999; e(not m.comprar({ "nome": "A" }, "gorro") and m.comprar({ "nome": "A" }, "guardaChuva"), "de cada adereço só existe um")
+	for id in Itens.TODOS:
+		if not Vestir.e_adereco(id): continue
+		var q: Dictionary = Vestir.de(id); e(q.lugar in ["cabeca", "rosto", "pescoco", "corpo", "mao"] and q.size() == 3, "adereço " + id); e(q.veste == "espelhados" or Arte.veste(q.veste, "#000").size() == 2, "falta o desenho de " + q.veste)
+	for q in Gente.HEROIS: if q != "una": e(Roteiro.cenas.has("vestir_" + q), "falta a fala de " + q)
+	var hs := [h("a", 2).merged({ "gratis": true, "vida": 5, "firme": true }, true), h("b", 3).merged({ "abafa": true, "vida": 20 }, true)]
+	var b := luta(hs, [40], { "tinta": 3 }); b.agir({ "heroi": "a", "sinal": "−", "alvo": 1 }); ig(b.tinta, 3, "a primeira conta sai de graça"); e(b.custo(b.heroi("a"), "−") > 0, "a segunda não")
+	var ev := []; b.ferir(b.heroi("a"), 50, ev); ig([b.heroi("a").vida, ev.size()], [1, 1], "firme"); b.ferir(b.heroi("a"), 50, ev); ig(b.heroi("a").vida, 0, "uma vez só"); b.ferir(b.heroi("b"), 8, ev); ig(b.heroi("b").vida, 14, "a ombreira")
+	var miras := { "a": 0, "b": 0 }
+	for s in 200: miras[luta([h("a", 2).merged({ "disfarce": true }, true), h("b", 3)], [9], { "semente": s }).inimigo(1).intencao.alvo] += 1
+	e(miras.a > 20 and miras.a < 80, "miram menos em quem usa os óculos: %s" % miras)
 
 func salvar() -> void:
 	teste("salvar")
