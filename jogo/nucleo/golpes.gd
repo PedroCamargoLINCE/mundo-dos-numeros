@@ -7,7 +7,11 @@ const TAM := Vector2(640, 236)
 const RAIO := 9.0 ## o seu tamanho para efeito de pancada
 const VEL := 285.0
 const PULO := 0.2 ## segundos em que o pulo atravessa tudo
+const DIREITO: Array[String] = [] ## jeitos que não viram de cabeça para baixo quando quem ataca é negativo
 const MAX_ACERTOS := 2 ## por inimigo, por rodada
+const ABRE := 82.0 ## até onde cada metade vai quando você e a Una se soltam
+const SOLTO := 0.95 ## quanto dura
+const FURO := 27.0 ## meia largura de cada furo da grade
 
 const JEITO := {
 	"resto": "mordidas", "restao": "mordidas", "fiscalTres": "reguas", "fiscalSeis": "reguas", "fiscalNove": "reguas",
@@ -35,36 +39,58 @@ var recarga := 0.0
 var espelhada := false ## o seu reflexo também está na caixa, e também apanha
 var gota = null ## um pingo de tinta para pegar no meio da confusão
 var pegou_gota := false
+var parente = null ## um pedaço que vale o mesmo que você: { uid, valor, texto, p, v, em, persegue }. Encostar não machuca
+var pegos := {} ## uid -> o que você guardou dele
+var pode_soltar := false ## você e a Una sabem se separar por um instante
+var solto := 0.0 ## quanto tempo ainda dá para ficar separado
+var folego := 0.0 ## quanto falta para poder de novo
+var abertura := 0.0 ## a que distância do meio cada metade está
+var porta = null ## uma grade com dois furos em que só passa quem se separa: { uid, y, x, v, aula }
 var dado := RandomNumberGenerator.new()
 
-## atacantes: [{ uid, tipo, valor }]
-func _init(atacantes: Array, semente := 0) -> void:
+## atacantes: [{ uid, tipo, valor }]; op: parente = { uid, valor, persegue }, soltar = true, porta = "aula" ou "sim"
+func _init(atacantes: Array, semente := 0, op := {}) -> void:
 	if semente: dado.seed = semente
 	else: dado.randomize()
 	for a in atacantes:
 		var v := absf(N.real(a.valor))
 		var k := clampf(0.6 + sqrt(v) * 0.22, 0.7, 2.0) / pow(atacantes.size(), 0.55)
 		var j: String = a.get("jeito", JEITO.get(a.tipo, "chuva"))
-		fontes.append({ "uid": a.uid, "v": v, "k": k, "jeito": j, "t": espera + fontes.size() * 0.35, "i": 0, "texto": N.texto(a.valor), "novo": true, "tipo": a.get("tipo", "") })
+		fontes.append({ "uid": a.uid, "v": v, "k": k, "jeito": j, "t": espera + fontes.size() * 0.35, "i": 0, "texto": N.texto(a.valor), "novo": true, "tipo": a.get("tipo", ""), "avesso": N.negativo(a.valor) and not j in DIREITO, "partido": not N.inteiro(a.valor) })
+		if fontes[-1].partido: fontes[-1].k *= 1.3 # quem é pedaço joga pedaços: menores e mais depressa
 		acertos[a.uid] = 0
 		if j == "cacos": espelhada = true
 	dura += 0.5 * (atacantes.size() - 1)
+	pode_soltar = op.get("soltar", false)
+	if op.has("porta"): porta = { "uid": atacantes[0].uid, "y": -22.0, "x": TAM.x / 2, "v": 150.0, "aula": op.porta == "aula", "em": 1.4 if op.porta == "aula" else dado.randf_range(1.6, 2.6) }
+	if op.has("parente"):
+		var q: Dictionary = op.parente; var lado := 1 if dado.randf() < 0.5 else -1
+		parente = { "uid": q.uid, "valor": N.de(q.valor), "texto": N.texto(q.valor), "persegue": q.get("persegue", false), "em": 1.5 if q.get("persegue", false) else dado.randf_range(1.1, 2.2), "idade": 0.0,
+			"p": Vector2(TAM.x / 2 - lado * (TAM.x / 2 + 20), dado.randf_range(56, TAM.y - 56)), "v": Vector2(lado * 235, 0) }
+		if parente.persegue: parente.p = Vector2(TAM.x / 2, -24)
 	gota = { "p": Vector2(dado.randf_range(50, TAM.x - 50), dado.randf_range(40, TAM.y - 40)), "em": dado.randf_range(1.2, 2.2), "vida": 2.6 }
 
-func acabou() -> bool: return tempo >= dura + espera
+func acabou() -> bool: return tempo >= dura + espera and not calma() and porta == null
+## O pedaço que vem atrás de você cala todo o resto até encostar.
+func calma() -> bool: return parente != null and parente.persegue and tempo > parente.em or porta != null and porta.aula and tempo > porta.em
+## A grade está a um palmo e você ainda é um só: o tempo quase para.
+func por_um_triz() -> bool: return porta != null and porta.aula and solto <= 0 and abertura < 6 and porta.y > eu.y - 62 and porta.y < eu.y
 func ileso() -> bool: return acertos.values().all(func(n): return n == 0)
 
-## Anda um pedacinho de tempo. Devolve o que aconteceu: ["acerto", uid], ["gota"], ["pulo"].
-func passo(d: float, mexe: Vector2, pular := false) -> Array:
+## Anda um pedacinho de tempo. Devolve o que aconteceu: ["acerto", uid], ["gota"], ["pulo"], ["igual", uid], ["solta"], ["junta"].
+func passo(d: float, mexe: Vector2, pular := false, soltar := false) -> Array:
 	var ev := []
+	if por_um_triz(): d *= 0.05; mexe = Vector2.ZERO; pular = false
 	tempo += d
 	intocavel = maxf(0, intocavel - d); pulo = maxf(0, pulo - d); recarga = maxf(0, recarga - d)
 	if pular and recarga <= 0: pulo = PULO; recarga = 0.75; ev.append(["pulo"])
 	if mexe.length() > 1: mexe = mexe.normalized()
 	if mexe != Vector2.ZERO: olhar = mexe
 	eu = (eu + mexe * VEL * (2.3 if pulo > 0 else 1.0) * d).clamp(Vector2(RAIO + 4, RAIO + 4), TAM - Vector2(RAIO + 4, RAIO + 4))
-	if tempo < dura + espera - 0.5:
-		for f in fontes: call("_" + f.jeito, f, d)
+	_separar(d, soltar, ev)
+	if tempo < dura + espera - 0.5 and not calma():
+		for f in fontes: _atacar(f, d)
+	_impactos()
 	for b in balas:
 		b.idade = b.get("idade", 0.0) + d
 		if b.has("cai"): b.v.y += b.cai * d
@@ -92,37 +118,95 @@ func passo(d: float, mexe: Vector2, pular := false) -> Array:
 		var u = _pancada()
 		if u != null:
 			acertos[u] += 1; intocavel = 0.8; ev.append(["acerto", u])
+	if parente != null and tempo > parente.em and (porta == null or tempo < porta.em): _parente(d, ev)
+	if porta != null and tempo > porta.em: _porta(d, ev)
 	if gota != null and tempo > gota.em:
 		gota.vida -= d
-		if gota.p.distance_to(eu) < 26: gota = null; pegou_gota = true; ev.append(["gota"])
+		if corpos().any(func(o): return gota.p.distance_to(o) < 26): gota = null; pegou_gota = true; ev.append(["gota"])
 		elif gota.vida <= 0: gota = null
 	return ev
 
 func _vale(uid: int) -> bool: return acertos[uid] < MAX_ACERTOS
 func reflexo() -> Vector2: return Vector2(TAM.x - eu.x, eu.y)
+## Onde você está: num lugar só, ou em dois, quando a Una se solta.
+func corpos() -> Array: return [eu] if abertura < 6 else [_dentro(eu - Vector2(abertura, 0)), _dentro(eu + Vector2(abertura, 0))]
+func raio() -> float: return RAIO if abertura < 6 else 5.0
+func _dentro(o: Vector2) -> Vector2: return o.clamp(Vector2(9, 9), TAM - Vector2(9, 9))
+func _separar(d: float, quer: bool, ev: Array) -> void:
+	folego = maxf(0, folego - d)
+	if solto > 0:
+		solto = maxf(0, solto - d)
+		if solto == 0: folego = 1.0; ev.append(["junta"])
+	elif quer and pode_soltar and folego <= 0: solto = SOLTO; ev.append(["solta"])
+	abertura = move_toward(abertura, ABRE if solto > 0 else 0.0, 640 * d)
+
+## A grade desce com os dois furos sempre em volta de você. Um corpo só não passa. Dois passam, e o pulo também.
+func _porta(d: float, ev: Array) -> void:
+	porta.y += porta.v * d
+	if porta.y < eu.y - 30: porta.x = move_toward(porta.x, clampf(eu.x, ABRE + 30, TAM.x - ABRE - 30), 420 * d)
+	if absf(porta.y - eu.y) < 14 and intocavel <= 0 and pulo <= 0 and _vale(porta.uid):
+		if abertura < 6 or corpos().any(func(o): return absf(absf(o.x - porta.x) - ABRE) > FURO): acertos[porta.uid] += 1; intocavel = 0.8; ev.append(["acerto", porta.uid])
+	if porta.y > TAM.y + 24: porta = null
+
+## O pedaço igual a você: atravessa a caixa ondulando, ou vem direto, da primeira vez.
+func _parente(d: float, ev: Array) -> void:
+	var q: Dictionary = parente
+	q.idade += d
+	if q.persegue: q.p += (eu - q.p).normalized() * minf(128 + q.idade * 40, 290) * d
+	else: q.p += Vector2(q.v.x, cos(q.idade * 3.4) * 120) * d
+	if corpos().any(func(o): return q.p.distance_to(o) < 27): pegos[q.uid] = q.valor; parente = null; ev.append(["igual", q.uid])
+	elif not q.persegue and (q.p.x < -40 or q.p.x > TAM.x + 40): parente = null
+
+## Quem está abaixo de zero ataca do avesso: o ataque é o mesmo, com o chão no teto.
+func _atacar(f: Dictionary, d: float) -> void:
+	var nb := balas.size(); var nl := linhas.size(); var na := aneis.size()
+	if f.avesso: eu.y = TAM.y - eu.y
+	call("_" + f.jeito, f, d)
+	if f.avesso:
+		eu.y = TAM.y - eu.y
+		for b in balas.slice(nb):
+			b.p.y = TAM.y - b.p.y; b.v.y *= -1; b.avesso = true
+			if b.has("cai"): b.cai *= -1
+			if b.has("acel"): b.acel.y *= -1
+		for l in linhas.slice(nl):
+			l.a.y = TAM.y - l.a.y; l.b.y = TAM.y - l.b.y
+			if l.has("gira"): l.gira *= -1; l.ang *= -1
+		for a in aneis.slice(na): a.p.y = TAM.y - a.p.y; a.buraco *= -1
+	if f.partido: for b in balas.slice(nb): b.r *= 0.7
+## O punho que chega ao chão solta a pancada em volta.
+func _impactos() -> void:
+	for l in linhas:
+		if l.forma == "punho" and l.avisa <= 0 and not l.has("ondas"): l.ondas = true; aneis.append({ "p": l.a, "r": l.larg / 2, "v": 165.0, "buraco": (eu - l.a).angle() + dado.randf_range(-1.1, 1.1), "abre": 0.8, "uid": l.uid })
+
 func _pancada():
-	var u = _pancada_em(eu)
-	return u if u != null or not espelhada else _pancada_em(reflexo())
+	for o in corpos():
+		var u = _pancada_em(o)
+		if u == null and espelhada: u = _pancada_em(Vector2(TAM.x - o.x, o.y))
+		if u != null: return u
+	return null
 func _pancada_em(eu: Vector2):
+	var R := raio()
 	for b in balas:
 		if not _vale(b.uid): continue
 		if b.has("caixa"):
 			var q := Rect2(b.p - b.caixa / 2, b.caixa)
-			if eu.distance_to(eu.clamp(q.position, q.end)) < RAIO: return b.uid
-		elif b.p.distance_to(eu) < b.r + RAIO - 3: return b.uid
+			if eu.distance_to(eu.clamp(q.position, q.end)) < R: return b.uid
+		elif b.p.distance_to(eu) < b.r + R - 3: return b.uid
 	for l in linhas:
 		if l.avisa > 0 or not _vale(l.uid): continue
-		if Geometry2D.get_closest_point_to_segment(eu, l.a, l.b).distance_to(eu) < l.larg / 2 + RAIO - 3: return l.uid
+		if Geometry2D.get_closest_point_to_segment(eu, l.a, l.b).distance_to(eu) < l.larg / 2 + R - 3: return l.uid
 	for c in casas:
 		if c.avisa <= 0 and _vale(c.uid) and c.q.has_point(eu): return c.uid
 	for a in aneis:
 		var q: Vector2 = eu - a.p
-		if _vale(a.uid) and absf(q.length() - a.r) < 7 + RAIO - 3 and absf(angle_difference(q.angle(), a.buraco)) > a.abre: return a.uid
+		if _vale(a.uid) and absf(q.length() - a.r) < 7 + R - 3 and absf(angle_difference(q.angle(), a.buraco)) > a.abre: return a.uid
 	return null
 
 func _quicar(b: Dictionary) -> void:
 	if b.p.x < b.r and b.v.x < 0 or b.p.x > TAM.x - b.r and b.v.x > 0: b.v.x *= -1; b.bateu = b.idade
-	if b.p.y > TAM.y - b.r and b.v.y > 0: b.v.y = -minf(absf(b.v.y), 430.0) * 0.98; b.bateu = b.idade; b.face = dado.randi_range(1, 6)
+	if b.has("avesso"):
+		if b.p.y < b.r and b.v.y < 0: b.v.y = minf(absf(b.v.y), 430.0) * 0.98; b.bateu = b.idade; b.face = dado.randi_range(1, 6)
+	elif b.p.y > TAM.y - b.r and b.v.y > 0: b.v.y = -minf(absf(b.v.y), 430.0) * 0.98; b.bateu = b.idade; b.face = dado.randi_range(1, 6)
 
 func _hora(f: Dictionary, cada: float, d: float) -> bool:
 	f.t -= d
@@ -325,8 +409,6 @@ func _cartas(f: Dictionary, d: float) -> void:
 
 ## Segurança: a sombra do punho cai onde você está e a pancada corre pelo chão.
 func _soco(f: Dictionary, d: float) -> void:
-	for l in linhas:
-		if l.uid == f.uid and l.forma == "punho" and l.avisa <= 0 and not l.has("ondas"): l.ondas = true; aneis.append({ "p": l.a, "r": l.larg / 2, "v": 165.0, "buraco": (eu - l.a).angle() + dado.randf_range(-1.1, 1.1), "abre": 0.8, "uid": f.uid })
 	if not _hora(f, 1.75, d): return
 	linhas.append({ "a": eu, "b": eu, "larg": 104.0, "avisa": 0.8, "ativa": 0.24, "uid": f.uid, "forma": "punho" })
 

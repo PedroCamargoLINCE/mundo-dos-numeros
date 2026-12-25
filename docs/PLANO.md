@@ -28,6 +28,10 @@ RPG para Windows, em português, feito na Godot 4.7.2. Não é de navegador, a p
 - Conluio: dois heróis juntam os valores numa conta e usam o resultado como um operando só.
 
 - **A vez do inimigo é em tempo real** (`nucleo/golpes.gd`): uma caixa, você dentro, e cada tipo de inimigo com o seu ataque. O tamanho do número manda na quantidade e na pressa, então baixar o valor de alguém também esvazia a tela. Cada região traz ataques novos. O desvio automático usa o dano cheio, sem reflexo.
+- **O que ele joga sai dele.** Às vezes, no meio do ataque, vem um pedaço que vale o mesmo que quem está na caixa. Encostar nele não machuca, e o inimigo fica com esse valor a menos. A primeira vez é com o Oito, na ponte: tudo cala e o Dois vem atrás de você, sem dar para fugir.
+- **Quem está abaixo de zero ataca do avesso.** Qualquer jeito vira de cabeça para baixo sozinho, e a caixa gira. Jeito que não deve virar entra em `Golpes.DIREITO`. Fração joga pedaços menores e mais rápidos.
+- **A Una grita para onde ir** (`nucleo/pressente.gd`). No ato 1 os gritos já estão na tela, como rabiscos que não dá para ler. Quando ela enfim fala, no fim do ato, ficam legíveis. As marcas `unaCalada` e `unaMente` deixam a história calar a Una ou fazer ela apontar o lado errado.
+- **Desfazer a soma por um instante** (X, só com você na caixa e depois de a Una falar): vocês viram dois, e uma grade de dois furos deixa de ser parede. Quem é par e vale 10 ou mais usa a grade.
 - Acertar no tempo e sair ileso devolvem tinta. A nota de estilo rende vírgulas a mais.
 - Alvo de equilíbrio: jogador distraído vence as lutas comuns perdendo de 5% a 30% da vida, e o chefe perdendo de 15% a 40%.
 
