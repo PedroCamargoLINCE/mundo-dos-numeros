@@ -19,7 +19,7 @@ var luta: Luta
 var aberto: Control ## caderno, mesa ou loja na tela
 var titulo_: Titulo
 var placa := PlacaCrivo.new() ## no Pátio, o primo da vez
-var ajustes := { "musica": 0.6, "efeitos": 0.8, "texto": 1.0, "cheia": false, "esquiva": true, "una": 1, "corre": false, "vibra": true, "painel": false, "treme": true, "ritmo": 1, "teclas": {} }
+var ajustes := { "musica": 0.6, "efeitos": 0.8, "texto": 1.0, "cheia": false, "esquiva": true, "una": 1, "corre": false, "vibra": true, "painel": false }
 var carreira: Carreira
 var pausa: Pausa
 
@@ -86,7 +86,9 @@ static func caber(tam: Vector2i, moldura: Vector2i, area: Rect2i) -> Rect2i:
 	var novo := Vector2i(Vector2(tam) * minf(float(livre.x) / tam.x, float(livre.y) / tam.y))
 	return Rect2i(area.position + (area.size - moldura - novo) / 2, novo)
 
+const CONFORTO := { "treme": true, "ritmo": 1, "teclas": {} } ## ajustes de como a mão joga (ui/pausa.gd, nucleo/teclas.gd)
 func _ler_ajustes() -> void:
+	ajustes.merge(CONFORTO.duplicate(true))
 	var c := ConfigFile.new()
 	if c.load("user://ajustes.cfg") == OK: for k in ajustes: ajustes[k] = c.get_value("jogo", k, ajustes[k])
 	aplicar_ajustes(false)
