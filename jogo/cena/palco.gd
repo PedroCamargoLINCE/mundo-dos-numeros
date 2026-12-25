@@ -78,7 +78,7 @@ func montar(mundo: Mundo) -> void:
 				if de_noite() and m.chao(Vector2i(x, y)) == "/": var l := Luz.new(); l.position = pe(x, y); l.z_index = -1; pilha.add_child(l)
 				_obj(Chao.ENFEITES[m.chao(Vector2i(x, y))], pe(x, y))
 	for i in m.coisas.size(): _coisa(i, m.coisas[i])
-	eu = Pessoa.criar({ "valor": m.valor() }.merged(Gente.HEROIS.voce), p)
+	eu = Pessoa.criar({ "valor": m.valor() }.merged(Vestir.heroi(m.e, "voce")), p)
 	eu.position = pe(m.e.x, m.e.y); pilha.add_child(eu)
 	atras = []; rastro = []; vidro = null
 	if m.reflexo != null:
@@ -206,9 +206,9 @@ func grupo() -> void:
 	for a in atras: a.queue_free()
 	atras = []
 	for id in m.e.grupo.slice(1):
-		var n := Pessoa.criar(Gente.HEROIS[id].merged({ "visual": id }), p)
+		var n := Pessoa.criar(Vestir.heroi(m.e, id).merged({ "visual": id }), p)
 		n.position = eu.position + Vector2(-2, -1); pilha.add_child(n); atras.append(n)
-	eu.valor = m.valor()
+	eu.valor = m.valor(); eu.veste = Vestir.heroi(m.e, "voce").veste.split(" ", false); eu.queue_redraw()
 
 func virar(d: String) -> void: eu.olhar = Vector2(Mundo.DIRS[d]) + Vector2(0, 0.15)
 
