@@ -6,6 +6,7 @@ A noite em que dez frentes trabalharam ao mesmo tempo. A história vai até o fi
 - **Quadros:** ilustrações de tela cheia, em movimento, em momentos da história do prólogo ao terceiro ato. As árvores balançam, as chaminés soltam fumaça, e cada sinal tem o seu efeito de golpe.
 - **Lutas:** cada herói acerta no tempo do seu jeito, o lugar também atrapalha, alguns inimigos chegam batendo e outros fazem conta entre si. A espera entre uma ação e outra diminuiu.
 - **O que você faz com os vencidos fica com você:** quem vai embora inteiro manda um retalho, e quem é zerado deixa um botão. Duplas que brigam juntas ganham nome.
+- **No mapa,** o Cinco toca viola e a ronda para para ouvir, a Meia passa por frestas, e perto do Treze o que está bambo cai.
 - **Correio com a Vó** em três cidades. Dinheiro para casa volta em receitas.
 - **Gente e histórias fora do caminho** na Vila, em Desparelha, em Parelha e no Crivo de manhã. Nenhuma tem marcador: ouça o que as pessoas dizem.
 - **Quem se perde** por um minuto e meio encontra pegadas da Una no chão.
