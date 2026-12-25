@@ -24,7 +24,7 @@ func _init(interface, estado: Estado = null, semente := 0) -> void:
 	ui = interface
 	e = estado if estado != null else Estado.new()
 	if semente: dado.seed = semente
-	else: dado.randomize()
+	else: dado.seed = randi()
 
 ## Um jogo salvo em versão antiga pode estar num lugar que não existe mais. Põe a pessoa no mais perto.
 func acertar() -> void:

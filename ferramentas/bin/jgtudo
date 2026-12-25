@@ -1,8 +1,9 @@
 #!/bin/bash
 # jgtudo : o robô joga o jogo inteiro, em trechos, quatro por vez. Estados em /tmp/t_<trecho>/. Leva uns três minutos: rode em segundo plano. Sai com 1 se algum trecho parar
+# PARTE=1/2 jgtudo : um trecho sim, outro não (2/2 joga os outros). O GitHub divide assim entre duas máquinas
 A=$(cd "$(dirname "$(readlink -f "$0")")" && pwd); export A
 rodar() { T=280 "$A/jg" $1 /tmp/t_$1 > /tmp/jgout_$1 2>&1; }; export -f rodar; rm -f /tmp/jgout_*
-grep '^const TRECHOS' "$A/../../jogo/testes/percurso.gd" | grep -oP '"\K\w+(?=")' | xargs -P${P:-4} -I{} bash -c 'rodar {}'
+grep '^const TRECHOS' "$A/../../jogo/testes/percurso.gd" | grep -oP '"\K\w+(?=")' | awk -v p="${PARTE:-1/1}" 'BEGIN { split(p, a, "/") } NR % a[2] == a[1] % a[2]' | xargs -P${P:-4} -I{} bash -c 'rodar {}'
 r=0
 for x in /tmp/jgout_*; do
 	grep -H "saida" $x || echo "$x: sem saída"
