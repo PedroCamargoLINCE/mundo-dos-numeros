@@ -3,6 +3,7 @@ class_name Vestir
 ## O item diz o que é em `adereco`: { "lugar", "veste", e o que faz }. As falas moram em dados/cenas/x_progressao_vestir.txt:
 ## `veste_<item>_<quem>` quando há uma própria, senão `vestir_<quem>`.
 ##   vida: integridade máxima de quem usa · inicio: tinta a mais no começo da luta · gratis: a primeira conta da pessoa sai de graça
+##   retalho: vida por gente poupada (nucleo/colcha.gd)
 ##   disfarce: os outros miram menos nela · abafa: ela sofre um quarto a menos · firme: uma vez por luta, não cai
 
 const ANTES := { "gorro": 4, "alianca": 7, "colete": 10, "novelo": 9 } ## quanto cada um dava a todos, só de estar no bolso
@@ -19,11 +20,11 @@ static func heroi(e: Estado, quem: String) -> Dictionary:
 	if usa.is_empty(): return g
 	var roupa: Array = Array(str(g.get("veste", "")).split(" ", false))
 	for i in usa: roupa = roupa.filter(func(x): return not x in TIRA.get(de(i).lugar, []))
-	return g.merged({ "veste": " ".join(roupa + usa.map(func(i): return de(i).veste)) }, true)
+	return g.merged({ "veste": " ".join(roupa + usa.map(func(i): return de(i).veste + (str(clampi(e.retalhos, 1, Colcha.CABEM)) if de(i).has("retalho") else ""))) }, true)
 
 static func soma(e: Estado, quem: String, q: String) -> int:
 	var s := 0
-	for i in usados(e, quem): s += int(de(i).get(q, 0))
+	for i in usados(e, quem): s += int(de(i).get(q, 0)) + (Colcha.vida(e) if q == "vida" and de(i).has("retalho") else 0)
 	return s
 
 ## Entrega o adereço. quem = "" guarda no bolso. O que a pessoa usava no mesmo lugar volta para o bolso.

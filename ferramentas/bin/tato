@@ -1,6 +1,6 @@
 #!/bin/bash
-# tato [fotos] : aperta teclas de verdade e confere a mão do jogo (andar, falar, aula da esquiva, pausa, refazer). Com "fotos", guarda /tmp/t_*.png
-A=$(cd "$(dirname "$(readlink -f "$0")")" && pwd); cd "$A/../../jogo"; G=/tmp/tato$$.log
-if [ "$1" = fotos ]; then "$A/_vigia" $G ${T:-280} xvfb-run -a -s "-screen 0 1280x720x24" godot --path . --audio-driver Dummy --fixed-fps 60 -s testes/tato.gd -- fotos
-else "$A/_vigia" $G ${T:-90} godot --headless --fixed-fps 60 --path . -s testes/tato.gd; fi; r=$?
+# tato [fotos] [parte …] : aperta teclas de verdade e confere a mão do jogo (andar, falar, aula da esquiva, pausa, refazer). Com "fotos", guarda /tmp/t_*.png
+A=$(cd "$(dirname "$(readlink -f "$0")")" && pwd); cd "$A/../../jogo"; G=/tmp/tato$$.log; F=$1; [ "$F" = fotos ] && shift
+if [ "$F" = fotos ]; then "$A/_vigia" $G ${T:-280} xvfb-run -a -s "-screen 0 1280x720x24" godot --path . --audio-driver Dummy --fixed-fps 60 -s testes/tato.gd -- fotos "$@"
+else "$A/_vigia" $G ${T:-90} godot --headless --fixed-fps 60 --path . -s testes/tato.gd -- "$@"; fi; r=$?
 grep -E "FALHOU|SCRIPT ERROR|  at: |^tato:" $G | grep -vE "object.cpp|resource.cpp"; echo "saida $r"; exit $r

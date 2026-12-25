@@ -17,6 +17,7 @@ if [ "$1" = exportar ]; then
 	[ -d "$M" ] || { Z="Godot_v${V}_export_templates.tpz"; baixar $Z; unzip -qjo "$D/$Z" 'templates/windows_release_x86_64*' 'templates/linux_release.x86_64' templates/version.txt -d "$D/m"; mv "$D/m" "$M"; rm "$D/$Z"; }
 fi
 command -v xvfb-run > /dev/null || echo "Aviso: sem xvfb-run não dá para tirar fotos (apt install xvfb)."
-python3 -c "import numpy, PIL" 2> /dev/null || echo "Aviso: música precisa de numpy, e a folha de fotos precisa de pillow (pip install numpy pillow)."
+python3 -c "import numpy, PIL" 2> /dev/null || echo "Aviso: a folha de fotos precisa de pillow (pip install numpy pillow)."
+{ [ -d /usr/share/sounds/sf2 ] && python3 -c "import scipy, soundfile"; } 2> /dev/null || echo "Aviso: só para regravar música e efeitos: apt install fluidsynth musescore-general-soundfont-lossless fluid-soundfont-gm sonic-pi-samples ffmpeg; pip install numpy scipy soundfile."
 godot --headless --path "$R/jogo" --import > /dev/null 2>&1 || true
 echo "Pronto: $(godot --version). Ponha os atalhos no caminho: export PATH=\"$R/ferramentas/bin:\$HOME/.local/bin:\$PATH\""

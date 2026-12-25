@@ -685,7 +685,7 @@ c cama
 mapa casaBranca
 nome Lote 91
 regiao branco_dentro
-musica amanhecer
+musica lote91
 dentro
 base _
 grade
