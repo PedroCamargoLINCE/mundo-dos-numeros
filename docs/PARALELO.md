@@ -57,3 +57,12 @@ Seis coisas pequenas fora da trilha, uma por mapa grande (estrada, Desparelha, E
 No Crivo há ainda, sem missão:
 - **De noite, no caminho do portão ao Arquivo** (era o trecho em que mais se andava sem nada acontecer, medido pela frente de jogabilidade): o que sobrou em cinco lotes vazios (varal, poltrona, abajur aceso sem fio, caixote, lousa) e o Sessenta e Sete, que faz a ronda dormindo e confere lote por lote.
 - **De manhã, o caixote do correio** perto do portão: um recado de cada história de lado que você fechou (`postalSeis`, `postalBolo`, `postalAmigos`). É o jeito de o fim do jogo lembrar do que você fez no começo. História nova que queira mandar notícia: mais um `se` em `recados`.
+
+## O mundo repara no que você fez
+Falas curtas, uma vez só, em gente que já existia. Servem para uma história de lado não acabar em quem a deu.
+| Quem repara | Em quê | Marca |
+|---|---|---|
+| Caixeiro Vinte, no portão de Desparelha | o Emprestado virou Seis e parou de comprar | `vinteSoubeSeis` |
+| Vinte e Oito, o perfeito, em Parelha | os amigos 220 e 284 se reencontraram | `perfeitoSoube` |
+| Conselheira Dezenove | você comeu o bolo da mãe dela | `dezenoveSoube` |
+| Noventa e Nove, na Baixa | você oferece o vestígio de 1 que “falta” para ele ser cem. Ele recusa e devolve | `ofereceuUm` |

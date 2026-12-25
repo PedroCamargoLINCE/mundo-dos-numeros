@@ -106,6 +106,8 @@ func meia_duzia(r0: Robo) -> void:
 	e(not r.m.ativa(r.m.coisa("e")) and r.m.ativa(r.m.coisa("+seis")), "o Emprestado deu lugar ao Seis")
 	await r.ir("+seis")
 	e(disse(r, "Seis: Seis. Hoje eu sou Seis"), "o Seis fala com o nome curto")
+	await r.ir("B")
+	e(bool(r.m.v("vinteSoubeSeis")) and disse(r, "comprou um pão"), "o Caixeiro Vinte sente a falta do freguês")
 	await vai(r, "desparelha", "h:b")
 	await r.ir("h t")
 	ig(r.m.e.missoes.get("duzia"), "feita", "recado dado")
@@ -197,7 +199,8 @@ func parelha_solta(r0: Robo) -> void:
 	ig(r.m.e.missoes.get("amigos"), "feita", "ela mesma entregou")
 	ig(r.m.e.itens.get("contaAmiga", 0), 0, "o guardanapo ficou com eles")
 	ig(r.m.e.virgulas, v0 + 22, "prêmio")
-	await r.ir("v a m")
+	await r.ir("v a m s 3")
+	e(bool(r.m.v("perfeitoSoube")) and disse(r, "Eu dou eu mesmo"), "o Vinte e Oito fica sabendo dos amigos")
 	fecha(r)
 	var q := await copia(r0, "parelha", "j:b")
 	q.m.e.missoes["amigos"] = "descer"; q.m.e.itens["contaAmigo"] = 1; q.m.e.bandeiras["amigosAbriu"] = 1
@@ -216,6 +219,9 @@ func crivo_de_manha(r0: Robo) -> void:
 	var r := await copia(r0, "baixa", "N:b")
 	await r.ir("+c166")
 	e(disse(r, "vão do portão"), "antes do amanhecer ele olha da Baixa")
+	r.m.e.bandeiras["passouPeneirada"] = 1; r.m.e.vestigios["1"] = 1; r.respostas["exatamente o que ele diz que falta"] = 0
+	await r.ir("9 9")
+	e(bool(r.m.v("ofereceuUm")) and r.m.e.vestigios.get("1", 0) == 1 and disse(r, "fico sem assunto"), "o Noventa e Nove recusa o um que falta, e devolve")
 	teste("o Crivo de noite")
 	var n := await copia(r0, "crivo", "N:b")
 	for b in n.m.coisas: if b.tipo == "bicho": b.sumiu = true # a ronda fica com o caminho da história

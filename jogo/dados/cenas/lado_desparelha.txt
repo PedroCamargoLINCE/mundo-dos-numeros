@@ -222,3 +222,12 @@ cena ladoZerinho
       Unzinho: Saí eu.
       Unzinho: Está certo. É justo. Eu acho.
   > Ele guarda o dedo no bolso e fica onde está. Alguém tem de esperar a próxima rodada.
+
+# ---------- o Caixeiro Vinte perde o melhor freguês ----------
+cena ladoVinte
+  cena vinte
+  se !virouSeis ou vinteSoubeSeis
+    fim
+  marca vinteSoubeSeis
+  Caixeiro Vinte: Perdi o meu melhor freguês. Veio aqui, olhou a carroça inteira e comprou um pão.
+  Caixeiro Vinte: Um *pão*. Vinte anos vendendo número para aquele homem. Estou feliz por ele. Prejuízo é isso: ficar feliz pelos outros.
