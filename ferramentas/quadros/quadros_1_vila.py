@@ -77,3 +77,35 @@ def abracoVo():
     frente_chao = em(930, 478, panela, 0.95)
     frente = lustre(560, 92, p, 1.1) + fo(f"M{n(TELA[0])} {n(TELA[1])} h70 V800 h-70 Z", t) + fo(f"M{n(TELA[0] + 70)} {n(TELA[1])} h26 V800 h-26 Z", "#c08a3a", t, 6)
     return [fundo, chao, frente_chao, frente]
+
+def ponteOito():
+    """A ponte na saída da Vila. Do outro lado, a estrada, a placa e o resto do mundo."""
+    p = PALETAS["vila"]; t = p["tinta"]; r = random.Random(8); H = 356.0
+    ceu = tudo(p["cor3"]) + sinais_no_ceu("#ffffff", 5) + nuvem(240, 110, 1.3, "#ffffff", claro(p["cor3"], 0.45)) + nuvem(900, 70, 1.6, "#ffffff", claro(p["cor3"], 0.45)) + nuvem(1240, 190, 0.9, claro(p["cor3"], 0.6))
+    a = escuro(p["cor3"], 0.1); b = escuro(p["cor3"], 0.22)
+    longe = "".join(morro(x, H + 30, rx, ry, a) for x, rx, ry in [(120, 420, 150), (640, 360, 110), (1150, 460, 200)])
+    # lá longe, torta e cor-de-rosa: Desparelha
+    for i in range(7): longe += em(980 + i * 34, H - 96 + abs(3 - i) * 9, fo("M0 0 V-22 L11 -38 L22 -22 V0 Z", mistura("#ff4b8b", a, 0.55)), 1.0, [-8, 6, -4, 9, -6, 5, -9][i])
+    longe += li(f"M900 {n(H + 20)} Q960 {n(H - 30)} 1010 {n(H - 60)} T1080 {n(H - 96)}", claro(a, 0.3), 6, 'stroke-dasharray="14 10"')
+    longe += "".join(copa(x, H + 34, e, b) for x, e in [(60, 1.5), (190, 1.0), (430, 1.3), (760, 1.1), (1290, 1.6)]) + re_(TELA[0], H + 24, TELA[2], 40, 0, b)
+    # as duas margens, e o rio entre elas
+    meio = re_(TELA[0], H + 30, TELA[2], TELA[3], 0, p["agua"])
+    for i in range(9): meio += li(f"M{n(300 + r.uniform(0, 620))} {n(410 + i * 44 + r.uniform(-8, 8))} q24 -8 48 0 t48 0", claro(p["agua"], 0.4), 4.4)
+    for lado, x1, x2 in [(-1, TELA[0], 300.0), (1, 980.0, TELA[0] + TELA[2])]:
+        margem = f"M{n(x1)} {n(H + 30)} H{n(x2)} Q{n(x2 - lado * 30)} 520 {n(x2 - lado * 80)} 800 H{n(x1)} Z" if lado < 0 else f"M{n(x1)} {n(H + 30)} H{n(x2)} V800 H{n(x1 + 80)} Q{n(x1 + 30)} 520 {n(x1)} {n(H + 30)} Z"
+        meio += fo(margem, p["chao"], t, 5) + recorte(margem, caderno(H + 30, p["grade"]))
+    meio += casa(-60, 448, 230, 260, p["cor1"], p, 0.6, placa="8") + poste(210, 452, 1.3, p)
+    # a placa das léguas, com o recado a faca
+    meio += em(1140, 452, li("M0 0 V-190", t, 13) + li("M0 -4 V-186", "#c08a3a", 5) + "".join(g(f"translate(0 {y}) rotate({a_})", fora("M-74 -18 H60 L78 0 L60 18 H-74 Z", "#fffdf2", t, 5, 3, 3) + li("M-60 -4 H40 M-60 7 H10", t, 3.4)) for y, a_ in [(-170, -4), (-124, 3), (-78, -2)]) + li("M-50 -70 l16 6 l14 -5 l16 6", "#e8213a", 3))
+    meio += arvore(1290, 450, 2.2, p["arvores"][0], t, 1) + flor(1030, 470, 1.6, p["cor1"], t) + tufo(1210, 480, 1.8, p["mato"], t)
+    # a ponte: o guarda-corpo de trás, o tabuleiro
+    arco = lambda y: f"M250 {y + 16} Q640 {y - 34} 1030 {y + 16}"
+    ponte = li(arco(400), t, 11) + li(arco(400), "#c08a3a", 4.4) + "".join(li(f"M{x} {n(400 + 16 - 50 * (1 - ((x - 640) / 390) ** 2))} v54", t, 9) for x in range(290, 1000, 70))
+    tab = "M240 470 Q640 418 1040 470 V500 Q640 448 240 500 Z"
+    ponte += fora(tab, "#d99a55", t, 6, 4, 4) + recorte(tab, "".join(li(f"M{x} 400 v120", t, 3.4) for x in range(260, 1040, 44)))
+    ponte += fo("M240 500 Q640 448 1040 500 V530 Q640 486 240 530 Z", "#9a6a34", t, 5)
+    for x in (300, 980): ponte += li(f"M{x} 520 V800", t, 26) + li(f"M{x} 522 V800", "#9a6a34", 15)
+    # o guarda-corpo da frente passa por cima de quem está na ponte
+    frente_ponte = li(arco(470), t, 12) + li(arco(470), "#c08a3a", 5) + "".join(li(f"M{x} {n(470 + 16 - 50 * (1 - ((x - 640) / 390) ** 2))} v40", t, 9) for x in range(270, 1020, 70))
+    frente = arvore(-20, 770, 4.4, p["arvores"][2], t, 2, 7) + "".join(tufo(TELA[0] + 40 + i * 92, 776 + r.uniform(-6, 6), r.uniform(1.6, 2.4), p["mato"], t) for i in range(4)) + "".join(tufo(1060 + i * 92, 776 + r.uniform(-6, 6), r.uniform(1.6, 2.4), p["mato"], t) for i in range(4))
+    return [ceu, longe, meio, ponte, frente_ponte, frente]
