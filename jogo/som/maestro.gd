@@ -21,7 +21,8 @@ class Mesa: ## uma música tocando, com as suas camadas
 	var rumo := 1.0
 	var pressa := 1.25 ## quanto o volume anda por segundo
 
-static var partituras := {}
+static var partituras: Dictionary = _ler()
+static func _ler() -> Dictionary: return JSON.parse_string(FileAccess.get_file_as_string("res://som/partituras.json")) if FileAccess.file_exists("res://som/partituras.json") else {}
 var casa: Principal
 var mesas: Array[Mesa] = []
 var agora: Mesa
@@ -37,7 +38,6 @@ var _luta: Luta
 
 func _init() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
-	if partituras.is_empty() and FileAccess.file_exists("res://som/partituras.json"): partituras = JSON.parse_string(FileAccess.get_file_as_string("res://som/partituras.json"))
 	for q in [["Musica", AudioEffectLowPassFilter.new()], ["Ambiente", AudioEffectLowPassFilter.new()], ["Efeitos", AudioEffectReverb.new()]]:
 		if AudioServer.get_bus_index(q[0]) >= 0: continue
 		var i := AudioServer.bus_count; AudioServer.add_bus(i); AudioServer.set_bus_name(i, q[0]); AudioServer.set_bus_send(i, "Master"); AudioServer.add_bus_effect(i, q[1])
@@ -131,7 +131,7 @@ func _sala() -> void:
 	var a := "res://som/a_%s.ogg" % r; _amb = a if ResourceLoader.exists(a) else ""
 func _ar(d: float) -> void:
 	var quer := _amb if casa.m != null else ""; var toca: String = ambiente.stream.resource_path if ambiente.stream != null else ""
-	var v := db_to_linear(ambiente.volume_db); var cheio := Som.volume_efeitos * Som.volume_efeitos * (0.45 if casa.luta != null else 1.0)
+	var v := db_to_linear(ambiente.volume_db); var cheio := Som.volume_efeitos * Som.volume_efeitos * (0.12 if casa.luta != null else 0.28)
 	if quer != toca:
 		v = move_toward(v, 0.0, d * 1.4)
 		if v <= 0.01:

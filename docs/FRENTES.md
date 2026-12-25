@@ -28,6 +28,7 @@ tj                                           # regras, mapas, cenas e a históri
 N=_1 tj -- semente=1                         # uma partida só; rode as três ao mesmo tempo com N diferente
 jg patio /tmp/t_patio                        # o robô joga um trecho pela interface de verdade e guarda os estados
 jgtudo                                       # todos os trechos, quatro por vez (uns três minutos: em segundo plano)
+ms                                           # a trilha: arquivos, camadas e a música reagindo ao jogo
 eq -- "4 torre"                              # dificuldade das lutas de um trecho
 gd esquiva                                   # cada ataque em tempo real, medido
 tela telas mapa vila 8:b                     # fotografa em /tmp/f_*.png (casos em jogo/testes/telas.gd)

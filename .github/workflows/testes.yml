@@ -24,6 +24,8 @@ jobs:
           r=0; for s in 1 7 42; do wait ${p[$s]} || r=1; echo "== semente $s"; cat saida_$s.txt; done; exit $r
       - name: Jogo salvo de versão antiga continua
         run: T=400 ferramentas/bin/antigos
+      - name: A trilha inteira e a música reagindo ao jogo
+        run: T=200 ferramentas/bin/ms
   tela:
     name: O robô joga pela tela
     runs-on: ubuntu-latest
