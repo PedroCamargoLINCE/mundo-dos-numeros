@@ -70,10 +70,14 @@ func _ligar(sim: bool) -> void:
 		var arq := "res://som/m_ponteio.ogg"
 		if ResourceLoader.exists(arq) and Som.no != null:
 			var s = load(arq); s.loop = true; _som.stream = s; _som.volume_db = 0.0; _som.play()
-		Som.abafar(0.25)
+		_abafar(0.25)
 	else:
 		_abafa = create_tween(); _abafa.tween_property(_som, "volume_db", -60.0, 0.5); _abafa.tween_callback(_som.stop)
-		Som.abafar(1.0)
+		_abafar(1.0)
+
+## A música do lugar recua para a viola tocar por cima. Quem sabe fazer isso é o maestro (som/maestro.gd, da frente de música).
+func _abafar(q: float) -> void:
+	if Som.maestro != null and Som.maestro.has_method("abafar"): Som.maestro.call("abafar", q)
 
 ## O selo: só enquanto a mão ainda não pegou o costume, e só quando serviria.
 func _selo(m: Mundo, toca: bool) -> void:

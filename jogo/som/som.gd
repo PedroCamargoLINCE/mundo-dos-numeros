@@ -33,12 +33,6 @@ static func do_lugar(m: Mundo) -> String:
 static func briga(mapa: Dictionary) -> String: return BRIGAS.get(mapa.regiao.trim_suffix("_dentro").trim_suffix("_noite"), "luta")
 static func db(v: float) -> float: return linear_to_db(maxf(v * v, 0.0001))
 static func ajustar() -> void: if maestro != null: maestro.ajustar()
-## A música do lugar recua (q < 1) para alguém tocar por cima, no mapa, e volta (q = 1). Fica a base; melodia e ritmo baixam.
-static func abafar(q: float) -> void:
-	if maestro == null: return
-	for c in ["", "melodia", "ritmo"]:
-		if q >= 1.0: maestro.forcadas.erase(c)
-		else: maestro.forcadas[c] = q
 
 static func toque(nome: String, tom := 1.0, vol := 1.0) -> void:
 	if no == null or volume_efeitos <= 0: return
