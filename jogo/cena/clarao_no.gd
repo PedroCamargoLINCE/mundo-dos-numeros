@@ -18,6 +18,7 @@ func preparar(p) -> void:
 	position = Vector2(-FOLGA, -FOLGA); size = Vector2(g[0].length(), g.size()) * Palco.T + Vector2(FOLGA, FOLGA) * 2
 	material.set_shader_parameter("origem", position)
 	material.set_shader_parameter("frio", Color(p.p.get("agua", "#c7e0ff")).lerp(Color.WHITE, 0.55))
+	material.set_shader_parameter("tinta", Color(p.p.tinta))
 	raio_meu = Clarao.LANTERNA if Clarao.com_lanterna(p.m) else Clarao.SEM_NADA
 	_process(0.0)
 
