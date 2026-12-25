@@ -1,0 +1,117 @@
+# Conteúdo paralelo de Parelha. Desenho em docs/PARALELO.md. Tom: docs/TOM.md.
+
+# ---------- amigos: Duzentos e Vinte e Duzentos e Oitenta e Quatro ----------
+cena ladoCasaPar
+  se noiteParelha
+    > As duas campainhas estão mudas. Lá dentro, alguém apagou a luz duas vezes.
+    fim
+  se amigosAbriu
+    vai casaAmigo s:c
+    fim
+  se visto.casaPar < 2
+    cena casaPar
+    fim
+  marca amigosAbriu
+  > Você toca as duas campainhas ao mesmo tempo.
+  > “Não tem ninguém!”, responde uma voz. “Não tem ninguém!”, responde a outra. É a mesma, um pouco mais fina.
+  > Silêncio. A porta abre um palmo.
+  vai casaAmigo s:c
+
+cena duzentosVinte
+  se avulsosLivres
+    cena amigosJuntos
+    fim
+  se missao.amigos != ""
+    rodizio
+      - Duzentos e Vinte: Achou? Não, não me conta se não achou.
+      - Duzentos e Vinte: Hoje eu sujei os dois pratos. O dela ficou mais sujo que o meu. Estou pegando o jeito, e era melhor que não estivesse.
+    fim
+  Duzentos e Vinte: Fecha a porta. Se a vizinha perguntar, você viu duas pessoas.
+  > A mesa está posta para dois. Dois casacos no cabide, duas escovas no copo. Tudo que é par nesta casa é ele duas vezes.
+  Duzentos e Vinte: Eu faço as duas vozes. Sujo os dois pratos. Hoje esqueci o dela, e você reparou da rua.
+  eu: Dela quem?
+  Duzentos e Vinte: Duzentos e Oitenta e Quatro. O cartório perguntou o que ela era minha. Eu disse “*amiga*”. O formulário não tinha esse quadradinho.
+  Duzentos e Vinte: Então ela era avulsa, e foi “viajar a dois”. Ela não viaja nem a um. Ela enjoa.
+  > Ele rabisca uma conta num guardanapo. É comprida e não tem resultado. Ele dobra em quatro.
+  Duzentos e Vinte: Se você descobrir para onde é essa viagem, entrega. Não precisa dizer de quem é. Ninguém mais gasta onze parcelas para dizer uma coisa só.
+  item contaAmigo
+  missao amigos descer
+
+cena amiga284
+  se item.contaAmigo > 0
+    > Você estende o guardanapo. Ela reconhece a dobra antes da letra.
+    > Ela não soma. Corre o olho até o fim da conta, como quem lê o próprio nome num envelope.
+    Duzentos e Oitenta e Quatro: Onze parcelas. Ele continua falando demais.
+    > Ela vira o guardanapo e escreve do outro lado. Acaba logo.
+    Duzentos e Oitenta e Quatro: O dele eu digo em cinco. Foi sempre a nossa briga.
+    item contaAmigo -1
+    item contaAmiga
+    missao amigos subir
+    fim
+  se missao.amigos = "subir"
+    Duzentos e Oitenta e Quatro: Não deixa molhar. Se borrar, ele vai achar que eu chorei.
+    fim
+  rodizio
+    - Duzentos e Oitenta e Quatro: Esta é a ala dos perigosos. Eu estou aqui por *amizade*. Não tinha onde anotar, então puseram “outros”.
+    - Duzentos e Oitenta e Quatro: Lá em cima tem um homem pondo dois pratos na mesa. Um deles ele nunca soube sujar direito.
+
+cena amigosJuntos
+  se missao.amigos = "subir"
+    Duzentos e Vinte: Ela chegou antes do recado.
+    Duzentos e Oitenta e Quatro: Dá aqui. Recado meu, eu mesma entrego.
+    item contaAmiga -1
+    > Ela lê as cinco parcelas em voz alta, devagar. Ele mexe a boca junto e chega ao fim primeiro.
+    Duzentos e Vinte: Sou eu.
+    Duzentos e Oitenta e Quatro: É você.
+    > Os dois pratos estão sujos. Ninguém se levanta para lavar.
+    missao amigos feita
+    fim
+  se missao.amigos = "descer"
+    Duzentos e Oitenta e Quatro: Então o meu guardanapo estava com você. Dá aqui.
+    item contaAmigo -1
+    > Ela não soma. Corre o olho até o fim da conta, como quem lê o próprio nome num envelope.
+    Duzentos e Oitenta e Quatro: Onze parcelas. Dava para dizer em menos.
+    Duzentos e Vinte: Em menos não era você.
+    missao amigos feita
+    fim
+  rodizio
+    - Duzentos e Vinte: Fomos ao cartório de braço dado, pedir o quadradinho de “amigo”. Mandaram voltar quando a gente se decidisse.
+      Duzentos e Oitenta e Quatro: A gente está decidido. É isso que eles não entendem.
+    - Duzentos e Oitenta e Quatro: Ele sujou o meu prato todo dia. Sujou mal. Ninguém come ervilha só de um lado.
+    - > Eles jantam sem conversar. Ele passa o sal antes de ela pedir. Ela devolve antes de ele precisar.
+
+cena mesaAmigos
+  se avulsosLivres
+    > Dois pratos, dois copos. Os dois usados.
+    fim
+  > Dois pratos, dois copos, dois guardanapos. Um dos pratos está limpo, e alguém passou molho na borda para disfarçar.
+
+cena cabideAmigos
+  > Dois casacos. O de mulher está passado e nunca foi vestido por quem passou.
+
+cena campainhasAmigos
+  > Por dentro dá para ver: as duas campainhas tocam o mesmo sino. Ele pendurou um pano num dos lados, para dar duas notas.
+
+# ---------- a carta, em Parelha ----------
+cena ladoBasilio
+  cena basilioFonte
+  se item.cartaUm = 0 ou cartaBasilio
+    fim
+  marca cartaBasilio
+  > Você põe a carta na mão de palha do Basílio. Ele segura.
+  se tem.cinco
+    Cinco: Ele não é Um. Ele não é nem número.
+  > O Basílio fica com a carta um bom tempo. É o primeiro que não diz que não é dele.
+  > Você pega de volta com cuidado. Um fio de palha vem junto, dobrado dentro do envelope.
+
+cena ladoUmDeNovo
+  cena umDeNovo
+  se item.cartaUm = 0
+    fim
+  marca cartaUmDeNovo
+  > Você procura o lenço no bolso, para ganhar tempo. O envelope vem junto. “Um.”
+  > Pela primeira vez desde a vila, o nome serve em você.
+  Una: Lê a parte do tamanho.
+  > “Pode voltar do tamanho que estiver.”
+  eu: Continua não sendo para a gente.
+  Una: Eu sei. Mas agora eu sei por que um dos onze chorou.

@@ -1,0 +1,36 @@
+// Conteúdo paralelo de Parelha: a casa do Duzentos e Vinte e, nos blocos “em”, gente a mais nos mapas da história (docs/ROTEIRO.md).
+
+mapa casaAmigo
+nome Casa de família
+regiao parelha
+musica casa
+dentro
+tapete 4 3 5 2 cor2
+base _
+grade
+!!!!!!!!!!!!!
+!@_K___c_c_b!
+!___________!
+!____hmH____!
+!__a_____v__!
+!(___k_____(!
+!!!!!!s!!!!!!
+coisas
+s porta parelha j:b saida
+K objeto fogao
+c objeto cama
+b objeto armario cena=cabideAmigos
+h objeto cadeira
+H objeto cadeira
+m objeto mesa cena=mesaAmigos
+k objeto sino cena=campainhasAmigos
+v npc "Duzentos e Vinte" cena=duzentosVinte
+a npc "Duzentos e Oitenta e Quatro" cena=amigosJuntos se=avulsosLivres
+
+em parelha
+j trancada=ladoCasaPar
+b cena=ladoBasilio
+
+em avulsos2
+U cena=ladoUmDeNovo
++amiga 4 3 npc "Duzentos e Oitenta e Quatro" cena=amiga284 se="!avulsosLivres"

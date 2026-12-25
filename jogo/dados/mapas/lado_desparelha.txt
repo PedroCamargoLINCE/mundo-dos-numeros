@@ -1,0 +1,81 @@
+// Conteúdo paralelo: prólogo, portão e Desparelha. Casas novas e, nos blocos “em”, gente a mais nos mapas da história (docs/ROTEIRO.md).
+
+mapa hortaCasa
+nome Casa da horta
+regiao desparelha
+musica casa
+dentro
+tapete 4 3 5 2 cor2
+base _
+grade
+!!!!!!!!!!!!!
+!@_K_c_c_c_C!
+!___________!
+!__m________!
+!__t_d___n__!
+!(_________(!
+!!!!!!s!!!!!!
+coisas
+s porta desparelha h:b saida
+K objeto fogao cena=hortaFogao
+c objeto cama
+C objeto cama cor=cor3 cena=hortaCama
+m objeto mesa cena=hortaMesa
+t npc "Trinta e Sete" cena=trintaSete dir=c parado=1 se="!duziaFora"
+n npc "Nove da Horta" cena=noveHorta parado=1
+d npc Sobra cena=sobraCao se="!duziaFora"
+
+mapa casaBolo
+nome Casa com cheiro de bolo
+regiao desparelha
+musica casa
+dentro
+tapete 3 3 6 2 cor1
+base _
+grade
+!!!!!!!!!!!!!
+!@_K___q__@@!
+!___________!
+!___m_______!
+!___t____g__!
+!(_________(!
+!!!!!!s!!!!!!
+coisas
+s porta desparelha j:b saida
+K objeto fogao
+q objeto retratoAntigo cena=retratoBolo
+m npc "Dona Noventa e Cinco" cena=donaBolo parado=1
+t objeto mesa cena=mesaBolo
+g objeto poltrona
+
+em vila
+q cena=ladoCorreio
+
+em padaria
+p cena=ladoPadeiro
+
+em portaoDesparelha
+e cena=ladoEmprestado se="!virouSeis"
++seis 9 13 npc "Seis do Acampamento" cena=ladoEmprestado se=virouSeis
++trintaSete 10 14 npc "Trinta e Sete" cena=trintaSeteFora se=duziaFora
++sobra 11 14 npc Sobra cena=sobraCao se=duziaFora
+
+em desparelha
+h trancada=ladoHorta
+j trancada=ladoBolo
+k cena=ladoUnzinho
+i cena=ladoSobrante
+z cena=ladoSobranteZerado
+X cena=ladoDezenove
++umE 27 19 npc "Um da Esquerda" cena=ladoDoisUns dir=d parado=1 se=festa
++umD 29 19 npc "Um da Direita" cena=ladoDoisUns dir=e parado=1 se=festa
++unzinho 25 26 npc Unzinho cena=ladoZerinho dir=e parado=1 se=derivou
+
+em taverna
+1 cena=ladoSobrante
+
+em assembleia
+1 cena=ladoDezenove
+
+em somados
+6 cena=ladoDezesseis

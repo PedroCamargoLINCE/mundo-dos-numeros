@@ -1,0 +1,13 @@
+// Conteúdo paralelo do Crivo: só blocos “em” (docs/ROTEIRO.md). Lote n começa em x = 4 + 5·coluna, y = 5 + 4·linha.
+
+em baixa
++c166 20 22 npc "Cento e Sessenta e Seis" cena=c166Baixa se="!amanheceu"
+
+em crivo
+d cena=ladoOitentaTres
++c166 19 38 npc "Cento e Sessenta e Seis" cena=c166 dir=e parado=1 se=amanheceu
++c52 11 26 npc "Cinquenta e Dois" cena=cinquentaDois se=amanheceu
++c4 21 6 npc "Quatro do Lote" cena=quatroLote se=amanheceu
++c9 46 6 npc Novinha cena=novinha se=amanheceu
++c81 6 38 npc "Oitenta e Um" cena=oitentaUm parado=1 dir=e se=amanheceu
++cadeira81 5 38 objeto cadeira cena=cadeiraSol se=amanheceu

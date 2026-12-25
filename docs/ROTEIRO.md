@@ -98,5 +98,14 @@ Um chão de 10×10 com números de 1 a 100. `patio x y chamadas…` diz onde fic
 
 Qualquer coisa aceita `se="condição"` e `chao=:`. Num mapa com `clarao`, `escuro=3` faz a coisa abrir uma sombra de três casas em volta dela, parada ou andando.
 
+### Emendas: mexer num mapa a partir de outro arquivo
+Uma frente que só quer pôr gente num mapa da história não precisa tocar na grade dele. Em qualquer arquivo de mapa, depois dos mapas, escreva blocos `em`:
+```
+em desparelha
++unzinho 25 26 npc Unzinho cena=ladoZerinho dir=e se=derivou   # coisa a mais: +nome x y tipo …
+k cena=ladoUnzinho                                              # troca um detalhe de quem já está lá
+```
+`+nome` vale só naquele mapa e a casa tem de estar vazia; não serve para `casa`, `reflexo` nem `chapa`. A troca aceita qualquer `chave=valor` (cena, `trancada`, `se`…). Para acrescentar conversa a alguém, troque a cena por uma que chama a original e continua: `cena original` na primeira linha, e o `fim` de dentro dela só encerra a de dentro. Os testes (`tj`) conferem mapa, símbolo, casa livre e alcance. O robô vai até uma coisa dessas pelo nome inteiro: `r.ir("+unzinho")`.
+
 ## O resto
 O que cada pessoa leva no bolso, para a mão esquerda, fica em `bolsos.gd`, e as regras em `docs/MECANICAS.md`. Gente e heróis em `gente.gd` (`chama` é o nome que aparece quando a mesma pessoa tem duas roupas), inimigos em `bichos.gd`, missões em `missoes.gd`, itens em `itens.gd`, memórias da Una em `memorias.gd`. Músicas em `ferramentas/musicas.py`; depois de mexer, `python3 ferramentas/som.py nome`.
