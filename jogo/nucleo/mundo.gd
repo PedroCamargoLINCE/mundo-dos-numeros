@@ -60,6 +60,11 @@ func montar() -> void:
 				if c.tipo == "casa":
 					for j in int(c.h):
 						for i in int(c.w): fixo[Vector2i(x + i, y + j)] = c
+	for x in m.extras: # o que os blocos “em mapa” puseram aqui
+		var c: Dictionary = x.duplicate(true)
+		c.merge({ "x0": c.x, "y0": c.y, "sumiu": false, "pausa": 0 }, true)
+		c.merge({ "dir": "b" })
+		coisas.append(c)
 
 ## Põe o reflexo (e você) de volta no começo da sala.
 func montar_reflexo() -> void:

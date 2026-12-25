@@ -34,6 +34,11 @@ const TODOS := {
 	"atestado": { "nome": "Atestado de primo", "chave": true, "sobre": "“Segundo a opinião de um gênio.” Firma reconhecida pela própria firma." },
 	"baqueta": { "nome": "Baqueta do menino", "chave": true, "sobre": "Mordida numa ponta. Voou muito bem." },
 	"dentro": { "nome": "O que está dentro", "chave": true, "sobre": "Peça da Integral. Muda de forma conforme quem está perto. Passou catorze anos abafando um bumbo." },
+	"cartaUm": { "nome": "Carta para “Um”", "chave": true, "sobre": "Sem rua e sem remetente. No lugar da assinatura, a marca redonda de um copo. Quem lê diz que não é sua, e lê até o fim." },
+	"ervilha": { "nome": "Sopa de ervilha", "cura": 20, "sobre": "Recupera 20 de integridade. Debulhada à mão, uma por uma, por alguém que estava pensando em outra coisa." },
+	"bolo": { "nome": "Bolo de fubá", "cura": 24, "sobre": "Recupera 24 de integridade. Duas fatias é desfeita, quatro é gula. Veio embrulhado num pano de prato." },
 	"cachimbo": { "nome": "Cachimbo da Vó", "chave": true, "sobre": "Apagado, mordido na ponta. Não é seu. A mão esquerda acha que é dela." },
 	"canhoto": { "nome": "Canhoto do correio", "chave": true, "sobre": "Está no bolso de trás. Toda vez que você vai pegar para ler, a mão esquerda arranja outra coisa para fazer." },
+	"contaAmigo": { "nome": "Guardanapo do Duzentos e Vinte", "chave": true, "sobre": "“1 + 2 + 4 + 5 + 10 + 11 + 20 + 22 + 44 + 55 + 110.” Onze parcelas e nenhum resultado. Quem recebe deve saber quanto dá." },
+	"contaAmiga": { "nome": "Guardanapo, do outro lado", "chave": true, "sobre": "“1 + 2 + 4 + 71 + 142.” Cinco parcelas, com letra firme, no verso das onze dele." },
 }

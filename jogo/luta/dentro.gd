@@ -62,7 +62,7 @@ func _draw() -> void:
 		draw_rect(Rect2(Vector2.ZERO, Golpes.TAM), Color(ink, 0.45 * _triz))
 		c_escrito("Não cabe a gente. Cabe eu e cabe você.", Vector2(Golpes.TAM.x / 2, 36), 23, Color(Color.WHITE, _triz))
 		c_escrito("ME SOLTA", Vector2(Golpes.TAM.x / 2 - 26, Golpes.TAM.y - 40) + Vector2(randf_range(-2, 2), randf_range(-2, 2)), 40, Color(Estilo.SOL, _triz))
-		_tecla(Vector2(Golpes.TAM.x / 2 + 118, Golpes.TAM.y - 41), Controle.nome("voltar"))
+		_tecla(Vector2(Golpes.TAM.x / 2 + 118, Golpes.TAM.y - 41), Controle.curto("voltar"))
 	if _t < 0.75: _gritar(ink)
 
 func c_escrito(t: String, o: Vector2, tam: int, cor: Color) -> void:
