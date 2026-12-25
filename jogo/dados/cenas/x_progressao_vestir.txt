@@ -1,0 +1,96 @@
+# Quem fica com o adereço novo diz alguma coisa. Quem chama é nucleo/vestir.gd.
+# veste_<item>_<quem>: a fala daquele encontro. Sem ela, roda vestir_<quem>.
+
+cena vestir_voce
+  se unaVoz
+    rodizio
+      - Una: Ficou bom. Ficou melhor em mim, que estou por dentro.
+      - Una: Eu escolheria outra cor. Mas ninguém pergunta a quem mora aqui.
+      - Una: Anda um pouco. Para. Vira. Está bem, pode ficar.
+  senao
+    > Serviu. Você olha para o lado, para perguntar o que alguém achou.
+
+cena vestir_cinco
+  rodizio
+    - Cinco: Eu ia dizer que não precisava. Mas precisava muito.
+    - Cinco: De perfil também? Todo mundo viu de perfil?
+    - Cinco: Isto pede uma música. Ainda não sei qual. Em cinco, com certeza.
+
+cena vestir_meia
+  rodizio
+    - Meia: É para devolver quando? … Não é para devolver?
+    - > Ela procura a etiqueta do preço. Não acha. Procura de novo.
+    - Meia: Vou anotar como presente. Eu não tenho essa coluna. Vou fazer a coluna.
+
+cena vestir_treze
+  rodizio
+    - Treze: Para mim? Tem certeza? Pode ser que quebre.
+    - > O Treze veste devagar, com medo de estragar. Depois anda devagar também.
+    - Treze: Obrigado. Desculpa. Obrigado.
+
+cena vestir_menosQuatro
+  Menos Quatro: Quanto eu fico devendo?
+  eu: Nada.
+  > Ele anota assim mesmo.
+
+# ---------- encontros ----------
+cena veste_gorro_cinco
+  > Ele olha para o gorro. Olha para o chapéu.
+  Cinco: No lugar?
+  eu: No lugar.
+  > Ele guarda o chapéu dentro da viola e pede para ninguém olhar durante um minuto.
+
+cena veste_gorro_meia
+  Meia: Tem uma orelha só.
+  eu: Eu sei.
+  Meia: Então foi feito para mim.
+
+cena veste_cachecol_treze
+  Treze: Eu já tenho um.
+  > Ele põe por cima. Os dois quase somem no pescoço dele.
+  Treze: Agora eu tenho um para emprestar.
+
+cena veste_alianca_voce
+  se unaVoz
+    Una: Com quem a gente se casou?
+    eu: Com ninguém.
+    Una: Que bom. Eu não ia gostar da pessoa.
+  senao
+    > A aliança dá uma volta sozinha no barbante, e para.
+
+cena veste_alianca_meia
+  Meia: Isso não quer dizer nada.
+  eu: Nada.
+  > Ela gira a aliança no barbante. Seis. Nove. Seis.
+
+cena veste_colete_treze
+  > Ele passa o dedo pelo crochê, contando os pontos.
+  Treze: Quem fez não gostava de errar.
+
+cena veste_compacto_cinco
+  > O Cinco põe o disco debaixo do braço. Não tira mais, nem para dormir.
+
+cena veste_novelo_treze
+  > O Treze segura o novelo com as duas mãos. Não procura a ponta.
+  Treze: Eu guardo.
+
+cena veste_luvaAvulsa_treze
+  > Ele não põe. Segura a luva como se segura a mão de alguém pequeno.
+  > Depois põe.
+
+cena veste_espelhados_cinco
+  Cinco: Como eu estou?
+  > Você se vê duas vezes nas lentes. Nenhuma das duas dormiu bem.
+  eu: Igual a mim.
+  Cinco: Então tira, tira.
+  > Ele não tira.
+
+cena veste_paleto_meia
+  > A ombreira sobra dos dois lados. Dentro dela caberia outra Meia.
+  Meia: O primeiro que falar alguma coisa sobre a outra me paga dobrado.
+
+cena veste_guardaChuva_treze
+  > Ele abre o guarda-chuva para experimentar. Uma vareta se solta.
+  Treze: Desculpa.
+  eu: Já estava quebrado.
+  Treze: Agora está mais.

@@ -218,7 +218,7 @@ grade
 coisas
 s porta parelha e:b saida
 L npc Oitocentos cena=oitocentos dir=b
-V loja "Vinte da Fila" vende=pao,cafe,rapadura,v3,v6 cena=vendedorHonesto
+V loja "Vinte da Fila" vende=pao,cafe,rapadura,v3,v6,espelhados cena=vendedorHonesto
 
 mapa motel
 nome Motel Parênteses

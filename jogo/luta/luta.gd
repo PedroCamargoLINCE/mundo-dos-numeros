@@ -42,7 +42,7 @@ func _ready() -> void:
 	dica.add_theme_stylebox_override("panel", Estilo.caixa(Color("#fff3c4"), 12, 5, 4, 14)); dica.mouse_filter = MOUSE_FILTER_IGNORE; add_child(dica)
 	dica_t.custom_minimum_size.x = 510; dica.add_child(dica_t); dica.set_anchors_and_offsets_preset(PRESET_TOP_RIGHT); dica.grow_horizontal = GROW_DIRECTION_BEGIN; dica.offset_left = -26; dica.offset_right = -26; dica.offset_top = 20; dica.visible = false
 	for h in b.herois:
-		var g: Dictionary = Gente.HEROIS[h.id].merged({ "valor": h.valor }, true)
+		var g: Dictionary = Vestir.heroi(casa.m.e, h.id).merged({ "valor": h.valor }, true)
 		var l := Lugar.new(); l.dados = h; l.heroi = true; l.luta = self
 		l.gente = Pessoa.criar(g, p, 168); l.gente.olhar = Vector2(-1, 0); her[h.id] = l; arena.add_child(l)
 	for i in b.inimigos: _por_inimigo(i)
@@ -193,7 +193,7 @@ func _esquivar():
 	var alvo = b.heroi(at[0].alvo)
 	if alvo == null or alvo.vida <= 0: alvo = b.de_pe()[0]
 	c.g = Golpes.new(at, 0, _dentro_da_caixa(alvo, c))
-	c.quem = Gente.HEROIS[alvo.id].merged({ "valor": alvo.valor }, true)
+	c.quem = Vestir.heroi(casa.m.e, alvo.id).merged({ "valor": alvo.valor }, true)
 	if "voce" in casa.m.e.grupo and casa.m.v("somou"): c.no_vidro = Gente.HEROIS.una
 	c.ensina = not casa.m.v("sabeDesviar"); c.casa = casa
 	c.ajuda = [0, mini(3, op.get("caiu", 0)), 3][casa.ajustes.una]
@@ -214,7 +214,7 @@ func _clima_novo() -> void:
 	for f in Clima.TODOS[c]:
 		var una: bool = f[0] == "una"; var quem: String = "voce" if una else f[0]
 		if una and (not m.v("unaVoz") or m.v("unaCalada")) or not her.has(quem) or b.heroi(quem).vida <= 0: continue
-		await her[quem].dizer(("Una: " if una else "") + f[1], robo, Color("#ffd3e4") if una else Color.WHITE); return
+		await her[quem].dizer(f[1], robo, una); return
 var pegos := {} ## os pedaços iguais que alguém guardou nesta esquiva
 ## O que a história já trouxe para dentro da caixa: o pedaço igual a você, a voz da Una, o jeito de se separar dela.
 func _dentro_da_caixa(alvo: Dictionary, c: Caixa) -> Dictionary:
@@ -311,7 +311,7 @@ func _encher() -> void:
 	var usa: Array = b.itens.keys().filter(func(id): return b.itens[id] > 0 and (Itens.TODOS[id].has("cura") or Itens.TODOS[id].has("tinta")))
 	var no_bolso := gaveta == "bolso" and usa.size() > 0
 	if not no_bolso:
-		_mais("Respirar", "+2 de tinta e metade do dano", { "t": "respirar" })
+		_mais("Respirar", "+%d de tinta e metade do dano" % b.folego(), { "t": "respirar" })
 		for q in b.caidos(): _mais("Levantar %s (2)" % q.nome, "Gasta 2 de tinta. Volta com um terço da integridade.", { "t": "levantar", "quem": q.id })
 	# com muita coisa de comer, o bolso também vira gaveta
 	if no_bolso or usa.size() <= 2: for id in usa: _mais("%s ×%d" % [Itens.TODOS[id].nome, b.itens[id]], Itens.TODOS[id].sobre, { "t": "item", "id": id })
@@ -336,7 +336,7 @@ func _focar_gaveta(g: String) -> void:
 func _mais(t: String, sub: String, r: Dictionary) -> Button:
 	var x := Estilo.botao(t, 20); x.tooltip_text = sub; linha_mais.add_child(x)
 	if r.has("t"): x.pressed.connect(func(): gaveta = "" if gaveta == "bolso" else gaveta; escolheu.emit(r))
-	x.focus_entered.connect(func(): foco_sinal = ""; _prever(""); tinta.gasta = -2 if r.get("t", "") == "respirar" else 0)
+	x.focus_entered.connect(func(): foco_sinal = ""; _prever(""); tinta.gasta = -b.folego() if r.get("t", "") == "respirar" else 0)
 	return x
 func _marcar_conta() -> void:
 	for x in linha_op.get_children(): if x is Button:
@@ -379,7 +379,7 @@ static func par(v) -> String: return "(%s)" % N.texto(v) if N.negativo(v) else N
 # ---------- animações ----------
 func _conta_na_faixa(t: String, tempo := 1.0) -> void:
 	dica.visible = false
-	faixa.text = t; faixa.reset_size(); faixa.pivot_offset = faixa.size / 2; faixa.scale = Vector2(0.6, 0.6)
+	faixa.text = t; faixa.reset_size(); faixa.position.x = (size.x - faixa.size.x) / 2; faixa.pivot_offset = faixa.size / 2; faixa.scale = Vector2(0.6, 0.6)
 	var w := create_tween(); w.tween_property(faixa, "modulate:a", 1.0, 0.1); w.parallel().tween_property(faixa, "scale", Vector2.ONE, 0.35).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	w.tween_interval(tempo); w.tween_property(faixa, "modulate:a", 0.0, 0.25)
 
@@ -461,7 +461,10 @@ func _animar(ev: Array) -> void:
 				if e.texto != "": await l.dizer(e.texto, robo)
 				await l.ir_embora(); _arrumar()
 			"parou": var l: Lugar = inim[e.uid]; l.gente.humor = "triste"; await casa.espera(0.8)
-			"respirou": Som.toque("respira"); her[e.heroi].avisar("+2 de tinta", Color("#2456c9")); tinta.tem = b.tinta; await casa.espera(0.35)
+			"respirou": Som.toque("respira"); her[e.heroi].avisar("+%d de tinta" % e.tinta, Color("#2456c9")); tinta.tem = b.tinta; await casa.espera(0.35)
+			"mania":
+				Som.toque("nivel"); _conta_na_faixa(e.nome.to_upper(), 1.2); tinta.tem = b.tinta
+				await her["voce" if e.quem == "una" else e.quem].dizer(e.texto, robo, e.quem == "una")
 			"levantou": her[e.quem].gente.humor = ""; tinta.tem = b.tinta; Som.toque("respira"); her[e.quem].avisar("De pé! +%d" % e.cura, Estilo.VERDE); await casa.espera(0.5)
 			"usou": Som.toque("pega"); her[e.heroi].avisar("+%d" % e.cura if e.cura else "+%d de tinta" % e.tinta, Estilo.VERDE); tinta.tem = b.tinta; await casa.espera(0.4)
 			"chamou": _por_inimigo(b.inimigo(e.novo)); inim[e.novo].position = Vector2(-200, 300); _arrumar(); Som.toque("resto"); await casa.espera(0.5)
@@ -497,7 +500,7 @@ func _mira_de(id: String, de: Lugar) -> Miras:
 	var muda: bool = id == "una" and not casa.m.v("unaVoz")
 	if robo or not Miras.tem(id) or id == "una" and casa.m.v("unaCalada"): return null
 	var m := Miras.criar(id, randf()); m.muda = muda; m.primeira = not muda and not casa.m.v("mira_" + id)
-	if m.primeira: casa.m.e.bandeiras["mira_" + id] = 1; await de.dizer(("Una: " if id == "una" else "") + Miras.FALA[id], false, Color("#ffd3e4") if id == "una" else Color.WHITE)
+	if m.primeira: casa.m.e.bandeiras["mira_" + id] = 1; await de.dizer(Miras.FALA[id], false, id == "una")
 	return m
 func _mirar_de(m: Miras, para: Lugar) -> void:
 	var id := m.quem; m.position = para.position + Vector2(0, -90); arena.add_child(m)
