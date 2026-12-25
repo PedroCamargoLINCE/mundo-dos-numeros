@@ -67,3 +67,4 @@
 | 2026-12-25 | Nas três primeiras quedas de cada noite do Pátio, a casa que caiu se parte no primo chamado e no que sobra | Quem cai vê o motivo sem ninguém dizer |
 | 2026-12-25 | As dicas de tecla mostram o que a pessoa usa: a última tecla que ela apertou para aquilo, WASD, mouse ou controle (`Controle.nome`, `Tecla`) | Quem joga com Espaço ou só com o mouse lia "Z" e ia procurar. Dispensa uma tela de configurar teclas |
 | 2026-12-25 | A `main` só recebe pela fila: etiqueta `fila` no pull request | Com dez frentes e checagem de cinco minutos, uma atropelava a outra, e a `main` ficou sem lutas por uma junção à mão |
+- Arte: quadros do ato 3 (`irmao`, `meioPao`, `fogueiraCama`). O caminho do cano da Derivada é sempre a mesma faixa de papel em branco, em qualquer cidade. O que alguém segura (o meio pão do Dividido) é pintado numa camada acima da gente, com o mesmo paralaxe da camada do chão.

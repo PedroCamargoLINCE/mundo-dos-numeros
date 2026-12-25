@@ -945,6 +945,7 @@ cena gabinete
 
 cena irmao
   musica silencio
+  quadro irmao
   > Atrás do espelho não tem reflexo nenhum. Tem um quarto pequeno, limpo, com uma cadeira.
   > Na cadeira tem alguém de cartola e faixa. O cabelo foi penteado hoje de manhã. No rosto não tem nada escrito.
   Cinco: Ele é…
@@ -952,6 +953,7 @@ cena irmao
   > Ninguém responde. O Prefeito senta no chão, ao lado da cadeira, com a cartola no colo.
   Prefeito Sessenta e Quatro: Nós éramos sessenta e quatro e sessenta e quatro. Meu irmão não quis assinar a Lei dos Pares. Trouxeram a máquina. Era um protótipo. Disseram: “assine o senhor, e quando a gente souber *desfazer*, ele é o primeiro”.
   Prefeito Sessenta e Quatro: Isso faz onze anos. Eu penteio ele de manhã. Para o lado de que ele gostava.
+  quadro fim
   > Cinco tira o chapéu. Depois se abaixa e entorta um pouco a cartola do irmão.
   Cinco: Assim. Ninguém usa reto quando está à vontade.
   > O Prefeito olha. Demora para conseguir falar.
@@ -1019,10 +1021,12 @@ cena execucao
   efeito conferir
   musica silencio
   espera 1.2
+  quadro meioPao
   > O Dividido está de pé no meio da praça, com metade de um pão na mão estendida.
   espera 1
   Vezes: O gás estava…
   > Ela não termina.
+  quadro fim
   Inspetora Cem: *Zero*. Muito bem. Agora ela.
   Fiscal Oito: A senhora disse *uma*.
   Inspetora Cem: Eu disse que era uma proposta. Propostas têm validade.
@@ -1051,6 +1055,7 @@ cena fogueiraDois
     fim
   marca fogueiraDois
   musica fogueira
+  quadro fogueiraCama
   > A cama parou num campo, bem longe. Ninguém desceu por um tempo. Depois alguém fez uma fogueira.
   > O Basílio está sentado do outro lado do fogo. Desta vez ninguém pergunta.
   Vezes: Eu conferi o gás.
@@ -1059,6 +1064,7 @@ cena fogueiraDois
   Meia: …
   Vezes: Ele queria que eu estivesse de costas.
   > O fogo estala. Cinco toca duas notas e desiste.
+  quadro fim
   Vezes: Eu fiz a conta. Quarenta e oito por doze dá *quatro*. Quatro meses brigados. Depois vocês trouxeram ele de volta, e sabe quanto tempo a gente teve?
   Vezes: Quatro horas.
   > Você põe a mão no ombro dela. A sua mão esquerda vai antes de você mandar.
