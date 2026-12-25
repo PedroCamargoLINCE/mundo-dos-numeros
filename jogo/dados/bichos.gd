@@ -45,7 +45,7 @@ static var TODOS := {
 	"grude": { "nome": "Casal Grudento", "valor": "14", "veste": "flor", "cor": "cor1", "forca": 1.35, "xp": 12, "virgulas": 7, "regras": { "elo": "grude", "sem_crise": true },
 		"padrao": ["atacar", { "t": "esperar", "aviso": "“não, desliga você”" }],
 		"sobre": "Não se soltam para nada. O que você faz a um acontece ao outro, e os dois acham isso lindo." },
-	"duplaA": { "nome": "Fiscal Doze", "valor": "12", "veste": "quepe", "cor": "regua", "forca": 1.7, "xp": 14, "regras": { "elo": "dupla" }, "padrao": ["atacar", { "t": "fechar", "sinal": "−" }],
+	"duplaA": { "nome": "Fiscal Doze", "pressa": "Flagrante. Em *duas* vias.", "valor": "12", "veste": "quepe", "cor": "regua", "forca": 1.7, "xp": 14, "regras": { "elo": "dupla" }, "padrao": ["atacar", { "t": "fechar", "sinal": "−" }],
 		"sobre": "Metade de uma dupla. Assina o relatório em dois lugares." },
 	"duplaB": { "nome": "Fiscal Dezoito", "valor": "18", "veste": "quepe", "cor": "regua", "forca": 1.6, "xp": 14, "regras": { "elo": "dupla" }, "padrao": [{ "t": "fechar", "sinal": "÷" }, "atacar"],
 		"sobre": "A outra metade. Nunca teve uma ideia que o Doze não tivesse tido junto." },
@@ -55,7 +55,7 @@ static var TODOS := {
 		"sobre": "Papel timbrado, em três vias. Uma via morde." },
 	"cupido": { "nome": "Cupido de Repartição", "valor": "36", "veste": "asas", "cor": "cor1", "forca": 1.35, "xp": 20, "virgulas": 12, "regras": { "sem_crise": true },
 		"sobre": "Funcionário público. Tem cota de casamentos para bater até o fim do mês." },
-	"reflexo": { "nome": "Reflexo", "valor": "8", "veste": "moldura", "cor": "cor3", "forca": 1.6, "xp": 18, "virgulas": 0, "regras": { "sem_crise": true, "nao_zera": true, "sem_vestigio": true, "vidro": true }, "padrao": [{ "t": "copiar" }, "atacar"],
+	"reflexo": { "nome": "Reflexo", "pressa": "Você se mexeu. *Eu também.*", "valor": "8", "veste": "moldura", "cor": "cor3", "forca": 2.0, "xp": 18, "virgulas": 0, "regras": { "sem_crise": true, "nao_zera": true, "sem_vestigio": true, "vidro": true }, "padrao": [{ "t": "copiar" }, "atacar"],
 		"sobre": "Conta nenhuma passa pelo vidro. Ele copia o último número que vocês jogaram, e só sossega quando se vê em alguém." },
 	"carcereiro": { "nome": "Carcereiro Cento e Vinte", "valor": "120", "veste": "quepe chaveiro", "cor": "regua", "forca": 0.95, "xp": 48, "virgulas": 24, "regras": { "sem_crise": true, "atras": "cadeado", "motivo": "Ele está atrás das grades. Abram os cadeados." },
 		"padrao": [
