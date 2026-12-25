@@ -71,3 +71,4 @@
 | 2026-12-25 | O jogo novo começa com você dormindo na cama, e o primeiro toque em qualquer direção é levantar (`cena/deitado.gd`) | A primeira coisa que a mão faz no jogo já conta alguma coisa |
 | 2026-12-25 | A cartomante do portão de Parelha lê o tipo do seu número e não repete leitura | É um convite para mexer no próprio valor na mesa ao lado, feito por uma pessoa e não por um aviso. Paga pouco de propósito: a graça é ouvir |
 | 2026-12-25 | Par que faz conluio junto ganha uma conversa à noite e um nome de dupla sertaneja | A relação entre os companheiros cresce pelo que o jogador faz com eles na luta, e não por escolha em menu |
+| 2026-12-25 | A primeira vez que dois ponteiros fecham em você, o mundo para com a tecla de atravessar (`TempoDela.fecha`, `sabeFecha`) | Entre dois ponteiros só se sai por dentro, e quem não lembrava do pulo apanhava sem saber por quê |

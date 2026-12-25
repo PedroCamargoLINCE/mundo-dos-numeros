@@ -200,9 +200,7 @@ func _esquivar():
 	if at.is_empty() or robo and not piloto.is_valid() or casa.ajustes.esquiva == false: return null
 	mesa.visible = false; dica.visible = false; em_caixa = true; _arrumar()
 	await _clima_novo()
-	# um fala por rodada, e a vez passa: quem falou há menos tempo espera
-	var falam := vivos_com_fala(); falam.sort_custom(func(x, y): return _falou.get(x.uid, -1) < _falou.get(y.uid, -1))
-	if falam.size(): _falou[falam[0].uid] = b.rodada; await inim[falam[0].uid].dizer(falam[0].intencao.fala, robo)
+	for i in vivos_com_fala(): await inim[i.uid].dizer(i.intencao.fala, robo)
 	var c := Caixa.new(); c.p = p; c.robo = robo; c.piloto = piloto
 	var alvo = b.heroi(at[0].alvo)
 	if alvo == null or alvo.vida <= 0: alvo = b.de_pe()[0]
@@ -218,6 +216,7 @@ func _esquivar():
 	add_child(c); c.position = Vector2((size.x - c.size.x) / 2, size.y - c.size.y - 34)
 	await c.fim
 	if c.dela.acabou(): casa.m.e.bandeiras["sabeDesviar"] = 1
+	if c.dela.aprendeu.get("fecha", false): casa.m.e.bandeiras["sabeFecha"] = 1
 	if c.dela.aprendeu.has("vidro"): casa.m.e.bandeiras["sabeVidro"] = 1
 	c.queue_free(); mesa.visible = true; em_caixa = false; _arrumar()
 	pegos = c.g.pegos
@@ -253,7 +252,12 @@ func _dentro_da_caixa(alvo: Dictionary, c: Caixa) -> Dictionary:
 		if not de.is_empty(): q.parente = de.merged({ "persegue": not m.v("conheceIgual") })
 	return q
 var _falou := {} ## uid -> a última rodada em que falou antes de atacar
-func vivos_com_fala() -> Array: return b.vivos().filter(func(i): return not i.perde_vez and i.intencao.get("t", "") == "atacar" and b.corre(i) and i.intencao.get("fala", "") != "")
+## Um fala por rodada, e a vez passa: vai quem falou há mais tempo.
+func vivos_com_fala() -> Array:
+	var falam := b.vivos().filter(func(i): return not i.perde_vez and i.intencao.get("t", "") == "atacar" and b.corre(i) and i.intencao.get("fala", "") != "")
+	falam.sort_custom(func(x, y): return _falou.get(x.uid, -1) < _falou.get(y.uid, -1))
+	if falam.size(): _falou[falam[0].uid] = b.rodada
+	return falam.slice(0, 1)
 
 func _pedir() -> Dictionary:
 	if robo: return await _pedir_robo()

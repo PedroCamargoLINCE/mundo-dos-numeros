@@ -4,7 +4,7 @@ extends SceneTree
 var pr: Principal
 var erros := 0
 var certas := 0
-const PARTES := ["cama_", "andar", "conversa", "aula", "mira", "pausar", "refazer", "rastro", "cama", "sinais", "conluio", "mesa", "vidro", "patio", "dicas", "pegadas"]
+const PARTES := ["cama_", "andar", "conversa", "aula", "mira", "pausar", "refazer", "rastro", "cama", "sinais", "conluio", "mesa", "vidro", "ponteiros", "patio", "dicas", "pegadas"]
 func _init() -> void: _ir.call_deferred()
 func e(cond: bool, t: String) -> void:
 	if cond: certas += 1
@@ -180,6 +180,17 @@ func vidro() -> void:
 	aperta(sai, true); await q(12); aperta(sai, false); e(c.dela.aprendeu.has("vidro"), "e anda quando você anda")
 	while is_instance_valid(c): await q(1)
 	e(pr.m.v("sabeVidro") == 1, "não para de novo")
+
+## Dois ponteiros fecham em você: o mundo para com a tecla de atravessar, e quem aperta sai inteiro.
+func ponteiros() -> void:
+	await entrar("vila", "a:b", LUTA.merged({ "bandeiras": { "acordou": 1, "falouVo": 1, "sabeDesviar": 1, "somou": 1 } })); pr.m.batalhar(["relogio@9", "relogio@8"], {}); var c := await na_caixa(); var n := 0
+	e(c != null and c.dela.fecha, "os ponteiros ainda são novidade")
+	while is_instance_valid(c) and c.dela.pede == "" and n < 500: n += 1; await q(1)
+	e(is_instance_valid(c) and c.dela.pede == "confirmar" and c.g.ileso(), "o mundo para antes de pegar")
+	if not is_instance_valid(c): return
+	await q(40); await foto("ponteiros"); await toca("confirmar"); await q(30); e(c.dela.aprendeu.get("fecha", false) and c.g.ileso(), "atravessou inteiro")
+	while is_instance_valid(c): await q(1)
+	e(pr.m.v("sabeFecha") == 1, "e não para de novo")
 
 func patio() -> void:
 	await entrar("patio1", "a:b", { "bandeiras": { "acordou": 1, "falouVo": 1, "somou": 1 } }); var m := pr.m; var n := 0
