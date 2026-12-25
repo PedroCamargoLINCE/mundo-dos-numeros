@@ -1,5 +1,13 @@
 # Versões
 
+## 0.4.2
+- A janela cabe em notebook de tela pequena. Em 1366x768 a barra de título ficava para fora e não dava para alcançar o X com o mouse.
+- Tela cheia sem a linha preta na borda.
+- A mão esquerda: no mapa, X é a mão da Una, que afana e devolve.
+- Nas lutas, cada inimigo tem um segundo ataque, e quem vê o colega cair reage.
+- Andar, fugir e desviar respondem melhor, e a rota do mouse não continua sozinha depois de uma luta.
+- Clicar longe num mapa cheio não engasga mais.
+
 ## 0.4.1
 Arrumação, com o que as frentes novas já trouxeram. A primeira versão na página aberta de downloads.
 - A tela ficou mais quieta: o painel do mapa some enquanto você anda, os avisos entram em fila, e o caderno só mostra página que já tem o que contar.
