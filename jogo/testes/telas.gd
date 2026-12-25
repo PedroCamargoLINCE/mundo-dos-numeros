@@ -66,6 +66,26 @@ func _ir() -> void:
 			for h in pr.luta.b.herois: h.agiu = true
 			for i in pr.luta.b.inimigos: i.perde_vez = false; if i.intencao.t != "atacar": i.intencao = { "t": "atacar", "alvo": "voce" }
 			pr.luta.escolheu.emit({ "t": "passar" }); await seg(1.75); await foto("q_%s_0" % a[4]); await seg(0.95); await foto("q_%s_1" % a[4])
+		"caixa": # caixa <aula|igual|una|muda|avesso|bicho@v,…> <tempos em segundos, separados por vírgula>: a esquiva parada, fotografada nesses instantes (ou em triz, grito, solto)
+			var como: String = a[1]; var bs := { "acordou": 1, "somou": 1, "sabeDesviar": 1 }
+			if como != "igual": bs.conheceIgual = 1
+			if como not in ["muda", "igual"]: bs.unaVoz = 1
+			if como not in ["aula", "muda", "igual"]: bs.sabeSoltar = 1
+			await jogar(estado("vila", "8:b", { "valor": "2", "sinais": ["+", "−"], "pode_igualar": true, "grupo": ["voce"], "bandeiras": bs }))
+			pr.m.batalhar({ "aula": ["grude@14", "grude@21"], "igual": ["oito"], "una": ["umUm@17"], "muda": ["umUm@17"], "avesso": ["juros@-12"] }.get(como, Array(como.split(","))), {}); await seg(1.2)
+			for i in pr.luta.b.inimigos: i.intencao = { "t": "atacar", "alvo": "voce" }
+			var cx: Caixa = null
+			for q in 900:
+				if pr.luta.modo == "acao": pr.luta.escolheu.emit({ "t": "passar" })
+				await process_frame
+				for f in pr.luta.get_children(): if f is Caixa: cx = f
+				if cx != null: break
+			if cx == null: print(">> a caixa não abriu"); quit(1); return
+			for s in a[2].split(","):
+				# em vez de um tempo: triz (a grade em cima de você), grito (a Una falando), solto (vocês separados)
+				while is_instance_valid(cx) and not (cx.g.tempo >= float(s) if s.is_valid_float() else { "triz": cx.dentro._triz >= 1, "grito": cx.dentro._t < 0.3, "solto": cx.g.abertura > 80 }[s]): await process_frame
+				await foto("x_%s_%s" % [como.replace("@", ""), s])
+				if como == "aula" and is_instance_valid(cx) and cx.g.por_um_triz(): cx.g.passo(0.01, Vector2.ZERO, false, true)
 		"fuga": # fuga <estado.json>: os becos, com fiscais no rastro
 			var es := Estado.de_dados(JSON.parse_string(FileAccess.get_file_as_string(a[1])).estado); es.mapa = "fundos"; es.missoes.una = "torre"; es.bandeiras.entrouFundos = 1
 			Mundo.new(null, es).por("b:c"); await jogar(es); await foto("fuga0")
@@ -95,6 +115,12 @@ func _ir() -> void:
 			pr.luta.linha_sinal.get_child(1).grab_focus(); await seg(0.5); await foto("luta2")
 			pr.luta.escolheu.emit({ "t": "operar", "sinal": "−" }); await seg(0.3); pr.luta.escolheu.emit({ "t": "alvo", "uid": 1 }); await seg(0.55); await foto("luta3"); await seg(0.5); await foto("luta4"); await seg(1.2)
 			await foto("luta5")
+		"painel": # o painel do mapa: quieto ao chegar, inteiro depois de parar, e um aviso de ganho
+			await jogar(estado("vila", "8:b", { "vigilancia": 30, "virgulas": 12, "missoes": { "una": "procurar" }, "ordem_missoes": ["una"], "bandeiras": { "acordou": 1 } }))
+			await seg(11.0); await foto("painel_quieto"); pr.painel._parado = 9.0; await seg(0.6); await foto("painel_inteiro")
+			pr.m.e.virgulas += 5; pr.aviso("+5 vírgulas", Estilo.SOL); pr.aviso("Vestígio de 3", Estilo.FOCO); pr.aviso("Pão na chapa", Estilo.PAPEL, "Recupera 12 de integridade."); await seg(0.8); await foto("painel_ganho")
+		"primeira": # a primeira luta do jogo: a mesa só com o que já foi ensinado
+			await jogar(estado("vila", "8:b", { "valor": "1", "sinais": ["−"] })); pr.m.batalhar(["resto@3"], { "tutorial": "menos" }); await seg(2.2); await foto("primeira")
 		"cheia": # a luta mais cheia que o jogo consegue montar: quatro contra quatro, bolso gordo
 			var e := estado("vila", "8:b", { "valor": "8", "nivel": 9, "sinais": ["+", "−", "×", "÷"], "pode_igualar": true, "pode_conluio": true, "grupo": ["voce", "cinco", "meia", "treze"], "vestigios": { "3": 2, "1": 1, "7": 1, "11": 3, "2": 1, "34": 1 }, "itens": { "pao": 2, "cafe": 1, "rapadura": 3, "boaIdeia": 1 }, "bandeiras": { "acordou": 1, "somou": 1 } })
 			await jogar(e); pr.m.batalhar(Array((a[1] if a.size() > 1 else "oito,resto@3,resto@12,resto@27").split(",")), {}); await seg(2.2); await foto("cheia1")
@@ -110,11 +136,20 @@ func _ir() -> void:
 			Cartoes.memoria(pr, "recado"); await seg(0.9); await foto("memoria"); await tecla("confirmar"); await seg(0.3)
 			Cartoes.soma(pr); await seg(3.2); await foto("soma1"); await seg(3.9); await foto("soma2")
 		"menus":
-			var e := estado("vila", "8:b", { "valor": "2", "sinais": ["+", "−"], "pode_igualar": true, "grupo": ["voce", "cinco"], "vestigios": { "3": 2, "1": 1, "8": 1 }, "itens": { "pao": 2, "caderno": 1 }, "virgulas": 34, "codice": { "resto": 3, "oito": 1 }, "memorias": ["altura", "recado"], "valores": ["1", "2"] })
+			var e := estado("vila", "8:b", { "valor": "2", "sinais": ["+", "−"], "pode_igualar": true, "grupo": ["voce", "cinco"], "vestigios": { "3": 2, "1": 1, "8": 1 }, "itens": { "pao": 2, "caderno": 1 }, "virgulas": 34, "codice": { "resto": 3, "oito": 1 }, "memorias": ["altura", "recado", "pomar"], "valores": ["1", "2"], "missoes": { "una": "sinais", "fila": "feita", "cartazes": "feita", "meia": "par", "quarenta": "achar" }, "ordem_missoes": ["una", "fila", "cartazes", "meia", "quarenta"], "nivel": 3, "xp": 17 })
+			e.vida.cinco = 6
 			await jogar(e); pr.abrir_caderno(); await seg(0.5); await foto("cad0")
-			for i in [1, 4, 5]: pr.aberto.botoes[i].grab_focus(); await seg(0.3); await foto("cad%d" % i)
+			for i in [1, 2, 3, 4, 5]: pr.aberto.botoes[i].grab_focus(); await seg(0.3); await foto("cad%d" % i)
 			pr.aberto.fechou.emit(); await seg(0.2); pr.mesa(); await seg(0.5); await foto("mesa"); pr.aberto.fechou.emit(); await seg(0.2)
-			pr.loja({ "nome": "Um da Padaria", "vende": "pao,cafe" }); await seg(0.5); await foto("loja")
+			pr.loja({ "nome": "Um da Padaria", "vende": "pao,cafe" }); await seg(0.5); await foto("loja"); pr.aberto.fechou.emit(); await seg(0.2)
+			pr.loja({ "nome": "Armazém do Dezessete", "vende": "pao,rapadura,cafe,documento,cachecol,colete,alianca,v7" }); await seg(0.5); await foto("loja_grande")
+		"vagas": # o título com cadernos já escritos
+			var criei := [] # nunca escreve por cima de um caderno de verdade
+			for i in [1, 2]:
+				if FileAccess.file_exists(Estado.caminho(i)): continue
+				estado("vila", "8:b", { "valor": ["8", "2"][i - 1], "tempo": [8300.0, 640.0][i - 1] }).salvar(i); criei.append(i)
+			pr.mostrar_titulo(); await seg(0.8); await foto("titulo2"); pr.titulo_.vagas(false); await seg(0.8); await foto("vagas")
+			for i in criei: DirAccess.remove_absolute(ProjectSettings.globalize_path(Estado.caminho(i)))
 	quit()
 
 func _maior(b: Array, m: String) -> String:

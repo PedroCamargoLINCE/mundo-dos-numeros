@@ -447,6 +447,8 @@ func comando(c: String, a: Array, op: Dictionary) -> void:
 		"cura": e.curar()
 		"xp": e.ganhar_xp(int(a[0]))
 		"salva": ui.salvar()
+		"risca": e.bandeiras.mediu = 1; await Batente.riscar(self, a[0], false, true)
+		"batente": await Batente.noite(self, a[0] if a.size() else "")
 		"mesa": await ui.mesa()
 		"olha":
 			var n = coisa(a[0])
@@ -543,7 +545,7 @@ func batalhar(lista: Array, op := {}) -> String:
 		var g: Dictionary = Gente.HEROIS[id]
 		hs.append({ "id": id, "nome": meu_nome() if id == "voce" else g.nome, "valor": e.valor_de(id), "vida": maxi(1, e.vida.get(id, e.vida_max(id))), "vida_max": e.vida_max(id), "vocacao": g.get("vocacao", ""), "guarda": g.has("guarda") })
 	var b := Batalha.new(hs, ins, {
-		"sinais": e.sinais, "pode_igualar": e.pode_igualar, "pode_conluio": e.pode_conluio, "pode_una": v("somou") and "voce" in e.grupo, "tinta_max": e.tinta_max(), "ganho": e.ganho_tinta(), "inicio": e.passivo("inicio"),
+		"sinais": e.sinais, "pode_igualar": e.pode_igualar, "pode_conluio": e.pode_conluio, "pode_una": v("somou") and "voce" in e.grupo, "tinta_max": e.tinta_max(), "ganho": e.ganho_tinta(), "inicio": e.passivo("inicio") + (1 if e.dom("voce") else 0), "azar": Batalha.AZAR + (Batente.AZAR if e.dom("treze") else 0.0),
 		"vestigios": e.vestigios, "itens": e.itens, "semente": dado.randi(), "crivo": Array(str(op.crivo).split(" ", false)) if op.has("crivo") else [], "juros": int(op.get("juros", 0)), "pode_fugir": op.get("fuga", "") != "nao" and not op.has("chefe"),
 	})
 	ultima = b
@@ -557,7 +559,9 @@ func batalhar(lista: Array, op := {}) -> String:
 		e.vigiar(b.conta.operacoes / 2 + 4 * b.conta.zerados - 5 * b.conta.igualados)
 		b.conta.estilo = b.estilo()
 		b.conta.virgulas += int(b.conta.virgulas * [0.0, 0.1, 0.25, 0.5][b.conta.estilo])
+		if e.dom("meia"): b.conta.virgulas += ceili(b.conta.virgulas * Batente.COBRA)
 		e.virgulas += b.conta.virgulas
+		if e.dom("cinco"): for id in e.grupo: e.vida[id] = mini(e.vida_max(id), e.vida[id] + ceili(e.vida_max(id) * Batente.CANTA))
 		for x in b.conta.vestigios: e.guardar_vestigio(x)
 		var subiu := e.ganhar_xp(b.conta.xp)
 		await ui.efeito("premio", b.conta.merged({ "subiu": subiu, "nivel": e.nivel }))
@@ -591,6 +595,8 @@ func descansar(c: Dictionary) -> void:
 	marcar_descanso()
 	ui.salvar()
 	await narrar("%s. A vigilância baixou, e os Restos voltaram a circular." % ("Vocês descansaram" if e.grupo.size() > 1 else "Você descansou"))
+	await Batente.noite(self, c.get("batente", ""))
+	ui.salvar()
 func marcar_descanso() -> void: e.descanso = { "mapa": e.mapa, "x": e.x, "y": e.y, "dir": e.dir }
 
 func pegar(c: Dictionary) -> void:

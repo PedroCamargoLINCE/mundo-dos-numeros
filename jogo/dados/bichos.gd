@@ -16,6 +16,7 @@ static var TODOS := {
 			"atacar",
 			{ "t": "fechar", "sinal": "−", "fala": "Artigo primeiro: ninguém tira porcaria nenhuma de ninguém." },
 		],
+		"ao_guardar": "Isso é meu. Caiu de mim. Por que é que ficou tão… à vontade com você?",
 		"sobre": "Correto, orgulhoso, passa a própria meia. Dorme de lado e sonha que é outra coisa." },
 	# Desparelha
 	"fiscalTres": { "nome": "Fiscal Três", "valor": "3", "veste": "quepe", "cor": "regua", "forca": 1.4, "xp": 6, "padrao": ["atacar", { "t": "operar", "sinal": "+", "com": "1" }],

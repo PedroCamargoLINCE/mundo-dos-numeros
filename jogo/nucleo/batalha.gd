@@ -24,7 +24,7 @@ var fim := ""
 var dado := RandomNumberGenerator.new()
 var crivo: Array = [] ## na arena com crivo: que primo ele chama em cada rodada, em ciclo (0 = descansa)
 var azarado := false ## o azar desta rodada já foi sorteado
-var conta := { "operacoes": 0, "zerados": 0, "igualados": 0, "riscados": 0, "moscas": 0, "esquivas": 0, "ilesas": 0, "xp": 0, "virgulas": 0, "vestigios": [] }
+var conta := { "operacoes": 0, "zerados": 0, "igualados": 0, "riscados": 0, "moscas": 0, "esquivas": 0, "ilesas": 0, "guardados": 0, "xp": 0, "virgulas": 0, "vestigios": [] }
 var serie := 0
 var ultimo = null ## o último número que alguém do grupo jogou numa conta
 
@@ -35,7 +35,7 @@ static func dano_de(v, forca := 1.0) -> int:
 func _init(hs: Array, ins: Array, op := {}) -> void:
 	if op.has("semente"): dado.seed = op.semente
 	else: dado.randomize()
-	for k in ["sinais", "pode_igualar", "pode_conluio", "pode_fugir", "pode_una", "tinta_max", "ganho", "crivo", "juros"]:
+	for k in ["sinais", "pode_igualar", "pode_conluio", "pode_fugir", "pode_una", "tinta_max", "ganho", "crivo", "azar", "juros"]:
 		if op.has(k): set(k, op[k])
 	tinta = op.get("tinta", mini(tinta_max, ganho + 2 + op.get("inicio", 0)))
 	vestigios = op.get("vestigios", {}).duplicate()
@@ -365,6 +365,7 @@ func _fechar_rodada(ev: Array) -> void:
 
 # ---------- o azar do Treze ----------
 const AZAR := 0.13
+var azar := AZAR ## o gato do Treze pode aumentar
 const AZARES := ["Um gato preto atravessou a luta.", "Passou debaixo de uma escada que não estava ali.", "Caiu um piano. Errou por um palmo. Ele parou para pensar na vida.", "Pisou no próprio cadarço. Está de chinelo.",
 	"Quebrou um espelho. Ninguém trouxe espelho.", "A mãe ligou. Ele disse que não tem mãe. Ela ouviu.", "O sapato esquerdo desistiu.", "Espirrou. Treze vezes.", "Achou uma moeda no chão. Era o olho de alguém.", "Um pombo. Só isso. Um pombo."]
 ## Com o Treze de pé, qualquer um pode perder a vez por puro azar. Chamar antes da vez dos inimigos.
@@ -374,7 +375,7 @@ func sortear() -> Array:
 	var ev := []
 	if not de_pe().any(func(h): return h.vocacao == "azar"): return ev
 	for i in vivos():
-		if i.perde_vez or i.regras.get("sem_azar", false) or dado.randf() >= AZAR: continue
+		if i.perde_vez or i.regras.get("sem_azar", false) or dado.randf() >= azar: continue
 		i.perde_vez = true; i.memoria.azar = "deu azar: perde a vez"
 		ev.append({ "t": "azar", "uid": i.uid, "texto": AZARES[dado.randi() % AZARES.size()] })
 	return ev
@@ -384,6 +385,29 @@ func atacantes() -> Array:
 	return vivos().filter(func(i): return not i.perde_vez and i.intencao.get("t", "") == "atacar").map(func(i): return { "uid": i.uid, "tipo": i.get("tipo", ""), "valor": i.valor, "alvo": i.intencao.get("alvo", ""), "golpe": golpe(i) }.merged({ "jeito": i.intencao.jeito } if i.intencao.has("jeito") else {}))
 ## Quanto dói cada pancada levada na esquiva. Desviar mal sai mais caro do que o automático.
 func golpe(i: Dictionary) -> int: return ceili(dano(i) * 1.2)
+
+# ---------- o que ele joga sai dele ----------
+## Um número só pode jogar um pedaço igual a você se couber um você dentro dele.
+func tem_parente(i: Dictionary, h: Dictionary) -> bool:
+	if not i.vivo or i.resto or i.regras.has("espelho") or i.regras.get("vidro", false) or i.regras.has("atras") or i.regras.get("recusa", {}).has(h.id): return false
+	return N.inteiro(i.valor) and N.inteiro(h.valor) and N.negativo(i.valor) == N.negativo(h.valor) and absi(i.valor.x) > absi(h.valor.x)
+## De quem vem o pedaço nesta rodada, entre os que atacam, ou {} se de ninguém.
+func parente(h: Dictionary) -> Dictionary:
+	var de := vivos().filter(func(i): return not i.perde_vez and i.intencao.get("t", "") == "atacar" and tem_parente(i, h))
+	return {} if de.is_empty() else { "uid": de[dado.randi() % de.size()].uid, "valor": h.valor }
+## O que alguém guardou não volta para quem jogou: é uma conta de menos.
+func _guardar(pegos: Dictionary, ev: Array) -> void:
+	for uid in pegos:
+		var i = inimigo(uid)
+		if i == null or not i.vivo or fim != "": continue
+		var r := N.operar(i.valor, "−", pegos[uid], true)
+		if not r.ok: continue
+		var antes: Vector3i = i.valor
+		i.valor = r.valor; conta.guardados += 1
+		ev.append({ "t": "guardou", "uid": uid, "com": pegos[uid], "antes": antes, "depois": r.valor, "texto": i.get("ao_guardar", "") if not i.memoria.has("guardou") else "" }); i.memoria.guardou = true
+		_conferir(i, antes, ev)
+		_ligados(i, "−", pegos[uid], ev)
+		_conferir_fim(ev)
 
 ## Apertar na hora em que a conta chega devolve tinta.
 func na_mosca() -> void: tinta = mini(tinta_max, tinta + 1); conta.moscas += 1
@@ -398,7 +422,8 @@ func estilo() -> int:
 
 ## Fim da vez do grupo: os inimigos fazem o que mostraram e começa outra rodada.
 ## pancadas: uid -> quantas pegaram, quando a esquiva foi jogada; null = o ataque acerta em cheio.
-func passar(pancadas = null) -> Array:
+## pegos: uid -> o pedaço igual a um de vocês que ele jogou e alguém guardou.
+func passar(pancadas = null, pegos := {}) -> Array:
 	if fim != "": return []
 	var ev := sortear()
 	var ks := crivos()
@@ -468,6 +493,7 @@ func passar(pancadas = null) -> Array:
 				i.valor = r.valor
 				ev.append({ "t": "cresceu", "uid": i.uid, "sinal": p.depois[0], "com": N.de(p.depois[1]), "antes": antes, "depois": r.valor })
 		_conferir_fim(ev)
+	if fim == "": _guardar(pegos, ev)
 	if fim == "": _passar_crivo(ks, ev)
 	if fim == "": _fechar_rodada(ev)
 	if fim != "": return ev
