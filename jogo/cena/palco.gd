@@ -452,7 +452,9 @@ func _numero(n: Node2D, texto: String) -> void:
 func _etiquetas(n: Node2D, c: Dictionary) -> void:
 	if c.has("procurado"): n.add_child(_placa("", Vector2(0, -36), 22, false)); _procurado(n)
 	if c.has("caixote"): n.add_child(_placa(c.caixote, Vector2(0, -19), 23)) # numa etiqueta colada na tábua
-	if c.has("balanca"): n.z_index = -1; n.add_child(_placa(Mundo.regra(c.balanca)[0].trim_prefix("só o ").trim_prefix("só "), Vector2(0, -5), 17, false))
+	if c.has("balanca"):
+		var quer: String = Mundo.regra(c.balanca)[0].trim_prefix("só o ").trim_prefix("só ")
+		n.z_index = -1; n.add_child(_placa(quer, Vector2(0, -5 if quer.length() < 3 else -7), 17 if quer.length() < 3 else 9, false))
 ## Par ou ímpar (nucleo/par_impar.gd): os dois punhos sobem fechados, e abrem ao mesmo tempo com o número de dedos em cima de cada um.
 func maos(nome: String, meus: int, dele: int) -> void:
 	var ele: Node2D = null

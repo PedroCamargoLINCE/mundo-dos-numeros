@@ -37,3 +37,17 @@ cena arrumaFundo
 
 cena livroVinte
   > O livro-caixa do Vinte. A coluna “me devem” ocupa o livro inteiro. A coluna “devo” tem uma linha só: “a todo mundo, um pouco”.
+
+# A câmara fria do Bar 51: caixote no gelo, e uma balança que só aceita primo.
+cena gradeFria
+  > Uma grade com cadeado de balança. O mostrador, no chão de gelo, diz o que o Crivo inteiro diz: *só primos*.
+
+cena balancaPrima
+  > A balança pensa um instante, como todo mundo nesta cidade diante de um número. Depois afunda. A grade abre.
+
+cena arrumaFria
+  > Uma vassoura congelada no canto. Você bate com ela no chão e os caixotes voltam, de má vontade, para onde estavam.
+
+cena garrafaUm
+  > A primeira garrafa que o Cinquenta e Um encheu. O rótulo é à mão: “51, mas feita por um só”.
+

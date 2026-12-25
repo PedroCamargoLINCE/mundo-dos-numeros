@@ -75,7 +75,7 @@ static func cidade(r) -> void:
 	await r.ir("1 2 3 4 5 v w x y z q g a e d B c а ν")
 	await r.ir("a l a l a f g M[+5] P S d o k M[base] a s")
 	await r.ir("б")
-	await r.ir("d m M b s")
+	await r.ir("d m M b q k /ccebddcdbbdbee g x G s s s")
 	await r.ir("a б")
 	await r.ir("d d s")
 	await r.ir("δ")

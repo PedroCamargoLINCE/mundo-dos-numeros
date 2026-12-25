@@ -383,7 +383,7 @@ base =
 tapete 5 6 6 3 cor2
 grade
 !!!!!!!!!!!!!!!!
-!!!!!!!!!!!!!!!!
+!!!!!!!!!!!!!!k!
 !====G===G=G===!
 !=b====d=====M=!
 !===&&&&&&&=m==!
@@ -404,6 +404,7 @@ c objeto cadeira
 b objeto barril
 M mesa
 q npc "Quarenta e Quatro" cena=parQuarentaQuatro parado=1 dir=e
+k porta camaraFria s:c
 
 mapa cela
 nome Cela, com cortina

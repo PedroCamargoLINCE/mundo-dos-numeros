@@ -522,6 +522,7 @@ func historia() -> void:
 		for f in r.falhas: e(false, f)
 		ig(r.m.e.mapa, "patioVazio", "chegou ao fim do ato"); ig(r.m.e.missoes.get("una"), "menos", "próximo: o Menos"); ig(r.m.e.grupo, ["voce", "cinco", "meia", "treze"], "grupo de quatro"); ig(r.m.e.itens.get("dentro"), 1, "a peça de dentro"); ig(r.m.e.memorias.size(), 12, "memórias")
 		for q in ["cartas", "boaIdeia", "tempo", "quinteto"]: ig(r.m.e.missoes.get(q), "feita", "missão " + q)
+		ig([r.m.v("pesou:camaraFria:K"), r.m.v("pegou:camaraFria2:x"), r.m.v("parimpar.quarentaQuatro.saldo")], [1, 1, 3], "Bar 51: o caixote de 13 na balança dos primos, a lata do fundo, e um dedo contra dois no par ou ímpar")
 		for l in r.lutas: e(l.fim == "vitoria", str(l))
 		print("  nível %d, %d vírgulas, lutas: %s" % [r.m.e.nivel, r.m.e.virgulas, " | ".join(r.lutas.map(func(l): return "%s %dr %s" % [l.nome, l.rodadas, l.vida]))])
 		if semente == 1 and "diario" in OS.get_cmdline_user_args(): print("\n".join(r.diario))

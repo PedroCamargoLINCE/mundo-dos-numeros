@@ -82,7 +82,7 @@ Como entram:
 2. *Segura.* `fundoFalso`: dois caixotes (1 e 2), uma balança que quer 3, nenhum bicho, nenhum relógio. A primeira soma tem uma cena curta (`caixoteSoma`), uma vez no jogo.
 3. *Sozinho.* `fundoFalso2`: 2, 3 e 5 para uma balança de 10. Ninguém fala até a porta abrir.
 4. *Paga.* `fundoFalso3`: a lata de vinte vírgulas, um vestígio de 7 no caminho e o livro-caixa do Vinte.
-5. *Misturada.* Fica para os atos seguintes: caixote no gelo, balança que quer primo, caixote que tapa a visão de ronda.
+5. *Misturada.* `camaraFria`, atrás do Bar 51, no Crivo: o chão é gelo, o caixote escorrega até bater, e a balança só aceita primo. São 4, 8 e 9: somar tudo dá 21 e não serve; é preciso tirar o 8 do caminho, fazer 13 e usar os barris de batente para parar o caixote em cima da balança. A placa diz que não adianta somar na hora, e alguém escreveu embaixo que adianta.
 
 Sala nova com balança precisa da solução escrita em `SAIDAS`, em `testes/caixote.gd` (passos contados desde a porta); o `tj` cobra, e joga cada uma. No percurso, `/ccd` dá passos contados empurrando o que estiver na frente.
 
@@ -124,5 +124,5 @@ Apostador novo: uma linha em `dados/apostadores.gd`, uma em `dados/gente.gd`, um
 Marcas: `parimpar.<id>.saldo`, `parimpar.<id>.rodadas`, `paresOuImpares`, `limpou.<id>`, `limpos`.
 
 ## Na fila
-- Caixote no gelo e balança que quer primo (atos 4 e 5).
+- Caixote que tapa a visão de ronda; balança de quadrado perfeito (ato 5).
 - O olho do painel com o número procurado na pupila (é da frente de design).
