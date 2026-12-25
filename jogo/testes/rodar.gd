@@ -16,7 +16,7 @@ func _init() -> void: _tudo.call_deferred()
 func _tudo() -> void:
 	Roteiro.carregar(); Mapas.carregar()
 	numeros(); batalha(); pares(); primos(); levantar(); roteiros(); mapas(); salvar()
-	await batente()
+	await batente(); manias()
 	await historia()
 	for x in erros: printerr("FALHOU  ", x)
 	print("%d conferências certas, %d erradas" % [ok, erros.size()])
@@ -239,6 +239,25 @@ func batente() -> void:
 	ig(a.vida.voce, 16 + 4 + 21 + 15, "cresceu e acordou inteiro"); ig(r.diario.filter(func(x): return x.contains("[dom]")).size(), 2, "cada dom aparece uma vez")
 	a.vida.cinco = 10; await r.m.batalhar(["resto@2"], {}); e(a.vida.cinco >= 10 + ceili(a.vida_max("cinco") * Batente.CANTA) - 6, "a viola devolve integridade")
 	for id in Batente.DONS: e(Roteiro.cenas.has("dom_" + id) and Roteiro.cenas.has("medir_" + id), "faltam as falas de " + id)
+
+## Manias: contam entre lutas, nascem já valendo, uma por luta, e só com alguém para reparar.
+func manias() -> void:
+	teste("manias")
+	var op := { "pode_mania": true, "tinta": 5, "habitos": { "respiro": 7, "una": 7, "gole": 9, "dueto": 5, "ajuda": 2, "olho": 9, "mao": 9, "corte": 7 }, "pode_una": true, "vestigios": { "3": 1 } }
+	var nova := func(mais := {}, hs := [h("voce", 2), h("cinco", 5), h("meia", "1/2")], ins := [40]) -> Batalha: return luta(hs, ins, op.merged(mais, true))
+	var b: Batalha = nova.call(); var r := b.respirar("voce")
+	ig([b.tinta, r.eventos[0].t, b.manias, b.habitos.respiro], [8, "mania", ["respiro"], 8], "a oitava vez já devolve 3"); ig(r.eventos[0].quem, "voce", "sem a voz da Una, fala você")
+	b.agir({ "heroi": "cinco", "parceiro": "meia", "interno": "+", "sinal": "−", "alvo": 1 }); ig(b.manias, ["respiro"], "uma por luta")
+	ig((nova.call({ "una_fala": true }) as Batalha).respirar("voce").eventos[0].quem, "una"); ig((nova.call({ "pode_mania": false }) as Batalha).respirar("voce").eventos.size(), 1, "antes da soma, não")
+	b = nova.call(); b.agir({ "heroi": "voce", "una": true, "sinal": "−", "alvo": 1 }); ig([b.tinta, b.manias], [4, ["una"]], "a Una sai de graça")
+	b = nova.call(); b.agir({ "heroi": "voce", "vestigio": "3", "sinal": "−", "alvo": 1 }); ig(b.vestigios["3"], 1, "meio gole volta"); b.agir({ "heroi": "cinco", "vestigio": "3", "sinal": "−", "alvo": 1 }); ig(b.vestigios["3"], 0, "só o primeiro")
+	b = nova.call(); b.agir({ "heroi": "cinco", "parceiro": "voce", "interno": "+", "sinal": "−", "alvo": 1 }); ig(b.tinta, 4, "segunda voz")
+	b = nova.call(); b.agir({ "heroi": "meia", "sinal": "÷", "alvo": 1 }); ig(b.tinta, 4, "atacado")
+	b = nova.call({}, [h("voce", 2), h("cinco", 5).merged({ "vida": 0 }, true)]); b.levantar("voce", "cinco"); ig(b.heroi("cinco").vida, 15, "de pé com metade")
+	b = nova.call({}, [h("voce", 2).merged({ "vida": 10 }, true)], [2, 9]); b.igualar(1); ig([b.heroi("voce").vida, b.tinta], [15, 6], "olho no olho")
+	b = nova.call({}, [h("voce", 2)], [2, 9]); b.agir({ "heroi": "voce", "sinal": "−", "alvo": 1 }); ig([b.tinta, b.manias], [5, ["mao"]], "mão pesada")
+	b = nova.call({ "habitos": { "escudo": 3 }, "semente": 2 }, [h("treze", 13).merged({ "guarda": true }, true), h("a", 2).merged({ "vida": 3 }, true)], [20]); b.inimigo(1).intencao = { "t": "atacar", "alvo": "treze", "guarda": "a" }; b.passar(); ig([b.manias, b.heroi("treze").vida], [["escudo"], 30 - ceili(Batalha.dano_de(20) * 2 / 3.0)], "costas largas")
+	for id in Manias.TODAS: for f in Manias.TODAS[id].falas: e((f[0] == "una" or Gente.HEROIS.has(f[0])) and f[1].length() < 90, "fala da mania " + id)
 
 func salvar() -> void:
 	teste("salvar")

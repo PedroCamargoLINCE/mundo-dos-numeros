@@ -6,7 +6,8 @@ const VERSAO := 1
 const GRUPO := 4 ## quantos andam e lutam juntos; o resto espera na reserva
 const CAMPOS := ["valor", "valor_base", "nivel", "xp", "virgulas", "vigilancia", "grupo", "reserva", "vida", "sinais",
 	"pode_igualar", "pode_conluio", "vestigios", "itens", "bandeiras", "vencidos", "missoes", "ordem_missoes", "memorias",
-	"codice", "mapa", "x", "y", "dir", "descanso", "zerados", "igualados", "contas", "valores", "passos", "tempo", "riscos"]
+	"codice", "mapa", "x", "y", "dir", "descanso", "zerados", "igualados", "contas", "valores", "passos", "tempo", "riscos",
+	"habitos", "manias"]
 
 var valor := "1"
 var valor_base := "1"
@@ -38,6 +39,8 @@ var igualados := 0
 var contas := 0
 var valores: Array = ["1"]
 var passos := 0
+var habitos := {} ## quantas vezes cada coisa se repetiu nas lutas (nucleo/manias.gd)
+var manias: Array = []
 var riscos := {} ## id → quantas vezes a pessoa se mediu no batente (nucleo/batente.gd)
 var tempo := 0.0
 

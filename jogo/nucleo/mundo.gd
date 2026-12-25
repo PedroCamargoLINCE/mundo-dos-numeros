@@ -546,6 +546,7 @@ func batalhar(lista: Array, op := {}) -> String:
 		hs.append({ "id": id, "nome": meu_nome() if id == "voce" else g.nome, "valor": e.valor_de(id), "vida": maxi(1, e.vida.get(id, e.vida_max(id))), "vida_max": e.vida_max(id), "vocacao": g.get("vocacao", ""), "guarda": g.has("guarda") })
 	var b := Batalha.new(hs, ins, {
 		"sinais": e.sinais, "pode_igualar": e.pode_igualar, "pode_conluio": e.pode_conluio, "pode_una": v("somou") and "voce" in e.grupo, "tinta_max": e.tinta_max(), "ganho": e.ganho_tinta(), "inicio": e.passivo("inicio") + (1 if e.dom("voce") else 0), "azar": Batalha.AZAR + (Batente.AZAR if e.dom("treze") else 0.0),
+		"habitos": e.habitos, "manias": e.manias, "pode_mania": bool(v("somou")), "una_fala": bool(v("unaVoz")),
 		"vestigios": e.vestigios, "itens": e.itens, "semente": dado.randi(), "crivo": Array(str(op.crivo).split(" ", false)) if op.has("crivo") else [], "pode_fugir": op.get("fuga", "") != "nao" and not op.has("chefe"),
 	})
 	ultima = b
@@ -553,6 +554,7 @@ func batalhar(lista: Array, op := {}) -> String:
 	for h in b.herois: e.vida[h.id] = maxi(1, h.vida)
 	e.vestigios = _positivos(b.vestigios); e.itens = _positivos(b.itens)
 	e.contas += b.conta.operacoes
+	e.habitos = b.habitos; e.manias = b.manias
 	if b.fim == "vitoria":
 		if b.conta.has("abriu"): e.bandeiras.abriu91 = 1
 		e.zerados += b.conta.zerados; e.igualados += b.conta.igualados
@@ -565,7 +567,8 @@ func batalhar(lista: Array, op := {}) -> String:
 		for x in b.conta.vestigios: e.guardar_vestigio(x)
 		var subiu := e.ganhar_xp(b.conta.xp)
 		await ui.efeito("premio", b.conta.merged({ "subiu": subiu, "nivel": e.nivel }))
-	elif b.fim == "derrota" and op.get("perder", "") != "pode": await cair()
+	if b.mania_nova != "" and b.fim != "derrota": await ui.efeito("dom", { "nome": Manias.TODAS[b.mania_nova].nome, "sobre": Manias.TODAS[b.mania_nova].sobre })
+	if b.fim == "derrota" and op.get("perder", "") != "pode": await cair()
 	return b.fim
 
 func _positivos(d: Dictionary) -> Dictionary:

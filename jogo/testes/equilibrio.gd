@@ -30,7 +30,7 @@ func _ir() -> void:
 	Roteiro.carregar(); Mapas.carregar()
 	var so: String = OS.get_cmdline_user_args()[0] if OS.get_cmdline_user_args().size() else ""
 	if "so" in OS.get_cmdline_user_args(): uma = OS.get_cmdline_user_args()[2]
-	elif OS.get_cmdline_user_args().size() > 1: mao = true; VEZES = 24
+	elif "mao" in OS.get_cmdline_user_args(): mao = true; VEZES = 24
 	for t in TRECHOS:
 		if not t.begins_with(so): continue
 		print("— %s —" % t)
@@ -45,6 +45,7 @@ func _medir(t: Array, l: String) -> void:
 		est.valor = t[0]; est.nivel = t[1]; est.grupo = ["voce"] + t[2]; est.sinais = ["+", "−"] if t[1] < 7 else ["+", "−", "×", "÷"] if t[1] > 7 else ["+", "−", "×"]; est.pode_igualar = true
 		est.pode_conluio = t[1] >= 4; est.bandeiras = { "somou": 1 if t[1] >= 3 else 0 }; 
 		for k in t[1] - 1: var q: String = est.grupo[k % est.grupo.size()]; est.riscos[q] = est.riscos.get(q, 0) + 1 # mede todo mundo por igual
+		if "manias" in OS.get_cmdline_user_args(): est.manias = Manias.TODAS.keys() # o pior caso: todas de uma vez
 		est.curar()
 		var r := Distraido.new(s, est)
 		r.dado.seed = s * 7919; r.mao = mao

@@ -14,8 +14,15 @@ A Una e você se mediam na porta uma vez por ano: dois riscos na mesma altura, q
 - Personagem novo: uma entrada em `DONS` e duas cenas, `medir_<id>` e `dom_<id>`, em `dados/cenas/x_progressao_batente.txt`. O teste acusa se faltar.
 - Cama nova: `batente="no poste da barraca"` diz onde se risca ali. Sem isso, é “no batente da porta”.
 
-## 2. Manias (a fazer)
-Habilidades passivas que nascem da repetição. Quem respira muito na luta aprende a respirar melhor. A mania aparece no meio da luta, já funcionando, na vez em que você fez aquilo de novo, e alguém diz o nome dela. Não há lista do que falta: no caderno só aparece o que já é seu.
+## 2. Manias (pronto)
+Habilidades passivas que nascem da repetição (`nucleo/manias.gd`). A luta conta o que você faz. Na vez em que passa do limite, a mania entra **já valendo**, no meio da luta, e alguém repara em voz alta: a Una, o Cinco, você mesmo. O que ela faz aparece num aviso depois da luta e fica anotado no caderno.
+
+- Uma por luta, no máximo, e só depois da primeira soma.
+- Não há lista do que falta, nem contador à vista. No caderno só aparece o que já é seu.
+- Algumas dizem quem você está virando. “Mão pesada” nasce de zerar gente, funciona muito bem, e ninguém do grupo comenta.
+- “A mão que vai antes” pode nascer no ato 1, antes de a Una falar: é pista de que ela está ali.
+- Mania nova: uma entrada em `Manias.TODAS`, uma chamada de `Manias.contar` onde a coisa acontece e o efeito ao lado dela. Sem botão novo.
+- Pior caso medido, com todas de uma vez (`eq -- "4 torre" manias`): as lutas ficam até 11 pontos mais leves, em geral de 0 a 5.
 
 ## 3. Fiado (a fazer)
 A primeira coisa negativa do jogo é a sua carteira. Quando falta dinheiro, certas lojas deixam levar e anotam. As vírgulas ficam abaixo de zero, e a cada noite a dívida cresce um pouco. A caderneta é a mesma em toda parte e tem dona, que só se conhece no ato 4 (`docs/atos/4_abaixo.md`). Não dizer o nome antes.

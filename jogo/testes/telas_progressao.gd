@@ -10,6 +10,10 @@ func _ir() -> void:
 			pr.fala_.ops.get_child(0).pressed.emit(); await seg(2.0); await foto("batente2")
 			for i in 6: await tecla("confirmar"); await seg(0.25)
 			await seg(0.6); await foto("batente3")
+		"mania":
+			op.habitos = { "respiro": 7 }; await jogar(estado("vila", "8:b", op)); pr.m.batalhar(["capanga", "resto@3"], {}); await seg(2.2)
+			pr.luta.escolheu.emit({ "t": "respirar" }); await seg(0.8); await foto("mania"); await seg(3.4); await foto("mania2")
 		"caderno":
-			await jogar(estado("casaVo", "9:b", op)); pr.abrir_caderno(); await seg(0.6); await foto("caderno_grupo")
+			op.manias = ["respiro", "dueto"]
+			await jogar(estado("casaVo", "9:b", op)); pr.abrir_caderno(); await seg(0.6); await foto("caderno_grupo"); pr.aberto.rolagem.scroll_vertical = 9999; await seg(0.2); await foto("caderno_manias")
 	quit()
