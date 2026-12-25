@@ -91,7 +91,7 @@ func _ir() -> void:
 		"miras": # miras <heroi> <tempos>: o jeito de cada um acertar
 			var h: String = a[1]
 			await jogar(estado("vila", "8:b", { "valor": "2", "sinais": ["+", "−"], "pode_igualar": true, "grupo": ["voce"] + ([] if h == "una" else [h]), "bandeiras": { "acordou": 1, "somou": 1, "mira_" + h: 1 } })); pr.m.batalhar(["oito@28"], {}); await seg(1.6)
-			var mi := Miras.criar(h, 0.4); mi.position = pr.luta.inim[1].position + Vector2(0, -90); pr.luta.arena.add_child(mi)
+			var mi := Miras.criar(h, 0.4); mi.muda = "muda" in a; mi.position = pr.luta.inim[1].position + Vector2(0, -90); pr.luta.arena.add_child(mi)
 			for s in a[2].split(","):
 				while mi.t < float(s): mi.passo(0.02, false, true); if h == "treze": mi.segurando = 0.1
 				await foto("m_%s_%s" % [h, s])
