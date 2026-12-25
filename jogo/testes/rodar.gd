@@ -163,7 +163,9 @@ func primos() -> void:
 	# Noventa e Um: o Treze não opera nele, e dividir por sete abre
 	b = Batalha.new([h("treze", 13), h("a", 2), h("c", 5)], [bicho.call("noventaUm")], tudo)
 	ig([b.prever({ "heroi": "treze", "sinal": "−", "alvo": 1 }).ok, b.prever({ "heroi": "c", "parceiro": "treze", "interno": "+", "sinal": "−", "alvo": 1 }).ok, b.prever({ "heroi": "a", "sinal": "÷", "alvo": 1 }).motivo], [false, false, "Ele jura que é primo."])
-	b.agir({ "heroi": "a", "parceiro": "c", "interno": "+", "sinal": "÷", "alvo": 1 }); ig([b.fim, b.conta.get("abriu", 0)], ["vitoria", 1], "2 + 5 = 7")
+	var sete := { "heroi": "a", "parceiro": "c", "interno": "+", "sinal": "÷", "alvo": 1 }
+	b.agir(sete); ig([b.fim, b.inimigo(1).valor.x, b.inimigo(1).memoria.has("quase")], ["", 91, true], "cedo demais: ele segura a mão, e vocês sabem que acharam")
+	b.passar({ 1: 0 }); b.passar({ 1: 0 }); b.inimigo(1).valor = N.de(91); b.agir(sete); ig([b.fim, b.conta.get("abriu", 0)], ["vitoria", 1], "2 + 5 = 7")
 	# Madrinha: só o crivo dela tira ponto; o que sobra se desfaz
 	b = Batalha.new([h("a", 1), h("c", 5)], [bicho.call("madrinha")], tudo); ig(b.crivos(), [2])
 	b.agir({ "heroi": "a", "sinal": "−", "alvo": 1 }); b.passar({ 1: 0 }); ig([b.inimigo(1).valor.x, b.inimigo(1).memoria.pontos, b.crivos()], [89, 1, [3]], "perdeu um ponto")
