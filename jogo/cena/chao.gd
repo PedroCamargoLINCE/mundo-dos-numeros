@@ -78,6 +78,7 @@ func _draw() -> void:
 			"&": _balcao(x, y, o, ink)
 			"$": _vidro(x, y, o, ink)
 			"#": _pedra(x, y, o, ink)
+			"-": _gelo(x, y, o, ink)
 
 ## Enfeites sólidos ("/", ")", "(", ">") pisam no chão de quem está do lado.
 const ENFEITES := { "/": "poste", ")": "banco", "(": "vaso", ">": "caixote" }
@@ -186,3 +187,15 @@ func _pedra(x: int, y: int, o: Vector2, ink: Color) -> void:
 	if ch(x, y + 1) != "#": draw_line(o + Vector2(0, T), o + Vector2(T, T), ink, 5)
 	if ch(x - 1, y) != "#": draw_line(o + Vector2(0, -18), o + Vector2(0, T), ink, 5)
 	if ch(x + 1, y) != "#": draw_line(o + Vector2(T, -18), o + Vector2(T, T), ink, 5)
+
+## Gelo: uma placa clara, com riscos de patim e a beirada marcada onde acaba.
+func _gelo(x: int, y: int, o: Vector2, ink: Color) -> void:
+	var cor := Color("#e9f8ff").lerp(Color(p.agua), 0.16)
+	draw_rect(Rect2(o, Vector2(T, T)), cor)
+	var v := acaso(x, y, 5)
+	for k in 2:
+		var a := o + Vector2(10 + ((v * 17 + k * 29) % 34), 14 + ((v * 11 + k * 23) % 30))
+		draw_line(a, a + Vector2(13, -9), Color(1, 1, 1, 0.95), 4, true)
+	if v == 0: draw_line(o + Vector2(8, 50), o + Vector2(30, 44), Color(ink, 0.16), 2.4, true)
+	for q in [[0, -1, Vector2(0, 0), Vector2(T, 0)], [0, 1, Vector2(0, T), Vector2(T, T)], [-1, 0, Vector2(0, 0), Vector2(0, T)], [1, 0, Vector2(T, 0), Vector2(T, T)]]:
+		if ch(x + q[0], y + q[1]) != "-": draw_line(o + q[2], o + q[3], Color(ink, 0.55), 3.4, true)
