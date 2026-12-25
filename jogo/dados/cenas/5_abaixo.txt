@@ -76,9 +76,10 @@ cena quatroMargem
 
 cena lagoVista
   camera 0 7 1.8
+  quadro lagoZero
   > O lago.
   > Tem gente dentro dele. De pé, no gelo, até onde a lanterna escura deixa ver. Nem em cima, nem embaixo. Parados no meio de alguma coisa que estavam fazendo.
-  espera 1.2
+  quadro fim
   camera 0 0 1.2
   Treze: Eles estão…
   Menos Quatro: Estão *aqui*. É o que se pode dizer.
@@ -108,7 +109,7 @@ cena lagoVista
 
 # quem está no gelo
 cena zeradoSobrante
-  se visto.zeradoSobrante > 1
+  se visto.zeradoSobrante > 0
     > O Sobrante. A mão no bolso, o sorriso de quem ia pagar a parte dos outros.
     fim
   > Este vocês conhecem.
@@ -122,7 +123,7 @@ cena zeradoSobrante
     Menos Quatro: Este pagava a sobra de uma cidade inteira. Era a conta mais limpa que eu já vi. Não devia nada, e chegou aqui.
 
 cena zeradoDividido
-  se visto.zeradoDividido > 1
+  se visto.zeradoDividido > 0
     > O Dividido, com meio pão em cada mão.
     fim
   > O *Dividido*. Meio pão em cada mão, estendendo um dos dois para alguém que não está no gelo.
@@ -134,7 +135,7 @@ cena zeradoDividido
     Una: Ele ainda está oferecendo.
 
 cena zeradoMadrinha
-  se visto.zeradoMadrinha > 1
+  se visto.zeradoMadrinha > 0
     > A Madrinha. A agulha parada no meio do ponto.
     fim
   > A *Madrinha*. Sentada, que ela não ia cair de pé na frente de ninguém. A agulha de crochê parou no meio de um ponto.
@@ -314,7 +315,7 @@ cena menosZero
 
 # cada um do grupo encontra a própria falta
 cena menosCinco
-  se visto.menosCinco > 1
+  se visto.menosCinco > 0
     > O Menos Cinco toca. Não sai som nenhum, e o seu pé acompanha assim mesmo.
     fim
   > Um sujeito de chapéu, com uma viola igual à do Cinco. Ele toca. Não sai som nenhum, e mesmo assim dá para bater o pé.
@@ -327,7 +328,7 @@ cena menosCinco
     > O Cinco fica ali até o fim da música. Dá para saber quando acaba, e ninguém saberia explicar como.
 
 cena menosTreze
-  se visto.menosTreze > 1
+  se visto.menosTreze > 0
     Menos Treze: Achei mais uma. É a quinta. Alguém quer uma vírgula? Por favor?
     fim
   Menos Treze: Achei outra vírgula no chão! É a quarta hoje. Eu não aguento mais. Eu só queria tropeçar *uma vez*.
@@ -343,7 +344,7 @@ cena menosTreze
     Menos Treze: Ela diz o mesmo.
 
 cena menosMeio
-  se visto.menosMeio > 1
+  se visto.menosMeio > 0
     Menos Meio: Meia! Só o pé esquerdo! O direito a casa fica devendo!
     fim
   Menos Meio: Meia! Olha a meia! Só o pé esquerdo! O direito a casa fica devendo!
@@ -392,7 +393,7 @@ cena oitoGuiche
   se missao.una = "cofre"
     cena oitoCofre
     fim
-  se visto.oitoGuiche > 1
+  se visto.oitoGuiche > 0
     rodizio
       - Oito do Guichê: Senha.
       - Oito do Guichê: Sem senha eu não posso atender. Com senha também não, mas aí é por outro artigo.
@@ -678,7 +679,7 @@ cena menosCemLeilao
   efeito conferir
 
 cena entrarLeilao
-  se leilaoFeito ou visto.entrarLeilao > 1
+  se leilaoFeito ou visto.entrarLeilao > 0
     fim
   > Cadeira de palhinha, lote em cima de caixote, e um púlpito com um homenzinho que não para de mexer no martelo.
   > A Menos Cem está na primeira fila. Guardou lugar para vocês com a bolsa, o casaco e um olhar.
@@ -744,9 +745,11 @@ cena leiloeiro
   musica leilaoFim
   Menos Um Terço: E o último! Lote cinco! Dívida da *Vila da Unidade*!
   > Ele desamarra o barbante e levanta a primeira folha, para o salão ver.
+  quadro cartaLeilao
   > Uma carta. Para a Régua, Departamento de Contagem. Papel bom, selo caro.
   Menos Um Terço: “Ofereço *um nome*, de pessoa que faz conta, em troca de *duas passagens* para fora da Vila.” Assinado e datado! Oferta aceita pela Régua, pagamento pendente, dívida em aberto!
   > A assinatura tem um R treinado. Alguém passou uma semana inteira só nele.
+  quadro fim
   memoria letra
   se nogrupo.cinco
     Cinco: Essa letra…
@@ -848,10 +851,10 @@ cena riscoGiz
     - > Um risco de giz no meio do quarto, de parede a parede. De um lado, a cama feita, o sapato alinhado, o quepe no prego. Do outro, o resto.
     - > O risco é refeito todo dia, com régua. A régua é de um. O giz é do outro. Foi a única coisa que eles combinaram.
 cena menosOito
-  se item.promessa > 0 e missao.circo = "levar"
-    cena circo
-    fim
-  se visto.menosOito > 1
+  se visto.menosOito > 0
+    se item.promessa > 0 e missao.circo = "levar"
+      cena circo
+      fim
     rodizio
       - Menos Oito: Ele dobra a meia. *A meia.* Eu nunca preenchi um formulário na vida, e ele preenche um para ir ao banheiro.
       - Menos Oito: Se eu passar do risco, ele não briga. Ele *anota*. É pior.
@@ -922,7 +925,7 @@ cena correioAvesso
 cena mesaAvesso
   > A mesa de conta da praça, rachada no meio. Alguém fez aqui uma conta grande demais, faz uns quarenta anos.
 cena pocoAvesso
-  se visto.pocoAvesso > 1
+  se visto.pocoAvesso > 0
     > A corda do poço, subindo para o buraco no céu. De vez em quando alguém lá em cima grita um número, e o Menos Quatro responde sem levantar a cabeça.
     fim
   > No meio do pomar, uma corda. Ela não desce: *sobe*, reta, até um buraco redondo no céu. Do buraco vem cheiro de pão.
@@ -954,7 +957,7 @@ cena menosUmCorreio
     - Menos Um do Correio: Carta inteira eu nunca entreguei. Uma vez chegou meia. Fizeram festa.
     - Menos Um do Correio: O senhor da casa nove fica com o que ninguém reclama. Ele cola. Eu acho bonito e acho doença.
 cena menosDois
-  se visto.menosDois > 1
+  se visto.menosDois > 0
     Menos Dois: Não chega muito perto. Não é antipatia.
     fim
   > Lenço no pescoço e laço no cabelo. Os dois na mesma pessoa.
@@ -964,7 +967,7 @@ cena menosDois
   eu: Ela está comendo direito?
   Menos Dois: Dois come por dois. Ela é que não.
 cena menosTres
-  se visto.menosTres > 1
+  se visto.menosTres > 0
     Menos Três: Eu colo cartaz. Lá em cima tem um menino que arranca. A gente nunca se viu, e trabalha junto.
     fim
   > Um menino de gorro, com um balde de cola maior que ele.
@@ -1001,6 +1004,7 @@ cena menosNove
   eu: O senhor é o Menos?
   Menos Nove: *Menos* era o codinome. Dos Sinais. Faz tempo que ninguém usa, e quem usava não desce escada.
   Menos Nove: Menos Nove. A falta que uma mulher fez nos Sinais quando largou tudo para criar dois Uns que não eram dela.
+  quadro tresBatidas
   > Lá em cima o chinelo para. Alguma coisa bate no assoalho, três vezes. Cabo de vassoura.
   som batidasCima
   > Ele pega o pincel pelo outro lado e bate de volta, três vezes, no teto.
@@ -1008,6 +1012,7 @@ cena menosNove
   > Lá em cima, uma voz que você conhece diz, para ninguém:
   Vó Nove: Rato.
   Menos Nove: Rato.
+  quadro fim
   > Ele volta para a cola.
   eu: É a Vó.
   Menos Nove: É a Nove. Toda noite. Ela bate para saber se eu ainda estou. Eu bato para ela saber que sim. Depois ela diz que é rato, que é para não ter de dizer outra coisa.
@@ -1050,7 +1055,7 @@ cena menosNoveCinzas
 
 # ---------- 9. a escola do avesso ----------
 cena entrarEscolaAvesso
-  se visto.entrarEscolaAvesso > 1
+  se visto.entrarEscolaAvesso > 0
     fim
   > A escola. As carteiras estão viradas para o fundo, e a lousa foi escrita da direita para a esquerda.
   > Numa carteira da segunda fila, o tampo não é de madeira. É de papel colado.
@@ -1253,8 +1258,10 @@ cena linhaGiz
   Menos Quatro: Filho. Os dois. Não.
   > O Oito podia dar um passo para trás. Tem regulamento para isso. Ele abre os braços.
   musica abraco
+  quadro abracoOito
   > Oito e menos oito.
   > Não tem clarão nem barulho. Tem um abraço, e depois não tem ninguém no abraço. Um quepe cai no gelo, de boca para cima.
+  quadro fim
   som geloRacha
   efeito tremor
   > O gelo abre na linha de giz, de uma beira à outra, reto, como tudo o que ele fazia. A máquina fica do lado de lá, com a água no meio.
@@ -1291,6 +1298,7 @@ cena noiteDezoito
   > Nada.
   > Você devolve a peça sem ele pedir. Ele encosta uma ponta no teto e desce a outra até o peito, como faz todo dia.
   > Olha o número. Mede de novo, mais devagar, que às vezes é a mão.
+  quadro dezoito
   Menos Nove: Deu nove.
   > Ninguém pergunta. A Meia faz a conta: dá para ver a hora em que ela termina, porque ela para de respirar.
   > Você faz também. Depois faz de novo, querendo errar.
@@ -1301,6 +1309,7 @@ cena noiteDezoito
   > O Menos Nove põe a peça de volta na sua mão e fecha os seus dedos em volta dela, com as duas mãos dele.
   Menos Nove: Menos mede. Eu avisei que era só isso que ele fazia.
   > Lá em cima o chinelo vai da poltrona até a porta. Devagar. Para. Fica parado, do jeito de quem não lembra o que veio buscar.
+  quadro fim
   marca deuNove
   efeito dormir
   cura

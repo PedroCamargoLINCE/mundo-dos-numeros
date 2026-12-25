@@ -406,7 +406,7 @@ func v(nome: String):
 		"partido": return not N.inteiro(e.valor)
 		"virgulas", "vigilancia", "nivel", "zerados", "igualados", "contas": return e.get(nome)
 		"lanceTudo": return e.virgulas + 300 # o lance do leilão: tudo o que você tem e mais trezentas
-		"aConta": return -4 * clampi(2 + e.zerados / 2, 2, 24) # quanto vale a Conta que vem cobrar você no ato 4: tudo que você zerou
+		"aConta": return -4 * clampi(6 + e.zerados / 2, 6, 30) # quanto vale a Conta que vem cobrar você no ato 4: tudo que você zerou
 		"unaMente": return e.bandeiras.get("unaMente", 0) != 0 or (N.negativo(e.valor) and e.bandeiras.get("noAbaixo", 0) != 0) # abaixo de zero, com você negativo, a Una fala tudo ao contrário
 		"devendo": return maxi(0, -e.virgulas)
 		"maiorDivida": return e.maior_divida
