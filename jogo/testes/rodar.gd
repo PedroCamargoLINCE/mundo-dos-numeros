@@ -165,7 +165,7 @@ func _cena(bloco: Array, nome: String) -> void:
 			"memoria": e(Memorias.TODAS.has(x.a[0]), "%s: memória %s" % [x.n, x.a])
 			"entra", "sai": e(Gente.HEROIS.has(x.a[0]), "%s: herói %s" % [x.n, x.a])
 			"luta": for i in x.a: e(Bichos.TODOS.has(i.get_slice("@", 0)), "%s: bicho %s" % [x.n, i])
-			"musica": e(x.a[0] == "silencio" or ResourceLoader.exists("res://som/m_%s.ogg" % x.a[0]), "%s: música %s" % [x.n, x.a])
+			"musica": e(Maestro.existe(x.a[0]), "%s: música %s" % [x.n, x.a])
 			"som": e(ResourceLoader.exists("res://som/e_%s.wav" % x.a[0]), "%s: som %s" % [x.n, x.a])
 			"vai": e(Mapas.todos.has(x.a[0]), "%s: mapa %s" % [x.n, x.a]); _pouso(x.a[0], x.a[1], x.n)
 ## Quem chega num mapa tem de cair num lugar onde dá para pisar.
@@ -183,7 +183,7 @@ func mapas() -> void:
 	for id in Mapas.todos:
 		var m: Dictionary = Mapas.todos[id]
 		e(m.nome != "" and m.regiao != "" and m.musica != "", "%s sem nome, região ou música" % id)
-		e(ResourceLoader.exists("res://som/m_%s.ogg" % m.musica), "%s: música %s" % [id, m.musica])
+		e(Maestro.existe(m.musica), "%s: música %s" % [id, m.musica])
 		if m.entrar != "": e(Roteiro.cenas.has(m.entrar), "%s: cena %s" % [id, m.entrar])
 		var tudo := "".join(m.grade)
 		var larg: int = m.grade[0].length()
