@@ -306,6 +306,7 @@ cena mesaDaEscola
       Una: Então some comigo. Melhor que sumir de medo, um por vez, a vida inteira.
       Una: Mas eu não acho que some. Eu acho que *soma*.
   > Você põe a mão na pedra. Ela põe a dela. O + acende.
+  gesto segura 2.2
   musica silencio
   efeito soma
   marca somou

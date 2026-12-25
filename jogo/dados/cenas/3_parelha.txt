@@ -899,6 +899,7 @@ cena chapas3
   camera 0 0 0.1
   musica silencio
   > Vocês estão frente a frente. Entre os dois, um dedo de vidro.
+  gesto segura 2
   > Você encosta a mão. Ela encosta a dela. Está quente dos dois lados.
   Una: Se eu sair, eu saio do tamanho que eu era?
   eu: Não sei.
