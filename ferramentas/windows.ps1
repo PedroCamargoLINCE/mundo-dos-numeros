@@ -18,7 +18,8 @@ public static class W {
 }
 "@
 [W]::SetProcessDPIAware() | Out-Null
-if ($env:CI) { try { Set-DisplayResolution -Width 1920 -Height 1080 -Force } catch { "resolução: $_" } }
+# 1366x768 é a tela do notebook do Pedro, e a que mais aperta: a janela inteira, com barra de título, tem de caber nela
+if ($env:CI) { try { Set-DisplayResolution -Width 1366 -Height 768 -Force } catch { "resolução: $_" } }
 $falhas = @()
 New-Item -ItemType Directory -Force fotos | Out-Null
 # O jogo grava dentro de APPDATA. Aqui ele recebe uma pasta só do teste: os jogos salvos de quem usa o computador ficam intocados.
@@ -58,13 +59,18 @@ function Abrir() {
   $script:janela = $p.MainWindowHandle; [W]::SetForegroundWindow($script:janela) | Out-Null; Start-Sleep 1
   return $p
 }
+function Cabe() {
+  $w = New-Object W+R; [W]::GetWindowRect($script:janela, [ref]$w) | Out-Null; $a = [System.Windows.Forms.Screen]::PrimaryScreen.WorkingArea
+  "janela de ($($w.E), $($w.C)) a ($($w.D), $($w.B)); área livre de ($($a.Left), $($a.Top)) a ($($a.Right), $($a.Bottom))"
+  if ($w.C -lt $a.Top -or $w.E -lt $a.Left - 10 -or $w.D -gt $a.Right + 10 -or $w.B -gt $a.Bottom + 10) { $script:falhas += "a janela sai da tela" }
+}
 function Vivo($p, $onde) { $p.Refresh(); if ($p.HasExited) { throw "o programa caiu em: $onde (código $($p.ExitCode))" }; if (-not $p.Responding) { $script:falhas += "não responde em: $onde" } }
 function Fechar($p) {
   $p.CloseMainWindow() | Out-Null
   if (-not $p.WaitForExit(15000)) { $script:falhas += "não fechou pelo X"; $p.Kill() } elseif ($p.ExitCode -ne 0) { $script:falhas += "fechou com código $($p.ExitCode)" }
 }
 try {
-  $p = Abrir; Foto "1-titulo"; Vivo $p "título"
+  $p = Abrir; Cabe; Foto "1-titulo"; Vivo $p "título"
   Tecla 0x0D; Start-Sleep 2; Tecla 0x0D; Start-Sleep 5; Foto "2-comeco"; Vivo $p "começo"          # Novo jogo, Caderno 1
   for ($i = 0; $i -lt 60; $i++) { Tecla 0x5A 60 }; Foto "3-falas"; Vivo $p "falas"                  # Z passa as falas
   foreach ($d in 0x28, 0x27, 0x26, 0x25) { Tecla $d 500 $true }; Foto "4-andando"; Vivo $p "andando" # setas

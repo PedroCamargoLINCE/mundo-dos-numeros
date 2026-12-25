@@ -1,14 +1,15 @@
-# Confere cada pull request e cada mudança na main. Na main, com tudo certo e o número da versão novo, publica em Releases
-# (escolha do Pedro em 25/12/2026). O número está em jogo/project.godot, e a nota da versão, em docs/VERSOES.md.
+# As conferências do jogo. Rodam em cada pull request, e são chamadas pela fila (fila.yml) e pela main (main.yml).
 name: Testes
 on:
   pull_request:
-  push:
-    branches: [main]
+  workflow_call:
+    inputs: # só a fila usa: conferir a main com estes pull requests por cima
+      base: { type: string, default: "" }
+      lista: { type: string, default: "" }
 permissions:
   contents: read
 concurrency:
-  group: ${{ github.workflow }}-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
+  group: testes-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
   cancel-in-progress: true
 jobs:
   regras:
@@ -17,6 +18,9 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v5
+        with: { ref: "${{ inputs.base }}", fetch-depth: "${{ inputs.lista && '0' || '1' }}", filter: "${{ inputs.lista && 'blob:none' || '' }}" }
+      - if: inputs.lista
+        run: cp .github/fila.sh "$RUNNER_TEMP/"; "$RUNNER_TEMP/fila.sh" juntar "${{ inputs.base }}" "${{ inputs.lista }}"
       - run: echo "$HOME/.local/bin" >> "$GITHUB_PATH"; ferramentas/preparar.sh
       - name: Três partidas ao mesmo tempo
         run: |
@@ -24,14 +28,17 @@ jobs:
           r=0; for s in 1 7 42; do wait ${p[$s]} || r=1; echo "== semente $s"; cat saida_$s.txt; done; exit $r
       - name: Jogo salvo de versão antiga continua
         run: T=400 ferramentas/bin/antigos
-      - name: A trilha inteira e a música reagindo ao jogo
-        run: T=200 ferramentas/bin/ms
+      - name: Histórias de lado
+        run: if [ -f jogo/testes/lados.gd ]; then T=300 ferramentas/bin/gd lados; fi
   tela:
     name: O robô joga pela tela
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v5
+        with: { ref: "${{ inputs.base }}", fetch-depth: "${{ inputs.lista && '0' || '1' }}", filter: "${{ inputs.lista && 'blob:none' || '' }}" }
+      - if: inputs.lista
+        run: cp .github/fila.sh "$RUNNER_TEMP/"; "$RUNNER_TEMP/fila.sh" juntar "${{ inputs.base }}" "${{ inputs.lista }}"
       - run: echo "$HOME/.local/bin" >> "$GITHUB_PATH"; ferramentas/preparar.sh
       - run: ferramentas/bin/jgtudo
       - if: failure()
@@ -43,6 +50,9 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v5
+        with: { ref: "${{ inputs.base }}", fetch-depth: "${{ inputs.lista && '0' || '1' }}", filter: "${{ inputs.lista && 'blob:none' || '' }}" }
+      - if: inputs.lista
+        run: cp .github/fila.sh "$RUNNER_TEMP/"; "$RUNNER_TEMP/fila.sh" juntar "${{ inputs.base }}" "${{ inputs.lista }}"
       - run: echo "$HOME/.local/bin" >> "$GITHUB_PATH"; ferramentas/preparar.sh exportar
       - run: ferramentas/exportar.sh
       - uses: actions/upload-artifact@v5
@@ -61,27 +71,3 @@ jobs:
       - if: always()
         uses: actions/upload-artifact@v5
         with: { name: fotos-do-windows, path: fotos, retention-days: 7 }
-  publicar:
-    name: Publicar a versão nova
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-    needs: [regras, tela, programa, windows]
-    concurrency: publicar # dois envios seguidos para a main não publicam a mesma versão ao mesmo tempo
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    permissions:
-      contents: write
-    env:
-      GH_TOKEN: ${{ github.token }}
-    steps:
-      - uses: actions/checkout@v5
-      - uses: actions/download-artifact@v5
-        with: { name: windows, path: exportado }
-      - run: |
-          V=$(grep -oP 'config/version="\K[^"]+' jogo/project.godot)
-          if gh release view "v$V" > /dev/null 2>&1; then echo "v$V já saiu"; exit 0; fi
-          python3 - "$V" > nota.md <<'P'
-          import re, sys
-          t = open("docs/VERSOES.md", encoding="utf-8").read(); m = re.search(r"## " + re.escape(sys.argv[1]) + r"\n(.*?)(?=\n## |\Z)", t, re.S)
-          print(m[1].strip() if m else "")
-          P
-          gh release create "v$V" "exportado/o-crime-de-somar-$V-windows.zip" --target "$GITHUB_SHA" --title "O Crime de Somar $V" --notes-file nota.md

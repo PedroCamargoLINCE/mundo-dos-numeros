@@ -29,6 +29,7 @@ func _ready() -> void:
 	_teclas()
 	if Roteiro.cenas.is_empty(): Roteiro.carregar()
 	if Mapas.todos.is_empty(): Mapas.carregar()
+	_caber_na_tela()
 	_ler_ajustes()
 	Som.ligar(self)
 	add_child(palco); palco.mexer.connect(func(c): m.interagir(c))
@@ -89,6 +90,21 @@ func jogar(qual: int, e: Estado = null) -> void:
 
 func salvar() -> void:
 	if m != null: m.e.salvar(vaga)
+## Em notebook de 1366x768 a janela de 1280x720 ficava com a barra de título para fora da tela, e o X não se alcançava.
+func _caber_na_tela() -> void:
+	if DisplayServer.get_name() == "headless": return
+	var tam := DisplayServer.window_get_size(); var moldura := DisplayServer.window_get_size_with_decorations() - tam
+	var q := caber(tam, moldura, DisplayServer.screen_get_usable_rect(DisplayServer.window_get_current_screen()))
+	if q.size == tam: return
+	var canto := DisplayServer.window_get_position() - DisplayServer.window_get_position_with_decorations()
+	DisplayServer.window_set_size(q.size); DisplayServer.window_set_position(q.position + canto)
+## Tamanho da janela, por dentro, e canto da moldura, por fora: o maior que cabe na área livre sem mudar a proporção, no meio dela.
+static func caber(tam: Vector2i, moldura: Vector2i, area: Rect2i) -> Rect2i:
+	var livre := area.size - moldura
+	if tam.x <= 0 or tam.y <= 0 or livre.x <= 0 or livre.y <= 0 or tam.x <= livre.x and tam.y <= livre.y: return Rect2i(area.position, tam)
+	var novo := Vector2i(Vector2(tam) * minf(float(livre.x) / tam.x, float(livre.y) / tam.y))
+	return Rect2i(area.position + (area.size - moldura - novo) / 2, novo)
+
 func _ler_ajustes() -> void:
 	var c := ConfigFile.new()
 	if c.load("user://ajustes.cfg") == OK: for k in ajustes: ajustes[k] = c.get_value("jogo", k, ajustes[k])
@@ -96,9 +112,9 @@ func _ler_ajustes() -> void:
 func aplicar_ajustes(gravar := true) -> void:
 	Som.volume_musica = ajustes.musica; Som.volume_efeitos = ajustes.efeitos; Som.ajustar()
 	fala_.velocidade = ajustes.texto; Controle.vibra = ajustes.vibra; palco.corre_sempre = ajustes.corre
-	if DisplayServer.get_name() != "headless":
-		var quer := DisplayServer.WINDOW_MODE_FULLSCREEN if ajustes.cheia else DisplayServer.WINDOW_MODE_WINDOWED
-		if DisplayServer.window_get_mode() != quer and (ajustes.cheia or DisplayServer.window_get_mode() == DisplayServer.WINDOW_MODE_FULLSCREEN): DisplayServer.window_set_mode(quer)
+	if DisplayServer.get_name() != "headless": # a tela cheia comum deixa uma linha preta na borda no Windows
+		var quer := DisplayServer.WINDOW_MODE_EXCLUSIVE_FULLSCREEN if ajustes.cheia else DisplayServer.WINDOW_MODE_WINDOWED
+		if DisplayServer.window_get_mode() != quer and (ajustes.cheia or DisplayServer.window_get_mode() in [DisplayServer.WINDOW_MODE_FULLSCREEN, DisplayServer.WINDOW_MODE_EXCLUSIVE_FULLSCREEN]): DisplayServer.window_set_mode(quer)
 	if gravar:
 		var c := ConfigFile.new()
 		for k in ajustes: c.set_value("jogo", k, ajustes[k])
