@@ -739,6 +739,7 @@ cena onzeTorre
 
 cena doisUns
   musica somados
+  quadro doisUns
   > Onde havia um presidente há dois Uns, com a mesma faixa rasgada ao meio, olhando um para o outro.
   Um da Esquerda: Você… você é baixinho.
   Um da Direita: Você é que ficou do lado do dez a vida toda e achou que o dez era você.
@@ -746,6 +747,7 @@ cena doisUns
   Um da Direita: E se somasse?
   Um da Esquerda: Aí não seríamos mais Onze.
   Um da Direita: Seríamos Dois. Não é tão ruim. Olha aquele ali. Ele é Dois e está em pé. Mais ou menos.
+  quadro fim
   escolha Um da Direita: O que você acha? Você que já fez. A gente soma?
     - “Só se os dois quiserem.”
       marca unsConselho 1
