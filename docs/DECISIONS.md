@@ -57,4 +57,11 @@
 | 2026-12-25 | Cada música vem em camadas, e o jogo decide quais soam (`som/maestro.gd`) | Parou de andar, o ritmo recua. O companheiro caiu, o instrumento dele para. Ninguém precisa explicar |
 | 2026-12-25 | O assobio é da Una e de mais ninguém | Quem joga passa a ouvi-la antes de ler o nome. A marca `unaCalada` tira ela da música: usar uma vez só, quando doer |
 | 2026-12-25 | Lugar pode mudar de música depois de um acontecimento (`Som.MUDA`) | A vila fica mais calada depois da soma, Desparelha fica de luto. O mapa continua com uma música só |
+| 2026-12-25 | O cartão de sinal novo mostra a conta sendo feita (`ui/mostra.gd`), sem frase | Regra 1 do TOM: ninguém explica conta. As frases antigas podiam estar num livro didático |
+| 2026-12-25 | As dicas escritas das duas primeiras lutas só aparecem para quem fica 9 segundos parado na mesa | A previsão em cima do inimigo já ensina quem está mexendo |
+| 2026-12-25 | Nas três primeiras chances de conluio a mesa abre em cima dele, e todo conluio escolhido liga os dois na tela (`luta/elo.gd`) | Dava para passar o jogo sem notar que ele existia |
+| 2026-12-25 | Mesa de conta se faz segurando a tecla por um segundo; soltar antes desiste | Mudar quem você é não pode ser um clique distraído |
+| 2026-12-25 | Na caixa com espelho, a primeira pancada que ia pegar só o reflexo para o tempo (`sabeVidro`) | Apanhar pelo outro lado da tela parecia defeito |
+| 2026-12-25 | Nas três primeiras quedas de cada noite do Pátio, a casa que caiu se parte no primo chamado e no que sobra | Quem cai vê o motivo sem ninguém dizer |
+| 2026-12-25 | As dicas de tecla mostram o que a pessoa usa: a última tecla que ela apertou para aquilo, WASD, mouse ou controle (`Controle.nome`, `Tecla`) | Quem joga com Espaço ou só com o mouse lia "Z" e ia procurar. Dispensa uma tela de configurar teclas |
 | 2026-12-25 | A `main` só recebe pela fila: etiqueta `fila` no pull request | Com dez frentes e checagem de cinco minutos, uma atropelava a outra, e a `main` ficou sem lutas por uma junção à mão |

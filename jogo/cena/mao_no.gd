@@ -34,7 +34,7 @@ func _draw() -> void:
 	else: luva(self, o + Vector2(-1, 2), tinta, 0.56, tipo == "devolve")
 	if tecla:
 		var f: Font = Estilo.titulo(); var q := o + Vector2(15, 13)
-		draw_circle(q, 10.5, tinta, true, -1, true); draw_string(f, q + Vector2(-5.5, 6), Controle.nome("voltar"), HORIZONTAL_ALIGNMENT_LEFT, -1, 15, Color.WHITE)
+		draw_circle(q, 10.5, tinta, true, -1, true); draw_string(f, q + Vector2(-5.5, 6), Controle.curto("voltar"), HORIZONTAL_ALIGNMENT_LEFT, -1, 15, Color.WHITE)
 
 ## Uma luva branca, a esquerda (polegar para a direita de quem vê as costas dela). aberta = de palma para cima, com uma vírgula, devolvendo.
 static func luva(n: CanvasItem, o: Vector2, tinta: Color, e := 1.0, aberta := false) -> void:
