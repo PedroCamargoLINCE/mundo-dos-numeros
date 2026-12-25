@@ -61,6 +61,9 @@ const PESSOAS := {
 	"Sobra": { "valor": "1", "cor": "cor3", "visual": "resto" },
 	"Seis do Acampamento": { "chama": "Seis", "valor": "6", "cor": "cor3", "veste": "gorro" },
 	"Dona Noventa e Cinco": { "valor": "95", "cor": "cor1", "veste": "coque" },
+	# Gente que aparece em mais de um ato (conteúdo paralelo)
+	"Colador": { "valor": "243", "cor": "regua", "veste": "boina" },
+	"Madame Trinta e Seis": { "valor": "36", "cor": "cor2", "veste": "turbante leque" },
 	# Parelha
 	"Duzentos e Vinte": { "valor": "220", "cor": "cor2", "veste": "avental" },
 	"Duzentos e Oitenta e Quatro": { "valor": "284", "cor": "cor3", "veste": "trancas" },
