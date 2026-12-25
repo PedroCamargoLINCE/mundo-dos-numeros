@@ -52,3 +52,4 @@
 | 2026-12-25 | A viola do Cinco fora da luta sai no mesmo X da mão esquerda, quando não há ninguém ao alcance | Uma tecla só para a mão: com alguém do lado ela mexe no bolso, sem ninguém ela estala os dedos. Nada novo para decorar |
 | 2026-12-25 | Bicho que ouve a viola não começa luta nem esbarrando, e o perigo volta quando a música acaba | Se o toque continuasse valendo, a música só servia em rua larga. Assim ela serve em qualquer lugar e o risco é o relógio |
 | 2026-12-25 | Cada pessoa paga a viola uma vez só no jogo (uma vírgula) | Recompensa por tocar em lugar novo sem virar máquina de dinheiro |
+| 2026-12-25 | A `main` só recebe pela fila: etiqueta `fila` no pull request | Com dez frentes e checagem de cinco minutos, uma atropelava a outra, e a `main` ficou sem lutas por uma junção à mão |
