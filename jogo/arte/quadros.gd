@@ -6,6 +6,29 @@ class_name Quadros
 ##   luzes:   [x, y, raio, cor, camada] ou [..., "fogo"]: uma luz que respira (ou treme) por cima da pintura
 ##   gente também aceita "danca": true (balança no um, dois, três)
 ##   camera:  de onde [x, y, aproximação] até onde [x, y, aproximação], em quantos segundos
+## As camadas são grandes. Para a ilustração não dar tranco ao abrir, a cena pede a carga em segundo plano umas falas antes
+## (Roteiro chama `adiante`), o Quadro pega pronta (`pegar`), e o que foi pedido e não foi usado é solto (`soltar`).
+static var _pedidas: Array[String] = []
+static func arquivo(camada: String) -> String: return "res://arte/quadros/%s.png" % camada
+## Olha os próximos comandos do bloco: se vem `quadro nome`, começa a carregar as camadas dele.
+static func adiante(bloco: Array, i: int) -> void:
+	if DisplayServer.get_name() == "headless": return # teste sem tela não abre ilustração: não há o que adiantar
+	for k in range(i + 1, mini(i + 4, bloco.size())):
+		var c: Dictionary = bloco[k]
+		if c.t != "quadro" or c.a.is_empty() or c.a[0] == "fim" or not TODOS.has(c.a[0]): continue
+		for camada in TODOS[c.a[0]].get("camadas", []):
+			var arq := arquivo(camada[0])
+			if arq in _pedidas or ResourceLoader.has_cached(arq) or not ResourceLoader.exists(arq): continue
+			if ResourceLoader.load_threaded_request(arq) == OK: _pedidas.append(arq)
+		return
+static func pegar(arq: String) -> Texture2D:
+	if arq in _pedidas: _pedidas.erase(arq); return ResourceLoader.load_threaded_get(arq)
+	return load(arq)
+## Solta o que foi pedido e ninguém usou (a cena foi por outro caminho).
+static func soltar() -> void:
+	for arq in _pedidas: ResourceLoader.load_threaded_get(arq)
+	_pedidas.clear()
+
 const TODOS := {
 	"vilaManha": { "paleta": "vila", "camadas": [["vilaManha_0", 0.1], ["vilaManha_1", 0.3], ["vilaManha_2", 0.7], ["vilaManha_3", 1.0]], "clima": "po", "camera": [46, 6, 1.12, -30, 0, 1.0, 22] },
 	"mesaSoma": { "paleta": "pomar_dentro", "camadas": [["mesaSoma_0", 0.25], ["mesaSoma_1", 0.6], ["mesaSoma_2", 0.8], ["mesaSoma_3", 1.0]], "gente": [{ "q": "eu", "x": 432, "y": 452, "alt": 236, "olhar": [1, 0.1], "humor": "triste", "camada": 1 }], "clima": "po", "camera": [-40, 0, 1.16, 50, 0, 1.04, 18] },
@@ -16,6 +39,7 @@ const TODOS := {
 	"derivada": { "paleta": "desparelha", "camadas": [["derivada_0", 0.08], ["derivada_1", 0.3], ["derivada_2", 0.7], ["derivada_3", 0.8], ["derivada_4", 1.0]], "gente": [{ "q": "Unzinho", "x": 372, "y": 468, "alt": 104, "olhar": [1, -0.5], "camada": 2 }], "clima": "po", "luzes": [[845, 217, 30, "#e8213a", 3, "fogo"], [250, 283, 58, "#ffe58a", 2]], "camera": [-60, 0, 1.0, 40, -20, 1.2, 22] },
 	"sobranteZerado": { "paleta": "desparelha", "camadas": [["sobranteZerado_0", 0.08], ["sobranteZerado_1", 0.3], ["sobranteZerado_2", 0.7], ["sobranteZerado_3", 0.7], ["sobranteZerado_4", 1.0]], "gente": [{ "q": "Sobrante zerado", "x": 600, "y": 446, "alt": 160, "humor": "dorme", "sombra": false, "camada": 3 }, { "q": "Cinco", "x": 742, "y": 458, "alt": 173, "olhar": [-1, 0], "humor": "triste", "camada": 3 }, { "q": "Unzinho", "x": 470, "y": 468, "alt": 104, "olhar": [1, -0.3], "camada": 3 }], "clima": "po", "luzes": [[1040, 279, 62, "#ffe58a", 2]], "camera": [40, 0, 1.2, 0, 0, 1.0, 26] },
 	"unaFala": { "paleta": "desparelha", "camadas": [["sobranteZerado_0", 0.08], ["sobranteZerado_1", 0.3], ["sobranteZerado_2", 0.7], ["sobranteZerado_3", 0.7], ["sobranteZerado_4", 1.0]], "gente": [{ "q": "Sobrante zerado", "x": 380, "y": 446, "alt": 150, "humor": "dorme", "sombra": false, "camada": 3 }, { "q": "eu", "x": 700, "y": 470, "alt": 176, "olhar": [-0.4, 0.8], "humor": "triste", "gira": -5, "camada": 3 }, { "q": "Cinco", "x": 880, "y": 468, "alt": 170, "olhar": [-1, 0.1], "camada": 3 }], "clima": "po", "luzes": [[1040, 279, 62, "#ffe58a", 2]], "camera": [-40, 0, 1.0, 60, 12, 1.3, 30] },
+	"doisUns": { "paleta": "torre_dentro", "camadas": [["doisUns_0", 0.25], ["doisUns_1", 0.4], ["doisUns_2", 0.7], ["doisUns_3", 1.0]], "gente": [{ "q": "eu", "x": 300, "y": 476, "alt": 150, "olhar": [1, 0], "camada": 2 }, { "q": "Um da Esquerda", "x": 566, "y": 462, "alt": 176, "olhar": [1, 0], "camada": 2 }, { "q": "Um da Direita", "x": 716, "y": 462, "alt": 176, "olhar": [-1, 0], "camada": 2 }], "clima": "po", "luzes": [[640, 150, 250, "#fff3c4", 0]], "camera": [0, -30, 1.0, 0, 16, 1.26, 24] },
 	# Parelha
 	"irmao": { "paleta": "parelha_dentro", "fundo": "tinta", "camadas": [["irmao_0", 0.4], ["irmao_1", 0.7], ["irmao_2", 1.0]], "gente": [{ "q": "Irmão do Prefeito", "x": 640, "y": 446, "alt": 196, "humor": "dorme", "camada": 1 }, { "q": "Prefeito Sessenta e Quatro", "x": 842, "y": 470, "alt": 150, "olhar": [-1, -0.4], "humor": "triste", "camada": 1 }], "clima": "po", "camera": [0, 10, 1.16, 0, 0, 1.0, 24] },
 	"meioPao": { "paleta": "parelha_noite", "camadas": [["meioPao_0", 0.08], ["meioPao_1", 0.3], ["meioPao_2", 0.7], ["meioPao_3", 0.7], ["meioPao_4", 0.7], ["meioPao_5", 1.0]], "gente": [{ "q": "Vezes", "x": 330, "y": 462, "alt": 176, "olhar": [-1, 0], "camada": 3 }, { "q": "Dividido zerado", "x": 640, "y": 452, "alt": 176, "humor": "dorme", "sombra": false, "camada": 3 }], "clima": "po", "camera": [-30, 0, 1.0, 20, -6, 1.2, 24] },
@@ -41,4 +65,6 @@ const TODOS := {
 	"vermelhoVista": { "paleta": "vermelho", "camadas": [["vermelhoVista_0", 0.08], ["vermelhoVista_1", 0.3], ["vermelhoVista_2", 0.7], ["vermelhoVista_3", 1.0]], "gente": [{ "q": { "valor": "-13", "cor": "cor1", "veste": "cachecol" }, "x": 300, "y": 474, "alt": 120, "olhar": [-1, 0], "camada": 2 }, { "q": { "valor": "-4", "cor": "cor3", "veste": "coco carne" }, "x": 560, "y": 470, "alt": 136, "olhar": [1, 0], "camada": 2 }, { "q": "eu", "x": 690, "y": 472, "alt": 136, "olhar": [1, -0.3], "camada": 2 }, { "q": { "valor": "-60", "cor": "cor2", "veste": "" }, "x": 1120, "y": 476, "alt": 120, "olhar": [-1, 0], "camada": 2 }], "clima": "cinza", "climaCor": "chao", "camera": [-50, -20, 1.16, 40, 0, 1.0, 24] },
 	"avessoVista": { "paleta": "avesso", "camadas": [["avessoVista_0", 0.1], ["avessoVista_1", 0.3], ["avessoVista_2", 0.7], ["avessoVista_3", 1.0]], "gente": [{ "q": "eu", "x": 560, "y": 474, "alt": 150, "olhar": [1, -0.2], "camada": 2 }, { "q": { "valor": "-4", "cor": "cor3", "veste": "coco carne" }, "x": 700, "y": 472, "alt": 150, "olhar": [1, 0], "camada": 2 }], "clima": "po", "camera": [-46, 6, 1.12, 30, 0, 1.0, 22] },
 	"escolaAvesso": { "paleta": "avesso_dentro", "camadas": [["escolaAvesso_0", 0.25], ["escolaAvesso_1", 0.6], ["escolaAvesso_2", 0.8], ["escolaAvesso_3", 1.0]], "gente": [{ "q": "eu", "x": 848, "y": 452, "alt": 236, "olhar": [-1, 0.1], "camada": 1 }], "clima": "cinza", "climaCor": "chao", "camera": [40, 0, 1.16, -50, 0, 1.04, 18] },
+	"circoPensao": { "paleta": "vermelho_dentro", "camadas": [["circoPensao_0", 0.3], ["circoPensao_1", 0.7], ["circoPensao_2", 0.7], ["circoPensao_3", 1.0]], "gente": [{ "q": { "valor": "8", "cor": "regua", "veste": "gravata" }, "x": 1118, "y": 362, "alt": 130, "olhar": [-1, 0.3], "camada": 0 }, { "q": "Meia", "x": 400, "y": 466, "alt": 96, "olhar": [1, 0], "camada": 1 }, { "q": "Cinco", "x": 300, "y": 452, "alt": 150, "olhar": [1, 0.2], "camada": 1 }, { "q": { "valor": "-4", "cor": "cor3", "veste": "carne" }, "x": 560, "y": 470, "alt": 144, "olhar": [1, 0.3], "camada": 1 }, { "q": { "valor": "-8", "cor": "regua", "veste": "descalco" }, "x": 680, "y": 478, "alt": 110, "olhar": [-1, -0.3], "camada": 1 }, { "q": "Treze", "x": 826, "y": 466, "alt": 150, "olhar": [0, -1], "camada": 1 }], "clima": "po", "luzes": [[640, 26, 100, "#fff3c4", 3]], "camera": [40, 0, 1.0, -30, -6, 1.16, 24] },
+	"cofreRinque": { "paleta": "penhor_dentro", "camadas": [["cofreRinque_0", 0.3], ["cofreRinque_1", 0.7], ["cofreRinque_2", 1.0]], "gente": [{ "q": "eu", "x": 400, "y": 474, "alt": 150, "olhar": [1, -0.1], "camada": 1 }, { "q": { "valor": "-100", "cor": "cor1", "veste": "pele perolas" }, "x": 880, "y": 456, "alt": 160, "olhar": [-1, 0], "camada": 1 }], "clima": "po", "camera": [-60, 20, 1.24, 30, 0, 1.0, 26] },
 }

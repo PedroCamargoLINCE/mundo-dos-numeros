@@ -264,13 +264,14 @@ func rodar(f: Callable) -> void:
 	ocupado = true; abortou = false
 	await f.call()
 	if quadro != "": quadro = ""; await ui.efeito("quadro", { "a": ["fim"] }) # ilustração aberta não sobrevive à cena
+	Quadros.soltar()
 	ocupado = false; abortou = false
 
 func ir(id: String, marca: String) -> void:
 	await ui.efeito("sair", {})
 	e.mapa = id; por(marca); montar()
 	ui.mudou_mapa()
-	await ui.efeito("entrar", {})
+	await ui.efeito("entrar", { "calma": mapa().entrar != "" or e.vigilancia >= 50 and not mapa().dentro }) # sem cena na chegada, a mão volta antes de a tela abrir toda
 	if mapa().abrigo: marcar_descanso()
 	if mapa().entrar != "": await Roteiro.rodar(mapa().entrar, self)
 	elif Procurado.blitz(self) and not mapa().dentro and Roteiro.cenas.has("blitz"): await Roteiro.rodar("blitz", self)

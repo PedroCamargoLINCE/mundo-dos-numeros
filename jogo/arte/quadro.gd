@@ -28,15 +28,16 @@ func _ready() -> void:
 		var no := Node2D.new(); _mundo.add_child(no); var acompanha := 1.0
 		if i < camadas.size():
 			acompanha = camadas[i][1]
-			var arq := "res://arte/quadros/%s.png" % camadas[i][0]
+			var arq := Quadros.arquivo(camadas[i][0])
 			if ResourceLoader.exists(arq):
-				var s := Sprite2D.new(); s.texture = load(arq); s.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS # pintada em 3840: sem isto, serrilha quando a câmera anda
+				var s := Sprite2D.new(); s.texture = Quadros.pegar(arq); s.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS # pintada em 3840: sem isto, serrilha quando a câmera anda
 				s.scale = BASE * SOBRA / s.texture.get_size(); no.add_child(s)
 		_camadas.append([no, acompanha])
 		for g in gente: if int(g.get("camada", camadas.size() - 1)) == i: no.add_child(_pessoa(g, p))
 	for l in d.get("luzes", []):
 		var z := Luz.new(); z.position = Vector2(l[0], l[1]) - BASE / 2; z.raio = l[2]; z.cor = Color(Paletas.cor(l[3], p)); z.fogo = l.size() > 5 and l[5] == "fogo"
 		_camadas[clampi(int(l[4]), 0, _camadas.size() - 1)][0].add_child(z)
+	Quadros.soltar()
 	if d.has("clima"):
 		var c := Ar.new(); c.tipo = d.clima; c.cor = Color(Paletas.cor(d.get("climaCor", "claro"), p)); _camadas[-1][0].add_child(c)
 	var cam: Array = d.get("camera", [0, 0, 1.0, 0, 0, 1.06, 16])

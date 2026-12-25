@@ -36,26 +36,46 @@ cena medir_voce
       - Una: Se você cresceu, eu cresci. Risca dois.
       - Una: Está mais alto que o ano passado. Ano passado a gente dormia numa cama, inclusive.
       - Una: Chuta para mim? Só de leve. Por tradição.
+      - Una: Encosta o calcanhar. O *outro* calcanhar.
+      - Una: Eu media vocês todos lá na vila, sabia? De longe. Só para saber quem alcançava a janela.
+      - Una: Se um dia a gente se separar, metade deste risco é minha.
+      - Una: Não respira. Estica. Agora respira, que eu também preciso.
   senao
-    > Você se mede. A unha já sabe o caminho.
+    rodizio
+      - > Você se mede. A unha já sabe o caminho.
+      - > Você encosta as costas e fica um tempo parado, como se alguém fosse pôr a mão em cima da sua cabeça.
+      - > O risco novo fica um dedo acima do outro. Um dedo é bastante, para quem saiu de casa com medo da ponte.
+      - > Você risca. Depois mede com a mão, da ponta do dedo até o pulso, porque ninguém está olhando.
 
 cena medir_cinco
   rodizio
     - Cinco: Mede direito. Tem gente que vai querer saber isso para a estátua.
     - Cinco: Cresci? Eu sabia. As calças tinham comentado.
     - Cinco: A minha avó media a gente pela altura do balcão. Quem passava do balcão começava a pagar.
+    - Cinco: Com chapéu ou sem chapéu? Porque são duas pessoas diferentes.
+    - Cinco: Uma vez uma moça me mediu de cima a baixo. Não riscou nada. *Doeu*.
+    - > O Cinco estica o pescoço, prende o ar e fecha os olhos. Quando abre, já foi, e ele pede para repetir.
+    - Cinco: Bota aí do lado: “ainda crescendo”. Eu quero isso por escrito.
 
 cena medir_meia
   rodizio
     - Meia: Eu não me encosto em parede dos outros. Quanto é? Nada? Então rápido.
     - Meia: Se escreverem “metade” do lado do meu risco, eu cobro.
     - > A Meia confere a medida duas vezes, com uma fita métrica dela. Depois guarda a fita e o assunto.
+    - Meia: Um meio. Sempre deu um meio. Risca aí e não me pergunta do resto.
+    - Meia: Quem tem medida tem ficha. Quem tem ficha é encontrado. Vai, risca. Baixinho.
+    - > A Meia encosta de lado, para ocupar menos parede.
+    - Meia: Eu cresci em porta-malas. Lá não tinha onde riscar.
 
 cena medir_treze
   rodizio
     - Treze: Licença. Desculpa. Acho que tapei a parede.
     - > Para riscar o Treze é preciso subir em alguma coisa. Ele segura a coisa, para ninguém cair. Ela quebra assim mesmo.
     - Treze: Eu medi um menino assim, uma vez. Ficava quietinho. Depois não coube mais fazer.
+    - > O Treze se abaixa um pouco, para dar menos trabalho. Pedem para ele levantar. Ele se abaixa menos.
+    - Treze: Se ficar alto demais, pode riscar no meio.
+    - > O lápis quebra na hora de riscar o Treze. O segundo também. O terceiro ele segura junto, com dois dedos, e aguenta.
+    - Treze: Está mais alto? Desculpa. Vou tentar parar.
 
 cena dom_voce
   > São três riscos seus agora. O primeiro ficou lá embaixo, e parece coisa de outra pessoa.
@@ -68,8 +88,13 @@ cena dom_voce
 
 cena dom_cinco
   > O terceiro risco do Cinco sai torto. Ele não parou de se mexer.
-  Cinco: Violeiro parado não se mede. Se mede violeiro *tocando*.
-  > Ele toca até alguém jogar um sapato. De manhã, o que doía em vocês dói menos, e o sapato sumiu.
+  se pensaoNoite e !venceuCem
+    Cinco: Violeiro parado não se mede. Se mede violeiro *cantando*.
+    > Ele canta sem viola até alguém jogar um sapato.
+  senao
+    Cinco: Violeiro parado não se mede. Se mede violeiro *tocando*.
+    > Ele toca até alguém jogar um sapato.
+  > De manhã, o que doía em vocês dói menos, e o sapato sumiu.
 
 cena dom_meia
   Meia: Terceira vez. A primeira foi cortesia. A segunda foi amostra.
@@ -88,6 +113,10 @@ cena medir_menosQuatro
     - > O risco do Menos Quatro sai abaixo do rodapé. Ele confere, tampa a caneta e agradece.
     - Menos Quatro: Cresci. Para baixo, mas cresci.
     - Menos Quatro: Põe a data. Risco sem data não vale em lugar nenhum.
+    - Menos Quatro: Desceu dois dedos. Está em dia.
+    - > O Menos Quatro assina ao lado do próprio risco. Depois pede para você assinar como testemunha.
+    - Menos Quatro: Não precisa abaixar. Eu mesmo risco. Estou acostumado com o rodapé.
+    - Menos Quatro: O da semana passada estava aqui. Continua.
 
 cena dom_menosQuatro
   > O terceiro risco do Menos Quatro fica dentro do chão. Ninguém viu como ele fez.
