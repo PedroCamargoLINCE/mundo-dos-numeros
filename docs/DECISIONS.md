@@ -27,3 +27,6 @@
 | 2026-12-25 | **Trabalho em frentes paralelas** (pedido do Pedro): design e interface, mecânicas, jogabilidade, progressão, combate, conteúdo paralelo, testes | "vamos lateralizar tudo para deixar o jogo mais cheio". A história segue na `main`, as outras trazem pull requests. Regras em `docs/FRENTES.md` |
 | 2026-12-25 | **Coisa nova entra pela experiência, e a tela não enche** (pedido do Pedro) | "nao deixar a interface carregada demais", "introduzida pela experiência de um jeito que nem outros jogos de videogame muito bons fazem". Lugar seguro primeiro, motivo do mundo, quatro tempos, ninguém explica |
 | 2026-12-25 | Os atalhos de teste moram em `ferramentas/bin/` | Antes ficavam só na máquina de quem fazia. Com várias frentes, todo mundo precisa dos mesmos |
+| 2026-12-25 | X no mapa é a mão esquerda, que é da Una | Dois botões, duas pessoas: você fala, ela afana. A mecânica conta a história de quem está dentro de você sem uma linha de explicação. Ver `docs/MECANICAS.md` |
+| 2026-12-25 | A mão não tem dado nem castigo: ou ninguém está vendo, ou ela não vai | O jogo é de pensar. O risco fica na vigilância, que sobe a cada bolso, e na conta de afanados que a história pode cobrar |
+| 2026-12-25 | Quem olha para o fundo do mapa aparece sem olhos | Era preciso dar para ler quem está de costas. Vale para todo mundo, você também |

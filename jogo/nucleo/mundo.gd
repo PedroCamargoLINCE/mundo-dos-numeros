@@ -32,6 +32,7 @@ func acertar() -> void:
 	if perdido:
 		e.mapa = "estrada" if v("venceuOito") else "vila"; por("N:b")
 	if not Mapas.todos.has(e.descanso.get("mapa", "")): montar(); marcar_descanso()
+	if v("caderno") and not v("maoSolta"): e.bandeiras.maoSolta = 1 # jogo salvo antes de a mão esquerda existir
 
 # ---------- mapa ----------
 func mapa() -> Dictionary: return Mapas.todos[e.mapa]
@@ -221,6 +222,14 @@ func interagir(c = null) -> bool:
 			_: if c.has("cena"): await Roteiro.rodar(c.cena, self)
 	)
 	return true
+
+## A mão esquerda (nucleo/mao.gd): o que ela faria com o que está encostado em você, e fazer.
+func ao_lado():
+	var c = coisa_em(aqui() + DIRS[e.dir])
+	return c if c != null and c.tipo in ["npc", "loja"] else null
+func mao_esquerda(c = null) -> bool:
+	if ocupado: return false
+	return await Mao.usar(self, c if c != null else ao_lado())
 
 ## Trava o mundo enquanto uma cena acontece.
 func rodar(f: Callable) -> void:

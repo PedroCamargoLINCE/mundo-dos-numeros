@@ -16,6 +16,7 @@ func _init() -> void: _tudo.call_deferred()
 func _tudo() -> void:
 	Roteiro.carregar(); Mapas.carregar()
 	numeros(); batalha(); pares(); primos(); levantar(); roteiros(); mapas(); salvar()
+	await TesteMao.conferir(self)
 	await historia()
 	for x in erros: printerr("FALHOU  ", x)
 	print("%d conferências certas, %d erradas" % [ok, erros.size()])
@@ -248,6 +249,7 @@ func historia() -> void:
 		for f in r.falhas: e(false, f)
 		ig(r.m.e.valor, "2"); ig(r.m.e.mapa, "estrada", "chegou à estrada"); ig([r.m.e.missoes.get("fila"), r.m.e.missoes.get("cartazes")], ["feita", "feita"], "missões")
 		ig(r.m.e.memorias.size(), 3, "memórias")
+		ig([r.m.v("afanou.VóNove"), r.m.e.itens.get("cachimbo", 0), r.m.v("afanou.FiscalOito"), r.m.v("devolvidos"), r.m.v("afanados")], [2, 0, 1, 1, 1], "a mão esquerda: devolveu o cachimbo e afanou o fiscal pelas costas")
 		for l in r.lutas: e(l.fim == "vitoria", str(l))
 		teste("Desparelha, semente %d" % semente)
 		r.lutas = []

@@ -1,0 +1,34 @@
+# A mão esquerda (nucleo/mao.gd, dados/bolsos.gd). Desenho em docs/MECANICAS.md.
+# Até o fim do ato 1 a Una não fala: quem age é a mão, e quem conta é o narrador.
+
+# Chamada do fim de voNoveSoma, no abraço.
+cena maoAbraco
+  > No abraço, a sua mão esquerda entra no bolso do avental e sai com o cachimbo. Você não mandou.
+  Vó Nove: …
+  Vó Nove: Essa mão não é sua. Ela me leva esse cachimbo desde os seis anos.
+  > A Vó segura a mão esquerda pelo pulso, um instante, como quem vê se alguém está com febre.
+  item cachimbo
+  marca maoSolta
+  marca afanou.VóNove
+  Vó Nove: Não adianta brigar com ela. Ensina a escolher de quem tira. E devolve o meu.
+
+# Quem saiu sem devolver e voltou para conversar.
+cena maoCachimboPedido
+  Vó Nove: O cachimbo.
+  Vó Nove: Não estou falando com você. Estou falando com a mão.
+
+cena maoCachimbo
+  > A mão esquerda põe o cachimbo no bolso do avental. Demora. Dá um tapinha no bolso antes de sair.
+  Vó Nove: Viu? Devolver ela sabe. Só precisa que alguém mande.
+  Vó Nove: De fiscal pode tirar à vontade. Pelas costas, que de frente eles contam os dedos da gente.
+
+# Só para jogo salvo antes de a mão existir: lá ninguém passou pelo abraço, e o cachimbo ainda está no avental.
+cena maoCachimboDeNovo
+  > O cachimbo da Vó. A mão esquerda foi direto no bolso certo, sem procurar.
+
+cena maoCanhoto
+  > A mão esquerda entra na mochila do Um do Correio e volta com quatro vírgulas e um papelzinho.
+  > É um canhoto de carta registrada, com dois carimbos. Você vira para ler.
+  > A mão fecha antes. Guarda o papel no bolso de trás, que é o bolso em que você nunca mexe.
+  item canhoto
+  marca temCanhoto

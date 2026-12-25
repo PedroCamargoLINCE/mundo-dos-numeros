@@ -117,6 +117,8 @@ func _unhandled_input(ev: InputEvent) -> void:
 		get_viewport().set_input_as_handled(); palco.parar(); m.interagir()
 	elif ev.is_action_pressed("caderno"):
 		get_viewport().set_input_as_handled(); abrir_caderno()
+	elif ev.is_action_pressed("voltar"): # a mão esquerda
+		get_viewport().set_input_as_handled(); palco.parar(); m.mao_esquerda()
 	elif ev is InputEventMouseButton and ev.pressed and ev.button_index == MOUSE_BUTTON_LEFT: palco.clicar(palco.get_global_mouse_position())
 
 func abrir(c: Control) -> void:
@@ -264,6 +266,8 @@ func efeito(nome: String, d: Dictionary) -> void:
 			placa.ks = []; await _iris(0.0, 0.22)
 		"volta": palco.eu.scale = Vector2.ONE; palco.eu.rotation = 0; palco.eu.position = Palco.pe(m.e.x, m.e.y); palco.eu.olhar = Vector2.ZERO; palco._espalhar(); palco.camera.position = palco.eu.position; palco.camera.reset_smoothing(); await _iris(1700.0, 0.25)
 		"derivar": await Cartoes.derivar(self)
+		"mao": await palco.mao.voar(palco.eu, palco.nos[m.coisas.find(d.coisa)], d.volta)
+		"maoVista": await palco.mao.flagrar(palco.nos[m.coisas.find(d.quem)])
 		_: push_warning("efeito sem tela: " + nome)
 
 func aviso(t: String, cor := Estilo.PAPEL, sub := "") -> void:

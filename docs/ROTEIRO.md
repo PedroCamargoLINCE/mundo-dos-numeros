@@ -27,7 +27,7 @@ cena seuSete
 O recuo diz o que está dentro do quê. `*palavra*` sai colorida. `{valor}` vira o seu nome atual, e `{qualquer coisa}` das condições também funciona. `eu:` fala como o protagonista. `escolha : texto` pergunta sem ninguém falando. Depois da primeira soma, `Una:` aparece na caixa escura, como voz de dentro. Leia `docs/TOM.md` antes de escrever: o teste reprova narrador que xinga e cena com mais de duas falas com palavrão. Quem fala precisa existir em `dados/gente.gd`.
 
 ### Condições
-`e`, `ou`, `nao`, `=`, `!=`, `<`, `>`, contas e parênteses. Palavras: `valor par impar primo quadrado negativo partido virgulas vigilancia nivel zerados igualados contas memorias venceu igualou`, `missao.x` (texto do passo), `item.x`, `vestigio.7`, `tem.cinco`, `memoria.x`, `sinal.mais/menos/vezes/dividir/potencia/raiz`, `visto.cena` (quantas vezes rodou) e qualquer marca criada com `marca`.
+`e`, `ou`, `nao`, `=`, `!=`, `<`, `>`, contas e parênteses. Palavras: `valor par impar primo quadrado negativo partido virgulas vigilancia nivel zerados igualados contas memorias venceu igualou`, `missao.x` (texto do passo), `item.x`, `vestigio.7`, `tem.cinco`, `memoria.x`, `sinal.mais/menos/vezes/dividir/potencia/raiz`, `visto.cena` (quantas vezes rodou) e qualquer marca criada com `marca`. Da mão esquerda: `afanados`, `devolvidos`, `deixados`, `maoSolta` e `afanou.SeuSete` (o nome da pessoa sem espaços; 1 se a mão tirou, 2 se você devolveu).
 
 ### Comandos
 | Comando | Faz |
@@ -97,4 +97,4 @@ Um chão de 10×10 com números de 1 a 100. `patio x y chamadas…` diz onde fic
 Qualquer coisa aceita `se="condição"` e `chao=:`.
 
 ## O resto
-Gente e heróis em `gente.gd` (`chama` é o nome que aparece quando a mesma pessoa tem duas roupas), inimigos em `bichos.gd`, missões em `missoes.gd`, itens em `itens.gd`, memórias da Una em `memorias.gd`. Músicas em `ferramentas/musicas.py`; depois de mexer, `python3 ferramentas/som.py nome`.
+O que cada pessoa leva no bolso, para a mão esquerda, fica em `bolsos.gd`, e as regras em `docs/MECANICAS.md`. Gente e heróis em `gente.gd` (`chama` é o nome que aparece quando a mesma pessoa tem duas roupas), inimigos em `bichos.gd`, missões em `missoes.gd`, itens em `itens.gd`, memórias da Una em `memorias.gd`. Músicas em `ferramentas/musicas.py`; depois de mexer, `python3 ferramentas/som.py nome`.
