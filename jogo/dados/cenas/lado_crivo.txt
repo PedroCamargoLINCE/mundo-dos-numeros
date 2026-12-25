@@ -86,3 +86,63 @@ cena oitentaUm
 
 cena cadeiraSol
   > Uma cadeira de cozinha no meio de um lote. Não tem cozinha. Ainda.
+
+# ---------- o caixote do correio: notícias de quem ficou para trás ----------
+cena recados
+  se !recadosVisto
+    marca recadosVisto
+    > Alguém pregou um caixote no poste e escreveu “CORREIO”, com a letra de quem nunca teve um. Já tem coisa dentro.
+  se missao.duzia = "feita" e !postalSeis
+    marca postalSeis
+    > Um cartão para “o de lenço, onde estiver”. A letra é redonda e toma cuidado em cada volta.
+    > “Cinco dias. É recorde. A Trinta e Sete manda ervilha, mas não coube no envelope. Seis.”
+    fim
+  se missao.bolo = "feita" e !postalBolo
+    marca postalBolo
+    > Um envelope para “Dezenove”. O carteiro riscou, escreveu “o de lenço?” e mandou para cá.
+    > “Minha filha. Você esqueceu o pano de prato. Não devolva pelo correio. É para ter motivo de voltar.”
+    fim
+  se missao.amigos = "feita" e !postalAmigos
+    marca postalAmigos
+    > Um guardanapo dobrado em quatro, com selo. De um lado, onze linhas contando um jantar. Do outro, uma só: “Estamos bem.”
+    fim
+  rodizio
+    - > O caixote do correio. Vazio, por enquanto. Deixaram a tampa aberta de propósito, para ver se chega.
+    - > No fundo do caixote, um bilhete com letra de criança: “carta para quem não recebeu nenhuma”. Não diz mais nada. Já serve.
+
+# ---------- a cidade de noite, no caminho do Arquivo: o que sobrou nos lotes ----------
+cena varalLote
+  > Um varal sem casa, esticado entre dois paus. Tem uma meia só. Para tirar, alguém teria de admitir que alguém pôs.
+
+cena poltronaLote
+  > Uma poltrona no meio do lote, virada para onde ficava a janela. O assento guarda o formato de quem sentava. Era gente larga, dessas que se dividem por muita coisa.
+
+cena abajurLote
+  > Um abajur aceso no mato. Não tem fio. Os vizinhos atravessam a rua para não ter de pensar nisso.
+
+cena caixoteLote
+  > Um caixote de mudança que não chegou a sair. Do lado, “FRÁGIL”. Embaixo, com outra letra: “a gente também”.
+
+cena lousaLote
+  se amanheceu
+    > A lousa da escola que havia aqui. Depois do “dois, três, cinco, sete”, alguém escreveu hoje: “oito, nove, dez”. A letra é de criança e está torta de pressa.
+    fim
+  > Uma lousa de escola, sozinha no lote. Dá para ler a última lição: “dois, três, cinco, sete”. O resto foi apagado com a manga.
+
+cena sonambulo
+  rodizio
+    - > Um homem de pijama anda pela rua de olhos fechados. Em cada lote ele para, diz um número e responde a si mesmo.
+      Sessenta e Sete: …quatro, não. Cinco, sim. Seis, não…
+    - Sessenta e Sete: …vinte e três, sim. Vinte e quatro, não. Vinte e cinco…
+      > No vinte e cinco ele hesita. Depois diz “não”, mais alto que os outros.
+    - > Você sai da frente. Ele agradece sem acordar. Faz a ronda toda noite, e de manhã reclama que dormiu mal.
+
+cena dezoitoLote
+  rodizio
+    - Dezoito: Morei vinte anos embaixo da janela do cassino. Do lado de fora do muro. Agora moro embaixo da mesma janela, do lado de dentro. A música é a mesma. Eu é que ouço diferente.
+    - Dezoito: Me ofereceram o lote dezenove, que é maior. O dezenove tem dono. O meu é este. Eu esperei por *este*.
+
+cena trintaOitoLote
+  rodizio
+    - Trinta e Oito: Plantei feijão. Dizem que precisa de sol. Vamos ver se esse aí é de confiança.
+    - > Ela cavou a cova do feijão no lugar exato da antiga soleira. Para entrar na casa que ainda não tem, vai ser preciso pular a horta.

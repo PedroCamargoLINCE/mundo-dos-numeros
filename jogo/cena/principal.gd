@@ -12,6 +12,8 @@ var palco := Palco.new()
 var camada_luta := CanvasLayer.new()
 var tela := CanvasLayer.new()
 var frente := CanvasLayer.new()
+var camada_quadro := CanvasLayer.new() ## ilustrações de tela cheia: por cima do mapa e da luta, por baixo do painel, dos avisos e da fala
+var quadro_: Quadro
 var topo := CanvasLayer.new()
 var fala_ := Dialogo.new()
 var painel := Painel.new()
@@ -33,8 +35,8 @@ func _ready() -> void:
 	_ler_ajustes()
 	Som.ligar(self)
 	add_child(palco); palco.mexer.connect(func(c): m.interagir(c))
-	camada_luta.layer = 5; tela.layer = 10; frente.layer = 20; topo.layer = 40
-	for c in [camada_luta, tela, frente, topo]: add_child(c)
+	camada_luta.layer = 5; camada_quadro.layer = 8; tela.layer = 10; frente.layer = 20; topo.layer = 40
+	for c in [camada_luta, camada_quadro, tela, frente, topo]: add_child(c)
 	tela.add_child(painel); painel.visible = false
 	tela.add_child(placa); placa.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP); placa.offset_left = -135; placa.legenda = "saia de cima dos múltiplos"
 	palco.chamou.connect(func(ks): if ks == null: placa.passa = 1.0
@@ -70,6 +72,7 @@ func _teclas() -> void:
 func mostrar_titulo() -> void:
 	m = null; palco.visible = false; palco.m = null; painel.visible = false
 	if titulo_ != null: titulo_.queue_free()
+	if quadro_ != null: quadro_.queue_free(); quadro_ = null
 	titulo_ = Titulo.new(); titulo_.casa = self; tela.add_child(titulo_)
 	Som.musica("titulo")
 	_iris(1700.0)
@@ -349,6 +352,9 @@ func efeito(nome: String, d: Dictionary) -> void:
 			placa.ks = []; await _iris(0.0, 0.22)
 		"volta": palco.eu.scale = Vector2.ONE; palco.eu.rotation = 0; palco.eu.position = Palco.pe(m.e.x, m.e.y); palco.eu.olhar = Vector2.ZERO; palco._espalhar(); palco.camera.position = palco.eu.position; palco.camera.reset_smoothing(); await _iris(1700.0, 0.25)
 		"derivar": await Cartoes.derivar(self)
+		"quadro":
+			if quadro_ != null: await quadro_.fechar(); quadro_ = null
+			if d.a[0] != "fim": quadro_ = Quadro.abrir(d.a[0], m); camada_quadro.add_child(quadro_); await espera(0.45)
 		"mao": await palco.mao.voar(palco.eu, palco.nos[m.coisas.find(d.coisa)], d.volta)
 		"maoVista": await palco.mao.flagrar(palco.nos[m.coisas.find(d.quem)])
 		_: push_warning("efeito sem tela: " + nome)

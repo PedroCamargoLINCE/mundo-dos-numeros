@@ -34,6 +34,9 @@ static func briga(mapa: Dictionary) -> String: return BRIGAS.get(mapa.regiao.tri
 static func db(v: float) -> float: return linear_to_db(maxf(v * v, 0.0001))
 static func ajustar() -> void: if maestro != null: maestro.ajustar()
 
+## A música do lugar baixa (q < 1) para deixar outra coisa tocar por cima, e volta (q = 1).
+static func abafar(q: float) -> void: if maestro != null: maestro.abafar(q)
+
 static func toque(nome: String, tom := 1.0, vol := 1.0) -> void:
 	if no == null or volume_efeitos <= 0: return
 	var arq := "res://som/e_%s.wav" % nome

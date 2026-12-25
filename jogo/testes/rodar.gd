@@ -254,6 +254,7 @@ func _cena(bloco: Array, nome: String) -> void:
 			"luta": for i in x.a: e(Bichos.TODOS.has(i.get_slice("@", 0)), "%s: bicho %s" % [x.n, i])
 			"musica": e(Maestro.existe(x.a[0]), "%s: música %s" % [x.n, x.a])
 			"som": e(ResourceLoader.exists("res://som/e_%s.wav" % x.a[0]), "%s: som %s" % [x.n, x.a])
+			"quadro": e(x.a[0] == "fim" or Quadros.TODOS.has(x.a[0]), "%s: quadro %s não está em arte/quadros.gd" % [x.n, x.a])
 			"vai": e(Mapas.todos.has(x.a[0]), "%s: mapa %s" % [x.n, x.a]); _pouso(x.a[0], x.a[1], x.n)
 ## Quem chega num mapa tem de cair num lugar onde dá para pisar.
 func _pouso(mapa: String, marca: String, n) -> void:
