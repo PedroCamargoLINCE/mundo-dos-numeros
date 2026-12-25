@@ -143,7 +143,7 @@ func mesa() -> void: await abrir(Balcao.mesa(self))
 func loja(c: Dictionary) -> void: await abrir(Balcao.loja(self, c))
 func mudou_mapa() -> void:
 	palco.montar(m); placa.ks = []
-	Som.musica(m.mapa().musica)
+	Som.musica(Som.do_lugar(m))
 	painel.lugar(m.mapa().nome)
 
 func batalha(b: Batalha, op: Dictionary) -> void:

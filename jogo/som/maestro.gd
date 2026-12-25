@@ -91,7 +91,7 @@ func _olhar(d: float) -> void:
 	_longe = move_toward(_longe, 1.0 if casa.aberto != null else 0.0, d * 3.5)
 	(_filtro("Musica") as AudioEffectLowPassFilter).cutoff_hz = lerpf(20000.0, 700.0, sqrt(_longe))
 	if casa.luta != null and casa.luta.b.fim != "" and _luta != casa.luta: # acabou: a música para e alguém dá a última palavra
-		_luta = casa.luta; tocar("silencio", 0.2 if _luta.b.fim == "vitoria" else 0.9)
+		_luta = casa.luta; Som.musica("silencio", 0.2 if _luta.b.fim == "vitoria" else 0.9)
 		if _luta.b.fim in ["vitoria", "derrota"]: Som.toque(_luta.b.fim)
 	_sala(); _ar(d)
 

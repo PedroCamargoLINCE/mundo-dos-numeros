@@ -375,7 +375,7 @@ X mesa cena=mesaPorao
 mapa assembleia
 nome Assembleia dos Ímpares
 regiao desparelha
-musica taverna
+musica comicio
 dentro
 tapete 6 1 7 2 cor3
 entrar entrarAssembleia

@@ -37,3 +37,7 @@
 | 2026-12-25 | Cada versão sai numa página aberta de downloads, em Releases (autorizado pelo Pedro) | "pode publicar numa pagina aberta sim" |
 | 2026-12-25 | Dividir por um número maior que o inimigo é recusado: "Não cabe nem uma vez." | 48 ÷ 65 dava zero e deixava um Resto 48: derrubava qualquer não primo de uma vez, e a luta podia não acabar |
 | 2026-12-25 | Jogo salvo até a 0.4.0 mantém a vida de antes até a primeira medida no batente | Sem isso, quem parou logo depois da ponte perdia todas as lutas da estrada |
+| 2026-12-25 | Música com instrumentos gravados (MuseScore General, MIT; Sonic Pi, CC0) no lugar de só síntese | Soa como gente tocando. Troca a decisão anterior de "nada depende de som de terceiros": a licença permite, e o aviso vai junto do programa em `docs/CREDITOS-SOM.txt` |
+| 2026-12-25 | Cada música vem em camadas, e o jogo decide quais soam (`som/maestro.gd`) | Parou de andar, o ritmo recua. O companheiro caiu, o instrumento dele para. Ninguém precisa explicar |
+| 2026-12-25 | O assobio é da Una e de mais ninguém | Quem joga passa a ouvi-la antes de ler o nome. A marca `unaCalada` tira ela da música: usar uma vez só, quando doer |
+| 2026-12-25 | Lugar pode mudar de música depois de um acontecimento (`Som.MUDA`) | A vila fica mais calada depois da soma, Desparelha fica de luto. O mapa continua com uma música só |

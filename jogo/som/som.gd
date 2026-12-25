@@ -12,7 +12,7 @@ static var volume_efeitos := 0.8
 ## Efeitos que são notas: a altura em que foram gravados. O jogo toca cada um na nota do acorde que estiver soando.
 const AFINADOS := { "foco": 0, "confirma": 72, "pega": 76, "moeda": 76, "vestigio": 71, "acerta": 50, "cresce": 55, "respira": 67, "missao": 67, "grupo": 60, "nivel": 60, "sinal": 60, "igualou": 60, "dorme": 67, "mudou": 60, "encontro": 57 }
 ## Que música toca numa luta comum, conforme o lugar. Lugar que não está aqui usa "luta".
-const BRIGAS := { "desparelha": "lutaImpar", "torre": "lutaImpar", "porao": "lutaPorao", "parelha": "lutaPar", "palacio": "lutaPar", "motel": "lutaPar", "avulsos": "lutaPar", "baixa": "lutaCrivo", "crivo": "lutaCrivo", "arquivo": "lutaCrivo", "cassino": "lutaCrivo", "patio": "lutaCrivo", "croche": "lutaCrivo", "branco": "lutaCrivo" }
+const BRIGAS := { "desparelha": "lutaImpar", "torre": "lutaImpar", "porao": "lutaPorao", "parelha": "lutaPar", "palacio": "lutaPar", "motel": "lutaPar", "avulsos": "lutaPar", "baixa": "lutaCrivo", "crivo": "lutaCrivo", "arquivo": "lutaCrivo", "cassino": "lutaCrivo", "patio": "lutaCrivo", "croche": "lutaCrivo", "branco": "lutaCrivo", "vermelho": "lutaAbaixo", "avesso": "lutaAbaixo", "lago": "lutaAbaixo", "nevasca": "lutaAbaixo" }
 
 static func ligar(raiz: Node) -> void:
 	no = raiz
@@ -25,6 +25,11 @@ static func musica(nome: String, tempo := 0.8) -> void:
 	if no == null or nome == atual: return
 	atual = nome
 	maestro.tocar(nome, tempo)
+## O lugar que muda de música depois de um acontecimento: música do mapa → [marca, música nova].
+const MUDA := { "vila": ["somou", "vilaCalada"], "comicio": ["venceuOnze", "taverna"], "desparelha": ["derivou", "lutoSobrante"], "parelha": ["noiteParelha", "parelhaNoite"] }
+static func do_lugar(m: Mundo) -> String:
+	var n: String = m.mapa().musica
+	return MUDA[n][1] if MUDA.has(n) and m.v(MUDA[n][0]) else n
 static func briga(mapa: Dictionary) -> String: return BRIGAS.get(mapa.regiao.trim_suffix("_dentro").trim_suffix("_noite"), "luta")
 static func db(v: float) -> float: return linear_to_db(maxf(v * v, 0.0001))
 static func ajustar() -> void: if maestro != null: maestro.ajustar()

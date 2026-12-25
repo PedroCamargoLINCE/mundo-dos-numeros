@@ -547,7 +547,7 @@ cena portaCassino
 
 cena entrarCassino
   se amanheceu
-    musica amanhecer
+    musica lote91
     fim
   se viuCassino
     fim

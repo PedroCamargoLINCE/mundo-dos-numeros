@@ -1,0 +1,42 @@
+# Música e som
+
+Ninguém que fez esta trilha tem ouvido. Ela foi escrita como partitura, tocada por instrumentos gravados e conferida por medida. O que a medida não alcança está no fim, e é do Pedro.
+
+## Pedir e usar
+- Numa cena: `musica lago`, `musica silencio`, `som martelo`. Numa luta: `luta conta chefe=1 musica=conta`. No mapa: `musica vila`.
+- Nome que não existe reprova no `tj`. Peça à frente de som e siga sem ele.
+- O lugar que muda depois de um acontecimento entra em `Som.MUDA`. A música de luta comum de cada região entra em `Som.BRIGAS`.
+- `musica silencio` é o recurso mais forte daqui. Use antes da pior frase, não depois.
+
+## O que o jogo faz sozinho (`jogo/som/maestro.gd`)
+| Camada | Quando soa |
+|---|---|
+| `base` | sempre |
+| `melodia` | recua quando alguém fala |
+| `ritmo` | recua quando você para de andar |
+| `una` | o assobio, só depois que ela está dentro de você. A marca `unaCalada` apaga |
+| `cinco`, `treze`, `quatro` | na luta, cada companheiro de pé toca o dele: viola, tuba, fagote. Caiu, parou |
+| `aperto` | na luta, alguém com menos de um terço da vida |
+| `perigo` | andando, conforme a vigilância sobe ou alguém corre atrás de você |
+
+E mais: a música volta do compasso onde parou, o caderno aberto a abafa, os efeitos que são notas caem no acorde da hora, a voz de cada número cai na escala da música, e cada lugar tem o seu eco e o seu ar de fundo.
+
+## De quem é cada instrumento e cada tema
+Una: assobio, 1 1 2 3 5 8. Cinco: viola. Treze: tuba. Menos Quatro: fagote. Desparelha anda em cinco tempos e sobe pelos ímpares. Parelha anda pelos pares, em espelho. O Crivo usa os primos 2 3 5 7. A cantiga do 91 tem sete notas em treze tempos. O dueto do Cinco com o Trinta e Cinco é cinco contra sete.
+
+## Fazer
+```
+python3 ferramentas/musica/tocar.py -e a2_parelha   # confere a partitura de um ato: um segundo
+python3 ferramentas/musica/tocar.py -m motel        # toca e mede, sem gravar
+python3 ferramentas/musica/tocar.py motel           # grava no jogo
+python3 ferramentas/musica/tocar.py -o /tmp motel   # a mistura inteira, para ouvir
+python3 ferramentas/musica/efeitos.py porta vila    # um efeito, ou o ar de um lugar
+python3 ferramentas/som.py                          # os efeitos de ruído e pancada
+```
+As peças ficam em `ferramentas/musica/pecas/`, um arquivo por ato. A escrita é por grau da escala, explicada no começo de `partitura.py`. O que é preciso instalar está em `ferramentas/preparar.sh`. Depois de gravar: `godot --headless --path jogo --import`.
+
+## O que a medida confere
+Choque de notas entre vozes, nota fora do alcance do instrumento, repetição, volume (andando perto de -19 LUFS, luta perto de -15), pico, quanto a melodia fica acima do resto, equilíbrio entre grave e agudo, soma em mono, emenda do laço e quanto do som está na escala.
+
+## O que só o ouvido confere
+Se a melodia gruda. Se é engraçada na hora certa. Se enjoa na décima volta. Se um instrumento gravado soa falso. Se a tristeza é tristeza ou é só lento.
