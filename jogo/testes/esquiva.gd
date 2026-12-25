@@ -2,7 +2,8 @@ extends SceneTree
 ## Mede os ataques em tempo real com três jogadores: um parado, um que foge mal e um que foge bem.
 ## godot --headless --path . -s testes/esquiva.gd
 const CASOS := ["resto@1", "resto@4", "resto@3 resto@3", "resto@4 resto@3 resto@2", "restao@9", "fiscalTres@3", "fiscalNove@9", "fiscalSeis@6 fiscalTres@3", "oito@8", "oito@4", "dado@4", "dado@4 dado@6", "relogio@3", "relogio@9", "relogio@13", "relogio@9 relogio@8", "onze@11", "umDez@10 umUm@1", "umDez@5", "grude@14 grude@21", "duplaA@12 duplaB@18", "juros@6", "juros@24", "intimacao@10", "cupido@36", "reflexo@8", "carcereiro@120", "carcereiro@30", "prefeito@64", "prefeito@16",
-	"capanga@17", "capanga@23 capanga@19", "gemeo@29 gemeo@31", "testador@23", "testador@7 capanga@17", "riscado@21", "riscado@33 riscado@39", "crupie@31", "crupie@31 seguranca@61", "seguranca@61", "falsoPrimo@49", "noventaUm@91", "madrinha@97", "madrinha@73"]
+	"capanga@17", "capanga@23 capanga@19", "gemeo@29 gemeo@31", "testador@23", "testador@7 capanga@17", "riscado@21", "riscado@33 riscado@39", "crupie@31", "crupie@31 seguranca@61", "seguranca@61", "falsoPrimo@49", "noventaUm@91", "madrinha@97", "madrinha@73",
+	"cobrador@-12", "cobrador@-15 cobrador@-12", "boleto@-30", "boleto@-60 cobrador@-12", "bolaNeve@-6", "bolaNeve@-48", "frenteFria@-20", "frenteFria@-20 bolaNeve@-12", "avaliador@-25", "avesso@-13", "avesso@-5 cobrador@-12", "fiador@-40 devedor@-18", "conta@-48", "conta@-12 parcela@-12 parcela@-12 parcela@-12", "menosCem@-100", "menosCem@-100:abraco", "menosCem@-40 caderneta@-36"]
 static var so := ""
 const VEZES := 40
 func _init() -> void:
@@ -15,7 +16,7 @@ func _init() -> void:
 			var s := 0
 			for n in VEZES:
 				var at := []
-				for x in c.split(" "): at.append({ "uid": at.size() + 1, "tipo": x.get_slice("@", 0), "valor": N.de(x.get_slice("@", 1)) })
+				for x in c.split(" "): at.append({ "uid": at.size() + 1, "tipo": x.get_slice("@", 0), "valor": N.de(x.get_slice("@", 1).get_slice(":", 0)) }.merged({ "jeito": x.get_slice(":", 1) } if x.contains(":") else {}))
 				var g := Golpes.new(at, n + 1); var q := 0; var mexe := Vector2.ZERO; var pula := false
 				while not g.acabou():
 					q += 1
