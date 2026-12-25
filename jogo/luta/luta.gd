@@ -218,6 +218,7 @@ func _esquivar():
 	add_child(c); c.position = Vector2((size.x - c.size.x) / 2, size.y - c.size.y - 34)
 	await c.fim
 	if c.dela.acabou(): casa.m.e.bandeiras["sabeDesviar"] = 1
+	if c.dela.aprendeu.get("fecha", false): casa.m.e.bandeiras["sabeFecha"] = 1
 	if c.dela.aprendeu.has("vidro"): casa.m.e.bandeiras["sabeVidro"] = 1
 	c.queue_free(); mesa.visible = true; em_caixa = false; _arrumar()
 	pegos = c.g.pegos
@@ -253,7 +254,13 @@ func _dentro_da_caixa(alvo: Dictionary, c: Caixa) -> Dictionary:
 		var de := b.parente(alvo)
 		if not de.is_empty(): q.parente = de.merged({ "persegue": not m.v("conheceIgual") })
 	return q
-func vivos_com_fala() -> Array: return b.vivos().filter(func(i): return not i.perde_vez and i.intencao.get("t", "") == "atacar" and b.corre(i) and i.intencao.get("fala", "") != "")
+var _falou := {} ## uid -> a última rodada em que falou antes de atacar
+## Um fala por rodada, e a vez passa: vai quem falou há mais tempo.
+func vivos_com_fala() -> Array:
+	var falam := b.vivos().filter(func(i): return not i.perde_vez and i.intencao.get("t", "") == "atacar" and b.corre(i) and i.intencao.get("fala", "") != "")
+	falam.sort_custom(func(x, y): return _falou.get(x.uid, -1) < _falou.get(y.uid, -1))
+	if falam.size(): _falou[falam[0].uid] = b.rodada
+	return falam.slice(0, 1)
 
 func _pedir() -> Dictionary:
 	if robo: return await _pedir_robo()
@@ -444,7 +451,7 @@ func _animar(ev: Array) -> void:
 			"viu":
 				var l: Lugar = inim[e.uid]; l.gente.humor = "bravo" if e.animo == "raiva" else "triste"
 				if e.animo == "raiva": Som.toque("tremor", 1.6, 0.5); l.tremer()
-				await l.dizer(e.texto, robo)
+				l.dizer(e.texto, robo); await casa.espera(0.45) # a reação de quem viu não segura a luta
 			"escapou": Som.toque("foge"); await inim[e.uid].ir_embora(); _arrumar()
 			"resto":
 				var i = b.inimigo(e.uid); _por_inimigo(i); inim[e.uid].position = inim[e.de].position; _arrumar()

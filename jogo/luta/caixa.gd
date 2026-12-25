@@ -35,6 +35,7 @@ func _ready() -> void:
 	if g.espelhada: _vidro = Pessoa.criar(no_vidro if not no_vidro.is_empty() else quem, p, 58); _vidro.sombra = false; add_child(_vidro); _vidro.z_index = 1
 	dela = TempoDela.new(g, ensina and not robo, 0 if robo else ajuda)
 	dela.vidro = g.espelhada and not robo and casa != null and not casa.m.v("sabeVidro"); _luz = g.eu
+	dela.fecha = not robo and casa != null and not casa.m.v("sabeFecha")
 	if ajuda and not una_cara.is_empty(): _abraco = Pessoa.criar(una_cara, p, 58); _abraco.sombra = false; _abraco.modulate = Color(0.75, 0.9, 1.0, 0.0); add_child(_abraco)
 	dentro.c = self; add_child(dentro)
 	if g.fontes.all(func(f): return f.avesso): # quem está abaixo de zero vira a caixa junto
@@ -57,6 +58,7 @@ func _process(d: float) -> void:
 			mexe = _ordem[0]; pula = _ordem[1]; solta = _ordem.size() > 2 and _ordem[2]
 		_apertou = false
 		var anda := dela.ritmo(d, mexe, pula)
+		if mexe == Vector2.ZERO: mexe = dela.empurra
 		if pula and not robo and g.recarga > 0 and g.recarga < 0.14: _apertou = true # apertou um tiquinho antes: vale assim que der
 		_mostrar_tempo(d)
 		if anda > 0: dentro.ouvir(minf(d, 0.04) * anda, mexe)
