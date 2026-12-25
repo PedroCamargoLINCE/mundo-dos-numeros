@@ -62,6 +62,10 @@ Um adereço é de uma pessoa. Quando ele chega (comprado, dado ou achado), o jog
 | Compacto do Quinteto | o baile | | +2 de tinta no começo |
 | Novelo branco | a Madrinha | | +24 de vida |
 
+Cada pessoa tem uma fala própria para cada adereço (`veste_<item>_<quem>`). Adereço novo funciona sem elas, com a fala geral `vestir_<quem>`, mas fica melhor com.
+
+**No ato 4 a viola do Cinco e o cachecol do Treze passam um tempo no prego** (`pensaoNoite e !venceuCem`). Cena de progressão que fala deles confere isso antes.
+
 ## 5. A colcha de retalhos (pronto)
 Quem vocês deixam ir embora inteiro manda um quadrado de pano. Ele aparece dobrado na beirada da cama, na noite seguinte. Cada retalho conta alguma coisa de quem mandou. No terceiro alguém costura, e a colcha vira um adereço (lugar `costas`) que cresce no desenho a cada tipo novo de gente (`nucleo/colcha.gd`, textos em `x_progressao_colcha.txt`).
 
@@ -76,9 +80,10 @@ Quem faz conluio junto vira dupla, e dupla tem nome, porque o Cinco é violeiro.
 
 - São dez pares, um para cada dois do grupo. Uma conversa por noite, e só com os dois ali.
 - Em cada luta, a **primeira** conta da dupla não paga a tinta do conluio, e o nome dela passa no alto da tela como nome de show. Da segunda em diante o preço é o de sempre.
+- **Segunda conversa:** com nove conluios, o par conversa de novo (`dupla2_<par>`) e passa a **dividir o prato**: fora da luta, comida rende um quarto a mais para os dois, se estiverem juntos no grupo. Não soma com outra dupla. Quem ainda não tem nome passa na frente.
 - Sem botão novo. No caderno, os nomes ficam numa linha embaixo do grupo.
 - Acontece em qualquer cama: a conversa não fala do lugar, nem adianta segredo de ninguém.
-- Personagem novo: os pares dele em `Duplas.NOMES` e uma cena `dupla_<par>` para cada um. O teste acusa se faltar conversa.
+- Personagem novo: os pares dele em `Duplas.NOMES` e as cenas `dupla_<par>` e `dupla2_<par>` para cada um. O teste acusa se faltar conversa.
 
 ## 7. Cartas da Vó (pronto)
 Onde gastar o que sobra do ato 2 em diante. Desparelha, Parelha e a Baixa têm uma caixa de correio, e nela dá para mandar dinheiro para casa. A Vó usa para pagar o que deve desde a Tabuada, e responde na noite seguinte com uma **receita de cozinha que é truque de fuga disfarçado**, porque a Régua abre as cartas (`nucleo/receitas.gd`, textos em `x_progressao_receitas.txt`, caixas em `dados/mapas/x_progressao_correio.txt`).
@@ -126,4 +131,4 @@ Medida com `eq`, com os riscos repartidos por igual. Jogador distraído perde de
 
 **Ato 4, com quatro no grupo e juros 3.** Três ou quatro inimigos entre −25 e −70 tiram de 9% a 24% da vida. Com o Treze na frente dói menos, com a Meia no lugar dele dói mais. A Conta sozinha tira 10%, pouco para chefe. `eq -- "5"` mede as formações de exemplo.
 
-Hoje sobra dinheiro do ato 2 em diante, porque há pouco para comprar. É o que os adereços, o fiado e as cartas da Vó vêm resolver.
+O que sobra do ato 2 em diante vai para os adereços e as cartas da Vó (860 vírgulas). Medido de novo em 25/12/2026, com o robô jogando do prólogo à Agulha: 236 vírgulas no fim do Porão, 345 no Palácio, 804 no fim do ato 3, já descontado o que ele mandou para a Vó. As lutas comuns dos atos 1 a 3 seguem entre 2% e 34%, e os chefes de fim de ato entre 19% e 34%. Só `resto@10 resto@1`, na cidade, passa dos 30% combinados.
