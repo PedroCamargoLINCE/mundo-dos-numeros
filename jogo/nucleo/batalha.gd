@@ -12,7 +12,6 @@ var inimigos: Array[Dictionary] = []
 var sinais: Array = ["+", "−"]
 var pode_igualar := true
 var pode_conluio := true
-var fartura := 1.0 ## quanto a comida rende (nucleo/receitas.gd)
 var duplas: Array = [] ## os pares que já têm nome (nucleo/duplas.gd)
 var pode_fugir := true
 var pode_una := false ## você também pode operar com a Una, que vale 1 e está aí dentro
@@ -42,7 +41,7 @@ static func dano_de(v, forca := 1.0) -> int:
 func _init(hs: Array, ins: Array, op := {}) -> void:
 	if op.has("semente"): dado.seed = op.semente
 	else: dado.randomize()
-	for k in ["sinais", "pode_igualar", "pode_conluio", "pode_fugir", "pode_una", "tinta_max", "ganho", "crivo", "azar", "pode_mania", "una_fala", "juros", "baixa", "duplas", "fartura"]:
+	for k in ["sinais", "pode_igualar", "pode_conluio", "pode_fugir", "pode_una", "tinta_max", "ganho", "crivo", "azar", "pode_mania", "una_fala", "juros", "baixa", "duplas"]:
 		if op.has(k): set(k, op[k])
 	tinta = op.get("tinta", mini(tinta_max, ganho + 2 + op.get("inicio", 0)))
 	vestigios = op.get("vestigios", {}).duplicate()
@@ -328,6 +327,7 @@ func levantar(id: String, quem: String) -> Dictionary:
 	return { "ok": true, "eventos": ev + [{ "t": "levantou", "heroi": id, "quem": quem, "cura": q.vida }] }
 
 ## Usa um item do bolso: { cura } ou { tinta }. Gasta a vez do herói.
+var fartura := 1.0 ## quanto a comida rende (nucleo/receitas.gd); quem monta a luta é que diz
 func usar(id: String, item: String, def: Dictionary) -> Dictionary:
 	var h = heroi(id)
 	if h == null or h.vida <= 0 or h.agiu or fim != "" or itens.get(item, 0) <= 0: return _nao("Agora não.")

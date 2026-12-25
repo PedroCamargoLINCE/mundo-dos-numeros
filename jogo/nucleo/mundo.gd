@@ -590,7 +590,7 @@ func batalhar(lista: Array, op := {}) -> String:
 		hs.append({ "id": id, "nome": meu_nome() if id == "voce" else g.nome, "valor": e.valor_de(id), "vida": maxi(1, e.vida.get(id, e.vida_max(id))), "vida_max": e.vida_max(id), "vocacao": g.get("vocacao", ""), "guarda": g.has("guarda"), "gratis": Vestir.soma(e, id, "gratis") > 0, "disfarce": Vestir.soma(e, id, "disfarce") > 0, "abafa": Vestir.soma(e, id, "abafa") > 0, "firme": Vestir.soma(e, id, "firme") > 0 })
 	var b: Batalha; var caiu := "caiu:" + ",".join(lista)
 	while true:
-		b = _nova_batalha(hs, ins, op)
+		b = _nova_batalha(hs, ins, op); b.fartura = Receitas.cura(e, 100) / 100.0
 		ultima = b
 		await ui.batalha(b, op.merged({ "caiu": v(caiu) }))
 		if b.fim == "vitoria": e.bandeiras.erase(caiu)
@@ -624,7 +624,7 @@ func batalhar(lista: Array, op := {}) -> String:
 func _nova_batalha(hs: Array, ins: Array, op: Dictionary) -> Batalha:
 	return Batalha.new(hs, ins, {
 		"sinais": e.sinais, "pode_igualar": e.pode_igualar, "pode_conluio": e.pode_conluio, "pode_una": v("somou") and "voce" in e.grupo, "tinta_max": e.tinta_max(), "ganho": e.ganho_tinta(), "inicio": (99 if v("cafe") else 0) + e.passivo("inicio") + (1 if e.dom("voce") else 0), "azar": Batalha.AZAR + (Batente.AZAR if e.dom("treze") else 0.0), "baixa": Batalha.BAIXA + (Batente.VISTA if e.dom("menosQuatro") else 0),
-		"duplas": Duplas.de(e), "fartura": Receitas.cura(e, 100) / 100.0, "habitos": e.habitos, "manias": e.manias, "pode_mania": bool(v("somou")), "una_fala": v("unaVoz") and not v("unaCalada") and not v("unaMente"),
+		"duplas": Duplas.de(e), "habitos": e.habitos, "manias": e.manias, "pode_mania": bool(v("somou")), "una_fala": v("unaVoz") and not v("unaCalada") and not v("unaMente"),
 		"vestigios": e.vestigios, "itens": e.itens, "semente": dado.randi(), "crivo": Array(str(op.crivo).split(" ", false)) if op.has("crivo") else [], "juros": int(op.get("juros", 0)), "pode_fugir": op.get("fuga", "") != "nao" and not op.has("chefe"),
 	})
 
