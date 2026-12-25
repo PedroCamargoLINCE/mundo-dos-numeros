@@ -260,9 +260,8 @@ func mapas() -> void:
 		var larg: int = m.grade[0].length()
 		for l in m.grade.size(): e(m.grade[l].length() == larg, "%s: linha %d da grade tem %d e a primeira %d" % [id, l + 1, m.grade[l].length(), larg])
 		for s in tudo: if s.is_valid_int() or s.to_upper() != s.to_lower(): e(m.coisas.has(s), "%s: símbolo %s sem definição" % [id, s])
-		for s in m.coisas:
-			var x: Dictionary = m.coisas[s]
-			e(tudo.contains(s), "%s não aparece na grade" % x.linha)
+		for s in m.coisas: e(tudo.contains(s), "%s não aparece na grade" % m.coisas[s].linha)
+		for x in m.coisas.values() + m.extras:
 			for k in ["cena", "trancada", "fiado"]: if x.has(k): e(Roteiro.cenas.has(x[k]), "%s: cena %s não existe" % [x.linha, x[k]])
 			if x.tipo == "porta": e(Mapas.todos.has(x.para[0]) and "".join(Mapas.todos[x.para[0]].grade).contains(x.para[1][0]), "%s: leva a %s" % [x.linha, x.para]); _pouso(x.para[0], x.para[1], x.linha)
 			if x.tipo == "bicho": for i in x.luta: e(Bichos.TODOS.has(i.get_slice("@", 0)), "%s: bicho %s" % [x.linha, i])
