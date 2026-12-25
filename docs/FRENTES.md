@@ -7,14 +7,15 @@ Este arquivo é o mapa para quem trabalha em paralelo. Todas as frentes, a hist�
 ## As frentes
 | Frente | Cuida de | Mexe principalmente em |
 |---|---|---|
-| História e atos | Os atos novos, do desenho à versão; o livro do mundo; a música | `docs/`, `jogo/dados/cenas/N_*.txt`, `jogo/dados/mapas/N_*.txt`, `ferramentas/musicas.py` |
+| História e atos | Os atos novos, do desenho à versão; o livro do mundo | `docs/`, `jogo/dados/cenas/N_*.txt`, `jogo/dados/mapas/N_*.txt` |
 | Design e interface | Como o jogo se parece e como a tela fala com quem joga | `jogo/ui/`, `jogo/cena/arte.gd`, `paletas.gd`, `pessoa.gd`, o desenho da tela de luta |
 | Mecânicas de jogo | Sistemas novos do mundo, fora da luta | `jogo/nucleo/` (um arquivo novo por mecânica), ganchos em `mundo.gd` e `cena/palco.gd` |
 | Jogabilidade | Como é andar, mexer, aprender, errar e tentar de novo | `cena/palco.gd` (andar, câmera), entradas, primeiros minutos de cada coisa |
 | Progressão | Níveis, itens, lojas, recompensas, o que muda em você ao longo do jogo | `nucleo/estado.gd`, `dados/itens.gd`, o caderno |
 | Combate | Regras da luta, inimigos, ataques em tempo real, equilíbrio | `nucleo/batalha.gd`, `nucleo/golpes.gd`, `jogo/luta/`, `dados/bichos.gd` |
-| Conteúdo paralelo | Missões paralelas, segredos, gente e lugares fora do caminho | arquivos novos em `dados/cenas/` e `dados/mapas/`, `dados/missoes.gd`, `dados/gente.gd` |
+| Conteúdo paralelo | Missões paralelas, segredos, gente e lugares fora do caminho | `dados/cenas/lado_*.txt`, `dados/mapas/lado_*.txt` (com blocos `em mapa`), `dados/missoes.gd`, `dados/gente.gd`, `testes/lados.gd`; o que existe está em `docs/PARALELO.md` |
 | Arte e animação | Personagens, inimigos, cenários, fundos de luta, vida de cenário, efeitos de golpe e as ilustrações de tela cheia (quadros). Segue o traço que o design dita em `docs/INTERFACE.md` | `jogo/arte/`, `cena/vida.gd`, `luta/efeitos.gd`, e o fim de cada bloco de `cena/arte.gd`, `cena/paletas.gd` e `luta/cenario.gd`. Guia em `docs/ARTE.md` |
+| Música e som | Trilha de cada lugar e momento, temas de gente e chefe, música que reage, o ar de cada lugar, efeitos. Guia em `docs/SOM.md`. Precisa de música ou som novo? Ponha o nome na cena e avise a frente | `ferramentas/musica/`, `ferramentas/som.py`, `jogo/som/` |
 | Testes e estabilidade | A `main` jogável do começo ao fim, checagens nos pull requests, o programa de Windows | `jogo/testes/`, `.github/`, `ferramentas/exportar.sh` |
 
 Quando duas frentes precisam do mesmo arquivo, quem não é o dono faz a mudança menor possível e avisa a outra.
@@ -27,6 +28,7 @@ tj                                           # regras, mapas, cenas e a históri
 N=_1 tj -- semente=1                         # uma partida só; rode as três ao mesmo tempo com N diferente
 jg patio /tmp/t_patio                        # o robô joga um trecho pela interface de verdade e guarda os estados
 jgtudo                                       # todos os trechos, quatro por vez (uns três minutos: em segundo plano)
+ms                                           # a trilha: arquivos, camadas e a música reagindo ao jogo
 eq -- "4 torre"                              # dificuldade das lutas de um trecho
 gd esquiva                                   # cada ataque em tempo real, medido
 tela telas mapa vila 8:b                     # fotografa em /tmp/f_*.png (casos em jogo/testes/telas.gd)

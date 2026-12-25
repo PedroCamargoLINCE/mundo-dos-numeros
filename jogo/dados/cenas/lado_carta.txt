@@ -1,0 +1,110 @@
+# Conteúdo paralelo: a carta para “Um”. Desenho e segredo em docs/PARALELO.md. Tom: docs/TOM.md.
+# Ninguém, em fala nenhuma, diz de quem é a carta nem para quem. Vó Nove e Fiscal Oito não leem.
+
+cena cartaTexto
+  > “Um,”
+  > “eu não fui embora. Continuo no lugar em que você me deixou.”
+  > “Pode voltar do tamanho que estiver. A porta é a mesma, e eu não mudei nada de lugar.”
+  > “Não precisa trazer nada.”
+  > Não tem assinatura. No pé da folha, onde ela ficaria, só a marca redonda de um copo.
+
+# ---------- vila ----------
+cena ladoCorreio
+  cena umCorreio
+  se missao.carta != ""
+    fim
+  se somou
+    Um do Correio: Já que o senhor está de passagem: sobrou uma carta. Está endereçada a “Um”, e nesta vila isso não ajuda ninguém.
+    Um do Correio: Leve. Lá fora deve ter Um que eu não conheço.
+  senao
+    Um do Correio: Sabe de uma coisa? Leva você. Você é o décimo segundo. Se não for sua, pelo menos tem perna para procurar o dono.
+  > No envelope está escrito “Um”. Não tem rua nem remetente. Foi aberto onze vezes e fechado onze vezes, cada vez com mais cuidado.
+  item cartaUm
+  cena cartaTexto
+  se somou
+    > Você dobra a folha de novo. A sua mão esquerda demora para soltar.
+  senao
+    eu: Não é para mim.
+    Um do Correio: Ninguém acha que é. E todo mundo lê até o fim.
+  missao carta levar
+
+cena ladoPadeiro
+  cena padeiro
+  se item.cartaUm = 0 ou cartaPadeiro
+    fim
+  marca cartaPadeiro
+  Um da Padaria: Isso é carta para Um? Deixa ver, que eu sou Um desde que nasci.
+  > Ele lê com o dedo, enfarinhando as linhas.
+  Um da Padaria: Não é minha. Eu nunca deixei ninguém em lugar nenhum. Eu nunca fui a lugar nenhum.
+  > Ele devolve. Depois pede de volta, para ler outra vez a parte da porta.
+
+# ---------- Desparelha ----------
+cena ladoSobrante
+  cena sobrante
+  se item.cartaUm = 0 ou cartaSobrante
+    fim
+  marca cartaSobrante
+  Sobrante: Isso no seu bolso é carta? Para Um? Então é minha. Tudo que não tem dono nesta cidade acaba comigo.
+  > Ele lê em pé, que é como ele faz tudo.
+  Sobrante: “No lugar em que você me deixou.” Rapaz, eu já fui deixado em tanto lugar que nem sei de qual ela está falando.
+  Sobrante: Não é minha, não. Quem me deixou nunca escreveu.
+  Sobrante: Mas se não achar o dono, traz de volta. Eu fico com ela. É o meu ramo.
+
+cena ladoSobranteZerado
+  cena sobranteZerado
+  se item.cartaUm > 0 e cartaSobrante e !cartaNaMao
+    marca cartaNaMao
+    > Ele disse que ficava com a carta, se sobrasse. Você encosta o envelope na mão esticada.
+    > A mão não fecha. Você guarda de novo.
+
+cena ladoUnzinho
+  cena criancas
+  se item.cartaUm = 0 ou cartaUnzinho
+    fim
+  marca cartaUnzinho
+  Unzinho: Tem o meu nome aí! É para mim?
+  > Ele ainda não lê letra emendada. Você lê para ele, devagar.
+  Unzinho: Não é para mim. Eu nunca deixei ninguém. Eu não posso nem atravessar a rua.
+  Unzinho: Quem deixou sabe que deixou, não sabe?
+  > Você diz que acha que sim. Ele devolve o envelope segurando pelas pontas.
+
+cena ladoDezesseis
+  cena dezesseis
+  se item.cartaUm = 0 ou cartaDezesseis ou !achouSomados ou visto.dezesseis < 2
+    fim
+  marca cartaDezesseis
+  Dezesseis: Para Um? Dá aqui. Ele quer ver.
+  > Ela lê com um olho só. O outro, pelo jeito, está emprestado.
+  Dezesseis: Ele disse que não é dele. Depois pediu para eu ler de novo, mais devagar.
+  Dezesseis: Ele deixou coisa lá em cima, sim. Uma oficina, uma mãe, um relógio atrasado. Ninguém que escreva desse jeito.
+  Dezesseis: Quem escreveu isto não espera resposta. Espera *passo* no corredor.
+
+# Os dois Uns descem da torre para a praça e ficam por lá, aprendendo a olhar de frente.
+cena ladoDoisUns
+  se item.cartaUm > 0 e !cartaUns
+    marca cartaUns
+    Um da Esquerda: Carta para Um. Qual dos dois?
+    > Os dois estendem a mão. Os dois recolhem.
+    Um da Direita: Lê você. Quem lia para nós dois sempre foi você.
+    Um da Esquerda: “Continuo no lugar em que você me deixou.”
+    > Ele para e olha para o lado. Ainda está aprendendo a fazer isso.
+    Um da Esquerda: Foi você que escreveu?
+    Um da Direita: Eu ia perguntar a mesma coisa.
+    > Não foi nenhum dos dois. Eles devolvem a carta juntos, cada um segurando uma ponta.
+    fim
+  se derivou e !unsCulpa
+    marca unsCulpa
+    Um da Direita: A gente estava aqui. A dois passos dele.
+    Um da Esquerda: Eu ia assinar aquilo. Com esta mão, que agora é só minha.
+    Um da Direita: Nós íamos.
+    > É a primeira vez que um corrige o outro para ficar com metade da culpa.
+    fim
+  rodizio
+    - Um da Esquerda: A faixa rasgou no meio. Ficou metade para cada um.
+      Um da Direita: A minha tem a medalha. A dele tem o alfinete. Estamos negociando.
+    - Um da Direita: Trinta anos do lado dele, e eu nunca tinha visto de frente. Ele tem uma pinta.
+      Um da Esquerda: Eu não tenho pinta.
+      Um da Direita: Tem. Quem está vendo sou eu.
+    - Um da Esquerda: Onze mil dias sem discordar de nada. Ontem a gente discordou do almoço. Foi o melhor almoço.
+    - [se unsConselho = 1] Um da Esquerda: Estamos nos perguntando, como você disse. Ele pergunta, e eu penso uma semana.
+      Um da Direita: Já estamos na segunda pergunta. A primeira foi “posso perguntar?”.
