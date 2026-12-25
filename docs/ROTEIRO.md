@@ -64,6 +64,7 @@ chapas chapas1       cena que roda quando você e o reflexo pisam nas duas chapa
 noite noiteParelha   com essa condição, usa a paleta `<regiao>_noite`
 tapete 3 3 5 2 cor1  x y largura altura cor, em casas
 lotes 1 2 10 10      x y largura altura: a placa de cada lote vazio mostra o número dele
+clima tique          o lugar também briga: tique, vento ou lampada (nucleo/clima.gd)
 refugio s:c          onde quem cai em luta volta
 patio 6 6 2 3 2+3    canto x y da casa 1 e a ordem das chamadas (veja O Pátio)
 grade

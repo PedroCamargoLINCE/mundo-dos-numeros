@@ -159,6 +159,7 @@ func _esquivar():
 	var at := b.atacantes()
 	if at.is_empty() or robo and not piloto.is_valid() or casa.ajustes.esquiva == false: return null
 	mesa.visible = false; dica.visible = false; em_caixa = true; _arrumar()
+	await _clima_novo()
 	for i in vivos_com_fala(): await inim[i.uid].dizer(i.intencao.fala, robo)
 	var c := Caixa.new(); c.p = p; c.robo = robo; c.piloto = piloto
 	var alvo = b.heroi(at[0].alvo)
@@ -174,10 +175,19 @@ func _esquivar():
 	if pegos.size(): casa.m.e.bandeiras["conheceIgual"] = 1
 	if c.g.pegou_gota: b.pingo(); tinta.tem = b.tinta
 	return c.g.acertos
+## Na primeira luta num lugar que também briga, alguém do grupo repara.
+func _clima_novo() -> void:
+	var c: String = op.get("clima", ""); var m: Mundo = casa.m
+	if c == "" or m.v("clima_" + c): return
+	m.e.bandeiras["clima_" + c] = 1
+	for f in Clima.TODOS[c]:
+		var una: bool = f[0] == "una"; var quem: String = "voce" if una else f[0]
+		if una and (not m.v("unaVoz") or m.v("unaCalada")) or not her.has(quem) or b.heroi(quem).vida <= 0: continue
+		await her[quem].dizer(("Una: " if una else "") + f[1], robo, Color("#ffd3e4") if una else Color.WHITE); return
 var pegos := {} ## os pedaços iguais que alguém guardou nesta esquiva
 ## O que a história já trouxe para dentro da caixa: o pedaço igual a você, a voz da Una, o jeito de se separar dela.
 func _dentro_da_caixa(alvo: Dictionary, c: Caixa) -> Dictionary:
-	var q := {}; var m: Mundo = casa.m; var voce: bool = alvo.id == "voce"
+	var q := { "clima": op.get("clima", "") }; var m: Mundo = casa.m; var voce: bool = alvo.id == "voce"
 	if voce and m.v("somou") and "voce" in m.e.grupo: c.una = 0 if m.v("unaCalada") else 2 if m.v("unaVoz") else 1
 	c.dentro.mente = bool(m.v("unaMente"))
 	q.soltar = c.una == 2 and bool(m.v("sabeSoltar"))
@@ -442,11 +452,26 @@ func _voar(de: Lugar, para: Lugar, e: Dictionary) -> void:
 	var t := create_tween(); t.tween_property(n, "scale", Vector2.ONE, 0.18).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	t.tween_property(n, "position", para.position + Vector2(20, -110), 0.5).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 	if robo: await t.finished
+	elif Miras.tem("una" if e.una else e.heroi): await _mirar_de("una" if e.una else e.heroi, de, para)
 	else: await _mirar(para, 0.68)
 	n.queue_free(); Som.toque("acerta" if e.sinal in ["−", "÷", "√"] else "cresce")
 	_manchas(para.position + Vector2(0, -90), Color(de.gente.cor))
 	await para.trocar(e.depois)
 
+## Quem não é você acerta no tempo do seu próprio jeito (luta/miras.gd). Na primeira vez diz como é, e o tempo passa pela metade.
+func _mirar_de(id: String, de: Lugar, para: Lugar) -> void:
+	var m := Miras.criar(id, randf()); m.position = para.position + Vector2(0, -90); m.primeira = not casa.m.v("mira_" + id)
+	if m.primeira: casa.m.e.bandeiras["mira_" + id] = 1; await de.dizer(("Una: " if id == "una" else "") + Miras.FALA[id], robo, Color("#ffd3e4") if id == "una" else Color.WHITE)
+	arena.add_child(m)
+	while not m.acabou():
+		await get_tree().process_frame
+		var aperta := Input.is_action_just_pressed("confirmar") or Input.is_action_just_pressed("ui_accept")
+		m.passo(get_process_delta_time() * (0.55 if m.primeira else 1.0), aperta, Input.is_action_pressed("confirmar") or Input.is_action_pressed("ui_accept"))
+	m.queue_free()
+	if m.cheio() or id == "meia" and m.quantos() == 1 and b.meia_mosca():
+		if m.cheio(): b.na_mosca()
+		tinta.tem = b.tinta; Som.toque("nota"); casa.tremer(5); para.avisar(Miras.GRITOS[id].pick_random() + " +1 tinta", Estilo.SOL)
+	elif id == "meia" and m.quantos() == 1: Som.toque("nota", 0.8, 0.6); para.avisar("Meio acerto. Guarda.", Color("#9fb4e8"))
 ## Um anel fecha em cima do alvo. Apertar quando ele encosta é acertar na mosca.
 func _mirar(para: Lugar, dura: float) -> void:
 	var m := Mira.new(); m.position = para.position + Vector2(0, -90); arena.add_child(m)

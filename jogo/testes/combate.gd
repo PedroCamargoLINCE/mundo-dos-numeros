@@ -2,7 +2,7 @@ class_name ConfereCombate
 ## Conferências do combate em tempo real e do que ele muda na conta. Chamado por rodar.gd.
 
 static func tudo(t) -> void:
-	_segundo(t); _testemunhas(t); _parente(t); _avesso(t); _una(t)
+	_clima(t); _miras(t); _segundo(t); _testemunhas(t); _parente(t); _avesso(t); _una(t)
 
 static func _luta(ins: Array, op := {}) -> Batalha:
 	return Batalha.new([{ "id": "voce", "nome": "Você", "valor": "2", "vida": 30, "vida_max": 30 }], ins, { "sinais": ["+", "−"], "tinta": 9, "tinta_max": 9, "semente": 4 }.merged(op, true))
@@ -63,3 +63,27 @@ static func _testemunhas(t) -> void:
 	b.passar(); t.ig([b.inimigo(2).saida, b.conta.fugiram, b.inimigo(3).vivo], ["fugiu", 1, true], "e ele vai mesmo")
 	b = _luta([fiscal.call("2"), fiscal.call("9")]); b.igualar(1); t.e(b.inimigo(2).perde_vez, "quem vê um igual perde a vez"); b.passar(); t.ig(b.herois[0].vida, 30)
 	for x in Testemunhas.BANDO.values(): t.e(Testemunhas.FALAS.has(x), x)
+
+static func _miras(t) -> void:
+	t.teste("cada um no seu tempo")
+	for id in Gente.HEROIS: t.e(id == "voce" or Miras.tem(id) and Miras.GRITOS.has(id), "falta a mira de " + id)
+	for id in Miras.FALA:
+		for certo in [true, false]:
+			var m := Miras.criar(id, 0.5); var n := 0
+			while not m.acabou() and n < 400:
+				n += 1; var agora: float = m.t + 1 / 60.0
+				var bate: bool = certo and m.alvos.any(func(a): return agora >= a + (0.2 if id == "una" else 0.0) and agora - 1 / 60.0 < a + (0.2 if id == "una" else 0.0))
+				if id == "treze": m.passo(1 / 60.0, certo and n == 20, certo and n >= 20 and agora < m.alvos[0])
+				else: m.passo(1 / 60.0, bate, bate)
+			t.ig([m.acabou(), m.cheio()], [true, certo], id); m.free()
+	var b := _luta([{ "valor": "9" }]); b.tinta = 3; t.ig([b.meia_mosca(), b.tinta, b.meia_mosca(), b.tinta], [false, 3, true, 4], "meio com meio dá um")
+
+static func _clima(t) -> void:
+	t.teste("o lugar também briga")
+	for id in Mapas.todos: var c: String = Mapas.todos[id].clima; t.e(c == "" or Clima.TODOS.has(c), "%s: clima %s não existe" % [id, c])
+	var soma := 0.0
+	for i in 5600: soma += Clima.passo("tique", i * 0.001)
+	t.e(absf(soma / 5600 - 1) < 0.02, "na média os golpes andam igual")
+	var g := Golpes.new([{ "uid": 1, "tipo": "resto", "valor": N.de(1) }], 5, { "clima": "vento" }); var x := []
+	for q in 240: g.passo(1 / 60.0, Vector2.ZERO); x.append(g.eu.x)
+	t.e(x.max() > Golpes.TAM.x / 2 + 40, "a rajada empurra"); t.e(Clima.escuro("lampada", 2.0) == 1.0 and Clima.escuro("lampada", 3.0) == 0.0, "a luz volta")

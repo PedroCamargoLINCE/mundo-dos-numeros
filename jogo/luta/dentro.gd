@@ -13,6 +13,8 @@ var _guardou := 9.0
 var _eu: Pessoa
 var _una: Pessoa
 var _triz := 0.0
+var _corre := 0.0
+var _tique := 0.0
 
 func _ready() -> void:
 	z_index = 2
@@ -36,6 +38,8 @@ func ouvir(d: float, mexe: Vector2) -> void:
 	Som.toque("voz", 1.75 if c.una == 2 else 1.3, 0.45 if c.una == 2 else 0.12)
 
 func _process(d: float) -> void:
+	_corre += Clima.rajada(c.g.clima, c.g.tempo) * d * 7
+	if c.g.clima == "tique" and floorf(c.g.tempo / Clima.TIQUE) != _tique: _tique = floorf(c.g.tempo / Clima.TIQUE); Som.toque("foco", 0.7 if int(_tique) % 2 else 0.85, 0.5)
 	_t += d; _guardou += d
 	_triz = move_toward(_triz, 1.0 if c.g.por_um_triz() else 0.0, d * 6)
 	if _eu != null:
@@ -47,6 +51,7 @@ func _process(d: float) -> void:
 
 func _draw() -> void:
 	var g := c.g; var ink := Color(Estilo.TINTA)
+	_clima(ink)
 	if g.porta != null and g.tempo > g.porta.em: _porta(g.porta, ink)
 	if g.abertura >= 6:
 		var o := g.corpos(); draw_dashed_line(o[0], o[1], Color(Estilo.SOL, 0.9), 4, 9)
@@ -64,6 +69,28 @@ func _draw() -> void:
 		c_escrito("ME SOLTA", Vector2(Golpes.TAM.x / 2 - 26, Golpes.TAM.y - 40) + Vector2(randf_range(-2, 2), randf_range(-2, 2)), 40, Color(Estilo.SOL, _triz))
 		_tecla(Vector2(Golpes.TAM.x / 2 + 118, Golpes.TAM.y - 41), "X")
 	if _t < 0.75: _gritar(ink)
+
+## O lugar: riscos de vento, a luz que falha, o ponteiro que anda aos trancos.
+func _clima(ink: Color) -> void:
+	var tam := Golpes.TAM
+	match c.g.clima:
+		"vento":
+			var v := Clima.rajada("vento", c.g.tempo); var k := absf(v) / 125.0
+			if k > 0.02:
+				for i in 11:
+					var x := fposmod(i * 197.0 + _corre, tam.x + 120) - 60; var y := fposmod(i * 71.0, tam.y - 16) + 8; var w := 34.0 + i % 4 * 16
+					draw_line(Vector2(clampf(x, 0, tam.x), y), Vector2(clampf(x + w, 0, tam.x), y), Color("#7f93c9", 0.55 * k), 3, true)
+		"lampada":
+			var e := Clima.escuro("lampada", c.g.tempo)
+			if e <= 0: return
+			for i in 32:
+				var a := Vector2.from_angle(TAU * i / 32); var b := Vector2.from_angle(TAU * (i + 1) / 32)
+				var q := PackedVector2Array([c.g.eu + a * 54, c.g.eu + b * 54, c.g.eu + b * 900, c.g.eu + a * 900])
+				for r in Geometry2D.intersect_polygons(q, PackedVector2Array([Vector2.ZERO, Vector2(tam.x, 0), tam, Vector2(0, tam.y)])): draw_colored_polygon(r, Color(ink.darkened(0.45), 0.96 * e))
+		"tique":
+			var n := floorf(c.g.tempo / Clima.TIQUE); var a := -PI / 2 + n * TAU / 13; var o := tam / 2
+			draw_arc(o, 104, 0, TAU, 64, Color(ink, 0.13), 5, true); draw_line(o, o + Vector2.from_angle(a) * 92, Color(ink, 0.17), 9, true)
+			for i in 13: var u := Vector2.from_angle(-PI / 2 + i * TAU / 13); draw_line(o + u * 92, o + u * 102, Color(ink, 0.15), 4, true)
 
 func c_escrito(t: String, o: Vector2, tam: int, cor: Color) -> void:
 	var f: Font = Estilo.titulo(); var w := f.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, tam).x; var q := o + Vector2(-w / 2, tam * 0.36)

@@ -72,7 +72,8 @@ func _ir() -> void:
 			if como not in ["muda", "igual"]: bs.unaVoz = 1
 			if como not in ["aula", "muda", "igual"]: bs.sabeSoltar = 1
 			await jogar(estado("vila", "8:b", { "valor": "2", "sinais": ["+", "−"], "pode_igualar": true, "grupo": ["voce"], "bandeiras": bs }))
-			pr.m.batalhar({ "aula": ["grude@14", "grude@21"], "igual": ["oito"], "una": ["umUm@17"], "muda": ["umUm@17"], "avesso": ["juros@-12"] }.get(como, Array(como.split(","))), {}); await seg(1.2)
+			for x in a: if x.begins_with("clima="): Mapas.todos.vila.clima = x.trim_prefix("clima="); como += "_" + Mapas.todos.vila.clima; bs["clima_" + Mapas.todos.vila.clima] = 1
+			pr.m.batalhar({ "aula": ["grude@14", "grude@21"], "igual": ["oito"], "una": ["umUm@17"], "muda": ["umUm@17"], "avesso": ["juros@-12"] }.get(como, Array(como.get_slice("_", 0).split(","))), {}); await seg(1.2)
 			for i in pr.luta.b.inimigos: i.intencao = { "t": "atacar", "alvo": "voce" }; i.memoria.golpes = 1 if "segundo" in a else 0
 			var cx: Caixa = null
 			for q in 900:
@@ -86,6 +87,13 @@ func _ir() -> void:
 				while is_instance_valid(cx) and not (cx.g.tempo >= float(s) if s.is_valid_float() else { "triz": cx.dentro._triz >= 1, "grito": cx.dentro._t < 0.3, "solto": cx.g.abertura > 80 }[s]): await process_frame
 				await foto("x_%s_%s" % [como.replace("@", ""), s])
 				if como == "aula" and is_instance_valid(cx) and cx.g.por_um_triz(): cx.g.passo(0.01, Vector2.ZERO, false, true)
+		"miras": # miras <heroi> <tempos>: o jeito de cada um acertar
+			var h: String = a[1]
+			await jogar(estado("vila", "8:b", { "valor": "2", "sinais": ["+", "−"], "pode_igualar": true, "grupo": ["voce"] + ([] if h == "una" else [h]), "bandeiras": { "acordou": 1, "somou": 1, "mira_" + h: 1 } })); pr.m.batalhar(["oito@28"], {}); await seg(1.6)
+			var mi := Miras.criar(h, 0.4); mi.position = pr.luta.inim[1].position + Vector2(0, -90); pr.luta.arena.add_child(mi)
+			for s in a[2].split(","):
+				while mi.t < float(s): mi.passo(0.02, false, true); if h == "treze": mi.segurando = 0.1
+				await foto("m_%s_%s" % [h, s])
 		"fuga": # fuga <estado.json>: os becos, com fiscais no rastro
 			var es := Estado.de_dados(JSON.parse_string(FileAccess.get_file_as_string(a[1])).estado); es.mapa = "fundos"; es.missoes.una = "torre"; es.bandeiras.entrouFundos = 1
 			Mundo.new(null, es).por("b:c"); await jogar(es); await foto("fuga0")

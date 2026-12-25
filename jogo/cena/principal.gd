@@ -150,7 +150,7 @@ func batalha(b: Batalha, op: Dictionary) -> void:
 	Som.musica(op.get("musica", "luta"), 0.25)
 	await _piscar()
 	placa.visible = false
-	luta = Luta.new(); luta.b = b; luta.op = op.merged({ "regiao": m.mapa().regiao, "dentro": m.mapa().dentro }); luta.p = palco.p; luta.casa = self
+	luta = Luta.new(); luta.b = b; luta.op = op.merged({ "regiao": m.mapa().regiao, "dentro": m.mapa().dentro, "clima": m.mapa().clima }); luta.p = palco.p; luta.casa = self
 	camada_luta.add_child(luta); palco.visible = false; painel.visible = false
 	await luta.acabou
 	await _iris(0.0, 0.45)

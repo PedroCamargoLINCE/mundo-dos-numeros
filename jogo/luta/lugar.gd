@@ -166,8 +166,8 @@ func ir_embora(espera := 0.0) -> void:
 	gente.olhar = Vector2(-1, 0); gente.andando = true; gente.humor = ""
 	var t := create_tween(); t.tween_property(gente, "position:x", -position.x - 160, 0.75); await t.finished; gente.visible = false
 
-func dizer(texto: String, rapido := false) -> void:
-	var c := PanelContainer.new(); c.add_theme_stylebox_override("panel", Estilo.caixa(Color.WHITE, 14, 5, 4, 14))
+func dizer(texto: String, rapido := false, papel := Color.WHITE) -> void:
+	var c := PanelContainer.new(); c.add_theme_stylebox_override("panel", Estilo.caixa(papel, 14, 5, 4, 14))
 	var r := Estilo.rico(texto, 23); r.custom_minimum_size.x = clampf(texto.length() * 11.0, 160, 400); c.add_child(r)
 	luta.add_child(c); c.reset_size(); c.position = Vector2(clampf(position.x + 40, 20, luta.size.x - 460), position.y - alto_() - 120)
 	Som.voz(int(absf(N.real(dados.valor))) + 1)

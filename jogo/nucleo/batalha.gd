@@ -431,6 +431,11 @@ func _guardar(pegos: Dictionary, ev: Array) -> void:
 		_conferir_fim(ev)
 
 ## Apertar na hora em que a conta chega devolve tinta.
+var metades := 0 ## acerto pela metade (a Meia) junta com outro e vira um inteiro
+func meia_mosca() -> bool:
+	metades += 1
+	if metades < 2: return false
+	metades = 0; na_mosca(); return true
 func na_mosca() -> void: tinta = mini(tinta_max, tinta + 1); conta.moscas += 1
 func pingo() -> void: tinta = mini(tinta_max, tinta + 1)
 

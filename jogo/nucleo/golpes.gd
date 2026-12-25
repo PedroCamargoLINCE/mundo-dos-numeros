@@ -52,6 +52,7 @@ var pode_soltar := false ## você e a Una sabem se separar por um instante
 var solto := 0.0 ## quanto tempo ainda dá para ficar separado
 var folego := 0.0 ## quanto falta para poder de novo
 var abertura := 0.0 ## a que distância do meio cada metade está
+var clima := "" ## o lugar da luta mexendo na caixa (nucleo/clima.gd)
 var porta = null ## uma grade com dois furos em que só passa quem se separa: { uid, y, x, v, aula }
 var dado := RandomNumberGenerator.new()
 
@@ -68,7 +69,7 @@ func _init(atacantes: Array, semente := 0, op := {}) -> void:
 		acertos[a.uid] = 0
 		if j == "cacos": espelhada = true
 	dura += 0.5 * (atacantes.size() - 1)
-	pode_soltar = op.get("soltar", false)
+	pode_soltar = op.get("soltar", false); clima = op.get("clima", "")
 	if op.has("porta"): porta = { "uid": atacantes[0].uid, "y": -22.0, "x": TAM.x / 2, "v": 150.0, "aula": op.porta == "aula", "em": 1.4 if op.porta == "aula" else dado.randf_range(1.6, 2.6) }
 	if op.has("parente"):
 		var q: Dictionary = op.parente; var lado := 1 if dado.randf() < 0.5 else -1
@@ -98,8 +99,11 @@ func passo(d: float, mexe: Vector2, pular := false, soltar := false) -> Array:
 	if tempo < dura + espera - 0.5 and not calma():
 		for f in fontes: _atacar(f, d)
 	_impactos()
+	var inteiro := d; d *= Clima.passo(clima, tempo); var sopra := Clima.rajada(clima, tempo) * inteiro
+	eu.x = clampf(eu.x + sopra * 0.8, RAIO + 4, TAM.x - RAIO - 4)
 	for b in balas:
 		b.idade = b.get("idade", 0.0) + d
+		if sopra != 0 and not b.has("caixa") and not b.has("pendulo"): b.p.x += sopra
 		if b.has("cai"): b.v.y += b.cai * d
 		if b.has("acel"): b.v += b.acel * d
 		if b.has("mira"): _mirar(b)
@@ -117,7 +121,7 @@ func passo(d: float, mexe: Vector2, pular := false, soltar := false) -> Array:
 	for l in linhas:
 		if l.avisa > 0: l.avisa -= d
 		else: l.ativa -= d
-		if l.has("gira") and l.avisa <= 0: l.ang += l.gira * d; l.b = l.a + Vector2.from_angle(l.ang) * 420
+		if l.has("gira") and l.avisa <= 0: l.ang += l.gira * inteiro; l.b = l.a + Vector2.from_angle(l.ang) * 420 # o ponteiro é dono do próprio passo
 	linhas = linhas.filter(func(l): return l.ativa > 0)
 	for c in casas:
 		if c.avisa > 0: c.avisa -= d
@@ -125,6 +129,7 @@ func passo(d: float, mexe: Vector2, pular := false, soltar := false) -> Array:
 	casas = casas.filter(func(c): return c.ativa > 0)
 	for a in aneis: a.r += a.v * d
 	aneis = aneis.filter(func(a): return a.r < 420)
+	d = inteiro
 	if intocavel <= 0 and pulo <= 0:
 		var u = _pancada()
 		if u != null:
