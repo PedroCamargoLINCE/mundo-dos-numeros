@@ -22,6 +22,7 @@ func _tudo() -> void:
 	await TesteViola.conferir(self)
 	await TesteJeito.conferir(self)
 	TesteGelo.conferir(self)
+	rumo()
 	if not "regras" in OS.get_cmdline_user_args(): await historia()
 	for x in erros: printerr("FALHOU  ", x)
 	print("%d conferências certas, %d erradas" % [ok, erros.size()])
@@ -37,6 +38,19 @@ func arquivos(pasta := "res://") -> void:
 		var linhas := FileAccess.get_file_as_string(x).split("\n")
 		for i in linhas.size(): if linhas[i].begins_with("<<<<<<< ") or linhas[i].begins_with(">>>>>>> ") or linhas[i] == "=======": e(false, "%s:%d: sobrou marca de conflito" % [x, i + 1])
 		if f.get_extension() == "gd": var s = load(x); e(s is GDScript and s.can_instantiate(), "%s não compila" % x)
+
+## Quem se perde vê para onde ir: todo passo da história tem um alvo que existe e dá para alcançar.
+func rumo() -> void:
+	teste("rumo")
+	for k in Missoes.TODAS.una.passos: e(Rumo.PARA.has(k) or k in Rumo.SEM, "o passo “%s” não tem rumo em nucleo/rumo.gd" % k)
+	var de := "vila"
+	for k in Rumo.PARA:
+		var a: Array = Rumo.PARA[k]
+		if not Mapas.todos.has(a[0]): e(false, "%s: não há mapa %s" % [k, a[0]]); continue
+		e(Mapas.todos[a[0]].coisas.has(a[1]), "%s: não há %s em %s" % [k, a[1], a[0]])
+		e(de == a[0] or Rumo.proximo(de, a[0]) != "", "%s: não há portas de %s até %s" % [k, de, a[0]]); de = a[0]
+	var m := Mundo.new(Robo.new()); m.e.mapa = "vila"; m.e.missoes = { "una": "procurar" }; m.e.bandeiras.acordou = 1; m.por("a:b"); m.montar()
+	var c := Rumo.caminho(m); e(c.size() > 3, "da vila há caminho até o pomar (%d casas)" % c.size())
 
 func janela() -> void:
 	teste("janela")

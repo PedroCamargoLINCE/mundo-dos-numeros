@@ -39,11 +39,13 @@ func _tudo() -> void:
 	await Percurso.torre(r)
 	await depois_da_derivada(r)
 	await amigos_em_cima(r)
+	await madame(r)
 	await Percurso.parelha(r)
 	await amigos_embaixo(r)
 	await Percurso.avulsos(r)
 	await parelha_solta(r)
 	await crivo_de_manha(r)
+	await colador(r)
 	for f in r.falhas: erros.append("caminho da história: " + f)
 	for x in erros: printerr("FALHOU  ", x)
 	print("%d conferências certas, %d erradas" % [ok, erros.size()])
@@ -226,3 +228,49 @@ func crivo_de_manha(r0: Robo) -> void:
 	await r.ir("+c52 +c4 +c9 +c81 +c81 +cadeira81")
 	e(disse(r, "Emagreceu") and disse(r, "presente") and disse(r, "despensa") or disse(r, "açúcar"), "os quatro falam")
 	fecha(r)
+
+func madame(r0: Robo) -> void:
+	teste("a cartomante")
+	var r := await copia(r0, "portaoParelha", "O:d")
+	var v0: int = r.m.e.virgulas
+	for par in [[2, "leuDois"], [3, "leuPrimo"], [3, ""], [4, "leuQuadrado"]]:
+		r.m.mudar_valor(N.de(par[0])); await r.ir("+madame")
+		if par[1] != "": e(bool(r.m.v(par[1])), "leitura de %d" % par[0])
+	e(disse(r, "debaixo da lona"), "número repetido manda para a mesa")
+	e(bool(r.m.v("madameTres")) and r.m.e.virgulas == v0 + 12, "na terceira leitura diferente, ela paga")
+	for par in [[6, "leuPar"], [9, "leuQuadrado"], [15, "leuImpar"]]:
+		r.m.mudar_valor(N.de(par[0])); await r.ir("+madame")
+		e(bool(r.m.v(par[1])), "leitura de %d" % par[0])
+	e(bool(r.m.v("madameCinco")) and r.m.e.vestigios.get("36", 0) == 1, "na quinta, a carta dela")
+	r.m.mudar_valor(N.de(1)); await r.ir("+madame +madame")
+	e(bool(r.m.v("leuUm")) and disse(r, "fico só olhando"), "depois da quinta ela ainda lê número novo, e só olha o repetido")
+	fecha(r)
+
+func colador(r0: Robo) -> void:
+	teste("o colador")
+	var a := await copia(r0, "estrada", "i:b")
+	await a.ir("+colador +colador")
+	e(disse(a, "Cola no cotovelo") and disse(a, "Cinco gerações"), "na estrada ele reconhece quem arrancou")
+	fecha(a)
+	var b := await copia(r0, "portaoParelha", "O:d")
+	b.m.e.bandeiras["visto.coladorEstrada"] = 1
+	await b.ir("+colador +colador")
+	e(bool(b.m.v("coladorDeNovo")) and disse(b, "Me pagam um"), "em Parelha ele lembra de você")
+	fecha(b)
+	var c := await copia(r0, "baixa", "N:b")
+	await c.ir("+colador")
+	e(disse(c, "Colei do lado"), "na Baixa ele cola do lado")
+	c.m.e.bandeiras["amanheceu"] = 1
+	var v0: int = c.m.e.virgulas
+	await vai(c, "crivo", "N:b")
+	await c.ir("+colador")
+	e(disse(c, "Descolar não paga") and c.m.e.virgulas == v0, "quem não cruzou com ele três vezes só vê a mão limpa")
+	fecha(c)
+	var d := await copia(r0, "crivo", "N:b")
+	d.m.e.bandeiras["amanheceu"] = 1
+	for k in ["coladorEstrada", "coladorParelha", "coladorBaixa"]: d.m.e.bandeiras["visto." + k] = 1
+	await vai(d, "crivo", "N:b")
+	v0 = d.m.e.virgulas
+	await d.ir("+colador +colador +colador")
+	e(bool(d.m.v("cartazBranco")) and d.m.e.virgulas == v0 + 27, "quem cruzou com ele em toda cidade vê o cartaz em branco")
+	fecha(d)

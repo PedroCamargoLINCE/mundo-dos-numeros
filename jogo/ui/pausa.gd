@@ -29,6 +29,7 @@ static func rotulo(casa: Principal, q: String) -> String:
 		"una": return "A Una segura o tempo: %s" % UNA[casa.ajustes.una]
 		"corre": return "Correr: %s" % ("sempre" if casa.ajustes.corre else "segurando a tecla")
 		"vibra": return "Controle vibra: %s" % ("sim" if casa.ajustes.vibra else "não")
+		"painel": return "Painel do mapa: %s" % ("sempre à vista" if casa.ajustes.painel else "some sozinho")
 	return q
 static func girar(casa: Principal, q: String) -> void:
 	casa.ajustes[q] = (casa.ajustes[q] + 1) % UNA.size() if q == "una" else not casa.ajustes[q]

@@ -79,4 +79,6 @@ Medida com `eq`, com os riscos repartidos por igual. Jogador distraído perde de
 | 2, Parelha | 9 | 330 |
 | 3, O Crivo | 11 | 850 |
 
+**Ato 4, com quatro no grupo e juros 3.** Três ou quatro inimigos entre −25 e −70 tiram de 9% a 24% da vida. Com o Treze na frente dói menos, com a Meia no lugar dele dói mais. A Conta sozinha tira 10%, pouco para chefe. `eq -- "5"` mede as formações de exemplo.
+
 Hoje sobra dinheiro do ato 2 em diante, porque há pouco para comprar. É o que os adereços e o fiado vêm resolver.

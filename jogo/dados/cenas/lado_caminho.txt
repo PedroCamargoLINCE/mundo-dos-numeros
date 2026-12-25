@@ -1,0 +1,175 @@
+# Conteúdo paralelo que atravessa os atos: a cartomante e o colador de cartazes. Desenho em docs/PARALELO.md. Tom: docs/TOM.md.
+
+# ---------- Madame Trinta e Seis lê o seu número ----------
+# Cada tipo de número tem uma leitura. Para ouvir outra é preciso ser outro: a mesa da lona fica ao lado.
+cena madame
+  se !madameOi
+    marca madameOi
+    > Uma senhora de turbante, sentada num caixote, com um baralho no colo. As cartas não têm figura. Só número.
+    Madame Trinta e Seis: Senta. Não me dá a mão. Mão eu não leio, leio *número*. O seu está na cara, como o de todo mundo. É por isso que cartomante passa fome nesta terra.
+  se valor = 1
+    cena madameUm
+    fim
+  se valor = 2
+    cena madameDois
+    fim
+  se partido
+    cena madamePartido
+    fim
+  se negativo
+    cena madameNegativo
+    fim
+  se primo
+    cena madamePrimo
+    fim
+  se quadrado
+    cena madameQuadrado
+    fim
+  se par
+    cena madamePar
+    fim
+  cena madameImpar
+
+cena madameUm
+  se leuUm
+    cena madameRepete
+    fim
+  marca leuUm
+  Madame Trinta e Seis: *Um*. A carta mais velha do baralho. Ninguém joga com ela, e sem ela não tem jogo.
+  cena madameConta
+
+cena madameDois
+  se leuDois
+    cena madameRepete
+    fim
+  marca leuDois
+  Madame Trinta e Seis: *Dois*. Par e primo de uma vez. As cartas brigam quando você senta.
+  cena madameConta
+
+cena madamePartido
+  se leuPartido
+    cena madameRepete
+    fim
+  marca leuPartido
+  Madame Trinta e Seis: Você veio *partido*. Vejo alguém que deixou um pedaço em algum lugar e ainda não deu falta.
+  cena madameConta
+
+cena madameNegativo
+  se leuNegativo
+    cena madameRepete
+    fim
+  marca leuNegativo
+  Madame Trinta e Seis: Abaixo de zero. As cartas viram de costas. Vejo alguém que deve, e sabe a quem.
+  cena madameConta
+
+cena madamePrimo
+  se leuPrimo
+    cena madameRepete
+    fim
+  marca leuPrimo
+  Madame Trinta e Seis: *Primo*. Você não se divide com ninguém. Vejo muita conversa e nenhuma conta rachada.
+  cena madameConta
+
+cena madameQuadrado
+  se leuQuadrado
+    cena madameRepete
+    fim
+  marca leuQuadrado
+  Madame Trinta e Seis: *Quadrado*. Alguém igual a você, vezes você. Vejo uma pessoa que se dá bem sozinha e mal no espelho.
+  cena madameConta
+
+cena madamePar
+  se leuPar
+    cena madameRepete
+    fim
+  marca leuPar
+  Madame Trinta e Seis: *Par*. Vejo um caminho de dois lados e você no meio, pedindo desculpa para os dois.
+  cena madameConta
+
+cena madameImpar
+  se leuImpar
+    cena madameRepete
+    fim
+  marca leuImpar
+  Madame Trinta e Seis: *Ímpar*. Em toda divisão vai sobrar você. Não é azar. É presença.
+  cena madameConta
+
+cena madameRepete
+  se madameCinco
+    rodizio
+      - Madame Trinta e Seis: Não leio mais você. Agora eu fico só olhando, que nem as cartas.
+      - Madame Trinta e Seis: Trinta e seis anos de ofício. Seis vezes seis. Eu sempre soube o que ia sair para mim. Para você eu ainda me surpreendo.
+    fim
+  rodizio
+    - Madame Trinta e Seis: Esse eu já li. A sorte não muda sem o número mudar. Tem uma mesa ali, debaixo da lona. Eu não vi nada.
+    - Madame Trinta e Seis: De novo o mesmo? As cartas estão bocejando.
+    - [se basilio] Madame Trinta e Seis: O seu amigo de palha eu já li. Não saiu nada. Foi a leitura mais honesta da minha carreira.
+
+cena madameConta
+  se leuUm + leuDois + leuPartido + leuNegativo + leuPrimo + leuQuadrado + leuPar + leuImpar >= 5 e !madameCinco
+    marca madameCinco
+    Madame Trinta e Seis: Cinco leituras, cinco pessoas, o mesmo lenço. Nunca li ninguém que discordasse tanto de si mesmo.
+    > Ela puxa uma carta do meio do baralho, sem olhar, e põe na sua mão. É o *trinta e seis*.
+    Madame Trinta e Seis: É a minha. Fica. Você embaralha melhor do que eu.
+    vestigio 36
+    xp 36
+    fim
+  se leuUm + leuDois + leuPartido + leuNegativo + leuPrimo + leuQuadrado + leuPar + leuImpar >= 3 e !madameTres
+    marca madameTres
+    Madame Trinta e Seis: Três leituras, três pessoas. Sabe o que as cartas dizem de gente assim? Nada. Ficam esperando para ver.
+    > Ela empurra umas vírgulas para o seu lado do caixote. Quem paga a consulta, pelo visto, é ela.
+    virgulas 12
+
+# ---------- o colador de cartazes ----------
+cena coladorEstrada
+  se !coladorOi
+    marca coladorOi
+    > Um homem de macacão cola um cartaz no tronco de uma árvore. A árvore não foi consultada.
+    se missao.cartazes = "feita"
+      Colador: Foi você que arrancou três na Vila da Unidade.
+      eu: Como você sabe?
+      Colador: Cola no cotovelo. Eu reconheço o meu serviço.
+    Colador: Sem raiva. Eu colo, alguém arranca, eu colo. Me pagam por cartaz colado, não por cartaz que fica.
+    fim
+  rodizio
+    - Colador: Três vezes três vezes três vezes três vezes três. Cinco gerações de fiscal na família, para dar em mim, com um balde.
+    - Colador: Este diz “SOMAR DEIXA MARCA”. Eu parei de ler. Quando eu leio, sai torto.
+    - > Ele alisa o cartaz do meio para as bordas, com um carinho que o cartaz não merece.
+
+cena coladorParelha
+  se visto.coladorEstrada > 0 e !coladorDeNovo
+    marca coladorDeNovo
+    Colador: Você. Eu saí na frente e a gente chegou junto. Ou você está me seguindo, ou a estrada é uma só.
+    fim
+  rodizio
+    - Colador: Em Parelha é tudo em dobro. Dois cartazes por muro, um de cada lado. Me pagam um.
+    - Colador: Perguntei pelo segundo pagamento. Disseram que quem recebe é o meu par. Eu não tenho par. Eles sabem.
+    - > Ele cola o segundo cartaz exatamente igual ao primeiro. Mede com o palmo. Descola, sobe um dedo, cola de novo.
+
+cena coladorBaixa
+  rodizio
+    - Colador: Mandaram colar por cima do risco das portas. “PRIMO É QUEM PODE.” Colei do lado. Falei que a cola tinha acabado.
+    - Colador: Aqui ninguém arranca. Usam para tapar goteira. É o único lugar em que o meu serviço serve para alguma coisa.
+    - > O balde de cola está cheio. O rolo de cartazes está do tamanho que estava ontem.
+
+cena coladorManha
+  se !coladorFim
+    marca coladorFim
+    > O homem do macacão está num banquinho, puxando um cartaz do muro. Sai inteiro. Ele dobra em quatro e põe numa pilha.
+    se visto.coladorEstrada > 0 e visto.coladorParelha > 0 e visto.coladorBaixa > 0
+      Colador: Três cidades atrás de mim, e você nunca perguntou o que eu achava dos cartazes.
+      eu: O que você achava?
+      Colador: Que a cola era boa.
+      > Ele mostra as mãos. Estão limpas. Deve fazer muito tempo, porque ele não para de olhar.
+      Colador: Sobrou um, em branco. Veio assim de fábrica. Ficou vinte anos no fundo do rolo, e eu sem saber o que fazer com ele.
+      > Ele cola o cartaz em branco no que restou do muro. Uma criança já está procurando carvão.
+      marca cartazBranco
+      virgulas 27
+      xp 27
+    senao
+      Colador: Descolar não paga. Mas olha a minha mão. Faz vinte anos que eu não via ela desta cor.
+    fim
+  rodizio
+    - Colador: Descolar é mais difícil que colar. A cola era boa. Isso eu sempre disse.
+    - [se cartazBranco] > No cartaz em branco, alguém desenhou um sol. Alguém achou pequeno e desenhou outro por cima. Estão no terceiro.
+    - Colador: Guardo todos. Não sei para quê. Papel bom não se joga fora, mesmo com bobagem escrita.
