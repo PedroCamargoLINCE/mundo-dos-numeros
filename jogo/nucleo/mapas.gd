@@ -79,6 +79,7 @@ static func emendar() -> void:
 		var s: String = g[c.y][c.x]
 		if m.coisas.has(s) or m.extras.any(func(o): return o.x == c.x and o.y == c.y): erros.append("%s: a casa %d %d de %s já tem coisa" % [l, c.x, c.y, e.mapa]); continue
 		m.extras.append(c)
+		if str(c.get("chao", "")).length() == 1: g[c.y] = g[c.y].substr(0, c.x) + c.chao + g[c.y].substr(c.x + 1) # a coisa nova traz o próprio chão: abre passagem na beira do mapa
 	emendas = []
 
 static func _completar(c: Dictionary) -> void:

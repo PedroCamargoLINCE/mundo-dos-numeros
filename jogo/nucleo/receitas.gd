@@ -44,3 +44,7 @@ static func noite(m: Mundo) -> bool:
 static func vigia(e: Estado, q: int) -> int: return ceili(q * 2 / 3.0) if q > 0 and tem(e, "bolo") else q
 static func cura(e: Estado, q: int) -> int: return ceili(q * 1.5) if tem(e, "caldo") else q
 static func preco(e: Estado, q: int) -> int: return ceili(q * 0.8) if tem(e, "sal") else q
+
+## Comida repartida com o grupo, fora da luta. Dupla que divide o prato aproveita mais (nucleo/duplas.gd).
+static func dividir(e: Estado, quanto: int) -> void:
+	for h in e.grupo: e.vida[h] = mini(e.vida_max(h), e.vida[h] + ceili(cura(e, quanto) / float(e.grupo.size()) * Duplas.prato(e, h)))

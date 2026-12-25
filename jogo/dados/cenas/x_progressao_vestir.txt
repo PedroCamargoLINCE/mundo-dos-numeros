@@ -38,7 +38,7 @@ cena veste_gorro_cinco
   > Ele olha para o gorro. Olha para o chapéu.
   Cinco: No lugar?
   eu: No lugar.
-  > Ele guarda o chapéu dentro da viola e pede para ninguém olhar durante um minuto.
+  > Ele guarda o chapéu dentro do paletó e pede para ninguém olhar durante um minuto.
 
 cena veste_gorro_meia
   Meia: Tem uma orelha só.
@@ -94,3 +94,264 @@ cena veste_guardaChuva_treze
   Treze: Desculpa.
   eu: Já estava quebrado.
   Treze: Agora está mais.
+
+# ---------- gorro ----------
+cena veste_gorro_voce
+  > De um lado você escuta tudo. Do outro, só lã.
+  se unaVoz e !unaCalada e !unaMente
+    Una: Põe a orelha boa para o meu lado.
+    eu: Qual é o seu lado?
+    > Ela pensa.
+    Una: Vai trocando.
+
+cena veste_gorro_treze
+  > O gorro para no alto da cabeça dele, como um ovo num muro.
+  Treze: Serviu?
+  > Todo mundo diz que serviu.
+
+cena veste_gorro_menosQuatro
+  > Ele puxa o gorro até a sobrancelha e fica olhando para a frente.
+  Menos Quatro: Esquenta de um lado.
+  eu: Quer trocar?
+  Menos Quatro: Não. Do outro eu já estava acostumado.
+
+# ---------- cachecol ----------
+cena veste_cachecol_voce
+  > Uma volta. Duas. Na sexta você acha a ponta. Era a ponta do começo.
+  se unaVoz e !unaCalada e !unaMente
+    Una: Cabia mais uma pessoa aí.
+    eu: Já tem.
+
+cena veste_cachecol_cinco
+  > Ele joga uma ponta por cima do ombro. Ela dá a volta e bate nele do outro lado.
+  Cinco: De novo. Eu não estava pronto.
+
+cena veste_cachecol_meia
+  > Ela não enrola. Mede no braço, de cotovelo a cotovelo, e perde a conta depois do vigésimo.
+  Meia: Dá para descer do terceiro andar com isto.
+  eu: É para o frio.
+  Meia: No terceiro andar também faz frio.
+
+cena veste_cachecol_menosQuatro
+  > Ele se enrola até só sobrar o chapéu.
+  eu: Está bom aí dentro?
+  Menos Quatro: Está.
+  > É a conversa mais comprida que alguém já teve com um cachecol.
+
+# ---------- aliança ----------
+cena veste_alianca_cinco
+  Cinco: Não. No dedo, não. Da última vez que eu pus uma dessas, tive que sair pela janela do *padre*.
+  > Ele põe no mindinho. Depois de um minuto está girando.
+
+cena veste_alianca_treze
+  > Não passa em dedo nenhum dele. Ele fecha a mão com ela dentro.
+  Treze: Assim não cai no ralo.
+
+cena veste_alianca_menosQuatro
+  > Ele tira a luva. No dedo já tem uma marca, clara, do tamanho certo.
+  Menos Quatro: Serve.
+  > Ninguém pergunta.
+
+# ---------- colete ----------
+cena veste_colete_voce
+  se unaVoz e !unaCalada e !unaMente
+    Una: Você está igual a um *bule*.
+    eu: É à prova de risco.
+    Una: Eu vi. Ninguém vai chegar perto para testar.
+  senao
+    > Pinica. Você se sente a salvo e com nove anos de idade.
+
+cena veste_colete_cinco
+  Cinco: Crochê é *renda* para quem tem peito.
+  > Ele abre dois botões. O colete não tem botões. Agora tem dois buracos.
+
+cena veste_colete_meia
+  Meia: Eu parecia perigosa até agora.
+  eu: Ainda parece.
+  Meia: Pareço a tia de alguém perigoso.
+  > Ela fecha o casaco por cima até o queixo.
+
+cena veste_colete_menosQuatro
+  > Ele confere o avesso, os arremates e a costura do ombro.
+  Menos Quatro: Quem fez isto entregou no prazo.
+
+# ---------- compacto ----------
+cena veste_compacto_voce
+  se unaVoz e !unaCalada e !unaMente
+    Una: Lado B.
+    eu: Não tem vitrola.
+    > Ela canta o lado B inteiro, meio tom acima. Você fica com a música na cabeça, e desta vez é culpa de alguém.
+  senao
+    > Você lê a contracapa. São cinco nomes. Um deles foi riscado e escrito de novo.
+
+cena veste_compacto_meia
+  Meia: Primeira prensagem. Sabe quanto vale?
+  eu: Quanto?
+  > Ela olha o Cinco, que não está olhando de um jeito que dá para ver de longe.
+  Meia: Nada. Não vale nada. Eu guardo.
+
+cena veste_compacto_treze
+  > Ele segura o disco pela beirada, com as pontas dos dedos, e não respira.
+  Treze: Alguém pode ficar perto? Só hoje.
+
+cena veste_compacto_menosQuatro
+  Menos Quatro: Eu tinha este.
+  eu: O senhor ouvia música?
+  Menos Quatro: Não era eu que punha.
+  > Ele guarda o disco dentro do carnê, entre duas folhas, para não empenar.
+
+# ---------- novelo ----------
+cena veste_novelo_voce
+  > Você procura a ponta por um tempo. Depois só segura.
+  se unaVoz e !unaCalada e !unaMente
+    Una: Não puxa.
+    eu: Eu não ia puxar.
+    Una: Eu ia.
+
+cena veste_novelo_cinco
+  Cinco: Cor de *primo*. Todo branco é primo de alguém.
+  > Ele joga o novelo para cima e pega. Na terceira vez não joga mais. Segura com as duas mãos.
+
+cena veste_novelo_meia
+  Meia: Dá para saber de onde veio um fio pelo nó.
+  > Ela procura o nó até escurecer.
+  Meia: Este não veio. Este sempre esteve.
+
+cena veste_novelo_menosQuatro
+  > Ele põe o novelo no bolso de dentro, do lado em que não fica o carnê.
+
+# ---------- colcha ----------
+cena veste_colcha_voce
+  > Pesa menos do que devia. Cada passo que você dá, balança um pedaço diferente.
+  se unaVoz e !unaCalada e !unaMente
+    Una: Tem mais gente aí do que na festa da vila.
+    eu: E nenhum dos dois foi convidado.
+
+cena veste_colcha_cinco
+  > Ele prende no ombro e dá uma volta inteira, devagar.
+  Cinco: É a minha primeira capa. Não contem para as outras pessoas que eu disse *primeira*.
+
+cena veste_colcha_meia
+  Meia: Este aqui tentou me prender. Este também. Este me vendeu um rádio sem nada dentro.
+  > Ela ajeita a colcha nas costas, com o do rádio para fora.
+
+cena veste_colcha_treze
+  > Nele a colcha parece um lenço. Ele anda de lado nas portas para não puxar um fio.
+  Treze: São muitos.
+  eu: São.
+  Treze: Que bom.
+
+cena veste_colcha_menosQuatro
+  > Ele passa o polegar em cada retalho, um por um, mexendo a boca.
+  Menos Quatro: Nenhum deve nada.
+  > Só então ele veste.
+
+# ---------- luva ----------
+cena veste_luvaAvulsa_voce
+  > A luva é da outra mão. Você põe assim mesmo. O dedão fica olhando para trás.
+
+cena veste_luvaAvulsa_cinco
+  Cinco: Uma só? É para *bater* em alguém e marcar duelo.
+  eu: É para não deixar digital.
+  Cinco: Que uso triste.
+  > Ele passa a tarde procurando alguém à altura.
+
+cena veste_luvaAvulsa_meia
+  > Ela tira do bolso uma luva igual, da outra mão. Põe as duas. Mexe os dedos.
+  eu: Você tinha a outra?
+  Meia: Eu *vendi* essa.
+
+cena veste_luvaAvulsa_menosQuatro
+  Menos Quatro: Cadê a outra?
+  eu: Só tem essa.
+  > Ele anota: “luva, uma. Falta uma.” Fica incomodado até a hora de dormir.
+
+# ---------- óculos ----------
+cena veste_espelhados_voce
+  > Tudo fica mais escuro e um pouco mais longe.
+  se unaVoz e !unaCalada e !unaMente
+    Una: Tira. Eu não gosto de vidro que olha para os dois lados.
+    > Você não tira. Ela fica cantarolando para não ver.
+
+cena veste_espelhados_meia
+  > A Meia põe os óculos e some. Continua ali, de pé. Mas some.
+  Meia: Faz anos que eu procuro um destes.
+  > Você procura os olhos dela e só acha você, duas vezes, preocupado.
+
+cena veste_espelhados_treze
+  > Um passarinho vê o outro passarinho na lente e pousa no nariz dele.
+  Treze: Oi.
+  > Ele passa uma hora sem se mexer.
+
+cena veste_espelhados_menosQuatro
+  Menos Quatro: O devedor se vê.
+  eu: E paga?
+  Menos Quatro: Alguns choram. Aí a gente espera.
+
+# ---------- paletó ----------
+cena veste_paleto_voce
+  > Você entra no paletó. O paletó demora um pouco para notar.
+  se unaVoz e !unaCalada e !unaMente
+    Una: Olha só. Osvaldo.
+    eu: Quem é Osvaldo?
+    Una: Você, com esse ombro.
+
+cena veste_paleto_cinco
+  > Ele não passa mais de frente na porta. Passa de perfil, que era o que ele queria.
+
+cena veste_paleto_treze
+  > No Treze a ombreira cai certa. É a primeira roupa do mundo que cai certa no Treze.
+  > Ele abotoa, desabotoa e abotoa de novo.
+  Treze: Então era assim.
+
+cena veste_paleto_menosQuatro
+  > Ele muda para o paletó novo as coisas do velho, uma por vez: o carnê, a caneta, o lenço, um desenho dobrado que ele não abre.
+  Menos Quatro: Agora sim.
+
+# ---------- guarda-chuva ----------
+cena veste_guardaChuva_voce
+  > Você abre. Dá para ver o céu inteiro, dividido em oito.
+  se unaVoz e !unaCalada e !unaMente
+    Una: Está pingando em mim.
+    eu: Não está chovendo.
+    Una: Estou treinando.
+
+cena veste_guardaChuva_cinco
+  > Ele gira o guarda-chuva no dedo, bate a ponta no chão, dá dois passos para um lado e dois para o outro.
+  Cinco: Se chover, eu continuo. O número é *esse*.
+
+cena veste_guardaChuva_meia
+  Meia: Oito varetas de aço, cabo oco e ninguém revista guarda-chuva.
+  eu: O que você vai pôr no cabo?
+  Meia: Que cabo?
+
+cena veste_guardaChuva_menosQuatro
+  > Ele abre, olha para cima, fecha e sacode, como se tivesse molhado.
+  Menos Quatro: Devolveram sem o pano.
+  eu: O senhor conhece o dono?
+  Menos Quatro: Todo guarda-chuva é de outro.
+
+# ---------- vidro de botões, avental ----------
+cena veste_vidroBotoes_voce
+  > O vidro vai no seu bolso. Depois de uns passos você põe a mão em volta, para não fazer barulho.
+
+cena veste_aventalVo_voce
+  > Tem cheiro de cachimbo e de alho. Você dá o laço atrás sem olhar, porque viu alguém fazer isso a vida inteira.
+
+cena veste_aventalVo_cinco
+  Cinco: Homem de avental é homem que *promete*.
+  > Ele acha o furo redondo, enfia o dedo e para de falar por um tempo.
+
+cena veste_aventalVo_meia
+  > Ela acha o bolso de dentro na primeira tentativa. Acha outro dentro do bolso.
+  Meia: Essa senhora trabalhava com quê?
+  eu: Ela é minha avó.
+  Meia: Não foi o que eu perguntei.
+
+cena veste_aventalVo_treze
+  > O avental não dá a volta nele. Ele segura as duas pontas atrás, com a mão, até alguém emendar um barbante.
+  Treze: Eu vou lavar toda noite.
+
+cena veste_aventalVo_menosQuatro
+  > Ele dobra as mangas antes de pôr. Ninguém sabia que ele tinha braços.
+  Menos Quatro: Em que posso ajudar?
