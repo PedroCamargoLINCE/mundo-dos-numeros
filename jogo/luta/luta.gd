@@ -215,8 +215,14 @@ func _recado(texto: String) -> void:
 
 ## Alguém ouviu a briga. O apito diz sozinho a que distância está.
 func _apito(perto: bool) -> void:
+	# quem joga sem som também percebe: todo mundo olha para o mesmo lado, e o apito se escreve na beirada
+	var l := Estilo.rotulo("FIIIU!" if perto else "fiiiu", 54 if perto else 30, Color.WHITE, Estilo.titulo()); l.add_theme_constant_override("outline_size", 20 if perto else 12); l.add_theme_color_override("font_outline_color", Color(p.tinta))
+	arena.add_child(l); l.reset_size(); l.position = Vector2(18, 92); l.pivot_offset = l.size / 2; l.rotation = -0.12
+	var t := l.create_tween(); t.tween_property(l, "position:x", 46.0 if perto else 30.0, 0.7).set_trans(Tween.TRANS_ELASTIC).set_ease(Tween.EASE_OUT); t.tween_property(l, "modulate:a", 0.0, 0.4); t.tween_callback(l.queue_free)
+	for x in inim.values() + her.values(): x.gente.olhar = Vector2(-1, -0.2)
 	Som.toque("apito", 1.0 if perto else 0.8, 1.0 if perto else 0.4); await casa.espera(0.5)
-	if perto: Som.toque("apito", 1.15); casa.tremer(3)
+	if perto: Som.toque("apito", 1.15); casa.tremer(3); await casa.espera(0.3)
+	for x in inim.values(): x.gente.olhar = Vector2(1, 0)
 	if casa.m.v("ouviuApito"): return
 	casa.m.e.bandeiras.ouviuApito = 1
 	for id in ["una", "cinco", "voce"]:
