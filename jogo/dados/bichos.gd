@@ -234,7 +234,7 @@ static func _menosCem(b: Batalha, i: Dictionary):
 	match vez % 3:
 		0: return { "t": "atacar", "jeito": "perolas", "fala": "Senta, meu amor. Toma um chá. É por conta da casa, e a casa anota." } if vez == 0 else { "t": "atacar", "jeito": "perolas" }
 		1: return { "t": "fazer", "f": _renegociar, "aviso": "vai renegociar", "fala": "Renegociei. Ficou ótimo para todo mundo." }
-	return { "t": "atacar", "todos": true, "vezes": 0.7, "jeito": "abraco", "fala": "Vem cá. Vem, que a tia não morde." }
+	return { "t": "atacar", "todos": true, "vezes": 0.7, "jeito": "bracos", "fala": "Vem cá. Vem, que a tia não morde." }
 static func _renegociar(b: Batalha, _i: Dictionary, ev: Array) -> void:
 	var quem := []
 	for o in b.vivos():

@@ -58,6 +58,7 @@ static func riscar(m: Mundo, id: String, conversa := true, adiantado := false) -
 	var e := m.e
 	if e.riscos_livres() <= 0 and not adiantado: return
 	e.riscos[id] = e.riscos.get(id, 0) + 1
+	if e.bandeiras.erase("deAntes"): for q in e.vida: if Gente.HEROIS.has(q): e.vida[q] = mini(e.vida[q], e.vida_max(q))
 	e.vida[id] = e.vida_max(id)
 	if conversa and e.riscos[id] != DOM and Roteiro.cenas.has("medir_" + id): await Roteiro.rodar("medir_" + id, m)
 	if not em_fila: await m.ui.efeito("risco", { "id": id, "quantos": e.riscos[id], "vida": e.vida_max(id) })
