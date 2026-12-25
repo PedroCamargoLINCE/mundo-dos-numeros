@@ -67,8 +67,10 @@ func _init(atacantes: Array, semente := 0, op := {}) -> void:
 		var j: String = a.get("jeito", SEGUNDO[a.tipo] if int(a.get("vez", 0)) % 2 and SEGUNDO.has(a.tipo) else JEITO.get(a.tipo, "chuva"))
 		fontes.append({ "uid": a.uid, "v": v, "k": k, "jeito": j, "t": espera + fontes.size() * 0.35, "i": 0, "texto": N.texto(a.valor), "novo": true, "tipo": a.get("tipo", ""), "avesso": N.negativo(a.valor) and not j in DIREITO, "partido": not N.inteiro(a.valor) })
 		if fontes[-1].partido: fontes[-1].k *= 1.3 # quem é pedaço joga pedaços: menores e mais depressa
+		fontes[-1].ritmo = { "duvida": 0.5, "raiva": 1.15 }.get(a.get("animo", ""), 1.0)
 		acertos[a.uid] = 0
 		if j == "cacos": espelhada = true
+	if op.get("curta", false): dura = 2.9
 	dura += 0.5 * (atacantes.size() - 1)
 	pode_soltar = op.get("soltar", false); clima = op.get("clima", "")
 	if op.has("porta"): porta = { "uid": atacantes[0].uid, "y": -22.0, "x": TAM.x / 2, "v": 150.0, "aula": op.porta == "aula", "em": 1.4 if op.porta == "aula" else dado.randf_range(1.6, 2.6) }
@@ -179,7 +181,7 @@ func _parente(d: float, ev: Array) -> void:
 func _atacar(f: Dictionary, d: float) -> void:
 	var nb := balas.size(); var nl := linhas.size(); var na := aneis.size()
 	if f.avesso: eu.y = TAM.y - eu.y
-	call("_" + f.jeito, f, d)
+	call("_" + f.jeito, f, d * f.ritmo)
 	if f.avesso:
 		eu.y = TAM.y - eu.y
 		for b in balas.slice(nb):

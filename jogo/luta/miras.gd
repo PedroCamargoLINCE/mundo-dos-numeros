@@ -23,6 +23,7 @@ var segurando := -1.0 ## desde quando (Treze)
 var soltou := false
 var batidas: Array = [] ## só para o som e o desenho: os tempos do compasso
 var primeira := false
+var muda := false ## a Una antes de ter voz: o grito é um rabisco
 var _tocou := 0
 
 static func tem(id: String) -> bool: return FALA.has(id)
@@ -37,6 +38,9 @@ static func criar(id: String, sorte := 0.5) -> Miras:
 	m.notas = m.alvos.map(func(_a): return ""); m.dura = m.alvos[-1] + (0.42 if id == "una" else JANELA + 0.02)
 	return m
 
+func ritmo() -> float: return 0.55 if primeira else 1.0
+## Quanto tempo de relógio leva para quem foi lançado chegar junto com a última batida.
+func chega() -> float: return alvos[-1] / ritmo()
 func acabou() -> bool: return t >= dura or notas.all(func(n): return n != "")
 func quantos() -> int: return notas.count("mosca")
 func cheio() -> bool: return quantos() == alvos.size()
@@ -90,5 +94,6 @@ func _draw() -> void:
 		"una":
 			_arco(46, 0, TAU, Color.WHITE, 4)
 			if t >= alvos[0]:
+				if muda: Dentro.rabisco(self, Vector2(0, 0), 5, 2.6, int(t * 14), Color("#ff9ec4")); return
 				var k := clampf((t - alvos[0]) / 0.1, 0, 1); var f: Font = Estilo.titulo(); var tam := int(40 + 26 * k); var w := f.get_string_size("JÁ!", HORIZONTAL_ALIGNMENT_LEFT, -1, tam).x
 				draw_string_outline(f, Vector2(-w / 2, 16), "JÁ!", HORIZONTAL_ALIGNMENT_LEFT, -1, tam, 14, Estilo.TINTA); draw_string(f, Vector2(-w / 2, 16), "JÁ!", HORIZONTAL_ALIGNMENT_LEFT, -1, tam, Color("#ff9ec4"))

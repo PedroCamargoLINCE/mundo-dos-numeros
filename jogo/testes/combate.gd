@@ -2,7 +2,7 @@ class_name ConfereCombate
 ## Conferências do combate em tempo real e do que ele muda na conta. Chamado por rodar.gd.
 
 static func tudo(t) -> void:
-	_clima(t); _miras(t); _segundo(t); _testemunhas(t); _parente(t); _avesso(t); _una(t)
+	_clima(t); _miras(t); _segundo(t); _testemunhas(t); _pressa(t); _parente(t); _avesso(t); _una(t)
 
 static func _luta(ins: Array, op := {}) -> Batalha:
 	return Batalha.new([{ "id": "voce", "nome": "Você", "valor": "2", "vida": 30, "vida_max": 30 }], ins, { "sinais": ["+", "−"], "tinta": 9, "tinta_max": 9, "semente": 4 }.merged(op, true))
@@ -61,8 +61,26 @@ static func _testemunhas(t) -> void:
 	b.agir({ "heroi": "voce", "sinal": "−", "alvo": 1 })
 	t.ig([b.inimigo(2).intencao.t, b.inimigo(3).memoria.get("animo"), b.inimigo(4).memoria.has("viu")], ["fugir", "raiva", false], "o menor quer ir embora, o maior fica com raiva, resto não conhece ninguém")
 	b.passar(); t.ig([b.inimigo(2).saida, b.conta.fugiram, b.inimigo(3).vivo], ["fugiu", 1, true], "e ele vai mesmo")
-	b = _luta([fiscal.call("2"), fiscal.call("9")]); b.igualar(1); t.e(b.inimigo(2).perde_vez, "quem vê um igual perde a vez"); b.passar(); t.ig(b.herois[0].vida, 30)
+	b = _luta([fiscal.call("2"), fiscal.call("9")]); var forte := b.dano(b.inimigo(2)); b.igualar(1)
+	t.e(not b.inimigo(2).perde_vez and b.dano(b.inimigo(2)) <= ceili(forte / 2.0), "quem vê um igual bate sem convicção")
+	var n := {}
+	for animo in ["", "duvida"]:
+		n[animo] = 0; var g := Golpes.new([{ "uid": 1, "tipo": "resto", "valor": N.de(9), "animo": animo }], 5)
+		while not g.acabou(): var q := g.balas.size(); g.passo(1 / 60.0, Vector2.ZERO); n[animo] += maxi(0, g.balas.size() - q)
+	t.e(n.duvida > 0 and n.duvida < n[""] * 0.7, "e joga menos: %s" % n)
+	b = _luta([fiscal.call("3"), { "valor": "9", "tipo": "fiscalNove", "padrao": [{ "t": "fechar", "sinal": "+" }] }]); b.agir({ "heroi": "voce", "sinal": "−", "alvo": 1 })
+	t.e(not b.inimigo(1).perde_vez, "tirar dois não muda ninguém de lado")
+	b = _luta([fiscal.call("4"), { "valor": "9", "tipo": "fiscalNove", "padrao": [{ "t": "fechar", "sinal": "+" }] }]); b.herois[0].valor = N.de(1); b.agir({ "heroi": "voce", "sinal": "−", "alvo": 1 })
+	t.ig([b.inimigo(1).perde_vez, b.inimigo(2).intencao.t, b.inimigo(2).fechado], [true, "atacar", ""], "colega em crise, colega na frente")
 	for x in Testemunhas.BANDO.values(): t.e(Testemunhas.FALAS.has(x), x)
+
+static func _pressa(t) -> void:
+	t.teste("quem chega batendo")
+	var b := _luta([{ "valor": "6", "tipo": "juros", "pressa": "já", "padrao": [{ "t": "operar", "sinal": "×", "com": "2" }] }, { "valor": "9" }])
+	t.ig([b.largar(), b.atacantes().map(func(a): return a.uid)], [true, [1]], "só quem tem pressa")
+	b.chegada({ 1: 0 }); t.ig([b.herois[0].vida, b.inimigo(1).intencao.t, b.rodada, b.largar()], [30, "operar", 1, false], "desviou, e a luta segue como estava combinada")
+	b = _luta([{ "valor": "6", "pressa": "já" }]); b.largar(); var d := b.dano(b.inimigo(1)); b.chegada(); t.ig(b.herois[0].vida, 30 - d); t.e(d < b.dano(b.inimigo(1)), "bate mais fraco do que na vez dele")
+	t.e(not _luta([{ "valor": "9" }]).largar(), "sem pressa ninguém larga na frente")
 
 static func _miras(t) -> void:
 	t.teste("cada um no seu tempo")

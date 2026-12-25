@@ -102,10 +102,15 @@ func _gritar(ink: Color) -> void:
 	var o := (c.g.eu + lado).clamp(Vector2(70, 18), Golpes.TAM - Vector2(70, 18)); var some := 1 - smoothstep(0.45, 0.75, _t)
 	if c.una == 2:
 		var tam := int(22 * (1 + 0.35 * (1 - smoothstep(0, 0.12, _t)))); c_escrito(_grito + "!", o, tam, Color(Color("#ff9ec4"), some)); return
-	var r := RandomNumberGenerator.new(); r.seed = hash(_grito) + int(_t * 14)
-	for i in _grito.length():
-		var x := o + Vector2((i - _grito.length() / 2.0) * 7, 0)
-		draw_polyline(PackedVector2Array([x + Vector2(0, r.randf_range(-5, 5)), x + Vector2(3, r.randf_range(-5, 5)), x + Vector2(6, r.randf_range(-5, 5))]), Color(ink, 0.42 * some), 1.8, true)
+	rabisco(self, o, _grito.length(), 1.0, hash(_grito) + int(_t * 14), Color(ink, 0.42 * some))
+## Uma palavra que ainda não dá para ler.
+static func rabisco(em: CanvasItem, o: Vector2, letras: int, k: float, semente: int, cor: Color) -> void:
+	var r := RandomNumberGenerator.new(); r.seed = semente
+	for i in letras:
+		var x := o + Vector2((i - letras / 2.0) * 7, 0) * k; var l := PackedVector2Array()
+		for q in 3: l.append(x + Vector2(q * 3, r.randf_range(-5, 5)) * k)
+		if k > 2: em.draw_polyline(l, Color(Estilo.TINTA, cor.a), 1.8 * k + 7, true)
+		em.draw_polyline(l, cor, 1.8 * k, true)
 
 func _porta(q: Dictionary, ink: Color) -> void:
 	var e: float = q.x - Golpes.ABRE; var d: float = q.x + Golpes.ABRE; var f := Golpes.FURO

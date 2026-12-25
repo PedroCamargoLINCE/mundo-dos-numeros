@@ -101,6 +101,7 @@ func _arrumar(anima := true) -> void:
 # ---------- a vez do grupo ----------
 func _rodar() -> void:
 	await casa.espera(0.55)
+	await _chegar_batendo()
 	while b.fim == "":
 		await _vez_do_grupo()
 		if b.fim != "": break
@@ -171,6 +172,16 @@ func _vez_do_grupo() -> void:
 		_mesa(false)
 		await _animar(res.eventos)
 
+## Tem gente que não espera a vez: antes da primeira conta, uma esquiva curta só com quem tem pressa.
+func _chegar_batendo() -> void:
+	if not casa.m.v("sabeDesviar") or not b.largar(): return
+	for i in b.vivos():
+		var f: String = "pressa_" + i.get("tipo", "")
+		if i.uid in b.correndo and not casa.m.v(f): casa.m.e.bandeiras[f] = 1; i.intencao.fala = i.pressa
+	_mesa(false)
+	var pancadas = await _esquivar()
+	em_acao = pancadas != null; await _animar(b.chegada(pancadas, pegos)); pegos = {}; em_acao = false
+
 ## A vez deles: a mesa sai, a caixa entra. Devolve quantas pancadas cada um acertou, ou null se o ataque é automático.
 func _esquivar():
 	var at := b.atacantes()
@@ -207,7 +218,7 @@ func _clima_novo() -> void:
 var pegos := {} ## os pedaços iguais que alguém guardou nesta esquiva
 ## O que a história já trouxe para dentro da caixa: o pedaço igual a você, a voz da Una, o jeito de se separar dela.
 func _dentro_da_caixa(alvo: Dictionary, c: Caixa) -> Dictionary:
-	var q := { "clima": op.get("clima", "") }; var m: Mundo = casa.m; var voce: bool = alvo.id == "voce"
+	var q := { "clima": op.get("clima", ""), "curta": b.correndo.size() > 0 }; var m: Mundo = casa.m; var voce: bool = alvo.id == "voce"
 	if voce and m.v("somou") and "voce" in m.e.grupo: c.una = 0 if m.v("unaCalada") else 2 if m.v("unaVoz") else 1
 	c.dentro.mente = bool(m.v("unaMente"))
 	q.soltar = c.una == 2 and bool(m.v("sabeSoltar"))
@@ -218,7 +229,7 @@ func _dentro_da_caixa(alvo: Dictionary, c: Caixa) -> Dictionary:
 		var de := b.parente(alvo)
 		if not de.is_empty(): q.parente = de.merged({ "persegue": not m.v("conheceIgual") })
 	return q
-func vivos_com_fala() -> Array: return b.vivos().filter(func(i): return not i.perde_vez and i.intencao.get("t", "") == "atacar" and i.intencao.get("fala", "") != "")
+func vivos_com_fala() -> Array: return b.vivos().filter(func(i): return not i.perde_vez and i.intencao.get("t", "") == "atacar" and b.corre(i) and i.intencao.get("fala", "") != "")
 
 func _pedir() -> Dictionary:
 	if robo: return await _pedir_robo()
@@ -460,6 +471,7 @@ func _animar(ev: Array) -> void:
 		for l in inim.values() + her.values(): l.queue_redraw()
 
 func _voar(de: Lugar, para: Lugar, e: Dictionary) -> void:
+	var mira := await _mira_de("una" if e.una else e.heroi, de)
 	_conta_na_faixa("%s %s %s = %s" % [N.texto(e.antes), e.sinal, par(e.operando), N.texto(e.depois)] if e.antes != e.depois else "PLIM!")
 	tinta.tem = b.tinta
 	var com := [de]
@@ -471,23 +483,28 @@ func _voar(de: Lugar, para: Lugar, e: Dictionary) -> void:
 	var g := Pessoa.criar(Gente.HEROIS.una if e.una else { "valor": e.operando, "cor": de.gente.cor }, p, 86); g.sombra = false; g.position.y = 40; n.add_child(g)
 	n.scale = Vector2.ZERO
 	var t := create_tween(); t.tween_property(n, "scale", Vector2.ONE, 0.18).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-	t.tween_property(n, "position", para.position + Vector2(20, -110), 0.5).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	t.tween_property(n, "position", para.position + Vector2(20, -110), 0.5 if mira == null else mira.chega() - 0.18).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 	if robo: await t.finished
-	elif Miras.tem("una" if e.una else e.heroi): await _mirar_de("una" if e.una else e.heroi, de, para)
+	elif mira != null: await _mirar_de(mira, para)
 	else: await _mirar(para, 0.68)
 	n.queue_free(); Som.toque("acerta" if e.sinal in ["−", "÷", "√"] else "cresce")
 	_manchas(para.position + Vector2(0, -90), Color(de.gente.cor))
 	await para.trocar(e.depois)
 
-## Quem não é você acerta no tempo do seu próprio jeito (luta/miras.gd). Na primeira vez diz como é, e o tempo passa pela metade.
-func _mirar_de(id: String, de: Lugar, para: Lugar) -> void:
-	var m := Miras.criar(id, randf()); m.position = para.position + Vector2(0, -90); m.primeira = not casa.m.v("mira_" + id)
-	if m.primeira: casa.m.e.bandeiras["mira_" + id] = 1; await de.dizer(("Una: " if id == "una" else "") + Miras.FALA[id], robo, Color("#ffd3e4") if id == "una" else Color.WHITE)
-	arena.add_child(m)
+## Quem não é você acerta no tempo do seu próprio jeito (luta/miras.gd). Na primeira vez diz como é antes de lançar, e o tempo passa pela metade.
+## A Una sem voz ainda grita, mas ninguém lê; calada, sobra o anel de sempre.
+func _mira_de(id: String, de: Lugar) -> Miras:
+	var muda: bool = id == "una" and not casa.m.v("unaVoz")
+	if robo or not Miras.tem(id) or id == "una" and casa.m.v("unaCalada"): return null
+	var m := Miras.criar(id, randf()); m.muda = muda; m.primeira = not muda and not casa.m.v("mira_" + id)
+	if m.primeira: casa.m.e.bandeiras["mira_" + id] = 1; await de.dizer(("Una: " if id == "una" else "") + Miras.FALA[id], false, Color("#ffd3e4") if id == "una" else Color.WHITE)
+	return m
+func _mirar_de(m: Miras, para: Lugar) -> void:
+	var id := m.quem; m.position = para.position + Vector2(0, -90); arena.add_child(m)
 	while not m.acabou():
 		await get_tree().process_frame
 		var aperta := Input.is_action_just_pressed("confirmar") or Input.is_action_just_pressed("ui_accept")
-		m.passo(get_process_delta_time() * (0.55 if m.primeira else 1.0), aperta, Input.is_action_pressed("confirmar") or Input.is_action_pressed("ui_accept"))
+		m.passo(get_process_delta_time() * m.ritmo(), aperta, Input.is_action_pressed("confirmar") or Input.is_action_pressed("ui_accept"))
 	m.queue_free()
 	if m.cheio() or id == "meia" and m.quantos() == 1 and b.meia_mosca():
 		if m.cheio(): b.na_mosca()

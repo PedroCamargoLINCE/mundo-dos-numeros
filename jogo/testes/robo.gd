@@ -26,6 +26,7 @@ func escolha(q, t: String, ops: Array) -> int:
 	return r
 func batalha(b: Batalha, _op: Dictionary) -> void:
 	var n := 0; b.apego = 60.0
+	if b.largar(): b.chegada()
 	while b.fim == "":
 		n += 1
 		if n > 500:
