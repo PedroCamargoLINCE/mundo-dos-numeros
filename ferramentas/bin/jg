@@ -1,0 +1,6 @@
+#!/bin/bash
+# jg trecho [pasta] [desvia] : o robô joga um trecho pela interface de verdade e guarda os estados na pasta (T= segundos)
+A=$(cd "$(dirname "$(readlink -f "$0")")" && pwd); cd "$A/../../jogo"; G=/tmp/jg_$1.log
+[ -n "$2" ] && { mkdir -p "$2"; rm -f "$2"/*.json; }
+"$A/_vigia" $G ${T:-55} godot --headless --fixed-fps 60 --path . -s testes/jogada.gd -- "$@"; r=$?
+grep -E "^>>|FALHA|SCRIPT ERROR|  at: " $G | grep -vE "object.cpp|resource.cpp" | head -${L:-20}; echo "$1 saida $r"; exit $r

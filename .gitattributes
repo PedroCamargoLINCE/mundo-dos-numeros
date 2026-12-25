@@ -1,0 +1,5 @@
+# Várias frentes acrescentam linhas nos mesmos dicionários. Ao trazer a main para o seu ramo (git merge), ficam as linhas dos dois lados.
+# Se duas frentes mexeram na MESMA entrada, a chave sai repetida e o teste (tj) acusa: aí escolha uma à mão.
+jogo/dados/*.gd merge=union
+docs/DECISIONS.md merge=union
+docs/VERSOES.md merge=union

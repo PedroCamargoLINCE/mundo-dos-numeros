@@ -24,3 +24,6 @@
 | 2026-12-25 | O que a Derivada zera no ato 3 é a Madrinha 97 | Ela quebra a máquina, e a cidade fica sem dona. Ninguém da Baixa comemora |
 | 2026-12-25 | No Pátio, cair custa um décimo da vida e nunca derruba ninguém | Voltar ao começo já é castigo, e a vontade é tentar de novo na hora |
 | 2026-12-25 | O 91 que abre na primeira rodada fica | Quem soma 2 + 5 e divide por 7 entendeu a história antes do jogo contar. Isso é prêmio, não furo |
+| 2026-12-25 | **Trabalho em frentes paralelas** (pedido do Pedro): design e interface, mecânicas, jogabilidade, progressão, combate, conteúdo paralelo, testes | "vamos lateralizar tudo para deixar o jogo mais cheio". A história segue na `main`, as outras trazem pull requests. Regras em `docs/FRENTES.md` |
+| 2026-12-25 | **Coisa nova entra pela experiência, e a tela não enche** (pedido do Pedro) | "nao deixar a interface carregada demais", "introduzida pela experiência de um jeito que nem outros jogos de videogame muito bons fazem". Lugar seguro primeiro, motivo do mundo, quatro tempos, ninguém explica |
+| 2026-12-25 | Os atalhos de teste moram em `ferramentas/bin/` | Antes ficavam só na máquina de quem fazia. Com várias frentes, todo mundo precisa dos mesmos |
