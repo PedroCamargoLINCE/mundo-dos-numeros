@@ -5,6 +5,7 @@ class_name Vestir
 ##   vida: integridade máxima de quem usa · inicio: tinta a mais no começo da luta · gratis: a primeira conta da pessoa sai de graça
 ##   disfarce: os outros miram menos nela · abafa: ela sofre um quarto a menos · firme: uma vez por luta, não cai
 
+const ANTES := { "gorro": 4, "alianca": 7, "colete": 10, "novelo": 9 } ## quanto cada um dava a todos, só de estar no bolso
 const TIRA := { "cabeca": ["chapeu", "coco"] } ## o que a pessoa já usava e sai para dar lugar
 
 static func e_adereco(id: String) -> bool: return Itens.TODOS.get(id, {}).has("adereco")
@@ -48,7 +49,10 @@ static func oferecer(m: Mundo, id: String) -> void:
 		if Roteiro.cenas.has(cena): await Roteiro.rodar(cena, m); return
 
 ## Jogo de antes dos adereços vestidos: o que estava no bolso acha dono sozinho, começando por quem usa menos coisa.
+## Ninguém acorda mais fraco: o que o bolso dava a todos continua valendo para quem usa menos que isso (`bolsoAntigo`).
 static func arrumar(e: Estado) -> void:
+	var antes: int = ANTES.keys().reduce(func(s, i): return s + (ANTES[i] if e.itens.get(i, 0) > 0 else 0), 0)
+	if antes: e.bandeiras.bolsoAntigo = antes
 	for id in e.itens:
 		if not e_adereco(id): continue
 		var livres: Array = e.grupo.filter(func(h): return not usados(e, h).any(func(i): return de(i).lugar == de(id).lugar))

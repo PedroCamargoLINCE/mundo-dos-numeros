@@ -51,7 +51,7 @@ func _init() -> void:
 	vida = { "voce": vida_max("voce") }
 
 ## Até a 0.4.0 o nível sozinho dava 4 de vida. Quem vem de lá fica com isso até a primeira medida, para não acordar mais fraco no meio da estrada.
-func vida_max(id: String) -> int: return 16 + Gente.HEROIS[id].vida + nivel * (4 if bandeiras.has("deAntes") else 3) + riscos.get(id, 0) * Batente.VIDA + Vestir.soma(self, id, "vida")
+func vida_max(id: String) -> int: return 16 + Gente.HEROIS[id].vida + nivel * (4 if bandeiras.has("deAntes") else 3) + riscos.get(id, 0) * Batente.VIDA + maxi(Vestir.soma(self, id, "vida"), bandeiras.get("bolsoAntigo", 0))
 func riscos_livres() -> int: return nivel - 1 - riscos.values().reduce(func(a, b): return a + b, 0)
 func dom(id: String) -> bool: return id in grupo and riscos.get(id, 0) >= Batente.DOM
 ## Soma do que os adereços de quem está no grupo dão para todos.

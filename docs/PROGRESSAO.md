@@ -43,7 +43,7 @@ Um adereço é de uma pessoa. Quando ele chega (comprado, dado ou achado), o jog
 - **Um por lugar do corpo:** `cabeca`, `rosto`, `pescoco`, `corpo`, `mao`. O que sai volta para o bolso. Chapéu de quem ganha gorro também sai.
 - **Trocar de dono:** o botão ao lado do adereço, no Bolso do caderno, passa para a próxima pessoa.
 - **De cada um só existe um.** A loja mostra “já é de vocês”.
-- **Jogo salvo antigo:** o que estava no bolso acha dono sozinho ao abrir.
+- **Jogo salvo antigo:** o que estava no bolso acha dono sozinho ao abrir, e ninguém fica com menos vida do que tinha (marca `bolsoAntigo`).
 - **Adereço novo:** em `itens.gd`, `adereco` com lugar, desenho e **uma** coisa que faz (`vida`, `inicio`, `gratis`, `disfarce`, `abafa`, `firme`), e o desenho em `Arte.veste`. O teste acusa se faltar. Fala própria é opcional: `veste_<item>_<quem>`.
 - **Foto de todos em todo mundo:** `tela telas_progressao vestir`.
 
