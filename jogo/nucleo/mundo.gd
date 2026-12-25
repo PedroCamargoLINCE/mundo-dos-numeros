@@ -264,6 +264,7 @@ func rodar(f: Callable) -> void:
 	ocupado = true; abortou = false
 	await f.call()
 	if quadro != "": quadro = ""; await ui.efeito("quadro", { "a": ["fim"] }) # ilustração aberta não sobrevive à cena
+	Quadros.soltar()
 	ocupado = false; abortou = false
 
 func ir(id: String, marca: String) -> void:

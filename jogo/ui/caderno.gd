@@ -179,7 +179,7 @@ func _bolso() -> void:
 				b = Estilo.botao("Dividir com o grupo" if e.grupo.size() > 1 else "Comer", 20); b.disabled = e.grupo.all(func(h): return e.vida[h] >= e.vida_max(h))
 				b.pressed.connect(func():
 					e.guardar_item(id, -1); Som.toque("respira")
-					for h in e.grupo: e.vida[h] = mini(e.vida_max(h), e.vida[h] + ceili(Receitas.cura(e, d.cura) / float(e.grupo.size())))
+					Receitas.dividir(e, d.cura)
 					_abrir(1); botoes[1].grab_focus())
 			if Vestir.e_adereco(id):
 				var com: String = e.vestidos.get(id, "")
@@ -230,21 +230,25 @@ func _encontros() -> void:
 	for t in e.codice: if Bichos.TODOS.has(t): _linha(Bichos.TODOS[t], Bichos.TODOS[t].nome, Bichos.TODOS[t].get("sobre", ""))
 
 func _ajustes() -> void:
+	# uma coisa por linha: o nome à esquerda, o valor à direita, todos na mesma coluna
+	var lista := VBoxContainer.new(); lista.add_theme_constant_override("separation", 4); corpo.add_child(lista)
+	var par := func(nome: String, c: Control) -> void:
+		var h := HBoxContainer.new(); h.add_theme_constant_override("separation", 20); lista.add_child(h)
+		var l := Estilo.rotulo(nome, 22); l.custom_minimum_size.x = 280; h.add_child(l); h.add_child(c)
 	for q in [["Música", "musica", 0.0, 1.0], ["Efeitos", "efeitos", 0.0, 1.0], ["Velocidade do texto", "texto", 0.5, 3.0]]:
-		var h := HBoxContainer.new(); h.add_theme_constant_override("separation", 20); corpo.add_child(h)
-		var l := Estilo.rotulo(q[0], 23); l.custom_minimum_size.x = 260; h.add_child(l)
-		var s := HSlider.new(); s.min_value = q[2]; s.max_value = q[3]; s.step = 0.1; s.value = casa.ajustes[q[1]]; s.custom_minimum_size = Vector2(340, 40); h.add_child(s)
+		var s := HSlider.new(); s.min_value = q[2]; s.max_value = q[3]; s.step = 0.1; s.value = casa.ajustes[q[1]]; s.custom_minimum_size = Vector2(340, 32)
 		var trilho := Estilo.caixa(Color.WHITE, 8, 0, 4, 6); s.add_theme_stylebox_override("slider", trilho); s.add_theme_stylebox_override("grabber_area", Estilo.caixa(Estilo.SOL, 8, 0, 4, 6)); s.add_theme_stylebox_override("grabber_area_highlight", Estilo.caixa(Estilo.CORAL, 8, 0, 4, 6))
 		s.value_changed.connect(func(v): casa.ajustes[q[1]] = v; casa.aplicar_ajustes(); Som.toque("foco"))
-	var l1 := HBoxContainer.new(); var l2 := HBoxContainer.new()
-	for l in [l1, l2]: l.add_theme_constant_override("separation", 14); corpo.add_child(l)
-	var c := Estilo.botao("Tela cheia: %s (F11)" % ("sim" if casa.ajustes.cheia else "não"), 22); l1.add_child(c); c.pressed.connect(func(): casa.ajustes.cheia = not casa.ajustes.cheia; casa.aplicar_ajustes(); _abrir(5); _entrar())
-	var d := Estilo.botao("Desviar dos golpes: %s" % ("você, na mão" if casa.ajustes.esquiva else "automático"), 22); l1.add_child(d); d.pressed.connect(func(): casa.ajustes.esquiva = not casa.ajustes.esquiva; casa.aplicar_ajustes(); _abrir(5); _entrar())
+		par.call(q[0], s)
+	for q in ["cheia", "esquiva", "una", "corre", "vibra", "painel"]: # o texto vem de Pausa.rotulo, "nome: valor": o botão mostra só o valor
+		var b := Estilo.botao(Pausa.rotulo(casa, q).get_slice(": ", 1), 20); b.custom_minimum_size.x = 340
+		for k in ["normal", "hover", "pressed", "focus"]: # botão baixo: a página inteira cabe sem rolar
+			var cx := b.get_theme_stylebox(k) as StyleBoxFlat
+			if cx != null: cx.content_margin_top = 5; cx.content_margin_bottom = 5
+		b.pressed.connect(func(): Pausa.girar(casa, q); b.text = Pausa.rotulo(casa, q).get_slice(": ", 1))
+		par.call(Pausa.rotulo(casa, q).get_slice(": ", 0), b)
+	var l2 := HBoxContainer.new(); l2.add_theme_constant_override("separation", 14); corpo.add_child(l2)
 	var s := Estilo.botao("Salvar agora", 22); l2.add_child(s); s.pressed.connect(func(): casa.salvar(); s.text = "Salvo"; Som.toque("confirma"))
 	var t := Estilo.botao("Salvar e voltar ao começo", 22); l2.add_child(t); t.pressed.connect(func(): casa.salvar(); fechou.emit(); casa.mostrar_titulo())
-	for par in [["una", "corre"], ["vibra", "painel"]]:
-		var l := HBoxContainer.new(); l.add_theme_constant_override("separation", 14); corpo.add_child(l)
-		for q in par:
-			var b := Estilo.botao(Pausa.rotulo(casa, q), 22); l.add_child(b); b.pressed.connect(func(): Pausa.girar(casa, q); b.text = Pausa.rotulo(casa, q))
 	_txt("O jogo salva sozinho toda vez que você troca de lugar ou descansa.", 19, Color("#3d4a85"))
 	_txt("Teclas: setas ou WASD andam, Z ou Enter confirma, X volta, C abre o caderno, Shift corre. Na luta, setas desviam e Z atravessa; aperte Z quando o anel fechar no inimigo e Esc para pausar. Segurar X passa depressa as conversas e a vez dos outros. Mouse e controle também funcionam.", 19, Color("#3d4a85"))
