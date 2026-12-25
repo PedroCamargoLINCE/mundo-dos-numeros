@@ -27,7 +27,7 @@ O painel do mapa volta inteiro quando o jogador fica três segundos parado, e ao
 ## Como pôr uma coisa nova na tela
 1. Pergunte se precisa. Se cabe num balão em cima de alguém, no próprio cenário ou no caderno, não vai para o painel.
 2. **Recurso novo** (algo que sobe e desce): um selo em `Painel.selos`, igual ao das vírgulas, que aparece quando o valor muda. Use `Painel.selo(id, peças, le, pinta, fixo)` depois da cena que apresenta o recurso, e avise a frente de design para o desenho.
-3. **Ação nova na luta**: entra na fila de ações da direita (`Luta._mais`). Passou de quatro botões, o grupo vira gaveta, como o bolso. Operando novo entra em `linha_op`, que vira gaveta sozinha com mais de quatro opções.
+3. **Ação nova na luta**: entra na fila de ações da direita (`Luta._mais`). Passou de quatro botões, o grupo vira gaveta, como o bolso. Operando novo entra em `linha_op`, que vira gaveta sozinha com mais de quatro opções. A gaveta aberta tem uma linha só dela (`linha_gav`), e a mesa nunca passa de duas linhas de contas: se uma gaveta tem mais do que cabe numa linha, ela ganha abas e mostra um grupo por vez, como o conluio faz com os colegas.
 4. **Estado novo de inimigo**: muda a cor do selo de intenção (`dados.memoria.animo`: `raiva`, `medo`) e ele diz em voz alta na hora. Não ganha ícone próprio.
 5. **Ganhou, perdeu, aprendeu**: `Principal.aviso(titulo, cor, detalhe, barra)`. Não crie outro sistema de aviso. `barra = [de, para, voltas]` põe no aviso uma barra que enche à vista (é assim que a experiência aparece no fim da luta); subir de nível é um segundo aviso, amarelo, com o que mudou.
 6. **Momento grande** (sinal novo, mudança de valor, memória): um cartão de tela cheia em `ui/cartoes.gd`. Um por cena, no máximo.
