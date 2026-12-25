@@ -13,7 +13,7 @@ Ninguém que fez esta trilha tem ouvido. Ela foi escrita como partitura, tocada 
 |---|---|
 | `base` | sempre |
 | `melodia` | recua quando alguém fala |
-| `ritmo` | recua quando você para de andar |
+| `ritmo` | recua quando você para de andar e, na luta comum, enquanto você pensa. Volta inteiro na esquiva |
 | `una` | o assobio, só depois que ela está dentro de você. A marca `unaCalada` apaga |
 | `cinco`, `treze`, `quatro` | na luta, cada companheiro de pé toca o dele: viola, tuba, fagote. Caiu, parou |
 | `aperto` | na luta, alguém com menos de um terço da vida |
@@ -22,7 +22,7 @@ Ninguém que fez esta trilha tem ouvido. Ela foi escrita como partitura, tocada 
 E mais: a música volta do compasso onde parou, o caderno aberto a abafa, os efeitos que são notas caem no acorde da hora, a voz de cada número cai na escala da música, e cada lugar tem o seu eco e o seu ar de fundo.
 
 ## De quem é cada instrumento e cada tema
-Una: assobio, 1 1 2 3 5 8. Cinco: viola. Treze: tuba. Menos Quatro: fagote. Desparelha anda em cinco tempos e sobe pelos ímpares. Parelha anda pelos pares, em espelho. O Crivo usa os primos 2 3 5 7. A cantiga do 91 tem sete notas em treze tempos. O dueto do Cinco com o Trinta e Cinco é cinco contra sete.
+Una: assobio, 1 1 2 3 5 8. Cinco: viola. Treze: tuba. Menos Quatro (camada `quatro`): fagote. Desparelha anda em cinco tempos e sobe pelos ímpares. Parelha anda pelos pares, em espelho. O Crivo usa os primos 2 3 5 7. A cantiga do 91 tem sete notas em treze tempos. O dueto do Cinco com o Trinta e Cinco é cinco contra sete.
 
 ## Fazer
 ```

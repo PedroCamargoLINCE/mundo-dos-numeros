@@ -106,7 +106,7 @@ func alvo(c: String) -> float:
 	match c:
 		"", "base": return 1.0
 		"melodia": return 0.5 if falando() else 1.0
-		"ritmo": return 1.0 if b != null or casa.m == null or not casa.palco.visible else 0.35 if falando() else lerpf(1.0, 0.45, smoothstep(4.0, 9.0, _parado))
+		"ritmo": return (0.62 if casa.luta.modo in ["acao", "alvo"] and not casa.luta.op.has("chefe") else 1.0) if b != null else 1.0 if casa.m == null or not casa.palco.visible else 0.35 if falando() else lerpf(1.0, 0.45, smoothstep(4.0, 9.0, _parado))
 		"una": return 0.9 if una() else 0.0
 		"aperto":
 			if b == null: return 0.0
@@ -117,12 +117,12 @@ func alvo(c: String) -> float:
 			if casa.m == null: return 0.0
 			if casa.m.coisas.any(func(q): return q.has("corre") and q.get("viu", false)): return 1.0
 			return smoothstep(35.0, 85.0, casa.m.e.vigilancia) * 0.9
-	if b != null: var h = b.heroi(c); return 1.0 if h != null and h.vida > 0 else 0.0
+	if b != null: var h = b.heroi("menosQuatro" if c == "quatro" else c); return 1.0 if h != null and h.vida > 0 else 0.0
 	return 0.0
 
 # ---------- o ar do lugar ----------
 ## Quanto cada lugar ecoa: [quanto, tamanho, amortecimento]
-const SALAS := { "porao": [0.3, 0.8, 0.5], "torre": [0.26, 0.75, 0.4], "palacio": [0.24, 0.85, 0.2], "avulsos": [0.24, 0.8, 0.5], "arquivo": [0.2, 0.7, 0.4], "patio": [0.28, 0.9, 0.3], "croche": [0.1, 0.4, 0.7], "crivo": [0.12, 0.6, 0.5], "pomar": [0.08, 0.6, 0.6], "noite": [0.07, 0.6, 0.6], "lago": [0.34, 0.95, 0.1], "gelo": [0.3, 0.9, 0.1] }
+const SALAS := { "porao": [0.3, 0.8, 0.5], "torre": [0.26, 0.75, 0.4], "palacio": [0.24, 0.85, 0.2], "avulsos": [0.24, 0.8, 0.5], "arquivo": [0.2, 0.7, 0.4], "patio": [0.28, 0.9, 0.3], "croche": [0.1, 0.4, 0.7], "crivo": [0.12, 0.6, 0.5], "pomar": [0.08, 0.6, 0.6], "noite": [0.07, 0.6, 0.6], "abaixo": [0.34, 0.95, 0.1], "nevasca": [0.12, 0.9, 0.1], "avesso": [0.2, 0.8, 0.5] }
 var _sala_de := ""
 func _sala() -> void:
 	var r: String = casa.m.mapa().regiao.trim_suffix("_dentro") if casa.m != null else ""
@@ -141,7 +141,7 @@ func _ar(d: float) -> void:
 	ambiente.volume_db = _db(v)
 	var dentro: bool = casa.m != null and casa.m.mapa().dentro and not _amb.contains("_dentro"); var f: AudioEffectLowPassFilter = _filtro("Ambiente")
 	f.cutoff_hz = lerpf(f.cutoff_hz, 900.0 if dentro and _sala_de in ABERTAS else 20000.0, 1.0 - exp(-d * 4.0))
-const ABERTAS := ["vila", "desparelha", "parelha", "baixa", "crivo", "vermelho", "avesso"] ## lugares em que, dentro de casa, a rua se ouve pela parede
+const ABERTAS := ["vila", "desparelha", "parelha", "baixa", "crivo", "vermelho", "avesso", "abaixo", "nevasca"] ## lugares em que, dentro de casa, a rua se ouve pela parede
 
 # ---------- afinação ----------
 ## As notas (0 a 11) do acorde que está soando agora, ou [] se não há música.

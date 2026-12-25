@@ -154,7 +154,7 @@ def A_palacio(): return _campo(90, 420, 35) * .015 + _solta([_norm(inst("vidro",
 def A_motel(): return _campo(100, 200, 37, .02, .9) * .03 + _campo(150, 900, 38, .1, .2) * .012 + _solta([_norm(faixa(E_apito()[0], 300, 900)), _norm(bate("mesa")), _norm(_porta())], 39, 6, "quarto", .8, (.02, .06)), .045
 def A_croche(): return _campo(60, 300, 40) * .012 + _solta([_norm(bate("triangulo", "m")), _norm(bate("aro", "g"))], 41, 40, "quarto", .5, (.02, .08)), .035
 # ato 4
-def A_lago(): return _campo(120, 900, 42, .12, .15) * .035 + _solta([_norm(E_gemido()[0]), _norm(inst("vidro", [(0, 83, 1.4, 40)], 1.8)), _norm(E_geloRacha()[0])], 43, 7, "gelo", 1., (.03, .1)), .055
+def A_abaixo(): return _campo(120, 900, 42, .12, .15) * .035 + _solta([_norm(E_gemido()[0]), _norm(inst("vidro", [(0, 83, 1.4, 40)], 1.8)), _norm(E_geloRacha()[0])], 43, 7, "gelo", 1., (.03, .1)), .055
 def A_nevasca(): return _campo(250, 1500, 44, .4, .25) * .07 + _campo(1500, 4500, 45, .6, .05) * .03, .035
 def A_vermelho(): return _campo(120, 900, 46, .15, .3) * .02 + _gente(47, 70, 6) * .16 + _solta([_norm(E_moeda()[0]), _norm(bate("mesa")), _norm(bate("guizo"))], 48, 14, "rua", .7, (.03, .1)), .06
 def A_avesso(): x, v = A_vila(); return filtro(x[::-1], None, 1800), v
