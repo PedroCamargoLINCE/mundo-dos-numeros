@@ -37,8 +37,13 @@ func _draw() -> void:
 		"arquivo": _gavetas()
 		"patio": _plateia()
 		"croche": _renda()
+		"abaixo": _lago()
+		"vermelho": _vermelho()
+		"penhor", "penhor_dentro": _penhor()
+		"nevasca": _nevasca()
+		"avesso": _avesso()
 		_: _morros()
-	if dentro and regiao in ["vila", "pomar", "desparelha", "estrada", "parelha"]: _sala()
+	if dentro and regiao in ["vila", "pomar", "desparelha", "estrada", "parelha", "vermelho", "avesso", "abaixo"]: _sala()
 
 ## Desenha a metade esquerda e depois o reflexo dela na direita.
 func _dobrar(f: Callable) -> void:
@@ -241,3 +246,90 @@ func _sala() -> void:
 	for x in [0.17, 0.83]:
 		var q := Rect2(size.x * x - 80, y0 - 260, 160, 150); draw_rect(q.grow(12), e.darkened(0.15)); draw_rect(q, Color(p.cor3).lightened(0.55))
 		draw_rect(Rect2(q.position + Vector2(76, 0), Vector2(8, 150)), e.darkened(0.15)); draw_rect(Rect2(q.position + Vector2(0, 71), Vector2(160, 8)), e.darkened(0.15))
+
+# ---------- Abaixo de Zero ----------
+## O Lago Zero: céu de breu, um astro que joga sombra, e gente de pé dentro do gelo até o horizonte.
+func _lago() -> void:
+	var ceu := Color(p.tinta).lerp(Color(p.cor3), 0.22); draw_rect(Rect2(0, 0, size.x, y0), ceu)
+	var o := Vector2(size.x * 0.2, 118)
+	for k in [[96.0, 0.1], [74.0, 0.16]]: draw_circle(o, k[0], Color(0, 0, 0, k[1]), true, -1, true)
+	draw_circle(o, 54, Color("#05070f"), true, -1, true); draw_arc(o, 57, 0, TAU, 64, Color(p.chao, 0.75), 3, true)
+	for i in 70: # cinza de carta: cai devagar, clara e escura
+		var q := Vector2(fmod(i * 397.0, size.x), fmod(i * 173.0, y0 * 0.92)); var c := Color(p.chao, 0.55) if i % 3 else Color("#05070f", 0.5)
+		if i % 5 == 0: draw_set_transform(q, i * 0.7); draw_rect(Rect2(-5, -3, 10, 6), c); draw_set_transform(Vector2.ZERO)
+		else: draw_circle(q, 1.6 + i % 3, c, true, -1, true)
+	var longe := ceu.lerp(Color(p.chao), 0.3); var perto := ceu.lerp(Color(p.chao), 0.55)
+	draw_rect(Rect2(0, y0 - 46, size.x, 46), longe)
+	for i in 23: _lasca(Vector2(size.x * (i + 0.5) / 23 + (i * 37 % 19) - 9, y0 - 40), 26 + (i * 53 % 4) * 7, longe, ceu, i)
+	draw_rect(Rect2(0, y0 - 18, size.x, 18), perto)
+	for i in 9: _lasca(Vector2(size.x * (i + 0.5) / 9 + (i * 61 % 43) - 21, y0 - 8), 96 + (i * 47 % 5) * 16, perto, ceu, i + 3)
+## Um bloco de gelo com alguém dentro, o rosto limpo de neve.
+func _lasca(o: Vector2, h: float, c: Color, dentro_: Color, k: int) -> void:
+	var w := h * 0.36; var t := (k % 3 - 1) * w * 0.3
+	draw_colored_polygon(PackedVector2Array([o + Vector2(-w, 0), o + Vector2(-w * 1.1 + t * 0.4, -h * 0.55), o + Vector2(-w * 0.4 + t, -h), o + Vector2(w * 0.5 + t, -h * 0.94), o + Vector2(w * 1.1 + t * 0.4, -h * 0.5), o + Vector2(w, 0)]), c)
+	if h < 60: return
+	var m := o + Vector2(t * 0.5, -h * 0.42); var s := c.lerp(dentro_, 0.42)
+	draw_arc(m, h * 0.13, 0, TAU, 28, s, h * 0.075, true); draw_arc(m + Vector2(0, -h * 0.04), h * 0.13, 0, TAU, 28, s, h * 0.075, true)
+	for x in [-1, 1]: draw_line(m + Vector2(x * h * 0.05, h * 0.16), m + Vector2(x * h * 0.05, h * 0.36), s, h * 0.05, true)
+	draw_circle(m + Vector2(0, -h * 0.2), h * 0.085, c.lightened(0.35), true, -1, true)
+	for x in [-1, 1]: draw_line(m + Vector2(x * h * 0.045 - h * 0.022, -h * 0.2), m + Vector2(x * h * 0.045 + h * 0.022, -h * 0.2), s, 2.4, true)
+	draw_line(o + Vector2(-w * 0.7, -h * 0.2), o + Vector2(-w * 0.62 + t * 0.4, -h * 0.62), c.lightened(0.3), 4, true)
+
+## Vermelho: a cidade de quem deve. Prédio em cima de prédio, letreiro de menos, e nenhuma janela no azul.
+func _vermelho() -> void:
+	var ceu := Color(p.cor3); var a := Color(p.cor1).lerp(ceu, 0.35)
+	for i in 14: # fundo: torres finas
+		var w := size.x / 14; var h := 150.0 + (i * 59 % 7) * 22; var c := a.lerp(ceu, 0.45)
+		draw_rect(Rect2(i * w + 6, y0 - h, w - 12, h), c); draw_rect(Rect2(i * w + w * 0.38, y0 - h - 26, 5, 26), c)
+		if i % 4 == 1: draw_rect(Rect2(i * w + w * 0.2, y0 - h - 16, w * 0.6, 16), c)
+	for i in 8: # frente: prédios com toldo e janelas acesas
+		var w := size.x / 8; var x := i * w + (i * 47 % 13); var h := 92.0 + (i * 31 % 5) * 26; var c := a.darkened(0.18 + (i % 2) * 0.08)
+		draw_rect(Rect2(x, y0 - h, w - 16, h), c)
+		for l in int(h / 40): for k in 3:
+			if (i * 7 + k * 5 + l * 3) % 4 == 0: continue
+			draw_rect(Rect2(x + 14 + k * (w - 44) / 3, y0 - h + 14 + l * 38, 20, 22), Color(p.cor2).lerp(c, 0.25) if (i + k + l) % 3 else c.darkened(0.3))
+		for k in 5: draw_rect(Rect2(x + k * (w - 16) / 5, y0 - 32, (w - 16) / 5 + 1, 12), Color(p.cor1) if k % 2 else Color(p.caminho).lerp(c, 0.2))
+		if i % 3 == 1: # letreiro: um menos aceso
+			var o := Vector2(x + (w - 16) / 2, y0 - h - 24); draw_rect(Rect2(o + Vector2(-3, 0), Vector2(6, 24)), c)
+			draw_rect(Rect2(o + Vector2(-40, -34), Vector2(80, 36)), c.darkened(0.4)); draw_rect(Rect2(o + Vector2(-26, -22), Vector2(52, 12)), Color(p.cor2, 0.25)); draw_rect(Rect2(o + Vector2(-22, -19), Vector2(44, 6)), Color("#fff3c4"))
+	for i in 2: _fio(Vector2(size.x * (0.04 + i * 0.5), y0 - 150 - i * 20), Vector2(size.x * (0.44 + i * 0.5), y0 - 172 + i * 30), 36, 3)
+
+## A Casa Menos Cem: veludo, moldura dourada, e a prateleira do prego com tudo que alguém não voltou para buscar.
+func _penhor() -> void:
+	var a := Color(p.parede); var ouro := Color(p.cor2).lerp(a, 0.25); draw_rect(Rect2(0, 0, size.x, y0), a.darkened(0.2))
+	for i in 20: draw_rect(Rect2(size.x * i / 20, 0, size.x / 40, y0), a.darkened(0.3))
+	for l in 2:
+		var y := y0 - 96 - l * 122; draw_rect(Rect2(0, y, size.x, 10), ouro.darkened(0.25))
+		for i in 16:
+			var o := Vector2(size.x * (i + 0.5) / 16 + (i * 29 % 11) - 5, y); var h := (i * 7 + l * 5) % 6; var c := a.darkened(0.5)
+			match h:
+				0: draw_rect(Rect2(o + Vector2(-5, -74), Vector2(10, 40)), c); draw_circle(o + Vector2(0, -22), 22, c, true, -1, true); draw_circle(o + Vector2(0, -40), 14, c, true, -1, true) # viola
+				1: draw_circle(o + Vector2(0, -26), 24, c, true, -1, true); draw_circle(o + Vector2(0, -26), 17, ouro.darkened(0.1), true, -1, true); draw_line(o + Vector2(0, -26), o + Vector2(0, -40), c, 3); draw_line(o + Vector2(0, -26), o + Vector2(9, -22), c, 3) # relógio
+				2: draw_rect(Rect2(o + Vector2(-24, -34), Vector2(48, 34)), c); draw_rect(Rect2(o + Vector2(-28, -42), Vector2(56, 10)), c) # caixa
+				3: draw_rect(Rect2(o + Vector2(-17, -8), Vector2(34, 8)), c); draw_colored_polygon(PackedVector2Array([o + Vector2(-13, -8), o + Vector2(-17, -52), o + Vector2(17, -52), o + Vector2(13, -8)]), c) # cartola
+				4: draw_rect(Rect2(o + Vector2(-20, -60), Vector2(40, 60)), ouro.darkened(0.2)); draw_rect(Rect2(o + Vector2(-14, -54), Vector2(28, 48)), c) # retrato
+				_: draw_rect(Rect2(o + Vector2(-9, -50), Vector2(18, 50)), c); draw_circle(o + Vector2(0, -54), 12, c, true, -1, true) # troféu
+			draw_rect(Rect2(o + Vector2(8, -16), Vector2(15, 10)), Color("#fffdf2").lerp(a, 0.25)) # a etiqueta
+	var m := Vector2(size.x / 2, 0) # lustre
+	draw_line(m, m + Vector2(0, 54), ouro, 5); draw_arc(m + Vector2(0, 40), 86, 0.2, PI - 0.2, 24, ouro, 6, true)
+	for i in 5: var q := m + Vector2(-80 + i * 40, 66 + sin(PI * i / 4.0) * 44); draw_circle(q, 26, Color(p.cor2, 0.14), true, -1, true); draw_circle(q, 9, Color("#fff3c4"), true, -1, true)
+	draw_rect(Rect2(0, y0 - 26, size.x, 26), a.darkened(0.5)); for i in 32: draw_circle(Vector2(size.x * (i + 0.5) / 32, y0 - 26), size.x / 64, a.darkened(0.5), true, -1, true)
+
+## A nevasca: branco demais. O que se vê são os postes escuros, de longe, e a cinza passando deitada.
+func _nevasca() -> void:
+	var a := Color(p.chao); var c := Color(p.tinta); draw_rect(Rect2(0, 0, size.x, y0), a.lerp(c, 0.05))
+	for i in 5: _elipse(Vector2(size.x * (i * 0.26 - 0.02), y0), Vector2(250 + i % 2 * 80, 60 + i % 3 * 22), a.lerp(c, 0.09))
+	for i in 4:
+		var x := size.x * (0.1 + i * 0.27); var k := 0.1 + (i % 2) * 0.07; var h := 150.0 - (i % 2) * 44
+		draw_circle(Vector2(x, y0 - h - 12), 60 - (i % 2) * 14, Color(c, k * 0.9), true, -1, true); draw_rect(Rect2(x - 3, y0 - h, 6, h), a.lerp(c, k * 2.2)); draw_rect(Rect2(x - 9, y0 - h - 24, 18, 24), a.lerp(c, k * 2.2))
+	for i in 90:
+		var q := Vector2(fmod(i * 397.0, size.x), fmod(i * 173.0, y0)); var l := 30.0 + (i * 13 % 5) * 16
+		draw_line(q, q + Vector2(l, l * 0.22), Color(c, 0.07 + (i % 3) * 0.035) if i % 4 else Color(1, 1, 1, 0.9), 2.0 + i % 3, true)
+
+## A Vila da Unidade do avesso: as mesmas casas, penduradas no céu, de ponta-cabeça.
+func _avesso() -> void:
+	_morros()
+	var antes := y0; y0 = antes * 0.56; draw_set_transform(Vector2(size.x, y0), 0, Vector2(-1, -1))
+	_casas(_longe, 0.0, 9, 46); _casas(_perto, 0.0, 6)
+	y0 = antes; draw_set_transform(Vector2.ZERO)
+	for i in 3: var x := size.x * (0.2 + i * 0.3); draw_rect(Rect2(x - 4, 0, 8, antes * 0.56 + 40 + i % 2 * 30), _perto); draw_circle(Vector2(x, antes * 0.56 + 48 + i % 2 * 30), 15, _luz, true, -1, true) # os postes também pendem
