@@ -14,6 +14,14 @@ static func aviso(g: Golpes, mexe: Vector2) -> String:
 		if f > nota: nota = f; melhor = q[0]
 	return melhor if melhor != "" else "PULA"
 
+## O lado mais livre dos quatro, haja o que houver.
+static func saida(g: Golpes) -> Vector2:
+	var melhor := Vector2.LEFT; var nota := -INF
+	for q in [Vector2.LEFT, Vector2.RIGHT, Vector2.UP, Vector2.DOWN]:
+		var f := _folga(g, q)
+		if f > nota: nota = f; melhor = q
+	return melhor
+
 ## A menor distância até alguma coisa que machuca, indo nessa direção nos próximos instantes.
 static func _folga(g: Golpes, dir: Vector2) -> float:
 	var perto := 60.0; var r := Golpes.RAIO

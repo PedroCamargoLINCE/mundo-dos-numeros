@@ -9,6 +9,7 @@ RPG para Windows, em português, feito na Godot 4.7.2. Não é de navegador, a p
    - `godot --headless --path . --import` depois de criar arquivos novos
    - `godot --headless --path . -s testes/rodar.gd` confere regras, mapas, cenas e joga a história sem tela
    - `godot --headless --fixed-fps 60 --path . -s testes/jogada.gd` joga a história pela tela de verdade
+   - `godot --headless --fixed-fps 60 --path . -s testes/tato.gd` aperta teclas de verdade e confere a mão: arranque, conversa, aula da esquiva, pausa, refazer
    - `godot --headless --path . -s testes/equilibrio.gd [-- trecho [mao]]` mede a dificuldade; `testes/esquiva.gd` mede cada ataque em tempo real
    - `godot --headless --path . -s testes/trecho.gd -- parelha,avulsos [estado.json] [diario]` corre um trecho só com o robô e guarda o estado em `/tmp/r_<trecho>.json`; `testes/fuga.gd` mede a fuga da cama
    - `xvfb-run -a -s "-screen 0 1280x720x24" godot --path . --audio-driver Dummy -s testes/telas.gd -- mapa vila 8:b` fotografa (os casos estão no arquivo)

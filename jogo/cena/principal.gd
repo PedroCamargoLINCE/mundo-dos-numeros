@@ -21,7 +21,9 @@ var luta: Luta
 var aberto: Control ## caderno, mesa ou loja na tela
 var titulo_: Titulo
 var placa := PlacaCrivo.new() ## no Pátio, o primo da vez
-var ajustes := { "musica": 0.6, "efeitos": 0.8, "texto": 1.0, "cheia": false, "esquiva": true }
+var ajustes := { "musica": 0.6, "efeitos": 0.8, "texto": 1.0, "cheia": false, "esquiva": true, "una": 1, "corre": false, "vibra": true }
+var carreira: Carreira
+var pausa: Pausa
 
 func _ready() -> void:
 	_teclas()
@@ -93,7 +95,7 @@ func _ler_ajustes() -> void:
 	aplicar_ajustes(false)
 func aplicar_ajustes(gravar := true) -> void:
 	Som.volume_musica = ajustes.musica; Som.volume_efeitos = ajustes.efeitos; Som.ajustar()
-	fala_.velocidade = ajustes.texto
+	fala_.velocidade = ajustes.texto; Controle.vibra = ajustes.vibra; palco.corre_sempre = ajustes.corre
 	if DisplayServer.get_name() != "headless":
 		var quer := DisplayServer.WINDOW_MODE_FULLSCREEN if ajustes.cheia else DisplayServer.WINDOW_MODE_WINDOWED
 		if DisplayServer.window_get_mode() != quer and (ajustes.cheia or DisplayServer.window_get_mode() == DisplayServer.WINDOW_MODE_FULLSCREEN): DisplayServer.window_set_mode(quer)
@@ -103,18 +105,49 @@ func aplicar_ajustes(gravar := true) -> void:
 		c.save("user://ajustes.cfg")
 
 func _notification(q: int) -> void:
+	if q == NOTIFICATION_APPLICATION_FOCUS_OUT and not robo: pausar()
 	if q == NOTIFICATION_WM_CLOSE_REQUEST and m != null and not m.ocupado: salvar()
 
 func _process(d: float) -> void:
+	_apressar()
 	if m == null: return
-	m.e.tempo += d
+	m.e.tempo += d / Engine.time_scale
 	painel.mostrar(m, not m.ocupado and aberto == null, palco.eu.get_global_transform_with_canvas().origin - Vector2(0, 30) if palco.eu != null else Vector2(-999, -999))
+
+func _input(ev: InputEvent) -> void:
+	Controle.ouvir(ev)
+	if ev.is_action_pressed("caderno") and em_acao() and not (luta != null and (luta.modo == "alvo" or ev is InputEventKey and ev.physical_keycode == KEY_TAB)):
+		get_viewport().set_input_as_handled(); pausar()
+
+## Luta ou fuga na tela: aí Esc para tudo em vez de abrir o caderno.
+func em_acao() -> bool: return pausa == null and (luta != null or carreira != null) and not fala_.visible
+func pausar() -> void:
+	if not is_inside_tree() or not em_acao(): return
+	pausa = Pausa.new(); pausa.casa = self; topo.add_child(pausa); get_tree().paused = true; Som.toque("pagina")
+	await pausa.fechou
+	get_tree().paused = false; pausa.queue_free(); pausa = null
+	if luta != null and luta.modo != "": luta.focar()
+
+## Um tranco: o mundo inteiro segura a respiração por um instante quando algo pega.
+var _seco := 0
+func golpe_seco(tempo: float) -> void:
+	if robo or tempo <= 0: return
+	_seco += 1; _acertar_tempo()
+	await get_tree().create_timer(tempo, true, false, true).timeout
+	_seco -= 1; _acertar_tempo()
+## Segurar X enquanto os outros agem passa a luta depressa. Nunca na esquiva nem na mira, que são suas.
+const PRESSA := 2.6
+var _pressa := false
+func _acertar_tempo() -> void: Engine.time_scale = 0.05 if _seco > 0 else PRESSA if _pressa else 1.0
+func _apressar() -> void:
+	var quer: bool = not robo and luta != null and luta.assistindo() and pausa == null and Input.is_action_pressed("voltar")
+	if quer != _pressa: _pressa = quer; _acertar_tempo()
 
 func _unhandled_input(ev: InputEvent) -> void:
 	if ev is InputEventKey and ev.pressed and ev.physical_keycode == KEY_F11: ajustes.cheia = not ajustes.cheia; aplicar_ajustes(); return
 	if m == null or m.ocupado or aberto != null: return
 	if ev.is_action_pressed("confirmar"):
-		get_viewport().set_input_as_handled(); palco.parar(); m.interagir()
+		get_viewport().set_input_as_handled(); palco.parar(); palco.agir()
 	elif ev.is_action_pressed("caderno"):
 		get_viewport().set_input_as_handled(); abrir_caderno()
 	elif ev.is_action_pressed("voltar"): # a mão esquerda
@@ -127,7 +160,7 @@ func abrir(c: Control) -> void:
 	await c.fechou
 	c.queue_free(); aberto = null; palco.travado = false
 func abrir_caderno() -> void:
-	Som.toque("pagina")
+	Som.toque("pagina"); m.e.bandeiras["sabeCaderno"] = 1
 	var c := Caderno.new(); c.casa = self
 	await abrir(c)
 	if m != null: palco.grupo(); painel.lembrar()
@@ -139,6 +172,8 @@ func fala(q, t: String) -> void:
 func escolha(q, t: String, ops: Array) -> int:
 	fala_.paleta = palco.p
 	return await fala_.escolher(q, t, ops)
+## Caiu: refaz a conta agora mesmo ou deixa que levem embora? vezes = quantas vezes já caiu nesta luta.
+func de_novo(vezes: int) -> bool: return false if robo else await Cartoes.refazer(self, vezes)
 func mesa() -> void: await abrir(Balcao.mesa(self))
 func loja(c: Dictionary) -> void: await abrir(Balcao.loja(self, c))
 func mudou_mapa() -> void:
@@ -154,6 +189,7 @@ func batalha(b: Batalha, op: Dictionary) -> void:
 	placa.visible = false
 	luta = Luta.new(); luta.b = b; luta.op = op.merged({ "regiao": m.mapa().regiao, "dentro": m.mapa().dentro, "clima": m.mapa().clima }); luta.p = palco.p; luta.casa = self
 	camada_luta.add_child(luta); palco.visible = false; painel.visible = false
+	if iris.material.get_shader_parameter("raio") < 1000.0: _iris(1700.0, 0.35) # vindo de uma queda, a tela estava fechada
 	await luta.acabou
 	await _iris(0.0, 0.45)
 	luta.queue_free(); luta = null; placa.visible = true
@@ -166,11 +202,11 @@ func corrida(c: Corrida) -> void:
 	await _iris(0.0, 0.4)
 	Som.musica("corrida", 0.2)
 	var t := Carreira.new(); t.casa = self; t.c = c; t.p = palco.p; t.robo = robo or not ajustes.esquiva
-	camada_luta.add_child(t); palco.visible = false; painel.visible = false
+	carreira = t; camada_luta.add_child(t); palco.visible = false; painel.visible = false
 	_iris(1700.0, 0.4)
 	await t.acabou
 	await _iris(0.0, 0.45)
-	t.queue_free(); palco.visible = true; painel.visible = true
+	carreira = null; t.queue_free(); palco.visible = true; painel.visible = true
 	Som.musica(antes); await _iris(1700.0, 0.4)
 
 var robo := false ## os testes jogam sozinhos
@@ -266,7 +302,7 @@ func efeito(nome: String, d: Dictionary) -> void:
 		"conferir": palco.conferir()
 		"espelho": if palco.vidro != null: palco.vidro.position = Palco.pe(m.reflexo.x, m.reflexo.y)
 		"buraco": # o chão sumiu debaixo de você
-			palco.parar(); Som.toque("caiu"); var t := create_tween(); t.tween_property(palco.eu, "scale", Vector2(0.05, 0.05), 0.4).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN); t.parallel().tween_property(palco.eu, "rotation", 2.5, 0.4); await t.finished
+			palco.parar(); Som.toque("caiu"); Controle.vibrar(0.3, 1.0, 0.35); var t := create_tween(); t.tween_property(palco.eu, "scale", Vector2(0.05, 0.05), 0.4).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN); t.parallel().tween_property(palco.eu, "rotation", 2.5, 0.4); await t.finished
 			placa.ks = []; await _iris(0.0, 0.22)
 		"volta": palco.eu.scale = Vector2.ONE; palco.eu.rotation = 0; palco.eu.position = Palco.pe(m.e.x, m.e.y); palco.eu.olhar = Vector2.ZERO; palco._espalhar(); palco.camera.position = palco.eu.position; palco.camera.reset_smoothing(); await _iris(1700.0, 0.25)
 		"derivar": await Cartoes.derivar(self)
