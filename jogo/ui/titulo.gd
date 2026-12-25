@@ -6,6 +6,7 @@ var casa: Principal
 var menu := VBoxContainer.new()
 var cena := Node2D.new()
 var gente: Array[Pessoa] = []
+var afasta := 0.0 ## os dois dão um passo para o lado quando a lista de cadernos precisa de espaço
 
 func _ready() -> void:
 	set_anchors_and_offsets_preset(PRESET_FULL_RECT)
@@ -26,7 +27,7 @@ func _ready() -> void:
 func _process(_d: float) -> void:
 	var t := Time.get_ticks_msec() / 1000.0
 	cena.get_node("Mais").rotation = sin(t * 1.3) * 0.12
-	cena.position.x = maxf(0, (size.x - 1280) / 2)
+	cena.position.x = maxf(0, (size.x - 1280) / 2) + afasta
 
 func _limpar() -> void: for x in menu.get_children(): menu.remove_child(x); x.queue_free()
 func _item(t: String, f: Callable, cor := Estilo.PAPEL) -> Button:
@@ -35,12 +36,12 @@ func _item(t: String, f: Callable, cor := Estilo.PAPEL) -> Button:
 func _focar() -> void: await get_tree().process_frame; if menu.get_child_count(): menu.get_child(0).grab_focus()
 
 func inicio() -> void:
-	_limpar()
+	_limpar(); create_tween().tween_property(self, "afasta", 0.0, 0.3).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	var ultimo := 0; var quando := ""
 	for i in [1, 2, 3]:
 		var d := Estado.ler(i)
 		if d.get("quando", "") > quando: quando = d.quando; ultimo = i
-	if ultimo: _item("Continuar", func(): _carregar(ultimo))
+	if ultimo: _item("Continuar · %s" % _resumo(Estado.ler(ultimo)), func(): _carregar(ultimo), Estilo.AVISO).custom_minimum_size.x = 470
 	_item("Novo jogo", func(): vagas(true))
 	if ultimo: _item("Abrir outro caderno", func(): vagas(false))
 	_item("Tela cheia: %s" % ("sim" if casa.ajustes.cheia else "não"), func(): casa.ajustes.cheia = not casa.ajustes.cheia; casa.aplicar_ajustes(); inicio())
@@ -48,15 +49,18 @@ func inicio() -> void:
 	_focar()
 
 func vagas(novo: bool) -> void:
-	_limpar()
+	_limpar(); create_tween().tween_property(self, "afasta", 200.0, 0.3).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	for i in [1, 2, 3]:
 		var d := Estado.ler(i)
 		var t := "Caderno %d: vazio" % i
-		if d.has("mapa"): t = "Caderno %d: %s, %s" % [i, N.nome(d.valor), Mapas.todos[d.mapa].nome if Mapas.todos.has(d.mapa) else "?"]
-		var b := _item(t, func(): (_novo(i, d.has("mapa")) if novo else _carregar(i)))
+		if d.has("mapa"): t = "Caderno %d · %s · %s" % [i, _resumo(d), _tempo(d.get("tempo", 0.0))]
+		var b := _item(t, func(): (_novo(i, d.has("mapa")) if novo else _carregar(i))); b.custom_minimum_size.x = 560
 		b.disabled = not novo and not d.has("mapa")
 	_item("Voltar", inicio)
 	_focar()
+## Quem você era e onde parou, numa linha.
+func _resumo(d: Dictionary) -> String: return "%s, %s" % [N.nome(d.get("valor", "1")), Mapas.todos[d.mapa].nome if Mapas.todos.has(d.get("mapa", "")) else "?"]
+func _tempo(s: float) -> String: return "%d min" % maxi(1, int(s / 60)) if s < 3600 else "%dh%02d" % [int(s / 3600), int(s) % 3600 / 60]
 func _novo(i: int, cheio: bool) -> void:
 	if cheio:
 		_limpar(); menu.add_child(Estilo.rotulo("O caderno %d já tem história.\nApagar e começar de novo?" % i, 24))
