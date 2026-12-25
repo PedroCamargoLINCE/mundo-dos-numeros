@@ -10,6 +10,7 @@ var _valor := ""
 
 func _process(d: float) -> void:
 	var c: Dictionary = luta.conta; var liga: bool = luta.modo != "" and c.has("parceiro") and luta.her.has(c.parceiro)
+	if liga and _abre <= 0: Som.toque("elo", 1.0, 0.6)
 	if liga:
 		var a: Lugar = luta.her[c.heroi]; var b: Lugar = luta.her[c.parceiro]
 		_de = a.position + Vector2(0, -a.alto_() * 0.55); _ate = b.position + Vector2(0, -b.alto_() * 0.55)

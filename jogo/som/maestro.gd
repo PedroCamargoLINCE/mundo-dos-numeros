@@ -208,6 +208,10 @@ static func _perto(nota: float, classes: Array) -> float:
 	return melhor
 ## Por quanto acelerar um efeito gravado na nota `base` para ele cair no acorde.
 func afinar(base: int) -> float: return pow(2.0, (_perto(base, acorde()) - base) / 12.0) if base > 0 else 1.0
+## Por quanto acelerar um efeito gravado em 72 para ele soar o grau g (1 é a primeira) da música de agora.
+func grau(g: int) -> float:
+	var f: Dictionary = partituras.get(agora.nome if agora != null else "", { "tom": 60, "escala": [0, 2, 4, 5, 7, 9, 11] }); var n: int = f.escala.size()
+	return pow(2.0, (fposmod(f.tom, 12.0) + f.escala[(g - 1) % n] + 12 * ((g - 1) / n) - 12.0 * float(fposmod(f.tom, 12.0) > 6)) / 12.0)
 func na_escala(nota: float) -> float:
 	if agora == null or not partituras.has(agora.nome): return nota
 	var f: Dictionary = partituras[agora.nome]; return _perto(nota, f.escala.map(func(g): return fmod(g + f.tom, 12.0)))

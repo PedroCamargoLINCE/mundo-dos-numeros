@@ -37,6 +37,9 @@ func _ir() -> void:
 	pr.palco.eu.position = Palco.pe(fogo[0].x, fogo[0].y) + Vector2(40, 0); await chegou(); await espera(60)
 	e(fontes[0].tocam.has("fogueira") and fontes[0].tocam.fogueira.get_meta("agora") > 0.5, "a fogueira não estala de perto")
 	pr.palco.eu.position += Vector2(900, 0); await chegou(); await espera(90); e(fontes[0].tocam.fogueira.get_meta("agora") < 0.01, "a fogueira se ouve do outro lado do mapa")
+	# as pegadas assobiam dentro da escala da música
+	Som.musica("vila", 0.05); await chegou(); var fv: Dictionary = Maestro.partituras.vila
+	for g in Pegadas.TEMA: e((roundi(12.0 * log(x.grau(g)) / log(2.0)) - int(fv.tom) % 12 + 24) % 12 in fv.escala.map(func(q): return int(q)), "a pegada do grau %d desafina" % g)
 	# o vidro de botões chacoalha em quem anda, menos no Treze
 	var ve := Estado.new(); ve.itens.vidroBotoes = 1; ve.zerados = 20; var kk := Som._k
 	ve.vestidos.vidroBotoes = "treze"; Som.vidro(ve); e(Som._k == kk, "o Treze segura o vidro com as duas mãos")
