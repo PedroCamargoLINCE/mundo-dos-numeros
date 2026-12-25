@@ -53,3 +53,4 @@
 | 2026-12-25 | Dividir por um número maior que o inimigo é recusado: "Não cabe nem uma vez." | 48 ÷ 65 dava zero e deixava um Resto 48: derrubava qualquer não primo de uma vez, e a luta podia não acabar |
 | 2026-12-25 | Jogo salvo até a 0.4.0 mantém a vida de antes até a primeira medida no batente | Sem isso, quem parou logo depois da ponte perdia todas as lutas da estrada |
 | 2026-12-25 | A cartomante do portão de Parelha lê o tipo do seu número e não repete leitura | É um convite para mexer no próprio valor na mesa ao lado, feito por uma pessoa e não por um aviso. Paga pouco de propósito: a graça é ouvir |
+| 2026-12-25 | A `main` só recebe pela fila: etiqueta `fila` no pull request | Com dez frentes e checagem de cinco minutos, uma atropelava a outra, e a `main` ficou sem lutas por uma junção à mão |
