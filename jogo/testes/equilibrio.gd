@@ -1,6 +1,6 @@
 extends SceneTree
 ## Mede as lutas com um jogador distraído, que acha a melhor jogada só parte das vezes, no resto só tenta diminuir alguém, e não gasta vestígio.
-## godot --headless --path . -s testes/equilibrio.gd [-- começo do nome do trecho [mao]]   (mao: a esquiva jogada por alguém que reage devagar; manias, roupa: com tudo o que dá para ter)
+## godot --headless --path . -s testes/equilibrio.gd [-- começo do nome do trecho [mao]]   (mao: a esquiva jogada por alguém que reage devagar; manias, roupa, duplas: com tudo o que dá para ter)
 
 const Esquiva := preload("res://testes/esquiva.gd")
 var VEZES := 120
@@ -49,6 +49,7 @@ func _medir(t: Array, l: String) -> void:
 		est.pode_conluio = t[1] >= 4; est.bandeiras = { "somou": 1 if t[1] >= 3 else 0 }; 
 		for k in t[1] - 1: var q: String = est.grupo[k % est.grupo.size()]; est.riscos[q] = est.riscos.get(q, 0) + 1 # mede todo mundo por igual
 		if "manias" in OS.get_cmdline_user_args(): est.manias = Manias.TODAS.keys() # o pior caso: todas de uma vez
+		if "duplas" in OS.get_cmdline_user_args(): for p in Duplas.NOMES: est.bandeiras["dupla:" + p] = 1
 		if "roupa" in OS.get_cmdline_user_args(): # o que dá para ter comprado e achado até ali
 			for k in ROUPA: if t[1] >= k: for id in ROUPA[k]: est.itens[id] = 1
 			est.retalhos = t[1]; Vestir.arrumar(est); est.bandeiras.erase("bolsoAntigo")
