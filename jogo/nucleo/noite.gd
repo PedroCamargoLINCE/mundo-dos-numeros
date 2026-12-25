@@ -2,9 +2,11 @@ class_name Noite
 ## O que acontece quando se dorme, e em que ordem. Tudo o que cresce neste jogo cresce de noite.
 
 static func passar(m: Mundo, onde := "") -> void:
-	var teve := await _conversa(m)
-	# coisa nova entra sozinha: o primeiro retalho e os botões esperam uma noite sem outra estreia
-	if not teve or m.e.retalhos > 0: teve = await Colcha.noite(m) or teve
+	# coisa nova entra sozinha: na noite do primeiro retalho ninguém conversa, e os botões esperam uma noite sem nada disso.
+	# O retalho passa na frente porque quem dorme pouco (umas cinco vezes no jogo) nunca chegaria a ver a colcha.
+	var teve := false
+	if m.e.retalhos > 0 or m.e.poupados.is_empty(): teve = await _conversa(m)
+	teve = await Colcha.noite(m) or teve
 	if not teve and (m.v("mediuJunto") or not "cinco" in m.e.grupo): await Botoes.noite(m)
 	await Reserva.noite(m)
 	await Fiado.noite(m)

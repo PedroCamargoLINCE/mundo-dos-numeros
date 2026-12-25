@@ -344,8 +344,10 @@ func _ponteiros(f: Dictionary, d: float) -> void:
 		f.centro = centro
 		var a := (eu - centro).angle() + PI if eu.distance_to(centro) > 5 else -PI / 2
 		for k in 2 if f.v >= 10 else 1:
-			linhas.append({ "a": centro, "b": centro + Vector2.from_angle(a) * 420, "ang": a, "gira": (1.05 + 0.4 * f.k) * (1 if k == 0 else -0.62), "larg": 13.0 - k * 4, "avisa": 0.75, "ativa": dura - 0.9, "uid": f.uid, "forma": "ponteiro" })
-	if f.v >= 13 and _hora(f, 1.7, d): aneis.append({ "p": f.centro, "r": 6.0, "v": 135.0, "buraco": (eu - f.centro).angle() + dado.randf_range(-1.0, 1.0), "abre": 0.55, "uid": f.uid })
+			linhas.append({ "a": centro, "b": centro + Vector2.from_angle(a) * 420, "ang": a, "gira": (1.05 + 0.4 * f.k) * (1 if k == 0 else -0.62) * (-1 if fontes.find(f) % 2 else 1), "larg": 13.0 - k * 4, "avisa": 0.75, "ativa": dura - 0.9, "uid": f.uid, "forma": "ponteiro" })
+	# a badalada espera os ponteiros se abrirem: um pulo por vez
+	var p := linhas.filter(func(l): return l.uid == f.uid and l.has("gira"))
+	if f.v >= 13 and p.size() == 2 and absf(angle_difference(p[0].ang, p[1].ang)) > 1.5 and _hora(f, 1.9, d): aneis.append({ "p": f.centro, "r": 6.0, "v": 135.0, "buraco": (eu - f.centro).angle() + dado.randf_range(-1.0, 1.0), "abre": 0.55, "uid": f.uid })
 
 ## O presidente: dois traços retos, lado a lado, com um vão que nunca está onde você quer.
 func _colunas(f: Dictionary, d: float) -> void:

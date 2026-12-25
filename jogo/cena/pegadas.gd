@@ -13,6 +13,8 @@ var _passo := ""
 var _mapas := {}
 var _pes: Array[Dictionary] = [] ## { p, a, t }: onde, para que lado, e quando aparece
 var _t := 0.0
+var _soou := 0 ## cada pé é uma nota do tema dela
+const TEMA := [1, 1, 2, 3, 5, 8]
 
 func achou_algo() -> void: perdido = 0.0; _pes = []; queue_redraw()
 
@@ -27,10 +29,13 @@ func _process(d: float) -> void:
 	if perdido < PERDIDO: return
 	_t += d
 	if _pes.is_empty() or _t > VOLTA: _andar()
+	while _soou < mini(_pes.size(), TEMA.size()) and _pes[_soou].t <= _t:
+		if not m.v("unaCalada"): Som.toque("pegada", Som.maestro.grau(TEMA[_soou]) if Som.maestro != null else 1.0, 0.4)
+		_soou += 1
 	queue_redraw()
 
 func _andar() -> void:
-	_t = 0.0; _pes = []
+	_t = 0.0; _pes = []; _soou = 0
 	var k := Rumo.caminho(palco.m)
 	if k.size() < 3: return # já está em cima
 	var antes := palco.eu.position; var n := 0
@@ -38,7 +43,6 @@ func _andar() -> void:
 		var o := Palco.pe(k[i].x, k[i].y); var v := (o - antes).normalized()
 		if i > 0: for s in [0.25, 0.75]: _pes.append({ "p": antes.lerp(o, s) + v.orthogonal() * (7.0 if n % 2 else -7.0), "a": v.angle(), "t": n * 0.17 }); n += 1
 		antes = o
-	if _pes.size(): Som.toque("passa", 1.6, 0.25)
 
 func _draw() -> void:
 	if perdido < PERDIDO or palco.p.is_empty(): return
