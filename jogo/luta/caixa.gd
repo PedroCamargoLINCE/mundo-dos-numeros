@@ -79,7 +79,7 @@ func _process(d: float) -> void:
 ## Quando o tempo para, a tecla que o solta aparece em cima de você; quando é a Una quem segura, ela aparece atrás.
 func _mostrar_tempo(d: float) -> void:
 	_veu = move_toward(_veu, 1.0 if dela.pede != "" else 0.6 if dela.segurando > 0 else 0.0, d * 7)
-	if dela.pede != "" and _tecla == null: _tecla = Tecla.criar(dela.pede); add_child(_tecla); Som.toque("avisa", 0.7, 0.6)
+	if dela.pede != "" and _tecla == null: _tecla = Tecla.criar(dela.pede); _tecla.lado = dela.saida if dela.pede == "andar" else Vector2.ZERO; add_child(_tecla); Som.toque("avisa", 0.7, 0.6)
 	if dela.pede == "" and _tecla != null: _tecla.some = true; _tecla = null
 	if _tecla != null: _tecla.position = Vector2(clampf(g.eu.x, 60, size.x - 60), g.eu.y - (74 if dela.pede == "andar" else 58) if g.eu.y > 110 else g.eu.y + 66)
 	if _abraco != null:

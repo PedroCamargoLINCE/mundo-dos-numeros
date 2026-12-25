@@ -13,6 +13,7 @@ var g: Golpes
 var ensina := false
 var ajudas := 0 ## quantas vezes ela ainda pode segurar nesta rodada
 var pede := "" ## "andar" ou "confirmar": o que o mundo está esperando
+var saida := Vector2.ZERO ## enquanto o mundo espera você andar: para que lado o golpe não pega
 var segurando := 0.0 ## tempo que ainda falta do instante dela
 var parado := 0.0
 var aprendeu := {} ## o que já ficou para trás nesta aula
@@ -43,7 +44,7 @@ func _aula(d: float, mexe: Vector2, pular: bool) -> void:
 	if mexe != Vector2.ZERO: _andou += d
 	if not aprendeu.has("andar"):
 		if _andou > 0.35: aprendeu.andar = true
-		elif g.intocavel <= 0 and _vem(VE): pede = "andar"
+		elif g.intocavel <= 0 and _vem(VE): pede = "andar"; saida = Pressente.saida(g)
 	elif not aprendeu.has("confirmar"):
 		if _parede == null and g.tempo > 2.1 and not g.calma() and g.porta == null:
 			# de cima a baixo, sem vão: não há para onde ir a não ser por dentro

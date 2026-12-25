@@ -4,6 +4,7 @@ extends Node2D
 ## A origem é o centro da tecla.
 
 var acao := "confirmar"
+var lado := Vector2.ZERO ## nas setas: se só uma serve agora, é ela que afunda
 var some := false ## já aprendeu: encolhe e vai embora
 var _t := 0.0
 var _abre := 0.0
@@ -22,6 +23,7 @@ func _draw() -> void:
 	if acao == "andar" and Controle.no_controle: _alavanca(); return
 	if acao == "andar":
 		var vez := int(_t * 2.2) % 4
+		if lado != Vector2.ZERO: vez = [Vector2.UP, Vector2.RIGHT, Vector2.DOWN, Vector2.LEFT].find(lado) if fmod(_t, 0.7) < 0.45 else -1
 		for i in 4:
 			var o: Vector2 = [Vector2(0, -34), Vector2(34, 0), Vector2(0, 0), Vector2(-34, 0)][i]
 			_quadrada(o, Vector2(30, 28), 1.0 if i == vez else 0.0); _seta(o + Vector2(0, 5.0 if i == vez else 0.0), [-PI / 2, 0.0, PI / 2, PI][i])
@@ -39,5 +41,5 @@ func _quadrada(o: Vector2, tam: Vector2, aperta: float) -> void:
 func _seta(o: Vector2, a: float) -> void:
 	var d := Vector2.from_angle(a); draw_colored_polygon(PackedVector2Array([o + d * 8, o - d * 5 + d.orthogonal() * 7, o - d * 5 - d.orthogonal() * 7]), Estilo.TINTA)
 func _alavanca() -> void:
-	var o := Vector2.from_angle(_t * 4) * 9
+	var o := Vector2.from_angle(_t * 4) * 9 if lado == Vector2.ZERO else lado * 13 * smoothstep(0.1, 0.3, fmod(_t, 0.7))
 	draw_circle(Vector2.ZERO, 26, Estilo.TINTA, true, -1, true); draw_circle(Vector2.ZERO, 22, Estilo.PAPEL, true, -1, true); draw_circle(o, 14, Estilo.TINTA, true, -1, true); draw_circle(o, 10, Estilo.SOL, true, -1, true)

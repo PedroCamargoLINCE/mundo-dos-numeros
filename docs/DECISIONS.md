@@ -39,3 +39,4 @@
 | 2026-12-25 | Segurar X apressa o que não é seu: falas e a vez dos outros na luta. Nunca a esquiva nem a mira | Quem já leu ou já viu não espera, e quem está jogando não perde o tempo do golpe |
 | 2026-12-25 | Na fuga da cama, soltar a tecla no meio do caminho termina de entrar na faixa | Parar entre duas faixas era apanhar das duas |
 | 2026-12-25 | Perseguição se sente no corpo: coração, borda e câmera (`cena/rastro.gd`), sem barra nem aviso | Perigo que se ouve não precisa de medidor |
+| 2026-12-25 | Na aula da esquiva, a seta que afunda é a do lado que escapa | Com as quatro piscando à toa, quem ia para o lado errado apanhava em 83 de 600 aulas simuladas; seguindo a seta, em 4 |

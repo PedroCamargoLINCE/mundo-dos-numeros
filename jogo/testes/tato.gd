@@ -75,7 +75,7 @@ func na_caixa(op := {}) -> Caixa:
 	pr.luta.escolheu.emit({ "t": "passar" }); n = 0
 	while n < 300:
 		n += 1; await q(1)
-		for f in pr.luta.get_children(): if f is Caixa: return f
+		for f in pr.luta.get_children(): if f is Caixa: f.g.dado.seed = 5; return f
 	return null
 
 const LUTA := { "valor": "2", "sinais": ["+", "−"], "pode_igualar": true }
@@ -84,7 +84,8 @@ func aula() -> void:
 	e(c != null and c.dela.ensina, "a primeira esquiva é uma aula"); var n := 0
 	while c.dela.pede != "andar" and n < 400: n += 1; await q(1)
 	e(c.dela.pede == "andar" and c.g.ileso(), "o tempo para antes do primeiro golpe"); var t := c.g.tempo; await q(60); await foto("aula1"); e(c.g.tempo == t, "e espera")
-	aperta("direita", true); await q(12); aperta("direita", false); e(c.g.tempo > t and c.g.ileso(), "andar solta o tempo"); n = 0
+	var sai: String = { Vector2.LEFT: "esquerda", Vector2.RIGHT: "direita", Vector2.UP: "cima", Vector2.DOWN: "baixo" }[c.dela.saida]
+	aperta(sai, true); await q(12); aperta(sai, false); e(c.g.tempo > t, "andar solta o tempo"); e(c.g.ileso(), "e a seta que afunda é a que escapa (%s)" % sai); n = 0
 	while c.dela.pede != "confirmar" and n < 600: n += 1; await q(1)
 	e(c.dela.pede == "confirmar", "a parede sem vão pede o pulo"); await q(20); await foto("aula2"); var antes: int = c.g.acertos.values()[0]
 	await toca("confirmar"); await q(20); e(c.g.acertos.values()[0] == antes and c.dela.acabou(), "e o pulo atravessa")
