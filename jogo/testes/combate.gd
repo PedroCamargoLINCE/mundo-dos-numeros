@@ -75,6 +75,7 @@ static func _testemunhas(t) -> void:
 	b = _luta([fiscal.call("12", "duplaA").merged({ "regras": { "elo": "dupla" } }), fiscal.call("18", "duplaB").merged({ "regras": { "elo": "dupla" }, "padrao": [{ "t": "fechar", "sinal": "÷" }] })]); b.herois[0].valor = N.de(1)
 	var ev: Array = b.agir({ "heroi": "voce", "sinal": "−", "alvo": 1 }).eventos; t.e(not ev.any(func(x): return x.t == "viu") and b.vivos().all(func(i): return i.perde_vez), "quem é ligado entra em crise junto, não cobre")
 	for x in Testemunhas.BANDO.values(): t.e(Testemunhas.FALAS.has(x), x)
+	for x in Testemunhas.ULTIMAS: t.e(Bichos.TODOS.has(x) and not Testemunhas.ULTIMAS[x].trim_suffix("*").right(1) in [".", "…", "!", "?"], "a última frase não termina: " + x)
 
 static func _empreitadas(t) -> void:
 	t.teste("empreitadas")
