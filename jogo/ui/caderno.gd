@@ -102,7 +102,7 @@ func _linha(q, titulo: String, sub: String, botao: Button = null) -> VBoxContain
 func _grupo() -> void:
 	var e := casa.m.e
 	# o que é do grupo inteiro: nível, tinta e os sinais que vocês sabem
-	var topo := HBoxContainer.new(); topo.add_theme_constant_override("separation", 22); corpo.add_child(topo)
+	var topo := HFlowContainer.new(); topo.add_theme_constant_override("h_separation", 22); topo.add_theme_constant_override("v_separation", 6); corpo.add_child(topo) # com muita tinta e todos os sinais, os sinais descem para a linha de baixo
 	var nv := Estilo.rotulo("Nível %d" % e.nivel, 22, Estilo.TINTA, Estilo.texto(800)); topo.add_child(nv)
 	var xp := Estilo.Barra.new(); xp.custom_minimum_size = Vector2(170, 30); xp.cheio = e.xp / float(e.xp_para()); xp.cor = Estilo.SOL; xp.texto = "%d de %d" % [e.xp, e.xp_para()]; xp.size_flags_vertical = SIZE_SHRINK_CENTER; topo.add_child(xp)
 	var t := Luta.Tinteiro.new(); t.max_ = e.tinta_max(); t.tem = e.tinta_max(); t.size_flags_vertical = SIZE_SHRINK_CENTER; topo.add_child(t)

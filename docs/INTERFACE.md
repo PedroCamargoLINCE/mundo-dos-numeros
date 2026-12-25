@@ -43,10 +43,11 @@ O jogo parece uma impressão barata em poucas cores, recortada e colada.
 - **Contorno de tinta em tudo.** A tinta é a cor `tinta` da paleta da região (quase preta, puxada para o azul ou o roxo), nunca preto puro. Traço de 4 numa figura de 100 de altura, pontas e cantos redondos. Caixa de interface: borda de 3 a 5.
 - **Cor chapada.** Papel, tinta e as três cores da vez (`cor1`, `cor2`, `cor3`). Sem degradê, sem brilho suave, sem transparência para dar volume. Sombra é uma forma chapada deslocada, da cor da tinta.
 - **Fora de registro.** O preenchimento sai uns 3 para a direita e para baixo do contorno (`Arte.fora`). É o que dá cara de impressão; não corrija.
+- **Onde a cor some, some em retícula.** Luz, névoa, nevasca e borda de visão são um corte seco com fio de tinta e bolinhas que vão diminuindo, nunca um esfumado (`cena/clarao.gdshader` é o modelo).
 - **O grão é um só.** `cena/papel.gdshader` passa por cima da tela inteira. Desenho novo não leva textura própria.
 - **Movimento de recorte.** Estica e achata, pula, treme, gira inteiro. Entrada com mola (`TRANS_BACK`, `TRANS_ELASTIC`), saída seca. Nada de borrão de movimento.
 - **Um efeito grande por vez.** Tremor de tela, clarão e letreiro não se somam no mesmo instante. Efeito de golpe dura menos de um segundo e não cobre a previsão nem o selo dos inimigos.
 - **Ilustração de tela cheia** segue tudo acima, usa a paleta da região da cena e deixa uma área calma para o texto, se houver. Uma por cena.
 
 ## Antes de entregar uma tela
-Fotografe com `testes/telas.gd` no pior caso, não no caso bonito: `-- cheia` monta quatro contra quatro com o bolso cheio. Se dois textos se encostam, ou a mesa passa de duas linhas, ainda não está pronto. Tudo tem de funcionar só com teclado, só com mouse e só com controle.
+Fotografe com `testes/telas.gd` no pior caso, não no caso bonito: `-- cheia` monta quatro contra quatro com o bolso cheio, `-- menus 9` abre o caderno com tinta 12 e todos os sinais, `-- mao` e `-- gelo clarao lanterna` mostram o que aparece no mapa. Se dois textos se encostam, ou a mesa passa de duas linhas, ainda não está pronto. Tudo tem de funcionar só com teclado, só com mouse e só com controle.

@@ -115,16 +115,26 @@ func _ir() -> void:
 			pr.luta.linha_sinal.get_child(1).grab_focus(); await seg(0.5); await foto("luta2")
 			pr.luta.escolheu.emit({ "t": "operar", "sinal": "−" }); await seg(0.3); pr.luta.escolheu.emit({ "t": "alvo", "uid": 1 }); await seg(0.55); await foto("luta3"); await seg(0.5); await foto("luta4"); await seg(1.2)
 			await foto("luta5")
+		"mao": # mao [frente]: a mão esquerda no mapa. Pelas costas, o selo ao lado do balão; de frente, o olho de quem está vendo
+			var fr := a.size() > 1
+			await jogar(estado("vila", "8:b" if fr else "8:c", { "virgulas": 12, "bandeiras": { "acordou": 1, "caderno": 1, "maoSolta": 1 } })); pr.m.e.dir = "c" if fr else "b"; await seg(1.0); await foto("mao_frente" if fr else "mao_costas")
+		"gelo": # gelo [clarao] [lanterna]: a sala de testes do gelo, limpa, na nevasca e na nevasca com a lanterna escura
+			Mapas.ler(TesteGelo.SALA.replace("regiao vila", "regiao abaixo").replace("#b.----s#", "#..----s#").replace("#i.----.#", "#i.----b#"), "teste")
+			if "clarao" in a: Mapas.todos.teste_gelo.clarao = true
+			var e := estado("teste_gelo", "i", { "virgulas": 12, "bandeiras": { "acordou": 1 } })
+			await jogar(e); pr.m.coisa("b").pausa = 99.0; if "clarao" in a: pr.m.coisa("b").escuro = "2"
+			if "lanterna" in a: pr.m.e.itens.lanternaEscura = 1
+			await seg(1.6); await foto("gelo" + ("_clarao" if "clarao" in a else "") + ("_lanterna" if "lanterna" in a else ""))
 		"painel": # o painel do mapa: quieto ao chegar, inteiro depois de parar, e um aviso de ganho
 			await jogar(estado("vila", "8:b", { "vigilancia": 30, "virgulas": 12, "missoes": { "una": "procurar" }, "ordem_missoes": ["una"], "bandeiras": { "acordou": 1 } }))
 			await seg(11.0); await foto("painel_quieto"); pr.painel._parado = 9.0; await seg(0.6); await foto("painel_inteiro")
 			pr.m.e.virgulas += 5; pr.aviso("+5 vírgulas", Estilo.SOL); pr.aviso("Vestígio de 3", Estilo.FOCO); pr.aviso("Pão na chapa", Estilo.PAPEL, "Recupera 12 de integridade."); await seg(0.8); await foto("painel_ganho")
-		"caixa": # caixa [bicho@v,bicho@v] [grupo]: a vez deles, com a caixa de esquiva aberta
+		"vezdeles": # vezdeles [bicho@v,bicho@v] [grupo]: a vez deles, com a caixa de esquiva aberta
 			await jogar(estado("vila", "8:b", { "valor": "3", "sinais": ["+", "−"], "grupo": Array(a[2].split(",")) if a.size() > 2 else ["voce", "cinco"], "bandeiras": { "acordou": 1, "somou": 1 } }))
 			pr.m.batalhar(Array((a[1] if a.size() > 1 else "oito,resto@5").split(",")), {}); await seg(1.2)
 			for h in pr.luta.b.herois: h.agiu = true
 			for i in pr.luta.b.inimigos: i.perde_vez = false; if i.intencao.t != "atacar": i.intencao = { "t": "atacar", "alvo": "voce" }
-			pr.luta.escolheu.emit({ "t": "passar" }); await seg(1.75); await foto("caixa0"); await seg(0.95); await foto("caixa1"); await seg(6.0); await foto("caixa2")
+			pr.luta.escolheu.emit({ "t": "passar" }); await seg(1.75); await foto("vez0"); await seg(0.95); await foto("vez1"); await seg(6.0); await foto("vez2")
 		"narra": # o narrador, a voz de dentro e uma escolha de quatro
 			await jogar(estado("vila", "8:b", { "valor": "2", "bandeiras": { "acordou": 1, "somou": 1 } }))
 			pr.fala_.dizer(null, "A ponte só abre para pares. Você nunca tinha reparado, porque nunca tinha precisado."); await seg(2.6); await foto("narra"); pr.fala_.confirmou.emit(); await seg(0.3)
@@ -147,8 +157,9 @@ func _ir() -> void:
 			Cartoes.memoria(pr, "recado"); await seg(0.9); await foto("memoria"); await tecla("confirmar"); await seg(0.3)
 			Cartoes.soma(pr); await seg(3.2); await foto("soma1"); await seg(3.9); await foto("soma2")
 		"menus":
-			var e := estado("vila", "8:b", { "valor": "2", "sinais": ["+", "−"], "pode_igualar": true, "grupo": ["voce", "cinco"], "vestigios": { "3": 2, "1": 1, "8": 1 }, "itens": { "pao": 2, "caderno": 1 }, "virgulas": 34, "codice": { "resto": 3, "oito": 1 }, "memorias": ["altura", "recado", "pomar"], "valores": ["1", "2"], "missoes": { "una": "sinais", "fila": "feita", "cartazes": "feita", "meia": "par", "quarenta": "achar" }, "ordem_missoes": ["una", "fila", "cartazes", "meia", "quarenta"], "nivel": 3, "xp": 17 })
+			var e := estado("vila", "8:b", { "valor": "2", "sinais": ["+", "−"], "pode_igualar": true, "grupo": ["voce", "cinco"], "vestigios": { "3": 2, "1": 1, "8": 1 }, "itens": { "pao": 2, "caderno": 1 }, "virgulas": 34, "codice": { "resto": 3, "oito": 1 }, "memorias": ["altura", "recado", "pomar"], "valores": ["1", "2"], "missoes": { "una": "sinais", "fila": "feita", "cartazes": "feita", "meia": "par", "quarenta": "achar" }, "ordem_missoes": ["una", "fila", "cartazes", "meia", "quarenta"], "nivel": int(a[1]) if a.size() > 1 else 3, "xp": 17 }) # menus [nível]: com nível 9 a tinta vai a 12, o pior caso do alto do Grupo
 			e.vida.cinco = 6
+			if a.size() > 1: e.sinais = ["+", "−", "×", "÷"]
 			await jogar(e); pr.abrir_caderno(); await seg(0.5); await foto("cad0")
 			for i in [1, 2, 3, 4, 5]: pr.aberto.botoes[i].grab_focus(); await seg(0.3); await foto("cad%d" % i)
 			pr.aberto.fechou.emit(); await seg(0.2); pr.mesa(); await seg(0.5); await foto("mesa"); pr.aberto.fechou.emit(); await seg(0.2)

@@ -111,5 +111,6 @@ class Barra extends Control:
 		draw_rect(r, Color.WHITE); draw_rect(Rect2(r.position, Vector2(r.size.x * cheio, r.size.y)), c); draw_rect(r, Color("#17246b"), false, 3.4)
 		if texto != "":
 			var f := Estilo.texto(800); var tam := int(clampf(size.y - 9, 15, 19))
-			draw_string_outline(f, Vector2(0, size.y / 2 + tam * 0.36), texto, HORIZONTAL_ALIGNMENT_CENTER, size.x, tam, 5, Color.WHITE)
+			var w := f.get_string_size(texto, HORIZONTAL_ALIGNMENT_LEFT, -1, tam).x + 14 # uma etiqueta branca atrás do número: contorno em letra pequena vira borrão em cima da cor
+			draw_rect(Rect2((size.x - w) / 2, 4.5, w, size.y - 9), Color.WHITE)
 			draw_string(f, Vector2(0, size.y / 2 + tam * 0.36), texto, HORIZONTAL_ALIGNMENT_CENTER, size.x, tam, Color("#17246b"))
