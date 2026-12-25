@@ -4,6 +4,7 @@
     python3 ferramentas/musica/efeitos.py            tudo
     python3 ferramentas/musica/efeitos.py porta vila só esses (efeito ou lugar)
 
+`passo_papel` e os outros chãos saem todos juntos com `passo`.
 Efeito que é nota tem a altura registrada em Som.AFINADOS (jogo/som/som.gd): o jogo o toca na nota do acorde da hora.
 """
 import os; os.environ.setdefault("OMP_NUM_THREADS", "1")  # noqa: E702
@@ -160,6 +161,22 @@ def A_vermelho(): return _campo(120, 900, 46, .15, .3) * .02 + _gente(47, 70, 6)
 def A_avesso(): x, v = A_vila(); return filtro(x[::-1], None, 1800), v
 
 
+def _baque(f, d, k): t = np.arange(int(d * SR)) / SR; return np.sin(2 * np.pi * f * t * (1 + .35 * np.exp(-t * 60))) * np.exp(-t * k)
+# o chão: calcanhar e ponta, quatro jeitos de cada para o passo não virar metralhadora
+PASSOS = {
+    "papel": lambda s, r: junta((0, _baque(95 * r, .09, 48), .5), (.004, papel(.11, s, 1400, 8000, 26), .55), (.055, papel(.07, s + 9, 2000, 9000, 40), .3)),
+    "calcada": lambda s, r: junta((0, _baque(150 * r, .06, 75), .5), (0, faixa(ruido(.05, s), 700, 5200) * np.exp(-np.arange(int(.05 * SR)) / SR * 95), .6), (.06, faixa(ruido(.05, s + 5), 1500, 6500) * np.exp(-np.arange(int(.05 * SR)) / SR * 80), .22)),
+    "tabua": lambda s, r: junta((0, _baque(112 * r, .16, 26), .8), (0, _baque(287 * r, .1, 42), .4), (.002, faixa(ruido(.04, s), 400, 2600) * np.exp(-np.arange(int(.04 * SR)) / SR * 90), .4)),
+    "piso": lambda s, r: junta((0, _baque(180 * r, .07, 60), .55), (0, _baque(420 * r, .05, 85), .25), (.05, faixa(ruido(.03, s), 900, 4000) * np.exp(-np.arange(int(.03 * SR)) / SR * 110), .25)),
+    "tapete": lambda s, r: junta((0, _baque(82 * r, .1, 45), .8), (.003, faixa(ruido(.08, s), 150, 900) * np.exp(-np.arange(int(.08 * SR)) / SR * 55), .5)),
+    "mato": lambda s, r: junta((0, _baque(80 * r, .07, 60), .3), (0, papel(.17, s, 1800, 10000, 15), .6), (.07, papel(.12, s + 3, 2600, 11000, 22), .45)),
+    "gelo": lambda s, r: junta((0, _baque(640 * r, .12, 38), .25), (0, _baque(1530 * r, .1, 55), .16), (0, faixa(ruido(.03, s), 2500, 11000) * np.exp(-np.arange(int(.03 * SR)) / SR * 120), .5)),
+    "neve": lambda s, r: junta((0, papel(.2, s, 500, 3800, 9), .7), (.09, papel(.13, s + 7, 900, 5200, 16), .5), (0, _baque(70 * r, .1, 40), .3)),
+}
+for _m, _f in PASSOS.items():
+    for _i in range(4): globals()[f"E_passo_{_m}{_i + 1}"] = lambda f=_f, i=_i: (f(700 + 31 * i, (1., .94, 1.05, .98)[i]), .4)
+
+
 def fazer(n):
     if n.startswith("E_"):
         x, pico = globals()[n](); x = acaba(x, pico); som.gravar_wav(SAIDA / f"e_{n[2:]}.wav", x); return f"{n[2:]}: {len(x) / SR:.2f} s"
@@ -168,5 +185,5 @@ def fazer(n):
 
 
 if __name__ == "__main__":
-    nomes = [n for n in globals() if n[:2] in ("E_", "A_")]; q = sys.argv[1:]; nomes = [n for n in nomes if not q or n[2:] in q]
+    nomes = [n for n in globals() if n[:2] in ("E_", "A_")]; q = sys.argv[1:]; nomes = [n for n in nomes if not q or n[2:] in q or "passo" in q and n.startswith("E_passo_")]
     with ProcessPoolExecutor(4) as ex: [print(l, flush=True) for l in ex.map(fazer, nomes)]

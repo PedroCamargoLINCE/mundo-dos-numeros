@@ -272,7 +272,7 @@ func efeito(nome: String, d: Dictionary) -> void:
 			await get_tree().process_frame
 			await _iris(1700.0)
 		"espera": await espera(float(d.a[0]))
-		"musica": Som.musica(d.a[0])
+		"musica": Som.musica(Som.do_lugar(m) if d.a[0] == "lugar" else d.a[0])
 		"som": Som.toque(d.a[0])
 		"tremor":
 			Som.toque("tremor"); await tremer()
