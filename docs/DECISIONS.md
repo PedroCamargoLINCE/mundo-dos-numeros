@@ -57,3 +57,4 @@
 | 2026-12-25 | Nas três primeiras quedas de cada noite do Pátio, a casa que caiu se parte no primo chamado e no que sobra | Quem cai vê o motivo sem ninguém dizer |
 | 2026-12-25 | As dicas de tecla mostram o que a pessoa usa: a última tecla que ela apertou para aquilo, WASD, mouse ou controle (`Controle.nome`, `Tecla`) | Quem joga com Espaço ou só com o mouse lia "Z" e ia procurar. Dispensa uma tela de configurar teclas |
 | 2026-12-25 | A `main` só recebe pela fila: etiqueta `fila` no pull request | Com dez frentes e checagem de cinco minutos, uma atropelava a outra, e a `main` ficou sem lutas por uma junção à mão |
+| 2026-12-25 | Quem anda 90 segundos sem achar nada novo vê pegadas da Una indo na frente (`nucleo/rumo.gd`, `cena/pegadas.gd`). Passo novo da missão `una` precisa de uma linha em `Rumo.PARA`, ou em `Rumo.SEM` se for de propósito; o `tj` cobra | Ninguém fica preso nem precisa de seta ou mapa na tela, e quem está explorando nunca vê |
