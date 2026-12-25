@@ -11,7 +11,14 @@ tira() {
 	gh api -X DELETE "repos/$R/issues/$1/labels/fila" > /dev/null || true
 	gh api "repos/$R/issues/$1/comments" -f body="Saiu da fila. $2" > /dev/null
 }
-um() { git fetch -q origin "$2" && git merge -q --no-ff -m "Junta #$1 pela fila" "$2" > /dev/null; }
+# 1 = briga de linhas; 2 = não deu para juntar por outro motivo, mesmo tentando três vezes
+um() {
+	for i in 1 2 3; do
+		git fetch -q origin "$2" && git merge -q --no-ff -m "Junta #$1 pela fila" "$2" > /dev/null && return 0
+		[ -z "$(git diff --name-only --diff-filter=U)" ] || return 1
+		git merge --abort 2> /dev/null || git reset -q --hard; sleep $((i * 5))
+	done; return 2
+}
 case $1 in
 	tira) tira "$2" "$3" ;;
 	juntar)
@@ -25,7 +32,9 @@ case $1 in
 			IFS=$'\t' read -r sha dono rascunho alvo < <(gh api "repos/$R/pulls/$pr" --jq '[.head.sha, (.head.repo.full_name // "nenhum"), .draft, .base.ref] | @tsv')
 			if [ "$dono" != "$R" ] || [ "$rascunho" = true ] || [ "$alvo" != main ]; then tira "$pr" "A fila só leva pull request pronto, para a main, de um ramo deste repositório."; continue; fi
 			antes=$(git rev-parse HEAD)
-			if ! um "$pr" "$sha"; then
+			r=0; um "$pr" "$sha" || r=$?
+			if [ $r = 2 ]; then git reset -q --hard "$antes"; tira "$pr" "O git não conseguiu juntar, e não é conflito de linhas: https://github.com/$R/actions/runs/${GITHUB_RUN_ID:-}. Ponha a etiqueta \`fila\` de novo; se repetir, avise a frente de testes."; continue; fi
+			if [ $r = 1 ]; then
 				briga=$(git diff --name-only --diff-filter=U | sed 's/^/- `/; s/$/`/'); git merge --abort 2> /dev/null || git reset -q --hard "$antes"
 				com="a main"; [ -z "$lista" ] || com="a main e os que estavam na frente ($(sed -E 's/([0-9]+):[0-9a-f]+/#\1/g' <<< "$lista"))"
 				tira "$pr" "Mexe nas mesmas linhas que $com:"$'\n'"$briga"$'\n\n'"Rode \`ferramentas/bin/junta\`, resolva, envie e ponha a etiqueta \`fila\` de novo."; continue
