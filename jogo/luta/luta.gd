@@ -483,12 +483,14 @@ func cabe_tudo() -> bool: return b.vivos().size() <= 1
 static func par(v) -> String: return "(%s)" % N.texto(v) if N.negativo(v) else N.texto(v)
 
 # ---------- animações ----------
+## Por cima de vocês, e não deles: ali não há cabeça nem letreiro de ninguém.
 func _conta_na_faixa(t: String, tempo := 1.0) -> void:
 	dica.visible = false
-	faixa.text = t; faixa.reset_size(); faixa.position.x = (size.x - faixa.size.x) / 2; faixa.pivot_offset = faixa.size / 2; faixa.scale = Vector2(0.6, 0.6)
+	faixa.text = t; faixa.reset_size(); faixa.position.x = size.x * 0.66 - faixa.size.x / 2; faixa.pivot_offset = faixa.size / 2; faixa.scale = Vector2(0.6, 0.6)
 	var w := create_tween(); w.tween_property(faixa, "modulate:a", 1.0, 0.1); w.parallel().tween_property(faixa, "scale", Vector2.ONE, 0.35).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	w.tween_interval(tempo); w.tween_property(faixa, "modulate:a", 0.0, 0.25)
 
+var crises := 0 ## nesta luta: só a primeira é dita por extenso
 var em_caixa := false
 var em_acao := false ## a esquiva já mostrou os ataques
 func _animar(ev: Array) -> void:
@@ -512,7 +514,7 @@ func _animar(ev: Array) -> void:
 				var i = b.inimigo(e.uid); _por_inimigo(i); inim[e.uid].position = inim[e.de].position; _arrumar()
 				Som.toque("resto"); inim[e.uid].avisar("Sobrou!", Estilo.CORAL); await casa.espera(0.5)
 			"crise":
-				var l: Lugar = inim[e.uid]; Som.toque("crise"); l.avisar("Crise de identidade: virou %s!" % e.para, Color("#8a2be2")); await l.girar()
+				var l: Lugar = inim[e.uid]; Som.toque("crise"); l.avisar(("Virou %s!" if crises else "Crise de identidade: virou %s!") % e.para, Color("#8a2be2")); crises += 1; await l.girar()
 			"zerou":
 				var l: Lugar = inim[e.uid]; Som.toque("zerou"); l.avisar("Zerou", Estilo.TINTA); Efeitos.zerou(arena, l, Color(p.tinta)); await l.zerar(); _arrumar()
 			"igualou":
@@ -547,7 +549,7 @@ func _animar(ev: Array) -> void:
 			"caiu": her[e.heroi].gente.humor = "dorme"; Som.toque("caiu"); her[e.heroi].avisar("Sem forças", Estilo.TINTA); await casa.espera(0.5)
 			"sugou": tinta.tem = b.tinta; Som.toque("suga"); inim[e.uid].avisar("Bebeu %d de tinta" % e.tinta, Color("#2456c9")); await casa.espera(0.5)
 			"disse": if not (em_acao and e.get("golpe", false)): await inim[e.uid].dizer(e.texto, robo)
-			"perdeu_vez": if not inim[e.uid].dados.memoria.has("azar"): inim[e.uid].avisar("Ainda não sabe quem é", Color("#8a2be2")); await casa.espera(0.7)
+			"perdeu_vez": if not inim[e.uid].dados.memoria.has("azar"): inim[e.uid].avisar("?", Color("#8a2be2")); await casa.espera(0.4)
 			"azar": Som.toque("nao"); _conta_na_faixa("QUE AZAR", 0.9); inim[e.uid].tremer(); await inim[e.uid].dizer("*" + e.texto + "*", robo)
 			"crivo": placa.passa = 1.0; _conta_na_faixa("CRIVO DO %d" % e.k, 0.8); Som.toque("crivo"); await casa.espera(0.75)
 			"baixa":
