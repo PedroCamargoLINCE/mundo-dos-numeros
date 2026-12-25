@@ -47,11 +47,14 @@ cena montaBasilio
   item chapeuPalha -1
   marca basilio
   > Cinco amarra a palha com uma corda velha da viola, põe o chapéu em cima e dá dois passos para trás.
+  musica basilio
   Cinco: É a minha cara.
   Una: É mais bonito.
   Cinco: Vai se chamar Basílio. É meu primo por parte de mãe. Trabalha com… grãos.
   eu: E se alguém falar com ele?
   Cinco: O Basílio é tímido.
+  espera 1.5
+  musica lugar
   missao una portaoPar
 
 cena marcoEstrada
@@ -1093,10 +1096,13 @@ cena vezesFogueira
 cena basilioFogueira
   se !basilioPrefeito
     marca basilioPrefeito
+    musica basilio
     Cinco: Você vai ficar, não vai?
     > O Basílio não responde.
     Cinco: Eles precisam mais de você do que eu. Eu entendo. É que eu nunca tive um primo que desse certo.
     > O vento mexe a aba do chapéu de palha. Pode ter sido o vento.
+    espera 1.5
+    musica lugar
     fim
   > O Prefeito Basílio. Ele parece cansado, mas é um cansaço bom.
 

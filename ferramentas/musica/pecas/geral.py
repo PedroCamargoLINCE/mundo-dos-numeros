@@ -79,6 +79,7 @@ def chefe(): # quem manda aqui
     p.v("*", "bumbao", -6, "x...x... | x...x.xx").v("*", "timpano", -7, "1 . . . . . 5 . | 1 . . 1 . . 5 5", rel=True, oit=-1, cam="ritmo").v("A* B* C", "caixaClara", -9, "..g.x.ggo.g.x.xg", 4, pan=.1, vira="x.xxx.xxx.xxxxxx").v("*", "lapis", -12, "xoxxoxxo", pan=.4).v("A* B* C", "prato", -11, "x....... | ........ | ........ | ........")
     p.v("*", "coro", -4, "[1 5 8] - - - - - - -", rel=True, oit=1, cam="aperto").v("*", "tremulo", -6, "[1 5 8] - - - - - - -", rel=True, oit=1, cam="aperto").v("*", "assobio", -2, ". . . . . . . . | 1 1 2 3 5 - 8 - | . . . . . . . . | . . . . . . . .", oit=2, cam="una", pan=.2)
     p.v("*", "viola", -3, "1 3 5 8 5 3 1 3 | 1 3 5 8 [1 5 8]t - - .", rel=True, oit=1, cam="cinco", pan=-.35).v("*", "tuba", -2, "1 . 5' . 1 . 5' . | 1 . 5' . 1 3 5 >", rel=True, oit=-1, cam="treze", pan=.25)
+    L.virada(p)
     return p
 
 

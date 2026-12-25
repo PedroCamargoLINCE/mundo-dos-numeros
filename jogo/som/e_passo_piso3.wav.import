@@ -2,13 +2,13 @@
 
 importer="wav"
 type="AudioStreamWAV"
-uid="uid://bqwcy033v6god"
-path="res://.godot/imported/e_passo.wav-9b8849671f98ed8e190d2fa374dc605c.sample"
+uid="uid://dkpabvl6pphkr"
+path="res://.godot/imported/e_passo_piso3.wav-04b3ee4f1f6e798c3440f96aa32457e3.sample"
 
 [deps]
 
-source_file="res://som/e_passo.wav"
-dest_files=["res://.godot/imported/e_passo.wav-9b8849671f98ed8e190d2fa374dc605c.sample"]
+source_file="res://som/e_passo_piso3.wav"
+dest_files=["res://.godot/imported/e_passo_piso3.wav-04b3ee4f1f6e798c3440f96aa32457e3.sample"]
 
 [params]
 

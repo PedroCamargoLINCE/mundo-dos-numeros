@@ -4,6 +4,7 @@ mapa estradaPares
 nome Estrada das Duas Mãos
 regiao estrada
 musica estrada
+clima vento
 entrar estradaChega
 base .
 grade

@@ -25,7 +25,7 @@ func _init(interface, estado: Estado = null, semente := 0) -> void:
 	ui = interface
 	e = estado if estado != null else Estado.new()
 	if semente: dado.seed = semente
-	else: dado.randomize()
+	else: dado.seed = randi()
 
 ## Um jogo salvo em versão antiga pode estar num lugar que não existe mais. Põe a pessoa no mais perto.
 func acertar() -> void:
@@ -642,7 +642,7 @@ func batalhar(lista: Array, op := {}) -> String:
 func _nova_batalha(hs: Array, ins: Array, op: Dictionary) -> Batalha:
 	return Batalha.new(hs, ins, {
 		"sinais": e.sinais, "pode_igualar": e.pode_igualar, "pode_conluio": e.pode_conluio, "pode_una": v("somou") and "voce" in e.grupo, "tinta_max": e.tinta_max(), "ganho": e.ganho_tinta(), "inicio": e.passivo("inicio") + (1 if e.dom("voce") else 0), "azar": Batalha.AZAR + (Batente.AZAR if e.dom("treze") else 0.0), "baixa": Batalha.BAIXA + (Batente.VISTA if e.dom("menosQuatro") else 0),
-		"habitos": e.habitos, "manias": e.manias, "pode_mania": bool(v("somou")), "una_fala": bool(v("unaVoz")),
+		"duplas": Duplas.de(e), "habitos": e.habitos, "manias": e.manias, "pode_mania": bool(v("somou")), "una_fala": bool(v("unaVoz")),
 		"vestigios": e.vestigios, "itens": e.itens, "semente": dado.randi(), "crivo": Array(str(op.crivo).split(" ", false)) if op.has("crivo") else [], "juros": int(op.get("juros", 0)), "pode_fugir": op.get("fuga", "") != "nao" and not op.has("chefe"),
 	})
 
@@ -675,6 +675,7 @@ func descansar(c: Dictionary) -> void:
 	marcar_descanso()
 	ui.salvar()
 	await narrar("%s. A vigilância baixou, e os Restos voltaram a circular." % ("Vocês descansaram" if e.grupo.size() > 1 else "Você descansou"))
+	await Duplas.noite(self)
 	await Colcha.noite(self)
 	await Fiado.noite(self)
 	await Batente.noite(self, c.get("batente", ""))

@@ -329,7 +329,7 @@ func _andar(d: float) -> void:
 	if eu.position == antes: _v = Vector2.ZERO
 	if eu.position == antes and rota.is_empty() and v != Vector2.ZERO: _empurrar()
 	_passo += eu.position.distance_to(antes)
-	if _passo > 46: _passo = 0; Som.passo(m.mapa().dentro); if _v.length() > VEL * 1.3: poeira.solta(eu.position, _v.normalized(), 2)
+	if _passo > 46: _passo = 0; Som.passo(m.chao(m.aqui()), m.mapa().regiao); if _v.length() > VEL * 1.3: poeira.solta(eu.position, _v.normalized(), 2)
 	if eu.position != antes:
 		if rastro.is_empty() or rastro[0].distance_to(eu.position) > 6: rastro.push_front(eu.position)
 		if rastro.size() > 60: rastro.resize(60)
