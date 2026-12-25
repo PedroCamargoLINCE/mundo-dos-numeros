@@ -4,7 +4,7 @@ extends SceneTree
 var pr: Principal
 var erros := 0
 var certas := 0
-const PARTES := ["cama_", "andar", "conversa", "escolha", "aula", "pressa", "mira", "pausar", "refazer", "rastro", "cama", "sinais", "conluio", "mesa", "vidro", "ponteiros", "patio", "dicas", "pegadas"]
+const PARTES := ["cama_", "andar", "conversa", "porta", "escolha", "aula", "pressa", "mira", "pausar", "refazer", "rastro", "cama", "sinais", "conluio", "mesa", "vidro", "ponteiros", "patio", "dicas", "pegadas"]
 func _init() -> void: _ir.call_deferred()
 func e(cond: bool, t: String) -> void:
 	if cond: certas += 1
@@ -29,11 +29,11 @@ func entrar(mapa: String, marca: String, op := {}) -> void:
 	Mundo.new(null, s).por(marca); pr.mostrar_titulo(); await pr.jogar(3, s); await q(40)
 
 func _ir() -> void:
-	pr = load("res://cena/principal.tscn").instantiate(); root.add_child(pr); await q(5)
+	SomSeguro.ligar(self); pr = load("res://cena/principal.tscn").instantiate(); root.add_child(pr); await q(5)
 	pr.ajustes = { "musica": 0.0, "efeitos": 0.0, "texto": 1.0, "cheia": false, "esquiva": true, "una": 1, "corre": false, "vibra": true }
 	var quais := Array(OS.get_cmdline_user_args()).filter(func(x): return x in PARTES)
 	for x in PARTES: if quais.is_empty() or x in quais: await call(x)
-	print("tato: %d conferências certas, %d erradas" % [certas, erros]); quit(1 if erros else 0)
+	print("tato: %d conferências certas, %d erradas" % [certas, erros]); SomSeguro.soltar(self); quit(1 if erros else 0)
 
 func andar() -> void:
 	await entrar("vila", "a:b")
@@ -67,6 +67,18 @@ func conversa() -> void:
 		n += 1
 		if pr.fala_.ops.get_child_count(): pr.fala_.ops.get_child(1).pressed.emit(); await q(10)
 		else: await toca("confirmar")
+
+## Atravessar uma porta não tira o passo de ninguém: a mão volta logo, e quem segura a seta continua andando.
+func porta() -> void:
+	await entrar("vila", "a:b", { "bandeiras": { "acordou": 1, "falouVo": 1, "somou": 1 } }); var m := pr.m
+	var d = m.coisas.filter(func(c): return c.tipo == "porta" and c.para[0] == "padaria")[0]
+	m.e.x = d.x; m.e.y = d.y + 1; m.e.dir = "c"; pr.palco.eu.position = Palco.pe(m.e.x, m.e.y); await q(20); var de: String = m.e.mapa
+	aperta("cima", true); var n := 0; var preso := 0.0
+	while not m.ocupado and n < 200: n += 1; await q(1)
+	while m.ocupado and n < 900: n += 1; preso += pr.get_process_delta_time(); await q(1)
+	var y := pr.palco.eu.position.y; await seg(0.15)
+	e(m.e.mapa != de, "passou para %s" % m.e.mapa); e(preso < 0.5, "a mão volta logo (%.2f s)" % preso); e(pr.palco.eu.position.y < y - 8, "e segue andando"); await foto("porta")
+	aperta("cima", false); await seg(0.5); e(pr.iris.material.get_shader_parameter("raio") > 1000.0, "a tela termina de abrir")
 
 ## Quem vem apertando depressa passa as falas, mas não escolhe sem querer.
 func escolha() -> void:

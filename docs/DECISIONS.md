@@ -99,5 +99,6 @@
 | 2026-12-25 | O ataque do inimigo toca o acorde da música, no ritmo dela, e cada sinal tem o seu som quando a conta acerta | A caixa de esquiva era muda até alguém apanhar. Agora dá para desviar também de ouvido, e nada novo aparece na tela |
 | 2026-12-25 | A Derivada, o irmão do Prefeito e a rua do Crivo se juntando têm música própria. O instante em que alguém vira zero continua em silêncio | A mesma música da máquina nos três atos avisa antes da frase. O silêncio depois é o que dói |
 - Arte: quadros ganham `luzes` (brilho chapado que respira ou treme, nunca degradê) e gente que dança. A luz é desenhada pelo jogo por cima da pintura, para a pintura continuar sem animação embutida.
+| 2026-12-25 | A mão volta 0,1 s depois que a tela começa a abrir, nas portas sem cena e depois de briga de caminho | Cada porta segurava você 0,7 s, e são quase duzentas; agora segura menos de 0,4 s |
 - Arte: a tira com o nome do chefe é filha do fundo da luta, não da tela: passa atrás dos pés de todo mundo e não cobre etiqueta nenhuma. Espera 0,45 s para a tela acabar de abrir.
 - Arte: a Vila do Avesso e a escola do Avesso são a mesma pintura da Vila e da escola do prólogo, espelhada e com a paleta do avesso (`_espelho` em `quadros_1_vila.py`). Ali o que está escrito sai ao contrário de propósito; gente continua sem espelhar.
