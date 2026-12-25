@@ -49,3 +49,4 @@
 | 2026-12-25 | Cada versão sai numa página aberta de downloads, em Releases (autorizado pelo Pedro) | "pode publicar numa pagina aberta sim" |
 | 2026-12-25 | Dividir por um número maior que o inimigo é recusado: "Não cabe nem uma vez." | 48 ÷ 65 dava zero e deixava um Resto 48: derrubava qualquer não primo de uma vez, e a luta podia não acabar |
 | 2026-12-25 | Jogo salvo até a 0.4.0 mantém a vida de antes até a primeira medida no batente | Sem isso, quem parou logo depois da ponte perdia todas as lutas da estrada |
+| 2026-12-25 | Poupar gente faz crescer uma colcha, e zerar gente faz nascer uma mania | Os dois jeitos de jogar deixam marca em quem joga, sem placar de bondade e sem ninguém dar lição |

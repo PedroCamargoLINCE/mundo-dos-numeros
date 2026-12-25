@@ -17,7 +17,7 @@ func _tudo() -> void:
 	Roteiro.carregar(); Mapas.carregar()
 	arquivos(); numeros(); batalha(); pares(); primos(); negativos(); levantar(); roteiros(); mapas(); salvar()
 	ConfereCombate.tudo(self)
-	await batente(); await fiado(); await vestir(); manias()
+	await batente(); await fiado(); await vestir(); await colcha(); manias()
 	await TesteMao.conferir(self)
 	TesteGelo.conferir(self)
 	if not "regras" in OS.get_cmdline_user_args(): await historia()
@@ -354,7 +354,7 @@ func vestir() -> void:
 	a.virgulas = 999; e(not m.comprar({ "nome": "A" }, "gorro") and m.comprar({ "nome": "A" }, "guardaChuva"), "de cada adereço só existe um")
 	for id in Itens.TODOS:
 		if not Vestir.e_adereco(id): continue
-		var q: Dictionary = Vestir.de(id); e(q.lugar in ["cabeca", "rosto", "pescoco", "corpo", "mao"] and q.size() == 3, "adereço " + id); e(q.veste == "espelhados" or Arte.veste(q.veste, "#000").size() == 2, "falta o desenho de " + q.veste)
+		var q: Dictionary = Vestir.de(id); e(q.lugar in ["cabeca", "rosto", "pescoco", "corpo", "mao", "costas"] and q.size() == 3, "adereço " + id); e(q.veste in ["espelhados", "colcha"] or Arte.veste(q.veste, "#000").size() == 2, "falta o desenho de " + q.veste)
 	for q in Gente.HEROIS: if q != "una": e(Roteiro.cenas.has("vestir_" + q), "falta a fala de " + q)
 	var hs := [h("a", 2).merged({ "gratis": true, "vida": 5, "firme": true }, true), h("b", 3).merged({ "abafa": true, "vida": 20 }, true)]
 	var b := luta(hs, [40], { "tinta": 3 }); b.agir({ "heroi": "a", "sinal": "−", "alvo": 1 }); ig(b.tinta, 3, "a primeira conta sai de graça"); e(b.custo(b.heroi("a"), "−") > 0, "a segunda não")
@@ -362,6 +362,19 @@ func vestir() -> void:
 	var miras := { "a": 0, "b": 0 }
 	for s in 200: miras[luta([h("a", 2).merged({ "disfarce": true }, true), h("b", 3)], [9], { "semente": s }).inimigo(1).intencao.alvo] += 1
 	e(miras.a > 20 and miras.a < 80, "miram menos em quem usa os óculos: %s" % miras)
+
+## A colcha: quem foi embora inteiro manda um retalho, uma vez por tipo de gente.
+func colcha() -> void:
+	teste("colcha")
+	var a := Estado.new(); a.bandeiras = { "somou": 1 }; a.grupo = ["voce", "cinco"]; a.nivel = 4; var r := Robo.new(1, a); var m := r.m
+	var b := luta([h("voce", 9)], [9, 9, 9]); var tipos := ["fiscalTres", "resto", "dado"]
+	for i in 3: b.inimigos[i].tipo = tipos[i]
+	b.igualar(1); b.inimigos[1].vivo = false; b.inimigos[1].saida = "igualado"; b.inimigos[2].vivo = false; b.inimigos[2].saida = "zerado"
+	Colcha.anotar(a, b); Colcha.anotar(a, b); ig(a.poupados, ["fiscalTres"], "uma vez por tipo, sem resto e sem zerado")
+	await Colcha.noite(m); ig([a.retalhos, a.itens.has("colcha")], [1, false]); await Colcha.noite(m); ig(a.retalhos, 1, "sem gente nova, sem pano")
+	a.poupados.append_array(["dado", "relogio", "grude"]); r.respostas = { "Com quem fica": 1 }; await Colcha.noite(m); ig([a.retalhos, a.vestidos.get("colcha")], [3, "cinco"], "no terceiro vira colcha")
+	var antes := a.vida_max("cinco"); await Colcha.noite(m); ig([a.retalhos, a.vida_max("cinco") - antes], [4, Colcha.VIDA], "cresce com gente nova"); e(Vestir.heroi(a, "cinco").veste.contains("colcha4"), "e aparece no desenho")
+	for c in Roteiro.cenas: if c.begins_with("retalho_"): e(Bichos.TODOS.has(c.trim_prefix("retalho_")), "retalho de quem não existe: " + c)
 
 func salvar() -> void:
 	teste("salvar")

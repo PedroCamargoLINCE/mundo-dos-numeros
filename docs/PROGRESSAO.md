@@ -60,6 +60,15 @@ Um adereço é de uma pessoa. Quando ele chega (comprado, dado ou achado), o jog
 | Compacto do Quinteto | o baile | | +2 de tinta no começo |
 | Novelo branco | a Madrinha | | +24 de vida |
 
+## 5. A colcha de retalhos (pronto)
+Quem vocês deixam ir embora inteiro manda um quadrado de pano. Ele aparece dobrado na beirada da cama, na noite seguinte. Cada retalho conta alguma coisa de quem mandou. No terceiro alguém costura, e a colcha vira um adereço (lugar `costas`) que cresce no desenho a cada tipo novo de gente (`nucleo/colcha.gd`, textos em `x_progressao_colcha.txt`).
+
+- Conta quem saiu igualado, confessado ou com baixa. Uma vez por tipo de inimigo, no máximo dois retalhos por noite.
+- +3 de vida por retalho para quem usa, até doze.
+- É o contrário da mania “Mão pesada”: o jogo não diz qual dos dois caminhos é o certo.
+- **Ninguém diz como o pano chega ali.**
+- Inimigo novo: uma cena `retalho_<tipo>`. Sem ela, aquele tipo não manda nada. Chefes e gente da história ficam de fora de propósito.
+
 ## Curva
 Medida com `eq`, com os riscos repartidos por igual. Jogador distraído perde de 5% a 30% da vida nas lutas comuns e de 15% a 40% nos chefes.
 

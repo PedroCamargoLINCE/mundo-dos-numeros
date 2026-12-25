@@ -596,6 +596,7 @@ func batalhar(lista: Array, op := {}) -> String:
 	e.vestigios = _positivos(b.vestigios); e.itens = _positivos(b.itens)
 	e.contas += b.conta.operacoes
 	e.habitos = b.habitos; e.manias = b.manias
+	if b.fim == "vitoria": Colcha.anotar(e, b)
 	if b.fim == "vitoria":
 		if b.conta.has("abriu"): e.bandeiras.abriu91 = 1
 		if b.conta.fugiram: e.bandeiras.fugiram = e.bandeiras.get("fugiram", 0) + b.conta.fugiram # gente que vocês deixaram ir
@@ -650,6 +651,7 @@ func descansar(c: Dictionary) -> void:
 	marcar_descanso()
 	ui.salvar()
 	await narrar("%s. A vigilância baixou, e os Restos voltaram a circular." % ("Vocês descansaram" if e.grupo.size() > 1 else "Você descansou"))
+	await Colcha.noite(self)
 	await Fiado.noite(self)
 	await Batente.noite(self, c.get("batente", ""))
 	ui.salvar()
