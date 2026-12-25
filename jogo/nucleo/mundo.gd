@@ -19,6 +19,7 @@ var ocupado := false
 var abortou := false ## uma derrota no meio de uma cena interrompe a cena
 var quadro := "" ## ilustração de tela cheia aberta agora (arte/quadros.gd)
 var ultima: Batalha
+var viola := Viola.new() ## a música do Cinco neste mapa (nucleo/viola.gd)
 var dado := RandomNumberGenerator.new()
 
 func _init(interface, estado: Estado = null, semente := 0) -> void:
@@ -34,6 +35,7 @@ func acertar() -> void:
 		e.mapa = "estrada" if v("venceuOito") else "vila"; por("N:b")
 	if not Mapas.todos.has(e.descanso.get("mapa", "")): montar(); marcar_descanso()
 	if v("caderno") and not v("maoSolta"): e.bandeiras.maoSolta = 1 # jogo salvo antes de a mão esquerda existir
+	if v("cincoEntrou") and not v("violaSolta"): e.bandeiras.violaSolta = 1 # e antes de a viola tocar fora da luta
 
 # ---------- mapa ----------
 func mapa() -> Dictionary: return Mapas.todos[e.mapa]
@@ -43,7 +45,7 @@ func aqui() -> Vector2i: return Vector2i(e.x, e.y)
 ## Prepara as coisas do mapa atual.
 func montar() -> void:
 	var m := mapa()
-	coisas = []; fixo = {}; reflexo = null
+	coisas = []; fixo = {}; reflexo = null; viola = Viola.new()
 	patio = Patio.new(m) if m.patio != "" else null
 	for y in m.grade.size():
 		var l: String = m.grade[y]
@@ -66,6 +68,7 @@ func montar() -> void:
 		c.merge({ "x0": c.x, "y0": c.y, "sumiu": false, "pausa": 0 }, true)
 		c.merge({ "dir": "b" })
 		coisas.append(c)
+	Viola.fixa(self)
 
 ## Põe o reflexo (e você) de volta no começo da sala.
 func montar_reflexo() -> void:
@@ -75,6 +78,7 @@ func ativa(c: Dictionary) -> bool:
 	if c.sumiu: return false
 	if c.tipo == "bicho" and e.vencidos.has("%s:%s" % [e.mapa, c.id]): return false
 	if c.tipo == "item" and v("pegou:%s:%s" % [e.mapa, c.id]): return false
+	if c.has("jeito") and c.has("some") and Jeito.feito(self, c): return false # o que o Treze derrubou saiu do caminho
 	return Roteiro.vale(c.get("se", ""), self)
 
 var _indice = null ## casa → coisa, só enquanto se procura um caminho: perguntar coisa por coisa travava o clique em mapa cheio
@@ -155,7 +159,7 @@ func pisar(p: Vector2i) -> void:
 	match c.tipo:
 		"porta": await entrar_porta(c)
 		"gatilho": await rodar(func(): await Roteiro.rodar(c.cena, self))
-		"bicho": await encontrar(c)
+		"bicho": if not c.has("ouve"): await encontrar(c) # quem está ouvindo a viola nem vira o rosto
 
 ## O espelho: quem está do outro lado anda ao contrário de você na horizontal. Parede dela só segura ela.
 func refletir(foi: Vector2i) -> bool:
@@ -214,6 +218,8 @@ func interagir(c = null) -> bool:
 		await encontrar(c); return true
 	if c.tipo == "porta":
 		await entrar_porta(c); return true
+	if c.has("jeito"): # fresta para a Meia, coisa bamba para o Treze (nucleo/jeito.gd)
+		await rodar(func(): await Jeito.usar(self, c)); return true
 	if c.tipo in ["npc", "loja"] and not c.has("parado"): c.dir = OPOSTA[e.dir]
 	await rodar(func():
 		match c.tipo:
@@ -239,7 +245,9 @@ func ao_lado():
 	return c if c != null and c.tipo in ["npc", "loja"] else null
 func mao_esquerda(c = null) -> bool:
 	if ocupado: return false
-	return await Mao.usar(self, c if c != null else ao_lado())
+	if c == null: c = ao_lado()
+	if c == null and viola.estalar(self): return true # ninguém ao alcance: a mão estala os dedos para o Cinco
+	return await Mao.usar(self, c)
 
 ## Trava o mundo enquanto uma cena acontece.
 func rodar(f: Callable) -> void:
@@ -275,22 +283,28 @@ func encontrar(c: Dictionary) -> void:
 ## De tempos em tempos os bichos passeiam e, se virem você, perseguem.
 func tique() -> void:
 	if ocupado: return
+	await viola.passar(self)
 	for c in coisas:
 		if c.tipo != "bicho" or c.has("corre") or not ativa(c): continue
 		if c.pausa > 0:
 			c.pausa -= 1; continue
 		var d := aqui() - Vector2i(c.x, c.y)
 		var bravo := 0 if c.has("manso") else 4 + (3 if e.vigilancia >= 50 and c.has("fiscal") else 0)
-		var lado := ""
-		c.viu = absi(d.x) + absi(d.y) <= bravo
+		var lado := viola.isca(self, c)
+		var ouve := lado != ""
+		c.viu = not ouve and absi(d.x) + absi(d.y) <= bravo
 		if c.viu: lado = ("d" if d.x > 0 else "e") if absi(d.x) > absi(d.y) else ("b" if d.y > 0 else "c")
-		elif dado.randf() < 0.4: lado = "cbed"[dado.randi() % 4]
-		if lado == "": continue
+		elif not ouve:
+			lado = Viola.volta(self, c)
+			if lado == "" and dado.randf() < 0.4: lado = "cbed"[dado.randi() % 4]
+		if lado == "" or lado == ".": continue
 		c.dir = lado
 		var p: Vector2i = Vector2i(c.x, c.y) + DIRS[lado]
 		if p == aqui():
+			if ouve or Jeito.azar(self, c): continue # ouvindo a viola, ou tropeçou no azar do Treze
 			await encontrar(c); return
-		if livre(p, true) and absi(p.x - c.x0) + absi(p.y - c.y0) <= int(c.get("raio", 5)):
+		var casa := absi(p.x - c.x0) + absi(p.y - c.y0)
+		if livre(p, true) and (ouve or casa <= int(c.get("raio", 5)) or casa < absi(c.x - c.x0) + absi(c.y - c.y0)):
 			c.x = p.x; c.y = p.y
 
 ## Perseguição: quem tem corre=1 acha o caminho até você, passo a passo, até perder o rastro.
@@ -496,6 +510,10 @@ func comando(c: String, a: Array, op: Dictionary) -> void:
 		"batente": await Batente.noite(self, a[0] if a.size() else "")
 		"vale": await Receitas.caixa(self)
 		"mesa": await ui.mesa()
+		"jeito": # jeito <id>: quem sabe mexe na coisa agora, no meio da cena
+			var n = coisa(a[0])
+			if n != null and n.has("jeito"): await Jeito.usar(self, n)
+		"viola": viola.comecar(self, Viola.lugar(self, true), float(a[0]) if a.size() else Viola.OUVE, int(a[1]) if a.size() > 1 else Viola.DURA) # viola [raio] [tiques]
 		"olha":
 			var n = coisa(a[0])
 			if n != null: n.dir = a[1]
@@ -581,6 +599,7 @@ func comprar(c: Dictionary, id: String) -> bool:
 
 ## lista: ["resto@2", "oito", …]; op: fuga=nao, chefe=1, musica=…, tutorial=…, perder=pode
 func batalhar(lista: Array, op := {}) -> String:
+	viola.parar(self) # o Cinco larga a viola para lutar
 	var ins := []
 	for i in lista:
 		var t: String = i.get_slice("@", 0)

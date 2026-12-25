@@ -668,6 +668,7 @@ cena entrarAvulsos
     Meia: Eu avisei que era fria.
     eu: Você não avisou nada.
     Meia: Aviso é cinco vírgulas.
+    cena frestaEstreia
 
 cena avulsoDez
   se avulsosLivres
