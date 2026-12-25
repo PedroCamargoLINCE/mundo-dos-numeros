@@ -329,14 +329,23 @@ cena oitocentos
 cena cobranca
   > Um sujeito muito bem vestido sai de trás da fonte. Depois sai mais um. É o mesmo.
   se divida = 1
-    luta juros@8
+    luta juros@8 empreitada=penhora
   se divida = 2
-    luta juros@8 juros@5
+    luta juros@8 juros@5 empreitada=penhora
   se divida >= 3
-    luta juros@12 juros@7 juros@3
+    luta juros@12 juros@7 juros@3 empreitada=penhora
   se venceu
     marca divida 0
     marca pagouJuros
+    se levou_viola
+      > A viola está encostada na fonte, com uma etiqueta no braço: “Resgate: 20 vírgulas”.
+      se virgulas >= 20
+        virgulas -20
+        Cinco: Vinte? Eu paguei *doze* nela. Nova.
+      senao
+        Cinco: Vinte eu não tenho. Tenho duas pernas. Andando. *Andando.* Sem olhar para trás.
+        vigia 10
+      marca levou_viola 0
     se tem.meia
       Meia: Grátis é a palavra mais cara que existe. Eu cobro de todo mundo justamente por carinho.
     senao
