@@ -36,13 +36,14 @@ RPG para Windows, em português, feito na Godot 4.7.2. Não é de navegador, a p
 - Mesa de conta: gasta um vestígio para mudar o seu valor. Como as contas são de verdade, com dois pares nunca se chega a um ímpar, e isso é o quebra-cabeça.
 - Em cada ato, uma cena de ação fora da luta: perseguição (`corre=1` nos bichos), fuga, assalto.
 - Espelho: num mapa com `reflexo`, a Una anda ao contrário de você na horizontal, e as duas `chapa` têm de ser pisadas ao mesmo tempo. O teste prova que cada sala tem solução.
+- O Crivo: um chão numerado de 1 a 100 em que os múltiplos do primo chamado caem. Nas lutas de lá, a mesma chamada fere os dois lados no fim da rodada, então vale virar primo antes, ou empurrar o inimigo para um múltiplo.
 - Vigilância sobe com operações e desce com descanso, cartazes arrancados e inimigos igualados. Alta demais, vem blitz.
 
 ## Etapas
 - [x] **1. Motor e prólogo.** Aritmética, combate, mapa, diálogo, som, salvar; Vila da Unidade até a fuga.
 - [x] **2. Desparelha (ímpares).** Cinco entra; mesas de conta; portões; missões; chefe; ação nas lutas; perseguição.
 - [x] **3. Parelha (pares).** Meia entra; × e ÷ em tudo; quebra-cabeças de simetria; chefe.
-- [ ] **4. O Crivo (primos).** Treze entra; labirinto do crivo; o impostor 91; chefe 97.
+- [x] **4. O Crivo (primos).** Treze entra; labirinto do crivo; o impostor 91; chefe 97.
 - [ ] **5. Abaixo de Zero (negativos).** Menos Quatro entra; dívidas; chefe.
 - [ ] **6. Entremeio (frações).** Mercado sem fim; denominadores; chefe.
 - [ ] **7. Mar Sem Casas (irracionais).** Raiz entra; potência e raiz; Pi; chefe.

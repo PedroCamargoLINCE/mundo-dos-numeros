@@ -60,8 +60,11 @@ Um número pode ser de mais de uma facção. O 2 é par e é primo, o único ass
 - **Treze (13).** Desertor dos primos. Enorme, gentil, dizem que dá azar.
 - **Menos Quatro (−4).** Cobrador aposentado de Abaixo de Zero.
 - **Raiz (√2).** Navegadora. Jura que é parente do 2.
-- **Noventa e Um (91).** Braço direito do chefe dos primos. O segredo: 7 × 13.
-- **Noventa e Sete (97).** Chefe dos primos.
+- **Noventa e Um (91).** Braço direito da Madrinha. O segredo: 7 × 13. Nasceu na Baixa, e a mãe ainda escreve.
+- **Madrinha Noventa e Sete (97).** Chefe dos primos, faz crochê. Quebra a máquina da Derivada no fim do ato 3 e é zerada por isso.
+- **Sete.** Dona do cassino, guarda a peça do ato 3. Fecha a conta do Noventa e Um com o Treze.
+- **O Quinteto Sexy (5, 11, 17, 23, 29).** De seis em seis. O nome é latim e está nos livros.
+- **Inspetora Cem (100).** Conta o Crivo e chega a 99. Falta a senhora.
 - **A Derivada.** A arma do Regime. A derivada de qualquer número sozinho é zero.
 - **Sobrante (1).** O que sobra em toda conta de Desparelha, dono de graça de uma taverna que construíram em volta dele. É zerado pela Derivada no fim do ato 1.
 - **Dona Vinte e Cinco (25).** Dona da taverna, avó de Cinco. Codinome Mais.

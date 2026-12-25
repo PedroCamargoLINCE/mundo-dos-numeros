@@ -1,5 +1,15 @@
 # Versões
 
+## 0.4.0
+O terceiro ato: o Crivo, a terra dos primos. Mais uma hora e meia, por estimativa.
+- Uma cidade de cem lotes em que só mora quem é primo, e a Baixa, a vila ao pé do muro, onde mora todo o resto.
+- O Pátio: três noites num chão numerado de 1 a 100. A voz chama um primo e os múltiplos dele despencam. Na segunda noite o chão não avisa.
+- A mesma chamada entra nas lutas do ato e risca os dois lados.
+- Treze entra no grupo, e agora são quatro na briga.
+- Quinze lugares novos, oito inimigos (dois são chefes), ataques novos, quatro missões paralelas, um show de paetê.
+- Catorze músicas, com três instrumentos novos, e seis fundos de luta.
+- A mesa de luta ficou mais limpa: a comida mora num bolso, os letreiros passam por cima das figuras.
+
 ## 0.3.0
 O segundo ato: Parelha, a cidade dos pares. Mais uma hora e pouco, por estimativa.
 - Multiplicação e divisão, nas lutas e nas mesas. Dividir o inimigo dá dois inimigos menores, e o que não fecha arredonda ou vira Resto.

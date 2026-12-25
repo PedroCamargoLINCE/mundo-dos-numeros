@@ -62,6 +62,9 @@ entrar acordar       cena que roda sempre ao entrar
 chapas chapas1       cena que roda quando você e o reflexo pisam nas duas chapas
 noite noiteParelha   com essa condição, usa a paleta `<regiao>_noite`
 tapete 3 3 5 2 cor1  x y largura altura cor, em casas
+lotes 1 2 10 10      x y largura altura: a placa de cada lote vazio mostra o número dele
+refugio s:c          onde quem cai em luta volta
+patio 6 6 2 3 2+3    canto x y da casa 1 e a ordem das chamadas (veja O Pátio)
 grade
 ^^^^^
 ^.a.^
@@ -73,6 +76,9 @@ s porta casa b:c trilha
 ### Chão
 `.` papel · `,` mato · `*` flor · `"` plantação · `:` trilha · `;` calçada · `=` tábuas · `_` piso · `^` árvore · `%` pedra · `#` muro · `~` água · `|` cerca · `!` parede · `@` armário · `&` balcão (dá para conversar por cima) · `/` poste · `)` banco · `(` vaso · `>` caixote · `$` vidro de espelho · espaço é vazio. Letras e algarismos são as coisas, listadas embaixo.
 
+### O Pátio (`nucleo/patio.gd`)
+Um chão de 10×10 com números de 1 a 100. `patio x y chamadas…` diz onde fica a casa 1 e que primos são chamados, em ordem: `2 3 2+5` chama o 2, depois o 3, depois o 2 e o 5 juntos. Quando um primo é chamado, os múltiplos dele acendem e caem (o próprio primo fica). `passo 3.3` são os segundos entre chamadas, `mudo` tira a luz e deixa só a voz, `segura 1` é uma casa que nunca cai, `patioFim cena` faz a lista acabar e chama a cena. `crivo 2+3` põe a mesma regra nas lutas do mapa: no fim de cada rodada, quem for múltiplo do primo chamado perde vida, dos dois lados. A marca `patioParado` pausa tudo.
+
 ### Coisas
 | Tipo | Escreve assim |
 |---|---|
@@ -80,9 +86,9 @@ s porta casa b:c trilha
 | `porta mapa marca:lado [trilha/saida] [trancada=cena]` | `s:c` quer dizer "uma casa acima do s de lá" |
 | `npc Nome cena=x [dir=e] [parado=1]` | |
 | `loja Nome vende=pao,cafe` · `mesa` · `cama [preco=5]` | |
-| `objeto desenho cena=x` · `placa cena=x` · `cartaz texto="…"` | desenhos em `cena/arte.gd` |
+| `objeto desenho cena=x [ligado="cond"]` · `placa cena=x` · `cartaz texto="…"` | desenhos em `cena/arte.gd`; `ligado` acende (lanterna) |
 | `item desenho vestigio=3` ou `item=pao` ou `virgulas=5` ou `memoria=x` | some depois de pego |
-| `portao par` | `impar primo quadrado inteiro negativo partido m3 =7 >5 <5` |
+| `portao par [solto="cond"] [fechado="cond"]` | `impar primo quadrado inteiro negativo partido m3 =7 >5 <5`; `solto` deixa todo mundo passar, `fechado` não deixa ninguém |
 | `goteira 2` | dá um vestígio de 2 a quem não tem nenhum; ocupa a casa, não ponha na frente de porta |
 | `reflexo` · `chapa` | onde começa a Una do outro lado do vidro · chapa de pisar (duas por sala) |
 | `gatilho cena=x` · `marca` | roda ao pisar · ponto de chegada |
@@ -91,4 +97,4 @@ s porta casa b:c trilha
 Qualquer coisa aceita `se="condição"` e `chao=:`.
 
 ## O resto
-Gente e heróis em `gente.gd`, inimigos em `bichos.gd`, missões em `missoes.gd`, itens em `itens.gd`, memórias da Una em `memorias.gd`. Músicas em `ferramentas/musicas.py`; depois de mexer, `python3 ferramentas/som.py nome`.
+Gente e heróis em `gente.gd` (`chama` é o nome que aparece quando a mesma pessoa tem duas roupas), inimigos em `bichos.gd`, missões em `missoes.gd`, itens em `itens.gd`, memórias da Una em `memorias.gd`. Músicas em `ferramentas/musicas.py`; depois de mexer, `python3 ferramentas/som.py nome`.

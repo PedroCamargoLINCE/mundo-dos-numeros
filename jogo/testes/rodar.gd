@@ -234,8 +234,14 @@ func salvar() -> void:
 	var m := Mundo.new(Robo.new(), a); m.acertar(); m.montar()
 	ig([a.mapa, a.descanso.mapa], ["estrada", "estrada"], "jogo salvo na 0.1.0 continua na estrada"); e(m.livre(m.aqui()), "e num lugar livre")
 
+## "rapido" joga só com a semente 1; "semente=7" joga só com a 7 (para rodar várias ao mesmo tempo).
+func _sementes() -> Array:
+	for a in OS.get_cmdline_user_args():
+		if a == "rapido": return [1]
+		if a.begins_with("semente="): return [int(a.trim_prefix("semente="))]
+	return [1, 7, 42]
 func historia() -> void:
-	for semente in [1] if "rapido" in OS.get_cmdline_user_args() else [1, 7, 42]:
+	for semente in _sementes():
 		teste("prólogo, semente %d" % semente)
 		var r := Robo.new(semente)
 		await Percurso.prologo(r)

@@ -25,7 +25,7 @@ func _ready() -> void:
 	objetivo.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; objetivo.custom_minimum_size.x = 400; caixa_obj.add_child(objetivo)
 	add_child(dica); dica.set_anchors_and_offsets_preset(PRESET_BOTTOM_RIGHT); dica.grow_horizontal = GROW_DIRECTION_BEGIN; dica.offset_right = -22; dica.offset_left = -22; dica.offset_top = -56; dica.offset_bottom = -22
 	dica.add_theme_stylebox_override("normal", Estilo.caixa(Color("#fffdf2"), 9, 0, 3, 7))
-	add_child(lugar_); lugar_.set_anchors_and_offsets_preset(PRESET_CENTER_TOP); lugar_.grow_horizontal = GROW_DIRECTION_BOTH; lugar_.offset_top = 92; lugar_.modulate.a = 0
+	add_child(lugar_); lugar_.set_anchors_and_offsets_preset(PRESET_CENTER_TOP); lugar_.grow_horizontal = GROW_DIRECTION_BOTH; lugar_.offset_top = 128; lugar_.modulate.a = 0
 	lugar_.add_theme_constant_override("outline_size", 20); lugar_.add_theme_color_override("font_outline_color", Estilo.TINTA)
 
 func lugar(t: String) -> void:
@@ -34,7 +34,8 @@ func lugar(t: String) -> void:
 
 ## eu: onde você aparece na tela. A caixa que ficar por cima de você some um pouco.
 func mostrar(m: Mundo, livre: bool, eu := Vector2(-999, -999)) -> void:
-	for c in [cartao, caixa_obj]: c.modulate.a = move_toward(c.modulate.a, 0.18 if Rect2(c.position, c.size).grow_individual(34, 6, 34, 40).has_point(eu) else 1.0, 0.07)
+	var no_tabuleiro: bool = m.patio != null and m.patio.numero(m.aqui()) > 0 # no Pátio, cada casa precisa aparecer
+	for c in [cartao, caixa_obj]: c.modulate.a = move_toward(c.modulate.a, 0.0 if no_tabuleiro and c == caixa_obj else 0.18 if Rect2(c.position, c.size).grow_individual(34, 6, 34, 40).has_point(eu) else 1.0, 0.07)
 	modulate.a = move_toward(modulate.a, 1.0 if livre else 0.0, 0.09)
 	nome.text = N.nome(m.e.valor); faccao.text = Estilo.faccao(m.e.valor)
 	dinheiro.text = "%d vírgulas" % m.e.virgulas

@@ -14,7 +14,7 @@ var balao: PanelContainer
 func _ready() -> void:
 	flat = true; focus_mode = FOCUS_NONE; mouse_filter = MOUSE_FILTER_PASS
 	for k in ["normal", "hover", "pressed", "focus", "disabled"]: add_theme_stylebox_override(k, StyleBoxEmpty.new())
-	add_child(gente)
+	gente.show_behind_parent = true; add_child(gente) # os letreiros passam por cima da figura
 	mouse_entered.connect(func(): if focus_mode != FOCUS_NONE: grab_focus())
 	if heroi:
 		pressed.connect(func(): if luta.modo == "acao" and not dados.agiu and dados.vida > 0: luta.escolheu.emit({ "t": "heroi", "id": dados.id }))
@@ -69,7 +69,7 @@ func intencao() -> String:
 func _risco(alto: float) -> void:
 	var k := 0.5 + 0.5 * sin(Time.get_ticks_msec() / 160.0); var a := Vector2(-64, -alto * 0.26); var c := Vector2(64, -alto * 0.72)
 	draw_line(a, c, Estilo.TINTA, 17, true); draw_line(a, c, Color("#e8213a").lerp(Color("#ff8a7a"), k), 9, true)
-	_texto("vai ser riscado", Vector2(0, 64), 18, Color.WHITE, Color("#e8213a"))
+	_texto("vai ser riscado", Vector2(0, 80), 18, Color.WHITE, Color("#e8213a"))
 func _faz(i: Dictionary) -> String:
 	match i.get("t", ""):
 		"atacar":

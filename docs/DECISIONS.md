@@ -19,3 +19,8 @@
 | 2026-12-25 | A saída do depósito pede "abaixo de 2" | Obriga a dividir uma vez e devolve o herói ao tamanho de Um, com a Una ainda junto. É a cena que diz que dividir não é perder |
 | 2026-12-25 | O segundo que cai é o Dividido, e não a Vezes | Ele já tinha se entregado uma vez no lugar dela. Repetir a escolha é o que dói |
 | 2026-12-25 | Metade vencida arredonda | Frações exatas viravam 9375/8192 e a luta não terminava. O arredondamento entrou como piada de regra |
+| 2026-12-25 | O Crivo é uma prisão com cara de bairro nobre | "A mais temida" do Pedro. O medo fica mais forte com varanda bonita e chá do que com espinho |
+| 2026-12-25 | O 91 é perigoso por ser o que esconde (7 × 13), e não por ser mau | A luta com ele acaba quando alguém diz a conta em voz alta. Quem prende é quem mais teme ser preso |
+| 2026-12-25 | O que a Derivada zera no ato 3 é a Madrinha 97 | Ela quebra a máquina, e a cidade fica sem dona. Ninguém da Baixa comemora |
+| 2026-12-25 | No Pátio, cair custa um décimo da vida e nunca derruba ninguém | Voltar ao começo já é castigo, e a vontade é tentar de novo na hora |
+| 2026-12-25 | O 91 que abre na primeira rodada fica | Quem soma 2 + 5 e divide por 7 entendeu a história antes do jogo contar. Isso é prêmio, não furo |
