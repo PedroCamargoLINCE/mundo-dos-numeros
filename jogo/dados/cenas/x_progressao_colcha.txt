@@ -1,0 +1,103 @@
+# A colcha de retalhos. Quem chama é nucleo/colcha.gd, na noite depois de poupar um tipo novo de gente.
+# Uma cena `retalho_<tipo>` por inimigo. Sem cena, aquele tipo não manda nada. Quem manda, e como chega ali, ninguém pergunta.
+
+cena retalhoPrimeiro
+  > Alguém passou por aqui enquanto você dormia. Não levou nada.
+  > Deixou um quadrado de pano dobrado na beirada da cama.
+
+cena colchaPronta
+  > São três. Você põe um do lado do outro, em cima do joelho.
+  se tem.treze
+    Treze: Eu tenho agulha.
+    > Ele costura a noite toda. De manhã é uma colcha, do tamanho de um guardanapo.
+  senao se tem.cinco
+    Cinco: Corda de viola serve de linha. Não conta para a viola.
+    > Ele costura torto e cantando. De manhã é uma colcha, do tamanho de um guardanapo.
+  senao
+    > Você costura com a linha da própria manga. Fica torto. Fica junto.
+  se unaVoz
+    Una: Deixa sobrando na ponta. Vai que vem mais gente.
+
+# ---------- Desparelha e a estrada ----------
+cena retalho_fiscalSeis
+  > Pano de farda, azul. Tiraram o número com cuidado, ponto por ponto.
+
+cena retalho_fiscalTres
+  > Pano de farda, azul, cortado de uma manga curta. Ainda tem marca de caneta: “comprar leite”.
+
+cena retalho_fiscalNove
+  > Forro de quepe. Do avesso tem um retrato pequeno de alguém que não é da Régua.
+
+cena retalho_dado
+  > Feltro verde de mesa de jogo. Tem um furo de cigarro no lugar em que ficaria o seis.
+
+cena retalho_relogio
+  > Flanela de limpar vidro de relógio. Está dobrada em treze.
+
+# ---------- Parelha ----------
+cena retalho_grude
+  > São dois retalhos. Você puxa. É um só.
+
+cena retalho_duplaA
+  > Metade de uma gravata, cortada no meio com régua.
+  se tem.meia
+    Meia: Bom corte.
+
+cena retalho_duplaB
+  > A outra ponta de uma gravata. O nó veio junto, ninguém teve coragem de desfazer.
+
+cena retalho_juros
+  > Seda cara. Ontem era um lenço. Hoje de manhã já é quase uma fronha.
+
+cena retalho_intimacao
+  > Papel, dobrado tantas vezes que ficou macio como pano. Onde dizia “compareça” está riscado, e embaixo: “se der”.
+
+cena retalho_cupido
+  > Tule branco, com uma pena presa. No bilhete, o carimbo da repartição e uma palavra à mão: “obrigado”.
+
+# ---------- o Crivo ----------
+cena retalho_capanga
+  > Lapela preta, de lã boa. O furo é de alfinete. Podia ser de outra coisa.
+
+cena retalho_gemeo
+  > Um punho de camisa com abotoadura. A outra abotoadura não veio, e o bilhete pede desculpa por isso.
+
+cena retalho_testador
+  > Um bolso de jaleco. Dentro dele, um lápis mordido e nenhum resultado.
+
+cena retalho_riscado
+  > Pano branco, com um risco vermelho de lado a lado. Alguém bordou uma flor em cima do risco.
+
+cena retalho_crupie
+  > Fita de cetim, cor de ficha cara. Cheira a cigarro e a dia seguinte.
+
+cena retalho_seguranca
+  > Um pedaço de terno muito grande. Dentro da costura, bem escondido, tem um coraçãozinho de linha.
+
+cena retalho_falsoPrimo
+  > Lenço com monograma. Desmancharam o monograma e bordaram um sete. Depois outro sete.
+
+# ---------- Abaixo de Zero ----------
+cena retalho_cobrador
+  > Couro de pasta. Do lado de dentro tem uma lista de nomes. O de vocês está escrito certo.
+
+cena retalho_boleto
+  > Um canhoto, com o picote inteiro. É a conta de luz dele. Está paga, e ele quis que alguém visse.
+
+cena retalho_bolaNeve
+  > Um pompom de gorro, num envelope enorme. No bilhete, um pedido: não deixar rolar.
+
+cena retalho_frenteFria
+  > Ponta de cachecol. Está quente. Melhor não espalhar.
+
+cena retalho_avaliador
+  > Veludo de porta-joias, com etiqueta de preço. Riscaram o preço e escreveram “não tem”.
+
+cena retalho_fiador
+  > Punho de camisa com uma assinatura bordada. Embaixo, miudinho: “agora eu leio antes”.
+
+cena retalho_devedor
+  > No lugar do retalho veio um bilhete: “fico devendo”. O bilhete é de pano.
+
+cena retalho_avesso
+  > Um retalho do avesso. Vocês viram. É do avesso dos dois lados.

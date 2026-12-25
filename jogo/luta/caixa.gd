@@ -18,6 +18,7 @@ var _tecla: Tecla
 var _abraco: Pessoa
 var _apertou := false
 var _veu := 0.0 ## escurece em volta quando o tempo para
+var _luz := Vector2.ZERO
 var _pessoa: Pessoa
 var _vidro: Pessoa ## o seu reflexo, quando a caixa tem espelho
 var _abre := 0.0
@@ -33,6 +34,7 @@ func _ready() -> void:
 	_pessoa = Pessoa.criar(quem, p, 58); _pessoa.sombra = false; add_child(_pessoa); _pessoa.z_index = 1
 	if g.espelhada: _vidro = Pessoa.criar(no_vidro if not no_vidro.is_empty() else quem, p, 58); _vidro.sombra = false; add_child(_vidro); _vidro.z_index = 1
 	dela = TempoDela.new(g, ensina and not robo, 0 if robo else ajuda)
+	dela.vidro = g.espelhada and not robo and casa != null and not casa.m.v("sabeVidro"); _luz = g.eu
 	if ajuda and not una_cara.is_empty(): _abraco = Pessoa.criar(una_cara, p, 58); _abraco.sombra = false; _abraco.modulate = Color(0.75, 0.9, 1.0, 0.0); add_child(_abraco)
 	dentro.c = self; add_child(dentro)
 	if g.fontes.all(func(f): return f.avesso): # quem está abaixo de zero vira a caixa junto
@@ -47,7 +49,7 @@ func _process(d: float) -> void:
 		if not robo:
 			mexe = Input.get_vector("esquerda", "direita", "cima", "baixo", 0.25)
 			pula = _apertou or Input.is_action_just_pressed("confirmar") or Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT)
-			solta = Input.is_action_just_pressed("voltar")
+			solta = Input.is_action_just_pressed("voltar") or Input.is_mouse_button_pressed(MOUSE_BUTTON_MIDDLE)
 			if mexe == Vector2.ZERO and Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT): mexe = ((get_local_mouse_position() - g.eu) / 14.0).limit_length(1)
 		elif piloto.is_valid():
 			_reage += d
@@ -79,17 +81,21 @@ func _process(d: float) -> void:
 ## Quando o tempo para, a tecla que o solta aparece em cima de você; quando é a Una quem segura, ela aparece atrás.
 func _mostrar_tempo(d: float) -> void:
 	_veu = move_toward(_veu, 1.0 if dela.pede != "" else 0.6 if dela.segurando > 0 else 0.0, d * 7)
-	if dela.pede != "" and _tecla == null: _tecla = Tecla.criar(dela.pede); _tecla.lado = dela.saida if dela.pede == "andar" else Vector2.ZERO; add_child(_tecla); Som.toque("avisa", 0.7, 0.6)
+	if dela.pede != "" and _tecla == null:
+		_tecla = Tecla.criar(dela.pede); _tecla.botao = MOUSE_BUTTON_LEFT if dela.pede == "andar" else MOUSE_BUTTON_RIGHT
+		_tecla.lado = dela.saida if dela.pede == "andar" else Vector2.ZERO; add_child(_tecla); Som.toque("avisa", 0.7, 0.6)
 	if dela.pede == "" and _tecla != null: _tecla.some = true; _tecla = null
+	if dela.pede != "": _luz = dela.onde
+	elif _veu <= 0 or dela.segurando > 0: _luz = g.eu
 	if _tecla != null: _tecla.position = Vector2(clampf(g.eu.x, 60, size.x - 60), g.eu.y - (74 if dela.pede == "andar" else 58) if g.eu.y > 110 else g.eu.y + 66)
 	if _abraco != null:
 		_abraco.modulate.a = move_toward(_abraco.modulate.a, 0.85 if dela.segurando > 0 else 0.0, d * 9)
 		_abraco.position = g.eu + Vector2(-32 if g.olhar.x >= 0 else 32, 25); _abraco.olhar = g.olhar
-## Tudo escurece menos uma roda em volta de você.
+## Tudo escurece menos uma roda em volta de quem vai apanhar.
 func _escurecer() -> void:
 	for i in 40:
 		var a := Vector2.from_angle(TAU * i / 40); var b := Vector2.from_angle(TAU * (i + 1) / 40)
-		var q := PackedVector2Array([g.eu + a * 62, g.eu + b * 62, g.eu + b * 900, g.eu + a * 900])
+		var q := PackedVector2Array([_luz + a * 62, _luz + b * 62, _luz + b * 900, _luz + a * 900])
 		for r in Geometry2D.intersect_polygons(q, PackedVector2Array([Vector2.ZERO, Vector2(size.x, 0), size, Vector2(0, size.y)])): draw_colored_polygon(r, Color(Estilo.TINTA, 0.42 * _veu))
 
 func _fechar() -> void:
