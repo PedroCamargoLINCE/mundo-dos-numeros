@@ -58,11 +58,22 @@ static func mudou(casa: Principal, d: Dictionary) -> void:
 	t.tween_property(g, "estica", Vector2.ONE, 0.7).set_trans(Tween.TRANS_ELASTIC).set_ease(Tween.EASE_OUT); t.parallel().tween_property(g, "brilho", 0.0, 0.3)
 	await casa.espera(0.8)
 	_centro(c, "Agora você é %s" % N.nome(d.depois), 82, 50, Estilo.titulo())
-	var tx := []
-	if d.saiu.size(): tx.append("Deixou de ser: " + ", ".join(d.saiu.map(func(f): return N.NOME_FACCAO[f])))
-	if d.entrou.size(): tx.append("Passou a ser: " + ", ".join(d.entrou.map(func(f): return N.NOME_FACCAO[f])))
-	if tx.is_empty(): tx.append("Mesmas facções. Outra pessoa.")
-	_centro(c, "\n".join(tx), 178, 26, Estilo.texto(680))
+	# as facções aparecem aqui com a mesma etiqueta de cor do painel e da fala: é neste cartão que se aprende a ler a cor
+	if d.saiu.is_empty() and d.entrou.is_empty(): _centro(c, "Mesmas facções. Outra pessoa.", 178, 26, Estilo.texto(680))
+	var v := VBoxContainer.new(); v.add_theme_constant_override("separation", 10); c.add_child(v)
+	v.set_anchors_and_offsets_preset(Control.PRESET_CENTER); v.offset_left = -430; v.offset_right = 430; v.offset_top = 176; v.offset_bottom = 270
+	var espera := 0.0
+	for q in [["Deixou de ser", d.saiu, true], ["Passou a ser", d.entrou, false]]:
+		if q[1].is_empty(): continue
+		var h := HBoxContainer.new(); h.alignment = BoxContainer.ALIGNMENT_CENTER; h.add_theme_constant_override("separation", 10); v.add_child(h)
+		h.add_child(Estilo.rotulo(q[0], 26, Estilo.TINTA, Estilo.texto(680)))
+		for f in q[1]:
+			var e := Estilo.etiqueta_faccao(f, 3, 23); h.add_child(e)
+			if q[2]: e.modulate.a = 0.5 # o que ficou para trás, apagado
+			else: # o que chegou entra carimbado, um de cada vez
+				e.modulate.a = 0.0; espera += 0.18
+				var te := e.create_tween(); te.tween_interval(espera); te.tween_callback(func(): e.pivot_offset = e.size / 2; e.scale = Vector2(1.5, 1.5); e.modulate.a = 1.0)
+				te.tween_property(e, "scale", Vector2.ONE, 0.22).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	await _toque(casa); c.queue_free()
 
 static func memoria(casa: Principal, id: String) -> void:
