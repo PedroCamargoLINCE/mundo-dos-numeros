@@ -238,6 +238,7 @@ func efeito(nome: String, d: Dictionary) -> void:
 		"vestigio": Som.toque("vestigio"); aviso("Vestígio de %s%s" % [N.texto(d.valor), " ×%d" % d.quantos if d.quantos > 1 else ""], Color("#bfe9fb"))
 		"item": Som.toque("pega"); aviso("%s%s" % [Itens.TODOS[d.id].nome, " ×%d" % d.quantos if d.quantos > 1 else ""], Estilo.PAPEL, Itens.TODOS[d.id].sobre.replace("*", ""))
 		"virgulas": Som.toque("moeda"); aviso("%+d vírgulas" % d.quantas, Estilo.SOL)
+		"juros": Som.toque("agulha"); aviso("Um papel dobrado: −%d" % d.quantas, Estilo.PAPEL)
 		"premio":
 			var g := ["+%d de experiência" % d.xp]
 			if d.virgulas: g.append("+%d vírgulas" % d.virgulas)

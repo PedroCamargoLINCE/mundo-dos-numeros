@@ -17,7 +17,7 @@ func _tudo() -> void:
 	Roteiro.carregar(); Mapas.carregar()
 	numeros(); batalha(); pares(); primos(); negativos(); levantar(); roteiros(); mapas(); salvar()
 	ConfereCombate.tudo(self)
-	await batente(); manias()
+	await batente(); await fiado(); manias()
 	if not "regras" in OS.get_cmdline_user_args(): await historia()
 	for x in erros: printerr("FALHOU  ", x)
 	print("%d conferências certas, %d erradas" % [ok, erros.size()])
@@ -240,7 +240,7 @@ func mapas() -> void:
 		for s in m.coisas:
 			var x: Dictionary = m.coisas[s]
 			e(tudo.contains(s), "%s não aparece na grade" % x.linha)
-			for k in ["cena", "trancada"]: if x.has(k): e(Roteiro.cenas.has(x[k]), "%s: cena %s não existe" % [x.linha, x[k]])
+			for k in ["cena", "trancada", "fiado"]: if x.has(k): e(Roteiro.cenas.has(x[k]), "%s: cena %s não existe" % [x.linha, x[k]])
 			if x.tipo == "porta": e(Mapas.todos.has(x.para[0]) and "".join(Mapas.todos[x.para[0]].grade).contains(x.para[1][0]), "%s: leva a %s" % [x.linha, x.para]); _pouso(x.para[0], x.para[1], x.linha)
 			if x.tipo == "bicho": for i in x.luta: e(Bichos.TODOS.has(i.get_slice("@", 0)), "%s: bicho %s" % [x.linha, i])
 			if x.tipo == "portao": Mundo.regra(x.regra)
@@ -306,6 +306,25 @@ func manias() -> void:
 	b = nova.call({}, [h("voce", 2)], [2, 9]); b.agir({ "heroi": "voce", "sinal": "−", "alvo": 1 }); ig([b.tinta, b.manias], [5, ["mao"]], "mão pesada")
 	b = nova.call({ "habitos": { "escudo": 3 }, "semente": 2 }, [h("treze", 13).merged({ "guarda": true }, true), h("a", 2).merged({ "vida": 3 }, true)], [20]); b.inimigo(1).intencao = { "t": "atacar", "alvo": "treze", "guarda": "a" }; b.passar(); ig([b.manias, b.heroi("treze").vida], [["escudo"], 30 - ceili(Batalha.dano_de(20) * 2 / 3.0)], "costas largas")
 	for id in Manias.TODAS: for f in Manias.TODAS[id].falas: e((f[0] == "una" or Gente.HEROIS.has(f[0])) and f[1].length() < 90, "fala da mania " + id)
+
+## Fiado: a primeira vez é uma conversa, a dívida tem teto, cresce ao dormir e se paga sozinha com o que se ganha.
+func fiado() -> void:
+	teste("fiado")
+	var d := Estado.new().para_dados(); d.erase("maior_divida"); d.virgulas = 10; d.nivel = 3; d.bandeiras = { "somou": 1, "mediu": 1 }
+	var a := Estado.de_dados(JSON.parse_string(JSON.stringify(d))); var r := Robo.new(1, a); var m := r.m
+	var loja := { "nome": "A", "fiado": "fiadoVinte" }; var outra := { "nome": "B", "fiado": "fiadoTroco" }; var dura := { "nome": "C" }
+	e(not m.comprar(loja, "gorro") and a.virgulas == 10, "sem assinar, não leva")
+	r.respostas = { "Assinar": 1 }; e(not await Fiado.oferecer(m, loja), "dá para recusar"); ig(Fiado.como(m, loja, 32), "oferece")
+	r.respostas = { "Assinar": 0 }; e(await Fiado.oferecer(m, loja) and m.comprar(loja, "gorro"), "assinou e levou")
+	ig([a.virgulas, a.itens.get("gorro"), m.v("devendo"), m.v("maiorDivida"), m.v("fiado")], [-22, 1, 22, 22, 1])
+	ig([Fiado.como(m, loja, 32), Fiado.como(m, outra, 6), Fiado.como(m, dura, 6), m.comprar(dura, "pao")], ["cheia", "oferece", "nao", false], "a página acaba, e nem toda loja aceita")
+	e(await Fiado.oferecer(m, outra) and m.comprar(outra, "pao"), "a mesma caderneta em outra loja"); ig(a.virgulas, -28)
+	await Fiado.noite(m); ig(a.virgulas, -31); e(m.v("visto.fiadoNoite") > 0, "o papel dobrado"); await Fiado.noite(m); ig(a.virgulas, -35)
+	a.bandeiras.noVermelho = 1; await Fiado.noite(m); ig(a.virgulas, -35, "no Vermelho não tem juros"); a.bandeiras.noVermelho = 0
+	var teto := Fiado.teto(m); await m.comando("virgulas", ["40"], {}); await Fiado.fechar_conta(m, dura); ig(m.v("fiadoPago"), 0); await Fiado.fechar_conta(m, loja); ig([a.virgulas, m.v("fiadoPago"), Fiado.teto(m), m.v("maiorDivida")], [5, 1, teto + 10, 35], "pagou, página maior")
+	await Fiado.fechar_conta(m, loja); ig(m.v("fiadoPago"), 1, "uma vez por conta")
+	await m.comando("virgulas", ["-305"], {}); ig([a.virgulas, Fiado.como(m, loja, 6)], [-300, "cheia"], "a história passa do teto"); await Fiado.noite(m); ig(a.virgulas, -300, "e os juros param")
+	r.respostas = {}; await m.cair(); ig(a.virgulas, -300, "cair não mexe no que se deve")
 
 func salvar() -> void:
 	teste("salvar")

@@ -1,5 +1,5 @@
 extends "res://testes/telas.gd"
-## Fotos da progressão: tela telas_progressao -- batente | caderno   (salvam em /tmp/f_*.png)
+## Fotos da progressão: tela telas_progressao -- batente | mania | fiado | padaria | caderno   (salvam em /tmp/f_*.png)
 func _ir() -> void:
 	pr = load("res://cena/principal.tscn").instantiate(); root.add_child(pr); await seg(0.6)
 	var caso: String = OS.get_cmdline_user_args()[0]
@@ -13,6 +13,13 @@ func _ir() -> void:
 		"mania":
 			op.habitos = { "respiro": 7 }; await jogar(estado("vila", "8:b", op)); pr.m.batalhar(["capanga", "resto@3"], {}); await seg(2.2)
 			pr.luta.escolheu.emit({ "t": "respirar" }); await seg(0.8); await foto("mania"); await seg(3.4); await foto("mania2")
+		"fiado":
+			op.virgulas = 9; op.valor = "2"; await jogar(estado("alfaiate", "A:b", op)); var c = pr.m.coisas.filter(func(x): return x.tipo == "loja")[0]
+			pr.m.rodar(func(): await pr.loja(c)); await seg(0.8); await foto("fiado1"); await tecla("confirmar"); await seg(1.5); await foto("fiado2")
+			for i in 20: if pr.fala_.ops.get_child_count() == 0 or not pr.fala_.ops.is_visible_in_tree(): await tecla("confirmar"); await seg(0.3)
+			await foto("fiado3"); await tecla("confirmar"); await seg(1.0); await tecla("confirmar"); await seg(1.6); await tecla("confirmar"); await seg(0.8); await foto("fiado4")
+			await tecla("voltar"); await seg(0.7); await foto("fiado5")
+		"padaria": await jogar(estado("padaria", "k:b", { "bandeiras": { "acordou": 1 } })); await seg(0.8); await foto("padaria")
 		"caderno":
 			op.manias = ["respiro", "dueto"]
 			await jogar(estado("casaVo", "9:b", op)); pr.abrir_caderno(); await seg(0.6); await foto("caderno_grupo"); pr.aberto.rolagem.scroll_vertical = 9999; await seg(0.2); await foto("caderno_manias")

@@ -135,7 +135,7 @@ func _trocar(id: String) -> void:
 func _bolso() -> void:
 	var e := casa.m.e
 	var hv := HBoxContainer.new(); hv.add_theme_constant_override("separation", 8); corpo.add_child(hv)
-	hv.add_child(Painel.Moeda.new()); hv.add_child(Estilo.rotulo("%d vírgulas" % e.virgulas if e.virgulas != 1 else "1 vírgula", 22, Estilo.TINTA, Estilo.texto(750)))
+	hv.add_child(Painel.Moeda.new()); hv.add_child(Estilo.rotulo(Estilo.virgulas(e.virgulas), 22, Estilo.TINTA if e.virgulas >= 0 else Color("#c02a1c"), Estilo.texto(750)))
 	# três gavetas: o que se gasta, o que se veste, o que é da história
 	var grupos := { "De comer e beber": [], "Para usar": [], "Da história": [] }
 	for id in e.itens:

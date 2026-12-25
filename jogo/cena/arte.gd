@@ -220,6 +220,7 @@ static func objeto(nome: String, p: Dictionary, op_ := {}) -> Dictionary:
 		"memoria": s = g("rotate(-8)", re(-20, -46, 40, 34, 3, "#fffdf2", t) + li("M-12 -36 q6 -7 12 0 t12 0 M-12 -25 h15", p.cor1, 3.6)) + li("M22 -52 v9 M17.5 -47.5 h9", t, 3)
 		"tracinho": s = li("M-11 -16 H11", "#fff", 18) + li("M-11 -16 H11", t, 13) + li("M-11 -16 H11", p.cor3, 6)
 		"cama": s = re(-27, -60, 54, 58, 7, "#ffffff", t, 4.5) + re(-20, -55, 40, 16, 6, "#fffdf2", t, 3) + fora("M-27 -34 H27 V-8 Q27 -2 21 -2 H-21 Q-27 -2 -27 -8 Z", cor, t, 4.5, 0, 0) + li("M-27 -26 H27", "#ffffff", 3)
+		"caderneta": s = li("M0 -76 V-66", t, 4) + g("rotate(-4 0 -70)", re(-17, -66, 34, 44, 3, "#2b2f45", t, 4.5) + li("M10 -64 V-24", "#e8213a", 3.6) + re(-11, -56, 15, 9, 1, "#fffdf2", t, 2.4)) + ci(0, -73, 3.4, "#fffdf2", t, 2.4)
 		"poltrona": s = fora("M-24 -8 V-52 Q-24 -64 0 -64 Q24 -64 24 -52 V-8 Z", p.cor1, t, 4.5, 0, 0) + re(-31, -36, 15, 34, 7, p.cor1, t, 4.5) + re(16, -36, 15, 34, 7, p.cor1, t, 4.5) + re(-17, -28, 34, 20, 5, "#ffffff", t)
 		"escrivaninha": s = re(-29, -40, 58, 14, 3, p.cor2, t, 4.5) + re(-25, -27, 20, 25, 1, p.cor2, t) + li("M22 -26 V-2", t, 7) + li("M-19 -15 h8", t, 3.4) + g("rotate(-9)", re(0, -53, 21, 13, 1, "#fff", t, 3))
 		"batente": s = re(-7, -66, 14, 64, 2, p.cor2, t, 4.5) + li("M-3 -50 h9 M-3 -46 h9 M-3 -36 h9 M-3 -32 h9 M-3 -22 h9 M-3 -18 h9", p.cor1, 2.6)

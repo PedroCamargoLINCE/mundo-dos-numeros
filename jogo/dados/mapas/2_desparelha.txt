@@ -115,7 +115,7 @@ S porta desparelha N:b trilha chao=:
 G portao impar cena=portaoImpar chao=:
 V casa 6x4 cor2 placa="VINTE & CIA"
 v porta carroca s:c
-B loja "Caixeiro Vinte" cena=vinte vende=pao,cafe,v1
+B loja "Caixeiro Vinte" cena=vinte vende=pao,cafe,v1 fiado=fiadoVinte
 p npc "Porteiro Vinte e Três" cena=porteiro
 4 npc "Quatro da Barraca" cena=quatroBarraca
 d npc "Dona Dez" cena=donaDez
@@ -422,7 +422,7 @@ grade
 !!!!!!s!!!!!!
 coisas
 s porta desparelha c:b saida
-A loja "Alfaiate Vinte e Um" cena=alfaiate vende=gorro,cachecol dobro=par
+A loja "Alfaiate Vinte e Um" cena=alfaiate vende=gorro,cachecol dobro=par fiado=fiadoAlfaiate
 v objeto varalMeias cena=varal
 m item memoria memoria=meias
 
@@ -441,7 +441,7 @@ grade
 !!!!!!s!!!!!!
 coisas
 s porta desparelha d:b saida
-Q loja "Dona Vinte e Nove" cena=trocoLoja vende=pao,cafe,rapadura,v1,v2,v3,v7,documento dobro=par
+Q loja "Dona Vinte e Nove" cena=trocoLoja vende=pao,cafe,rapadura,v1,v2,v3,v7,documento dobro=par fiado=fiadoTroco
 
 mapa pensao
 nome Pensão Quarto Ímpar

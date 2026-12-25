@@ -7,13 +7,15 @@ const GRUPO := 4 ## quantos andam e lutam juntos; o resto espera na reserva
 const CAMPOS := ["valor", "valor_base", "nivel", "xp", "virgulas", "vigilancia", "grupo", "reserva", "vida", "sinais",
 	"pode_igualar", "pode_conluio", "vestigios", "itens", "bandeiras", "vencidos", "missoes", "ordem_missoes", "memorias",
 	"codice", "mapa", "x", "y", "dir", "descanso", "zerados", "igualados", "contas", "valores", "passos", "tempo", "riscos",
-	"habitos", "manias"]
+	"habitos", "manias", "maior_divida"]
 
 var valor := "1"
 var valor_base := "1"
 var nivel := 1
 var xp := 0
-var virgulas := 0
+var virgulas := 0: ## abaixo de zero é fiado (nucleo/fiado.gd)
+	set(q): virgulas = q; maior_divida = maxi(maior_divida, -q)
+var maior_divida := 0
 var vigilancia := 0
 var grupo: Array = ["voce"]
 var reserva: Array = []

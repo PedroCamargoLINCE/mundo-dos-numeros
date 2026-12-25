@@ -26,7 +26,7 @@ func _ready() -> void:
 	else: _loja()
 
 func _input(ev: InputEvent) -> void:
-	if ev.is_action_pressed("voltar"): get_viewport().set_input_as_handled(); fechou.emit()
+	if visible and ev.is_action_pressed("voltar"): get_viewport().set_input_as_handled(); fechou.emit()
 func _limpar() -> void: for x in corpo.get_children(): corpo.remove_child(x); x.queue_free()
 func _focar(b: Control) -> void: await get_tree().process_frame; if is_instance_valid(b) and b.is_inside_tree(): b.grab_focus()
 
@@ -85,7 +85,7 @@ func _loja() -> void:
 	var h := HBoxContainer.new(); h.add_theme_constant_override("separation", 8); corpo.add_child(h)
 	var a := Estilo.rotulo(c.nome, 34, Estilo.TINTA, Estilo.titulo()); a.size_flags_horizontal = SIZE_EXPAND_FILL; h.add_child(a)
 	var mo := Painel.Moeda.new(); mo.size_flags_vertical = SIZE_SHRINK_CENTER; h.add_child(mo)
-	h.add_child(Estilo.rotulo("%d vírgulas" % e.virgulas if e.virgulas != 1 else "1 vírgula", 24, Estilo.TINTA, Estilo.texto(750)))
+	h.add_child(Estilo.rotulo(Estilo.virgulas(e.virgulas), 24, Estilo.TINTA if e.virgulas >= 0 else Color("#c02a1c"), Estilo.texto(750)))
 	# uma linha por coisa; o que ela faz aparece embaixo, só para a linha em foco. A lista rola quando a loja é grande.
 	var ids: PackedStringArray = c.vende.split(",")
 	var rola := ScrollContainer.new(); rola.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED; rola.follow_focus = true; rola.custom_minimum_size.y = mini(ids.size(), 5) * 64 + 4; corpo.add_child(rola)
@@ -94,12 +94,17 @@ func _loja() -> void:
 	var linhas: Array[Button] = []
 	for k in ids.size():
 		var id := ids[k]
-		var d := casa.m.mercadoria(c, id); var preco: int = d.preco; var da: bool = e.virgulas >= preco
+		var d := casa.m.mercadoria(c, id); var preco: int = d.preco; var como := Fiado.como(casa.m, c, preco)
 		var b := Estilo.botao("%s%s" % [d.nome, "   (você tem %d)" % d.tem if d.tem else ""], 23); b.alignment = HORIZONTAL_ALIGNMENT_LEFT; b.custom_minimum_size.y = 54; lista.add_child(b); linhas.append(b)
-		var p := Estilo.rotulo(str(preco), 24, Estilo.TINTA if da else Color("#c02a1c"), Estilo.titulo()); p.mouse_filter = MOUSE_FILTER_IGNORE; b.add_child(p)
+		var p := Estilo.rotulo(str(preco), 24, Estilo.TINTA if como == "compra" else Color("#c02a1c"), Estilo.titulo()); p.mouse_filter = MOUSE_FILTER_IGNORE; b.add_child(p)
 		p.set_anchors_and_offsets_preset(PRESET_CENTER_RIGHT); p.grow_horizontal = GROW_DIRECTION_BEGIN; p.offset_right = -18; p.offset_left = -18; p.offset_top = -17
-		b.focus_entered.connect(func(): _item = k; sobre.text = d.sobre.replace("*", "") + ("" if da else "  Faltam %d vírgulas." % (preco - e.virgulas)))
+		b.focus_entered.connect(func(): _item = k; sobre.text = d.sobre.replace("*", "") + { "compra": "", "fiado": "  Vai para a caderneta.", "cheia": "  Não cabe na sua página da caderneta." }.get(como, "  Faltam %d vírgulas." % (preco - maxi(0, e.virgulas))))
 		b.pressed.connect(func():
+			if como == "oferece":
+				visible = false
+				var assinou := await Fiado.oferecer(casa.m, c)
+				visible = true
+				if not assinou: _loja(); return
 			if casa.m.comprar(c, id): Som.toque("moeda"); _loja()
 			else: Som.toque("nao"))
 	var notas := []

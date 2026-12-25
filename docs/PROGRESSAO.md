@@ -24,8 +24,17 @@ Habilidades passivas que nascem da repetição (`nucleo/manias.gd`). A luta cont
 - Mania nova: uma entrada em `Manias.TODAS`, uma chamada de `Manias.contar` onde a coisa acontece e o efeito ao lado dela. Sem botão novo.
 - Pior caso medido, com todas de uma vez (`eq -- "4 torre" manias`): as lutas ficam até 11 pontos mais leves, em geral de 0 a 5.
 
-## 3. Fiado (a fazer)
-A primeira coisa negativa do jogo é a sua carteira. Quando falta dinheiro, certas lojas deixam levar e anotam. As vírgulas ficam abaixo de zero, e a cada noite a dívida cresce um pouco. A caderneta é a mesma em toda parte e tem dona, que só se conhece no ato 4 (`docs/atos/4_abaixo.md`). Não dizer o nome antes.
+## 3. Fiado (pronto)
+A primeira coisa negativa do jogo é a sua carteira. Quando falta dinheiro numa loja que aceita, tentar comprar abre uma conversa: o vendedor tira uma caderneta de capa preta, que não é dele, e você assina ou não. As vírgulas ficam abaixo de zero e aparecem assim, com o traço (`nucleo/fiado.gd`, falas em `x_progressao_fiado.txt`).
+
+- **A mesma caderneta em toda parte.** Na segunda loja ela já abre na sua página. Ninguém sabe de quem é. A dona só se conhece no ato 4 (`docs/atos/4_abaixo.md`): **não dizer o nome antes**.
+- **Na padaria da vila não se vende fiado.** Lá tem uma caderneta pendurada num prego que ninguém veio buscar há onze anos.
+- **Quanto cabe na página:** 20, mais 5 por nível, mais 10 por conta paga (até três). Quem paga pode dever mais. O teto só vale para comprar: a história pode levar as vírgulas até onde quiser.
+- **Juros:** 10% por noite dormida, até o dobro da página. Na primeira noite tem um papel dobrado do lado da cama; nas outras, um aviso. A marca `noVermelho` desliga os juros.
+- **Pagar** é só ganhar vírgulas. Na próxima loja da caderneta, a conta aparece riscada.
+- **Quem aceita:** `fiado=cena` na loja do mapa (Caixeiro Vinte, Alfaiate, Dona Vinte e Nove, a Banca do Crivo). As pensões aceitam depois que você assinou.
+- **Para as cenas:** `devendo` (quanto deve, 0 se não deve), `maiorDivida`, `fiado` (quantas vezes), `caderneta`, `fiadoPago`. Em Parelha, a marca `divida` é outra coisa: são os “grátis” do Oitocentos.
+- **Perdoar numa cena:** `virgulas` até zerar e `marca fiadoDevia 0`. Sem a segunda linha, a próxima loja trata como conta paga.
 
 ## 4. Adereços vestidos (a fazer)
 Quem ganha um adereço decide de quem ele é, numa cena curta. A pessoa passa a usar, e dá para ver no desenho.

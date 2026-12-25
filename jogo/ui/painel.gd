@@ -32,7 +32,7 @@ func _ready() -> void:
 	var v := VBoxContainer.new(); v.add_theme_constant_override("separation", 0); cartao.add_child(v)
 	v.add_child(nome); v.add_child(faccao)
 	add_child(selos); selos.add_theme_constant_override("separation", 10); selos.mouse_filter = MOUSE_FILTER_IGNORE
-	selo("bolso", [Moeda.new(), dinheiro], func(m: Mundo): return m.e.virgulas, func(m: Mundo): dinheiro.text = "%d vírgulas" % m.e.virgulas if m.e.virgulas != 1 else "1 vírgula")
+	selo("bolso", [Moeda.new(), dinheiro], func(m: Mundo): return m.e.virgulas, func(m: Mundo): dinheiro.text = Estilo.virgulas(m.e.virgulas); dinheiro.add_theme_color_override("font_color", Estilo.TINTA if m.e.virgulas >= 0 else Color("#c02a1c")))
 	selo("olho", [olho], func(m: Mundo): return m.e.vigilancia, func(m: Mundo): olho.nivel = m.e.vigilancia, func(m: Mundo): return m.e.vigilancia >= 50, 6.0) # perigo não se esconde
 	add_child(caixa_obj); caixa_obj.mouse_filter = MOUSE_FILTER_IGNORE; caixa_obj.modulate.a = 0
 	caixa_obj.add_theme_stylebox_override("panel", Estilo.caixa(Estilo.AVISO, 10, 0, 3, 10))

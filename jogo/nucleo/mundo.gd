@@ -215,6 +215,7 @@ func interagir(c = null) -> bool:
 			"cama": await descansar(c)
 			"loja":
 				if c.has("cena"): await Roteiro.rodar(c.cena, self)
+				await Fiado.fechar_conta(self, c)
 				await ui.loja(c)
 			"cartaz": await arrancar(c)
 			"goteira": await pingar(c)
@@ -368,6 +369,8 @@ func v(nome: String):
 		"negativo": return N.negativo(e.valor)
 		"partido": return not N.inteiro(e.valor)
 		"virgulas", "vigilancia", "nivel", "zerados", "igualados", "contas": return e.get(nome)
+		"devendo": return maxi(0, -e.virgulas)
+		"maiorDivida": return e.maior_divida
 		"memorias": return e.memorias.size()
 		"venceu": return ultima != null and ultima.fim == "vitoria"
 		"igualou": return ultima != null and ultima.conta.igualados > 0
@@ -418,7 +421,7 @@ func comando(c: String, a: Array, op: Dictionary) -> void:
 			e.guardar_item(a[0], q)
 			if q > 0: await ui.efeito("item", { "id": a[0], "quantos": q })
 		"virgulas":
-			e.virgulas = maxi(0, e.virgulas + int(a[0]))
+			e.virgulas += int(a[0])
 			await ui.efeito("virgulas", { "quantas": int(a[0]) })
 		"aprende":
 			if not a[0] in e.sinais:
@@ -523,7 +526,10 @@ func mercadoria(c: Dictionary, id: String) -> Dictionary:
 	return { "nome": "Vestígio de %s" % N.texto(k), "sobre": "Embrulhado em jornal. O vendedor nunca viu.", "preco": preco(c, 4 + int(absf(N.real(k)))), "tem": e.vestigios.get(k, 0) }
 func comprar(c: Dictionary, id: String) -> bool:
 	var d := mercadoria(c, id)
-	if e.virgulas < d.preco: return false
+	match Fiado.como(self, c, d.preco):
+		"compra": pass
+		"fiado": Fiado.anotar(self)
+		_: return false
 	e.virgulas -= d.preco
 	if Itens.TODOS.has(id): e.guardar_item(id)
 	else: e.guardar_vestigio(id.substr(1))
@@ -577,7 +583,7 @@ func _positivos(d: Dictionary) -> Dictionary:
 	return r
 
 func cair() -> void:
-	var perde := e.virgulas / 4
+	var perde := maxi(0, e.virgulas) / 4
 	e.virgulas -= perde; e.curar(); e.vigiar(-30)
 	await ui.efeito("caiu", { "perde": perde })
 	if e.descanso.has("mapa"):
@@ -590,14 +596,17 @@ func descansar(c: Dictionary) -> void:
 	var preco := int(c.get("preco", 0))
 	if c.has("cena"): await Roteiro.rodar(c.cena, self)
 	if preco:
-		if e.virgulas < preco: await narrar("A diária custa %d vírgulas e você tem %d." % [preco, e.virgulas]); return
-		if await escolher("", "Dormir aqui custa %d vírgulas." % preco, ["Dormir", "Agora não"]) != 0: return
+		var fiado: bool = e.virgulas < preco and v("caderneta") and Fiado.cabe(self, preco)
+		if e.virgulas < preco and not fiado: await narrar("A diária custa %d vírgulas e você tem %d." % [preco, maxi(0, e.virgulas)]); return
+		if await escolher("", "Dormir aqui custa %d vírgulas." % preco, ["Dormir fiado" if fiado else "Dormir", "Agora não"]) != 0: return
+		if fiado: Fiado.anotar(self)
 		e.virgulas -= preco
 	await ui.efeito("dormir", {})
 	e.curar(); e.vigiar(-25); e.vencidos = {}
 	marcar_descanso()
 	ui.salvar()
 	await narrar("%s. A vigilância baixou, e os Restos voltaram a circular." % ("Vocês descansaram" if e.grupo.size() > 1 else "Você descansou"))
+	await Fiado.noite(self)
 	await Batente.noite(self, c.get("batente", ""))
 	ui.salvar()
 func marcar_descanso() -> void: e.descanso = { "mapa": e.mapa, "x": e.x, "y": e.y, "dir": e.dir }
