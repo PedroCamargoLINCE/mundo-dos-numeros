@@ -67,7 +67,7 @@ var dado := RandomNumberGenerator.new()
 ## atacantes: [{ uid, tipo, valor }]; op: parente = { uid, valor, persegue }, soltar = true, porta = "aula" ou "sim"
 func _init(atacantes: Array, semente := 0, op := {}) -> void:
 	if semente: dado.seed = semente
-	else: dado.randomize()
+	else: dado.seed = randi()
 	for a in atacantes:
 		var v := absf(N.real(a.valor))
 		var k := clampf(0.6 + sqrt(v) * 0.22, 0.7, 2.0) / pow(atacantes.size(), 0.55)

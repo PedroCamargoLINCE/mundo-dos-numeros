@@ -26,7 +26,7 @@ jobs:
       arvore: ${{ steps.m.outputs.arvore }}
     steps:
       - uses: actions/checkout@v5
-        with: { ref: main, fetch-depth: 0, filter: "blob:none" }
+        with: { ref: main, fetch-depth: 0, filter: "blob:limit=1m" }
       - id: m
         env: { MAX: "${{ inputs.quantos }}" }
         run: cp .github/fila.sh "$RUNNER_TEMP/"; "$RUNNER_TEMP/fila.sh" montar "$MAX"
@@ -55,7 +55,7 @@ jobs:
       TESTES: ${{ needs.testes.result }}
     steps:
       - uses: actions/checkout@v5
-        with: { ref: main, fetch-depth: 0, filter: "blob:none" }
+        with: { ref: main, fetch-depth: 0, filter: "blob:limit=1m" }
       - run: |
           cp .github/fila.sh "$RUNNER_TEMP/"; F="$RUNNER_TEMP/fila.sh"
           de_novo() { gh workflow run fila.yml --ref main -f quantos="$1"; }
