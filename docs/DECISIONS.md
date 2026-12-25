@@ -82,3 +82,4 @@
 | 2026-12-25 | A primeira vez que dois ponteiros fecham em você, o mundo para com a tecla de atravessar (`TempoDela.fecha`, `sabeFecha`) | Entre dois ponteiros só se sai por dentro, e quem não lembrava do pulo apanhava sem saber por quê |
 | 2026-12-25 | Quem zera gente fica com os botões, e o vidro cheio dá tinta | Escolher matar precisa render alguma coisa, senão não é escolha. O peso vem do desenho e do barulho, e não de um castigo |
 - Arte: quadros ganham `luzes` (brilho chapado que respira ou treme, nunca degradê) e gente que dança. A luz é desenhada pelo jogo por cima da pintura, para a pintura continuar sem animação embutida.
+- Arte: a tira com o nome do chefe é filha do fundo da luta, não da tela: passa atrás dos pés de todo mundo e não cobre etiqueta nenhuma. Espera 0,45 s para a tela acabar de abrir.
