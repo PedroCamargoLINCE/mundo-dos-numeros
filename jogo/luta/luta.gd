@@ -14,6 +14,8 @@ var fundo := Fundo.new()
 var arena := Control.new()
 var mesa := PanelContainer.new()
 var linha_op := HFlowContainer.new()
+var linha_gav := HFlowContainer.new() ## o que há na gaveta aberta, numa linha só dela
+func _ops() -> Array: return linha_op.get_children() + linha_gav.get_children()
 var linha_sinal := HBoxContainer.new()
 var linha_mais := HBoxContainer.new()
 var quem := Estilo.rotulo("", 23, Estilo.TINTA, Estilo.titulo())
@@ -84,6 +86,10 @@ func _montar_mesa() -> void:
 	cima.add_child(quem); quem.custom_minimum_size.x = 190; quem.clip_text = true
 	linha_op.add_theme_constant_override("h_separation", 10); linha_op.add_theme_constant_override("v_separation", 8); linha_op.size_flags_horizontal = SIZE_EXPAND_FILL; cima.add_child(linha_op)
 	cima.add_child(tinta); tinta.size_flags_vertical = SIZE_SHRINK_CENTER; tinta.size_flags_horizontal = SIZE_EXPAND | SIZE_SHRINK_END; linha_op.size_flags_stretch_ratio = 30
+	# a gaveta aberta tem uma linha só dela, na largura toda da mesa, alinhada com as contas de cima
+	var recuo := MarginContainer.new(); recuo.add_theme_constant_override("margin_left", 208); recuo.add_child(linha_gav); v.add_child(recuo)
+	linha_gav.add_theme_constant_override("h_separation", 10); linha_gav.add_theme_constant_override("v_separation", 8)
+	linha_gav.visibility_changed.connect(func(): recuo.visible = linha_gav.visible); recuo.visible = false
 	var baixo := HBoxContainer.new(); baixo.add_theme_constant_override("separation", 26); v.add_child(baixo)
 	linha_sinal.add_theme_constant_override("separation", 12); baixo.add_child(linha_sinal); linha_sinal.size_flags_horizontal = SIZE_EXPAND_FILL
 	linha_mais.add_theme_constant_override("separation", 10); baixo.add_child(linha_mais); linha_mais.size_flags_vertical = SIZE_SHRINK_CENTER
@@ -130,13 +136,13 @@ var mesa_baixa := 0.0: set = _baixar
 func _baixar(v: float) -> void:
 	mesa_baixa = v; var d: float = v * maxf(0.0, mesa.size.y - 34)
 	mesa.offset_top = -218 + d; mesa.offset_bottom = -22 + d
-	for x in [quem, linha_op]: x.modulate.a = 1.0 - v
+	for x in [quem, linha_op, linha_gav]: x.modulate.a = 1.0 - v
 func _mesa(sim: bool) -> void:
 	var w := create_tween(); w.tween_property(mesa, "modulate:a", 1.0, 0.15)
 	w.parallel().tween_property(self, "mesa_baixa", 0.0 if sim else 1.0, 0.22).set_trans(Tween.TRANS_BACK if sim else Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 	if not sim:
 		modo = ""
-		for x in linha_op.get_children() + linha_sinal.get_children() + linha_mais.get_children(): if x is Button: x.disabled = true; x.release_focus()
+		for x in _ops() + linha_sinal.get_children() + linha_mais.get_children(): if x is Button: x.disabled = true; x.release_focus()
 		_prever("")
 
 func _vez_do_grupo() -> void:
@@ -292,7 +298,7 @@ func _unhandled_input(ev: InputEvent) -> void:
 
 ## Preenche a mesa para o herói da vez: com quanto, qual sinal, o resto.
 func _encher() -> void:
-	for x in linha_op.get_children() + linha_sinal.get_children() + linha_mais.get_children(): x.queue_free(); x.get_parent().remove_child(x)
+	for x in _ops() + linha_sinal.get_children() + linha_mais.get_children(): x.queue_free(); x.get_parent().remove_child(x)
 	var h = b.heroi(atual)
 	quem.text = h.nome
 	tinta.max_ = b.tinta_max; tinta.tem = b.tinta; tinta.gasta = 0
@@ -302,8 +308,23 @@ func _encher() -> void:
 	# quando há contas demais para caber, conluio e vestígios viram gavetas
 	var gavetas: bool = tantos.parceiro + tantos.vestigio > 4
 	var junto = _primeiro_conluio(todos)
-	if junto != null: gaveta = "parceiro"; foco_sinal = "−"
+	if junto != null: gaveta = "parceiro"; gaveta_de = junto.parceiro; foco_sinal = "−"
+	# com mais de um colega, a gaveta do conluio mostra um de cada vez: uma aba por colega e só as contas do escolhido
+	var colegas: Array = []
+	for o in todos: if o.has("parceiro") and not o.parceiro in colegas: colegas.append(o.parceiro)
+	var abas: bool = gavetas and colegas.size() > 1
+	if abas and not gaveta_de in colegas: gaveta_de = colegas[0]
 	var viu := {}
+	var conta_de := func(o: Dictionary, onde: Container) -> void:
+		var k: Dictionary = { "heroi": atual }
+		for q in ["vestigio", "parceiro", "interno", "una"]: if o.has(q): k[q] = o[q]
+		var bt := Estilo.botao("", 21)
+		bt.text = "%s = %s" % [o.rotulo, N.texto(o.valor)] if o.has("parceiro") else "a Una, 1" if o.has("una") else ("%s%s" % [N.texto(o.valor), " ×%d" % o.quantos if o.quantos > 1 else ""] if o.has("vestigio") else "com %s" % N.texto(o.valor))
+		bt.set_meta("conta", k)
+		bt.pressed.connect(func(): conta = k; Som.toque("confirma"); _marcar_conta(); _custos(); _focar_sinal())
+		bt.focus_entered.connect(func(): conta = k; _marcar_conta(); _custos(); _prever(foco_sinal if foco_sinal in b.sinais else b.sinais[0]))
+		onde.add_child(bt)
+	# primeira linha: as contas simples e, se há gavetas, um botão por gaveta
 	for o in todos:
 		var g := "parceiro" if o.has("parceiro") else "vestigio" if o.has("vestigio") else ""
 		if g != "" and not viu.has(g):
@@ -313,15 +334,17 @@ func _encher() -> void:
 				ab.pressed.connect(func(): gaveta = "" if gaveta == g else g; Som.toque("foco"); _encher(); _focar_gaveta(g))
 			elif g == "vestigio":
 				var r := Label.new(); r.text = "vestígios"; r.add_theme_font_size_override("font_size", 19); r.add_theme_color_override("font_color", Color(Estilo.TINTA, 0.7)); r.custom_minimum_size.y = 34; r.vertical_alignment = VERTICAL_ALIGNMENT_CENTER; linha_op.add_child(r)
-		if g != "" and gavetas and gaveta != g: continue
-		var k: Dictionary = { "heroi": atual }
-		for q in ["vestigio", "parceiro", "interno", "una"]: if o.has(q): k[q] = o[q]
-		var bt := Estilo.botao("", 21)
-		bt.text = "%s = %s" % [o.rotulo, N.texto(o.valor)] if o.has("parceiro") else "a Una, 1" if o.has("una") else ("%s%s" % [N.texto(o.valor), " ×%d" % o.quantos if o.quantos > 1 else ""] if o.has("vestigio") else "com %s" % N.texto(o.valor))
-		bt.set_meta("conta", k)
-		bt.pressed.connect(func(): conta = k; Som.toque("confirma"); _marcar_conta(); _custos(); _focar_sinal())
-		bt.focus_entered.connect(func(): conta = k; _marcar_conta(); _custos(); _prever(foco_sinal if foco_sinal in b.sinais else b.sinais[0]))
-		linha_op.add_child(bt)
+		if g == "" or not gavetas: conta_de.call(o, linha_op)
+	# segunda linha: o que há na gaveta aberta. No conluio com mais de um colega, uma aba por colega e só as contas do escolhido
+	if gavetas and gaveta in ["parceiro", "vestigio"] and tantos[gaveta] > 0:
+		if gaveta == "parceiro" and abas:
+			for id in colegas:
+				var ab := Estilo.botao(b.heroi(id).nome, 21); ab.set_meta("aba", id); linha_gav.add_child(ab)
+				var ir := func(): if gaveta_de != id: gaveta_de = id; Som.toque("foco"); _encher(); _focar_aba(id)
+				ab.pressed.connect(ir); ab.focus_entered.connect(ir)
+		for o in todos:
+			if gaveta == "parceiro" and o.has("parceiro") and (not abas or o.parceiro == gaveta_de) or gaveta == "vestigio" and o.has("vestigio"): conta_de.call(o, linha_gav)
+	linha_gav.visible = linha_gav.get_child_count() > 0
 	linha_op.visible = todos.size() > 1 # sem escolha a fazer, não há botão: o nome ao lado já diz com quanto
 	for s in b.sinais:
 		var bs := BotaoSinal.new(); bs.sinal = s; bs.p = p; linha_sinal.add_child(bs)
@@ -351,7 +374,7 @@ func _encher() -> void:
 	if aceso == null and linha_sinal.get_child_count(): aceso = linha_sinal.get_child(0)
 	if not robo and aceso != null: aceso.grab_focus()
 	if junto != null:
-		for x in linha_op.get_children(): if x is Button and x.get_meta("conta", {}).get("parceiro", "") == junto.parceiro and x.get_meta("conta").interno == junto.interno: x.grab_focus()
+		for x in _ops(): if x is Button and x.get_meta("conta", {}).get("parceiro", "") == junto.parceiro and x.get_meta("conta").interno == junto.interno: x.grab_focus()
 	_arrumar()
 
 ## Nas três primeiras vezes em que dá para fazer conluio, a mesa já abre em cima do mais forte: você vê os dois ligados antes de escolher.
@@ -369,19 +392,23 @@ func _primeiro_conluio(todos: Array):
 
 var ks: Array = [] ## que primos o crivo vai chamar no fim desta rodada
 var gaveta := "" ## "parceiro" ou "vestigio" quando há contas demais para mostrar juntas
+var gaveta_de := "" ## com a gaveta do conluio aberta e mais de um colega: de quem são as contas à vista
+func _focar_aba(id: String) -> void:
+	for x in _ops(): if x is Button and x.get_meta("aba", "") == id: x.grab_focus()
 func _focar_sinal() -> void:
 	for x in linha_sinal.get_children(): if x.sinal == foco_sinal and not x.disabled: x.grab_focus(); return
 	if linha_sinal.get_child_count(): linha_sinal.get_child(0).grab_focus()
 func _focar_gaveta(g: String) -> void:
-	for x in linha_op.get_children() + linha_mais.get_children(): if x is Button and x.get_meta("gaveta", "") == g: x.grab_focus()
+	for x in _ops() + linha_mais.get_children(): if x is Button and x.get_meta("gaveta", "") == g: x.grab_focus()
 func _mais(t: String, sub: String, r: Dictionary) -> Button:
 	var x := Estilo.botao(t, 20); x.tooltip_text = sub; linha_mais.add_child(x)
 	if r.has("t"): x.pressed.connect(func(): gaveta = "" if gaveta == "bolso" else gaveta; escolheu.emit(r))
 	x.focus_entered.connect(func(): foco_sinal = ""; _prever(""); tinta.gasta = -b.folego() if r.get("t", "") == "respirar" else 0)
 	return x
 func _marcar_conta() -> void:
-	for x in linha_op.get_children(): if x is Button:
+	for x in _ops(): if x is Button:
 		if x.has_meta("gaveta"): x.add_theme_stylebox_override("normal", Estilo.caixa(Estilo.SOL if x.get_meta("gaveta") == gaveta else Color("#e4e8f4"), 11, 4, 4, 9)); continue
+		if x.has_meta("aba"): x.add_theme_stylebox_override("normal", Estilo.caixa(Estilo.SOL if x.get_meta("aba") == gaveta_de else Color("#e4e8f4"), 11, 4, 4, 9)); continue
 		x.add_theme_stylebox_override("normal", Estilo.caixa(Color("#bfe9fb") if x.get_meta("conta") == conta else (Color("#fff0b8") if x.get_meta("conta").has("vestigio") else Estilo.PAPEL), 11, 4, 4, 9))
 func _custos() -> void:
 	for x in linha_sinal.get_children():
