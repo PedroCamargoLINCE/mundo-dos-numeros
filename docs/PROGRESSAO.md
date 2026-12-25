@@ -63,7 +63,7 @@ Um adereço é de uma pessoa. Quando ele chega (comprado, dado ou achado), o jog
 ## 5. A colcha de retalhos (pronto)
 Quem vocês deixam ir embora inteiro manda um quadrado de pano. Ele aparece dobrado na beirada da cama, na noite seguinte. Cada retalho conta alguma coisa de quem mandou. No terceiro alguém costura, e a colcha vira um adereço (lugar `costas`) que cresce no desenho a cada tipo novo de gente (`nucleo/colcha.gd`, textos em `x_progressao_colcha.txt`).
 
-- Conta quem saiu igualado, confessado ou com baixa. Uma vez por tipo de inimigo, no máximo dois retalhos por noite.
+- Conta quem saiu igualado, confessado ou com baixa. Uma vez por tipo de inimigo, no máximo dois retalhos por noite (três depois de pronta). Quem poupa todo mundo costura a colcha em Parelha.
 - +3 de vida por retalho para quem usa, até doze.
 - É o contrário da mania “Mão pesada”: o jogo não diz qual dos dois caminhos é o certo.
 - **Ninguém diz como o pano chega ali.**

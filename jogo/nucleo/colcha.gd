@@ -6,7 +6,7 @@ class_name Colcha
 const COSTURA := 3 ## com quantos retalhos vira colcha
 const VIDA := 3 ## integridade máxima por retalho, para quem usa
 const CABEM := 12 ## até quantos retalhos contam
-const POR_NOITE := 2
+const POR_NOITE := 2 ## até ela ficar pronta; depois, um a mais
 const SAIDAS := ["igualado", "confessou", "baixa"] ## foi embora sendo alguém
 
 static func anotar(e: Estado, b: Batalha) -> void:
@@ -17,7 +17,7 @@ static func anotar(e: Estado, b: Batalha) -> void:
 static func noite(m: Mundo) -> void:
 	var e := m.e
 	if not m.v("somou"): return
-	for k in POR_NOITE:
+	for k in POR_NOITE + int(e.retalhos >= COSTURA):
 		if e.retalhos >= e.poupados.size(): break
 		var t: String = e.poupados[e.retalhos]
 		if e.retalhos == 0: await Roteiro.rodar("retalhoPrimeiro", m)

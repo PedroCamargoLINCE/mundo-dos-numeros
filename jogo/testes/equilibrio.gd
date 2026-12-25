@@ -7,7 +7,7 @@ var VEZES := 120
 var mao := false
 var uma := ""
 const ACERTO := 0.45
-const ROUPA := { 5: ["gorro", "luvaAvulsa"], 8: ["cachecol", "alianca", "espelhados"], 10: ["colete", "paleto", "compacto", "guardaChuva"] } ## nível → adereços, com o argumento "roupa"
+const ROUPA := { 5: ["gorro", "luvaAvulsa"], 8: ["cachecol", "alianca", "espelhados"], 10: ["colcha", "colete", "paleto", "compacto", "guardaChuva"] } ## nível → adereços, com o argumento "roupa"
 ## trecho: [valor, nível, companheiros, lutas]
 const TRECHOS := {
 	"1 vila": ["1", 1, [], ["resto@2", "resto@2 resto@1"]],
@@ -49,7 +49,7 @@ func _medir(t: Array, l: String) -> void:
 		if "manias" in OS.get_cmdline_user_args(): est.manias = Manias.TODAS.keys() # o pior caso: todas de uma vez
 		if "roupa" in OS.get_cmdline_user_args(): # o que dá para ter comprado e achado até ali
 			for k in ROUPA: if t[1] >= k: for id in ROUPA[k]: est.itens[id] = 1
-			Vestir.arrumar(est); est.bandeiras.erase("bolsoAntigo")
+			est.retalhos = t[1]; Vestir.arrumar(est); est.bandeiras.erase("bolsoAntigo")
 		est.curar()
 		var r := Distraido.new(s, est)
 		r.dado.seed = s * 7919; r.desvia = mao
