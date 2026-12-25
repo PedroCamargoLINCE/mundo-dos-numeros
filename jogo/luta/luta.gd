@@ -106,7 +106,7 @@ func _arrumar(anima := true) -> void:
 	for k in hs.size(): hs[k].mover(Vector2(w * hx[k], base - (28 if k % 2 else 0)), anima)
 	# tela cheia de gente: cada um encolhe até caber no seu pedaço de chão
 	for q in [[v, xs], [hs, hx]]:
-		var vao: float = w * (q[1][1] - q[1][0] if q[1].size() > 1 else 0.3) * 1.08
+		var vao: float = w * (q[1][1] - q[1][0] if q[1].size() > 1 else 0.3) * 1.0
 		for l in q[0]: l.caber(minf(1.0, vao / maxf(1.0, l.gente._f.larg * l.gente.escala())), anima)
 
 # ---------- a vez do grupo ----------
@@ -476,6 +476,7 @@ func _animar(ev: Array) -> void:
 			"respirou": Som.toque("respira"); her[e.heroi].avisar("+%d de tinta" % e.tinta, Color("#2456c9")); tinta.tem = b.tinta; await casa.espera(0.35)
 			"mania":
 				Som.toque("nivel"); _conta_na_faixa(e.nome.to_upper(), 1.2); tinta.tem = b.tinta
+				await casa.espera(1.05) # primeiro o letreiro, depois a fala: os dois juntos se atropelam em cima das cabeças
 				await her["voce" if e.quem == "una" else e.quem].dizer(e.texto, robo, e.quem == "una")
 			"levantou": her[e.quem].gente.humor = ""; tinta.tem = b.tinta; Som.toque("respira"); her[e.quem].avisar("De pé! +%d" % e.cura, Estilo.VERDE); await casa.espera(0.5)
 			"usou": Som.toque("pega"); her[e.heroi].avisar("+%d" % e.cura if e.cura else "+%d de tinta" % e.tinta, Estilo.VERDE); tinta.tem = b.tinta; await casa.espera(0.4)

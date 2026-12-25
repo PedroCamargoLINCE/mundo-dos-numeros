@@ -435,6 +435,7 @@ func _dica() -> void:
 	if c == null or c.tipo in ["bicho", "porta"] or (c.tipo == "portao" and m.portao_aberto(c)): balao.visible = false; return
 	balao.visible = true
 	balao.position = pe(c.x, c.y) + Vector2(0, -92 if c.tipo in ["npc", "loja", "portao"] else -76)
+	if m.e.y < c.y: balao.position = pe(c.x, c.y) + Vector2(-48, -38) # você está na casa de cima: o balão iria tapar a sua cara, então fica do lado (a mão esquerda fica do outro)
 	balao.tipo = "fala" if c.tipo in ["npc", "loja"] else "olho"
 	balao.tinta = Color(p.tinta)
 
