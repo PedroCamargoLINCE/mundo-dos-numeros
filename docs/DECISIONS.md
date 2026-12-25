@@ -29,3 +29,6 @@
 | 2026-12-25 | Os atalhos de teste moram em `ferramentas/bin/` | Antes ficavam só na máquina de quem fazia. Com várias frentes, todo mundo precisa dos mesmos |
 | 2026-12-25 | Subir de nível dá um risco no batente, gasto ao dormir, em vez de só somar vida para todos | Retoma a memória “A marca na porta” e faz o crescimento ser uma cena de família. O nível baixou de +4 para +3 de vida por pessoa e cada risco dá +5 a uma só |
 | 2026-12-25 | Progressão não tem tela própria nem mostra o que falta desbloquear | A tela não enche, e descobrir vira história em vez de lista |
+| 2026-12-25 | Conteúdo paralelo mora em arquivos `lado_*.txt` e entra nos mapas da história por blocos `em mapa` | Sete frentes mexendo nos mesmos arquivos de ato dariam conflito toda hora. A emenda põe gente e troca cenas sem tocar na grade de ninguém (ver ROTEIRO.md) |
+| 2026-12-25 | Missão paralela não tem marcador no mapa nem aviso na tela: começa numa segunda conversa, numa porta que responde, num envelope | Pedido do Pedro: mundo cheio sem interface cheia. Quem conversa duas vezes acha; quem passa direto não perde nada da história |
+| 2026-12-25 | A carta para “Um” atravessa o jogo sem ninguém dizer de quem é nem para quem | Combinado com a frente da história, que fecha isso no ato 8. Regras em docs/PARALELO.md |

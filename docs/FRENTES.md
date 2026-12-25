@@ -13,7 +13,7 @@ Este arquivo é o mapa para quem trabalha em paralelo. A história e os atos seg
 | Jogabilidade | Como é andar, mexer, aprender, errar e tentar de novo | `cena/palco.gd` (andar, câmera), entradas, primeiros minutos de cada coisa |
 | Progressão | Níveis, itens, lojas, recompensas, o que muda em você ao longo do jogo | `nucleo/estado.gd`, `dados/itens.gd`, o caderno |
 | Combate | Regras da luta, inimigos, ataques em tempo real, equilíbrio | `nucleo/batalha.gd`, `nucleo/golpes.gd`, `jogo/luta/`, `dados/bichos.gd` |
-| Conteúdo paralelo | Missões paralelas, segredos, gente e lugares fora do caminho | arquivos novos em `dados/cenas/` e `dados/mapas/`, `dados/missoes.gd`, `dados/gente.gd` |
+| Conteúdo paralelo | Missões paralelas, segredos, gente e lugares fora do caminho | `dados/cenas/lado_*.txt`, `dados/mapas/lado_*.txt` (com blocos `em mapa`), `dados/missoes.gd`, `dados/gente.gd`, `testes/lados.gd`; o que existe está em `docs/PARALELO.md` |
 | Testes e estabilidade | A `main` jogável do começo ao fim, checagens nos pull requests, o programa de Windows | `jogo/testes/`, `.github/`, `ferramentas/exportar.sh` |
 
 Quando duas frentes precisam do mesmo arquivo, quem não é o dono faz a mudança menor possível e avisa a outra.
