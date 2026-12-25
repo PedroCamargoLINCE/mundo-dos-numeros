@@ -18,6 +18,7 @@ func _tudo() -> void:
 	numeros(); batalha(); pares(); primos(); levantar(); roteiros(); mapas(); salvar()
 	await batente()
 	await TesteMao.conferir(self)
+	TesteGelo.conferir(self)
 	await historia()
 	for x in erros: printerr("FALHOU  ", x)
 	print("%d conferências certas, %d erradas" % [ok, erros.size()])

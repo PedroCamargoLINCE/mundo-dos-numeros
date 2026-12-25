@@ -16,6 +16,7 @@ var camera := Camera2D.new()
 var desvio := Vector2.ZERO ## quanto a câmera olha para fora de você, nas cenas
 var danca := false
 var balao := Balao.new()
+var clarao := ClaraoNo.new() ## a nevasca: tudo branco, menos as sombras
 var mao := MaoNo.new() ## a mão esquerda: o selo ao lado do balão e a mão que vai e volta
 var eu: Pessoa
 var vidro: Pessoa ## o reflexo que anda do outro lado do espelho
@@ -25,6 +26,7 @@ var nos := {} ## índice da coisa → nó
 var rota: Array[Vector2i] = []
 var alvo = null ## coisa para mexer ao fim da rota
 var travado := false
+var escorrega = null ## no gelo: a casa onde o escorregão acaba. Até lá ninguém muda de ideia
 var _tique := 0.0
 var _passada := 0.0
 var _confere := 0.0
@@ -33,7 +35,7 @@ signal pisou
 signal mexer(c)
 
 func _ready() -> void:
-	add_child(chao); add_child(pedras); pedras.z_index = -1; add_child(pilha); add_child(camera); add_child(balao); add_child(mao); mao.z_index = 51
+	add_child(chao); add_child(pedras); pedras.z_index = -1; add_child(pilha); add_child(camera); add_child(balao); add_child(mao); mao.z_index = 51; add_child(clarao); clarao.z_index = 40
 	pilha.y_sort_enabled = true
 	camera.position_smoothing_enabled = true; camera.position_smoothing_speed = 7.0
 	balao.z_index = 50; chao.z_index = -2 # tapetes de saída e chapas ficam em -1, entre o chão e os pés
@@ -44,7 +46,7 @@ func montar(mundo: Mundo) -> void:
 	m = mundo; p = Paletas.TODAS[m.mapa().regiao + "_noite"] if de_noite() else Paletas.de(m.mapa())
 	RenderingServer.set_default_clear_color(Color(p.fora))
 	for f in pilha.get_children(): f.queue_free()
-	nos = {}; rota = []; alvo = null; desvio = Vector2.ZERO; danca = false
+	nos = {}; rota = []; alvo = null; escorrega = null; desvio = Vector2.ZERO; danca = false
 	chao.preparar(m, p); pedras.m = m; pedras.p = p; pedras._pos = {}; pedras.visible = m.patio != null
 	var g: Array = m.mapa().grade
 	for y in g.size(): for x in g[y].length():
@@ -75,6 +77,7 @@ func montar(mundo: Mundo) -> void:
 	camera.limit_left = 0 if tam.x > tela.x else int((tam.x - tela.x) / 2); camera.limit_right = int(tam.x) if tam.x > tela.x else int((tam.x + tela.x) / 2)
 	camera.limit_top = -30 if tam.y > tela.y else int((tam.y - tela.y) / 2) - 20; camera.limit_bottom = int(tam.y) if tam.y > tela.y else int((tam.y + tela.y) / 2) - 20
 	camera.position = eu.position; camera.reset_smoothing(); camera.make_current()
+	clarao.preparar(self)
 	conferir()
 
 func de_noite() -> bool: return m.mapa().noite != "" and Roteiro.vale(m.mapa().noite, m)
@@ -260,12 +263,17 @@ func _exclama(n: Pessoa, viu: bool) -> void:
 	l.add_theme_constant_override("outline_size", 20); l.add_theme_color_override("font_outline_color", Estilo.TINTA); l.position = Vector2(-10, -170); l.z_index = 20; n.add_child(l)
 	var t := create_tween(); t.tween_property(l, "position:y", -205.0, 0.18).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT); t.tween_interval(0.5); t.tween_property(l, "modulate:a", 0.0, 0.2); t.tween_callback(l.queue_free)
 
-func parar() -> void: rota = []; alvo = null
+func parar() -> void:
+	if escorrega != null and m != null and not m.ocupado: return # no meio do escorregão não dá
+	rota = []; alvo = null
 
 func _andar(d: float) -> void:
 	var v := Vector2.ZERO
 	if not m.ocupado and not travado:
 		v = Input.get_vector("esquerda", "direita", "cima", "baixo", 0.3)
+		if escorrega != null:
+			v = Vector2.ZERO
+			if rota.is_empty() or m.aqui() == escorrega and eu.position.distance_to(pe(escorrega.x, escorrega.y)) < 8: escorrega = null
 		if v != Vector2.ZERO: parar()
 		elif rota.size():
 			var para := pe(rota[0].x, rota[0].y)
@@ -273,9 +281,9 @@ func _andar(d: float) -> void:
 				rota.pop_front()
 				if rota.is_empty() and alvo != null: _chegou()
 			if rota.size(): v = (pe(rota[0].x, rota[0].y) - eu.position).normalized()
-	eu.andando = v != Vector2.ZERO
+	eu.andando = v != Vector2.ZERO and escorrega == null
 	if v == Vector2.ZERO: _seguir(d); return
-	var vel := VEL * (CORRE if Input.is_action_pressed("correr") or rota.size() > 7 else 1.0)
+	var vel := VEL * (1.9 if escorrega != null else CORRE if Input.is_action_pressed("correr") or rota.size() > 7 else 1.0)
 	m.e.dir = ("d" if v.x > 0 else "e") if absf(v.x) > absf(v.y) else ("b" if v.y > 0 else "c")
 	eu.olhar = v
 	var q := v * vel * d
@@ -294,7 +302,20 @@ func _andar(d: float) -> void:
 	var casa := Vector2i(floori(eu.position.x / T), floori(eu.position.y / T))
 	if casa != m.aqui():
 		if rota.size() > 1 and m.coisa_em(casa) != null and m.coisa_em(casa).tipo in ["porta", "gatilho", "bicho"]: parar()
+		var foi := casa - m.aqui()
 		m.pisar(casa)
+		if Gelo.tem(m, casa) and not m.ocupado: _escorregar(casa, foi)
+
+## Pisou no gelo: vai reto até onde o gelo deixar (nucleo/gelo.gd). Se já vinha por um caminho clicado que passa por ali, segue nele.
+func _escorregar(casa: Vector2i, foi: Vector2i) -> void:
+	foi = Vector2i(signi(foi.x), 0) if absi(foi.x) >= absi(foi.y) else Vector2i(0, signi(foi.y))
+	var t := Gelo.deslize(m, casa, foi)
+	if t.is_empty(): rota = [casa] as Array[Vector2i]; alvo = null; escorrega = casa; return # bateu logo: para no meio da casa, para dar para ler onde está
+	if escorrega == null: Som.toque("passa", 0.6, 0.6)
+	var segue := rota.duplicate()
+	if segue.size() and segue[0] == casa: segue.pop_front()
+	if segue.slice(0, t.size()) != t: rota = t; alvo = null
+	escorrega = t[-1]
 
 ## O reflexo acompanha até os meios passos, menos quando uma parede do lado de lá segura.
 func _refletir(d: float) -> void:
@@ -357,7 +378,7 @@ func _chegou() -> void:
 
 ## Clique do mouse: anda até lá e, se houver alguém, conversa.
 func clicar(onde: Vector2) -> void:
-	if m.ocupado or travado: return
+	if m.ocupado or travado or escorrega != null: return
 	var c := Vector2i(floori(onde.x / T), floori(onde.y / T))
 	var x = m.coisa_em(c)
 	if x == null and m.coisa_em(c + Vector2i(0, 1)) != null and m.coisa_em(c + Vector2i(0, 1)).tipo in ["npc", "loja", "portao", "placa", "cartaz", "objeto"]: c.y += 1; x = m.coisa_em(c)
