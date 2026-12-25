@@ -102,13 +102,13 @@ func passo(d: float, mexe: Vector2, pular := false, soltar := false) -> Array:
 	if pular and recarga <= 0: pulo = PULO; recarga = 0.75; ev.append(["pulo"])
 	if mexe.length() > 1: mexe = mexe.normalized()
 	if mexe != Vector2.ZERO: olhar = mexe
-	_apertar(); eu = grampo(eu + mexe * VEL * (2.3 if pulo > 0 else 1.0) * d)
+	_apertar(); eu = grampo(eu + mexe * VEL * (2.3 if pulo > 0 else Clima.pisa(clima, eu)) * d)
 	_separar(d, soltar, ev)
 	if tempo < dura + espera - 0.5 and not calma():
 		if duo != null: _juntos(d, ev)
 		for f in fontes: if duo == null or f != duo.a and f != duo.b: _atacar(f, d)
 	_impactos()
-	var inteiro := d; d *= Clima.passo(clima, tempo); var sopra := Clima.rajada(clima, tempo) * inteiro
+	var inteiro := d; d *= Clima.passo(clima, tempo) * (1.0 if clima != "holofote" else 1.4 if Clima.na_luz(clima, eu, tempo) else 0.85); var sopra := Clima.rajada(clima, tempo) * inteiro
 	eu = grampo(eu + Vector2(sopra * 0.8, 0))
 	for b in balas:
 		b.idade = b.get("idade", 0.0) + d

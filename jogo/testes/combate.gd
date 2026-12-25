@@ -149,3 +149,15 @@ static func _clima(t) -> void:
 	var g := Golpes.new([{ "uid": 1, "tipo": "resto", "valor": N.de(1) }], 5, { "clima": "vento" }); var x := []
 	for q in 240: g.passo(1 / 60.0, Vector2.ZERO); x.append(g.eu.x)
 	t.e(x.max() > Golpes.TAM.x / 2 + 40, "a rajada empurra"); t.e(Clima.escuro("lampada", 2.0) == 1.0 and Clima.escuro("lampada", 3.0) == 0.0, "a luz volta")
+	var anda := {}
+	for clima in ["", "fio"]: # do mesmo lugar, em cima do fio, por um quarto de segundo
+		var q := Golpes.new([{ "uid": 1, "tipo": "resto", "valor": N.de(1) }], 5, { "clima": clima }); q.eu = Vector2(170, 118); for k in 15: q.passo(1 / 60.0, Vector2.UP); anda[clima] = 118 - q.eu.y
+	t.e(anda.fio < anda[""] * 0.9, "o fio prende o pé: %s" % anda)
+	t.e(Clima.na_luz("holofote", Vector2(Clima.facho(2.0), 100), 2.0) and not Clima.na_luz("holofote", Vector2(Clima.facho(2.0) + 100, 100), 2.0), "dentro e fora do facho")
+	for c in ["holofote", "fio"]: for tipo in ["capanga@17", "gemeo@59", "testador@23", "falsoPrimo@91"]:
+		var ganhou := 0
+		for s in 8:
+			var q := Golpes.new([{ "uid": 1, "tipo": tipo.get_slice("@", 0), "valor": N.de(tipo.get_slice("@", 1)) }], s + 1, { "clima": c }); var r := [Vector2.ZERO, false]; var n := 0
+			while not q.acabou() and n < 900: n += 1; if n % 7 == 0: r = preload("res://testes/esquiva.gd").pensar(q, true); q.passo(1 / 60.0, r[0], r[1])
+			if q.ileso(): ganhou += 1
+		t.e(ganhou >= 3, "%s com %s: ileso %d de 8" % [tipo, c, ganhou])

@@ -90,6 +90,15 @@ func _clima(ink: Color) -> void:
 				var a := Vector2.from_angle(TAU * i / 32); var b := Vector2.from_angle(TAU * (i + 1) / 32)
 				var q := PackedVector2Array([c.g.eu + a * 54, c.g.eu + b * 54, c.g.eu + b * 900, c.g.eu + a * 900])
 				for r in Geometry2D.intersect_polygons(q, PackedVector2Array([Vector2.ZERO, Vector2(tam.x, 0), tam, Vector2(0, tam.y)])): draw_colored_polygon(r, Color(ink.darkened(0.45), 0.96 * e))
+		"holofote":
+			var x := Clima.facho(c.g.tempo); var w := Clima.FACHO; var luz := Clima.na_luz("holofote", c.g.eu, c.g.tempo)
+			draw_rect(Rect2(0, 0, maxf(0, x - w), tam.y), Color(ink, 0.3)); draw_rect(Rect2(x + w, 0, maxf(0, tam.x - x - w), tam.y), Color(ink, 0.3))
+			for k in [-1, 1]: var b := clampf(x + k * w, 0, tam.x); draw_line(Vector2(b, 0), Vector2(b, tam.y), Color(Estilo.CORAL if luz else Estilo.SOL, 0.9), 4)
+		"fio":
+			for f in Clima.FIOS:
+				var l := PackedVector2Array(); var n: Vector2 = (f[1] - f[0]).normalized().orthogonal(); var q := int(f[0].distance_to(f[1]) / 6)
+				for i in q + 1: var o: Vector2 = f[0].lerp(f[1], i / float(q)) + n * 6 * sin(i * 1.1); if Rect2(Vector2.ZERO, tam).has_point(o): l.append(o)
+				if l.size() > 1: draw_polyline(l, Color("#e9a9bd", 0.75 if Geometry2D.get_closest_point_to_segment(c.g.eu, f[0], f[1]).distance_to(c.g.eu) < 13 else 0.45), 5, true)
 		"tique":
 			var n := floorf(c.g.tempo / Clima.TIQUE); var a := -PI / 2 + n * TAU / 13; var o := tam / 2
 			draw_arc(o, 104, 0, TAU, 64, Color(ink, 0.13), 5, true); draw_line(o, o + Vector2.from_angle(a) * 92, Color(ink, 0.17), 9, true)

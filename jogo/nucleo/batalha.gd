@@ -494,8 +494,8 @@ func _bater(i: Dictionary, pancadas, ev: Array) -> void:
 	# dívida: o que ele tira de vocês é parcela paga, e sai do valor dele
 	doeu = mini(doeu, absi(i.valor.x) - 1) if i.regras.get("amortiza", false) and N.inteiro(i.valor) else 0
 	if doeu > 0:
-		var antes: Vector3i = i.valor; i.valor = N.operar(antes, "−", doeu, true).valor
-		ev.append({ "t": "cresceu", "uid": i.uid, "sinal": "−", "com": N.de(doeu), "antes": antes, "depois": i.valor })
+		var antes: Vector3i = i.valor; var sinal := "+" if N.negativo(antes) else "−"; i.valor = N.operar(antes, sinal, doeu, true).valor
+		ev.append({ "t": "cresceu", "uid": i.uid, "sinal": sinal, "com": N.de(doeu), "antes": antes, "depois": i.valor })
 		if not i.memoria.has("recebeu"): i.memoria.recebeu = true; ev.append({ "t": "disse", "uid": i.uid, "texto": i.get("ao_receber", "") })
 
 ## Quanto dói cada pancada levada na esquiva. Desviar mal sai mais caro do que o automático.
