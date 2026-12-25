@@ -41,12 +41,21 @@ static func conferir(t) -> void:
 	for nome in Bolsos.TODOS:
 		var b: Dictionary = Bolsos.TODOS[nome]
 		t.e(Gente.PESSOAS.has(nome), "bolso de quem? %s" % nome)
-		t.e(b.t in ["virgulas", "item", "vestigio"] and (b.t != "item" or Itens.TODOS.has(b.id)) and (b.t != "virgulas" or b.n > 0), "bolso de %s: o que leva?" % nome)
+		t.e(b.t in ["virgulas", "item", "vestigio", "nada"] and (b.t != "item" or Itens.TODOS.has(b.id)) and (b.t != "virgulas" or b.n > 0), "bolso de %s: o que leva?" % nome)
 		t.e(b.has("texto") or Roteiro.cenas.has(b.get("cena", "")), "bolso de %s: falta o texto, ou a cena não existe" % nome)
 		if b.has("devolve_cena"): t.e(Roteiro.cenas.has(b.devolve_cena), "bolso de %s: cena de devolver" % nome)
 		for k in ["texto", "devolve"]: if b.has(k): t._tom({ "texto": b[k], "quem": "", "n": "bolso de " + nome })
 	for l in [Bolsos.OLHO, Bolsos.NAO, Bolsos.DEVOLVE, Bolsos.TROCADOS, [Bolsos.DEIXA]]: for x in l: t._tom({ "texto": x, "quem": "", "n": "bolsos.gd" })
-	# toda pessoa de todo mapa tem um bolso que se consegue ler
-	for id in Mapas.todos: for s in Mapas.todos[id].coisas:
-		var c: Dictionary = Mapas.todos[id].coisas[s]
-		if c.tipo in ["npc", "loja"] and c.has("nome"): var b := Bolsos.de(c); t.e(b.has("texto") or b.has("cena"), "%s em %s" % [c.nome, id])
+	# toda pessoa de todo mapa tem um bolso que se consegue ler, e a mão sabe o que fazer com ela
+	for id in Mapas.todos:
+		var w := mundo(id).m
+		for c in w.coisas:
+			if not c.tipo in ["npc", "loja"] or not c.has("nome"): continue
+			var b := Bolsos.de(c); t.e(b.has("texto") or b.has("cena"), "%s em %s" % [c.nome, id])
+			c.erase("se"); em(w, c.x, c.y - 1, "b"); t.e(Mao.olhar(w, c).t in ["afanar", "olho", "nao", "deixar", ""], "%s em %s" % [c.nome, id])
+	t.teste("mão esquerda: ela olha e não tira")
+	r = mundo("parelha"); m = r.m
+	for c in [m.coisa("Avulsa Trinta e Quatro")]:
+		c.erase("se"); c.dir = "b"; em(m, c.x, c.y - 1, "b")
+		for q in m.coisas: if q != c and q.tipo in ["npc", "loja", "bicho"]: q.sumiu = true
+		t.e(await Mao.usar(m, c), "olhou"); t.ig([m.e.virgulas, m.v("afanados"), m.v("poupados"), m.e.vigilancia, Mao.olhar(m, c).t], [0, 0, 1, 0, ""], "a Trinta e Quatro fica com o que tem")

@@ -79,6 +79,9 @@ static func usar(m: Mundo, c) -> bool:
 				await m.ui.efeito("mao", { "coisa": c, "volta": false })
 				await m.narrar(Bolsos.DEIXA)
 			"afanar":
+				if b.t == "nada": # ela olhou e não quis
+					m.e.bandeiras["afanou." + k] = 2; _soma(m, "poupados")
+					await m.ui.efeito("mao", { "coisa": c, "volta": false }); await m.narrar(b.texto); return
 				m.e.bandeiras["afanou." + k] = 1; _soma(m, "afanados"); m.e.vigiar(2)
 				await m.ui.efeito("mao", { "coisa": c, "volta": true })
 				if b.has("cena"): await Roteiro.rodar(b.cena, m)
