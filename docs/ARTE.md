@@ -36,4 +36,7 @@ Para os momentos fortes. A cena escreve `quadro nome`, e a ilustração fica atr
 | `vilaManha` | prólogo, ao acordar: a primeira casa à direita do nada |
 | `mesaSoma` | prólogo, depois da soma: do outro lado da mesa não tem ninguém |
 | `abracoVo` | prólogo, o abraço da Vó, nos dois |
-| `lagoZero`, `cartaLeilao`, `tresBatidas`, `abracoOito`, `dezoito` | ato 4. Registrados, ainda sem pintura |
+| `lagoZero` | ato 4, a primeira vista do lago: o Sobrante, o Dividido e a Madrinha dentro do gelo |
+| `cartaLeilao` | ato 4, o último lote: a carta, com o + que virou gatinho no canto |
+| `tresBatidas` · `dezoito` | ato 4, o Menos Nove embaixo do assoalho da Vó, de dia e na noite em que ninguém bate |
+| `abracoOito` | ato 4, o Oito e o Menos Oito em cima da linha de giz |

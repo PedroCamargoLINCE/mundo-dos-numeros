@@ -72,3 +72,107 @@ def lagoZero():
     frente = fo(f"M{n(TELA[0])} 800 V560 L-20 520 L40 600 L90 580 L150 800 Z", t) + fo(f"M{n(TELA[0] + TELA[2])} 800 V540 L1300 500 L1250 590 L1200 570 L1150 800 Z", t)
     frente += op(0.85, fo(f"M{n(TELA[0])} 800 V590 L-10 560 L34 630 L76 612 L120 800 Z", p["cor3"])) 
     return [ceu, longe, lago, veu, frente]
+
+def abracoOito():
+    """O Oito e o Menos Oito se abraçam em cima da linha de giz, e o gelo abre na linha."""
+    p = PALETAS["abaixo"]; t = p["tinta"]; r = random.Random(8); H = 300.0; Y = 452.0
+    ceu, c0 = _ceu(p, r, (1030, 130))
+    a = mistura(c0, p["chao"], 0.3); b = mistura(c0, p["chao"], 0.55)
+    longe = re_(TELA[0], H - 26, TELA[2], 60, 0, a)
+    for i in range(30): longe += _lasca(TELA[0] + (i + 0.5) * TELA[2] / 30 + r.uniform(-12, 12), H - 18, r.uniform(22, 50), a, c0, i, False)
+    # a Régua, lá atrás, com a máquina: só o vulto
+    v = escuro(c0, 0.35)
+    longe += em(170, H + 4, re_(-70, -50, 140, 46, 6, v) + ci(-44, -4, 18, v) + ci(44, -4, 18, v) + fo("M-20 -50 L-30 -104 L-16 -128 H16 L30 -104 L20 -50 Z", v) + el(0, -126, 20, 8, "#e5374f"), 0.8)
+    for i in range(5): longe += em(290 + i * 46, H + 6, el(0, -34, 13, 22, "none", v, 9) + li("M-5 -8 V0 M5 -8 V0", v, 5) + fo("M-13 -58 Q0 -70 13 -58 L10 -50 H-10 Z", v), 0.9 + (i % 2) * 0.12)
+    lago = _gelo_chao(p, H, r, 8)
+    # a linha de giz e o gelo abrindo nela, para os dois lados
+    def fenda(lado):
+        x0 = 640 + lado * 150; pts_c = [(x0, Y)]; pts_b = []
+        x = x0
+        while abs(x - 640) < 760:
+            x += lado * r.uniform(40, 80); k = (abs(x - x0) / 620) ** 0.8; pts_c.append((x, Y - 4 - k * r.uniform(22, 40))); pts_b.append((x, Y + 4 + k * r.uniform(30, 58)))
+        d = "M" + " L".join(f"{n(px)} {n(py)}" for px, py in pts_c + pts_b[::-1]) + " Z"
+        return fo(d, p["agua"], t, 6) + recorte(d, "".join(li(f"M{n(x0 + lado * (120 + i * 110))} {n(Y + 4)} q{n(lado * 14)} -7 {n(lado * 28)} 0 t{n(lado * 28)} 0", claro(p["agua"], 0.4), 4) for i in range(5)))
+    lago += op(0.8, li(f"M{n(TELA[0])} {n(Y)} H{n(TELA[0] + TELA[2])}", "#ffffff", 9)) + li(f"M{n(TELA[0])} {n(Y)} H{n(TELA[0] + TELA[2])}", "#ffffff", 5, 'stroke-dasharray="26 5 9 4"')
+    lago += fenda(-1) + fenda(1)
+    for i in range(7): lago += li(f"M{n(640 + r.uniform(-130, 130))} {n(Y + r.uniform(-4, 4))} l{n(r.uniform(-40, 40))} {n(r.uniform(20, 60))} l{n(r.uniform(-30, 30))} {n(r.uniform(10, 40))}", t, 3.4)
+    # onde os dois se encostam, o mundo fica em branco
+    raios = "".join(fo(f"M640 {n(Y - 130)} L{n(640 + math.cos(i * math.tau / 14) * 420)} {n(Y - 130 + math.sin(i * math.tau / 14) * 300)} L{n(640 + math.cos((i + 0.42) * math.tau / 14) * 420)} {n(Y - 130 + math.sin((i + 0.42) * math.tau / 14) * 300)} Z", "#ffffff") for i in range(14))
+    lago += op(0.16, raios) + op(0.4, el(640, Y - 130, 190, 170, "#ffffff")) + op(0.7, el(640, Y - 130, 120, 130, "#ffffff"))
+    frente = em(470, 486, el(0, 4, 40, 9, t).replace("/>", ' opacity="0.2"/>') + fo("M-36 -18 Q0 -38 36 -18 L26 6 H-26 Z", "#263a7a", t, 5) + el(0, 8, 36, 9, "#10142a", t, 5) + ci(0, -10, 6, "#ffd23f", t, 3), 1.0, -8)   # o quepe que ele esqueceu
+    frente += fo(f"M{n(TELA[0])} 800 V600 L-30 570 L20 650 L70 630 L110 800 Z", t) + fo(f"M{n(TELA[0] + TELA[2])} 800 V580 L1290 560 L1240 650 L1200 800 Z", t)
+    return [ceu, longe, lago, frente]
+
+def _porao(noite):
+    """Embaixo do assoalho da Vó, do lado do avesso: a casa do Menos Nove, forrada de carta queimada."""
+    p = PALETAS["avesso_dentro"]; t = p["tinta"]; r = random.Random(9); R = 372.0; T = 96.0
+    fundo = parede(p["parede"], R, t, 18, 0)
+    # quarenta anos de cartas coladas
+    for i in range(54):
+        x = 60 + (i % 9) * 140 + r.uniform(-34, 34); y = T + 50 + (i // 9) * 46 + r.uniform(-12, 12); w = r.uniform(50, 86); h = r.uniform(34, 52)
+        if 520 < x < 760 and y > 250: continue
+        carta = fo(f"M{n(-w / 2)} {n(-h / 2)} H{n(w / 2 - 8)} L{n(w / 2)} {n(-h / 2 + 9)} V{n(h / 2 - 4)} L{n(w / 2 - 10)} {n(h / 2)} H{n(-w / 2 + 6)} L{n(-w / 2)} {n(h / 2 - 9)} Z", "#fffdf2", "#5a3a22", 3.4)
+        carta += "".join(li(f"M{n(-w / 2 + 9)} {n(-h / 2 + 10 + k * 9)} h{n(w * r.uniform(0.3, 0.7))}", t, 2.2) for k in range(int(h / 13)))
+        carta += fo(f"M{n(w / 2 - 8)} {n(-h / 2)} L{n(w / 2)} {n(-h / 2 + 9)} V{n(-h / 2)} Z M{n(-w / 2)} {n(h / 2 - 9)} L{n(-w / 2 + 6)} {n(h / 2)} H{n(-w / 2)} Z", "#2a1a12")
+        fundo += em(x, y, carta, 1.0, r.uniform(-12, 12))
+    fundo += li(f"M60 {n(T + 110)} H1220 M60 {n(T + 200)} H1220", p["cor3"], 2.4, 'stroke-dasharray="4 7"')
+    # o assoalho da Vó, visto por baixo: vigas e tábuas
+    teto = re_(TELA[0], TELA[1], TELA[2], T - TELA[1], 0, "#8a5a2e") + li(f"M{n(TELA[0])} {n(T)} H{n(TELA[0] + TELA[2])}", t, 7)
+    for i in range(15): teto += li(f"M{n(TELA[0] + i * 100 + 30)} {n(TELA[1])} V{n(T)}", "#5e3a1a", 4)
+    for i in range(5): teto += re_(TELA[0] + 60 + i * 310, T - 8, 54, 40, 3, "#6e4522", t, 6)
+    teto += recorte(retangulo(TELA[0], TELA[1], TELA[2], T - TELA[1]), pontos(retangulo(TELA[0], T - 40, TELA[2], 40), "#5e3a1a", 9, 2.4))
+    if not noite:   # três batidas: a poeira que cai do teto
+        for i in range(3): teto += op(0.7, em(590 + i * 50, T + 16 + i * 6, ci(0, 0, 10, "#fff3e0") + ci(12, 8, 7, "#fff3e0") + ci(-10, 9, 6, "#fff3e0") + li("M0 18 v16 M12 22 v10 M-10 22 v12", "#fff3e0", 3)))
+    fundo += teto
+    chao = piso(R + 2, p["chao"], p["grade"], 8)
+    # a mesa de colar: pote de cola, pincel, pedaços
+    chao += em(960, 470, op(0.18, el(0, 6, 150, 16, t)) + li("M-110 -70 V0 M110 -70 V0", t, 14) + li("M-110 -68 V-4 M110 -68 V-4", "#8a5a2e", 6) + fora("M-140 -96 H140 L132 -70 H-132 Z", "#b8743a", t, 6, 3, 3)
+               + re_(-96, -134, 40, 38, 5, "#ffffff", t, 5) + li("M-76 -134 L-60 -170", t, 6) + g("rotate(-8 20 -100)", re_(-10, -112, 64, 18, 1, "#fffdf2", "#5a3a22", 3.4)) + g("rotate(10 80 -100)", re_(60, -110, 46, 16, 1, "#fffdf2", "#5a3a22", 3.4)), 1.0)
+    chao += em(300, 470, op(0.18, el(0, 4, 90, 12, t)) + re_(-80, -46, 160, 44, 6, p["cor1"], t, 6) + re_(-84, -62, 62, 22, 8, "#ffffff", t, 5) + li("M-70 -2 V8 M70 -2 V8", t, 9), 1.0)   # a cama dele
+    # a vela: aqui embaixo ela joga sombra
+    chao += em(1050, 336, op(0.26, ci(0, -30, 70, "#0b0f24")) + op(0.3, ci(0, -30, 42, "#0b0f24")) + re_(-7, -24, 14, 26, 2, "#fffdf2", t, 4) + fo("M0 -26 Q-9 -38 0 -52 Q9 -38 0 -26 Z", "#0b0f24", t, 3))
+    frente = em(640, 470, re_(-44, -40, 88, 16, 5, "#b8743a", t, 6) + li("M-34 -24 L-40 0 M34 -24 L40 0", t, 10) + li("M-34 -24 L-40 0 M34 -24 L40 0", "#8a5a2e", 4))     # o banquinho
+    frente += li(f"M704 440 L668 {n(T + 6)}", t, 13) + li(f"M704 438 L668 {n(T + 8)}", "#c08a3a", 5.5)     # o cabo de vassoura, erguido
+    escurece = op(0.56, tudo("#101a4a")) if noite else ""
+    frente += fo(f"M{n(TELA[0])} {n(TELA[1])} h60 V800 h-60 Z", t) + fo(f"M{n(TELA[0] + TELA[2])} {n(TELA[1])} h-60 V800 h60 Z", t)
+    return [fundo + escurece, chao + escurece, frente + (op(0.4, tudo("#101a4a")) if noite else "")]
+
+def tresBatidas(): return _porao(False)
+def dezoito(): return _porao(True)
+
+def cartaLeilao():
+    """O último lote: uma carta em papel bom, selo caro. Você reconhece a letra antes de ler."""
+    p = PALETAS["penhor_dentro"]; t = p["tinta"]; r = random.Random(100); R = 400.0
+    ouro = p["cor2"]; v = p["parede"]
+    fundo = tudo(escuro(v, 0.25))
+    for i in range(24): fundo += re_(TELA[0] + i * TELA[2] / 24, TELA[1], TELA[2] / 48, R - TELA[1], 0, escuro(v, 0.36))
+    for x, y, w, h in [(120, 90, 130, 170), (1010, 70, 170, 130), (1040, 230, 110, 130)]:
+        fundo += re_(x, y, w, h, 3, ouro, t, 6) + re_(x + 14, y + 14, w - 28, h - 28, 0, escuro(v, 0.5), t, 4) + re_(x + w - 34, y + h - 4, 40, 22, 2, "#fffdf2", t, 3.4) + li(f"M{n(x + w - 26)} {n(y + h + 7)} h22", "#e8213a", 3)
+    # cortina de palco, aberta
+    for lado in (-1, 1):
+        x = 640 + lado * 700; d = f"M{n(x)} {n(TELA[1])} H{n(x - lado * 250)} Q{n(x - lado * 300)} {n(200)} {n(x - lado * 180)} {n(R)} H{n(x)} Z"
+        fundo += fo(d, p["cor1"], t, 6) + recorte(d, "".join(li(f"M{n(x - lado * (40 + k * 50))} {n(TELA[1])} Q{n(x - lado * (60 + k * 60))} 200 {n(x - lado * (30 + k * 36))} {n(R)}", escuro(p["cor1"], 0.25), 5) for k in range(5)))
+    fundo += re_(TELA[0], TELA[1], TELA[2], 54, 0, p["cor1"], t, 6) + "".join(ci(TELA[0] + 30 + i * 64, TELA[1] + 56, 32, p["cor1"], t, 6) for i in range(23)) + re_(TELA[0], TELA[1], TELA[2], 50, 0, p["cor1"])
+    fundo += re_(TELA[0], R - 10, TELA[2], 14, 0, ouro, t, 5)
+    chao = re_(TELA[0], R + 4, TELA[2], 500, 0, p["chao"]) + "".join(op(0.5, li(f"M{n(640 + i * 150 * 0.5)} {n(R + 4)} L{n(640 + i * 150 * 1.6)} 800", p["grade"], 5)) for i in range(-9, 10))
+    chao += fo(f"M440 {n(R + 4)} H840 L1010 800 H270 Z", p["caminho"]) + op(0.5, li(f"M440 {n(R + 4)} L270 800 M840 {n(R + 4)} L1010 800", t, 5))
+    # o canhão de luz na carta
+    chao += op(0.14, fo(f"M470 {n(TELA[1])} H590 L640 470 H250 Z", "#fff3c4"))
+    # o púlpito, na frente do leiloeiro
+    pulp = em(900, 480, op(0.2, el(0, 6, 90, 14, t)) + fo("M-60 0 L-48 -120 H48 L60 0 Z", ouro, t, 6) + li("M-26 -16 L-20 -104 M26 -16 L20 -104", t, 4) + fora("M-78 -160 H78 L66 -116 H-66 Z", p["cor1"], t, 6, 4, 4) + re_(-20, -176, 40, 16, 5, "#8a4a1e", t, 5) + ci(0, -60, 16, "#fffdf2", t, 4) + li("M-7 -60 h14", t, 4))
+    # a carta: papel bom, selo caro, e a letra dela
+    carta = g("translate(10 12)", op(0.3, re_(-150, -190, 300, 380, 4, t))) + re_(-150, -190, 300, 380, 4, "#fffdf2", t, 6)
+    carta += re_(74, -172, 58, 70, 2, ouro, t, 4) + re_(80, -166, 46, 58, 0, "#fffdf2", t, 2.6) + fo("M103 -150 l6 12 l13 2 l-9 9 l2 13 l-12 -6 l-12 6 l2 -13 l-9 -9 l13 -2 Z", p["cor1"], t, 2.6) + "".join(li(f"M40 {n(-160 + k * 12)} q10 -6 20 0 t20 0", t, 2.4) for k in range(4))
+    y = -120
+    for k, w in enumerate([120, 230, 250, 210, 240, 180, 250, 224, 140]):
+        d = f"M-126 {n(y + k * 30)} " + " ".join(f"q{n(r.uniform(5, 9))} {n(r.uniform(-9, -4))} {n(r.uniform(10, 16))} 0 t{n(r.uniform(8, 14))} 0" for _ in range(int(w / 26)))
+        carta += li(d, "#2a3a8c", 3.6)
+    carta += em(96, 150, li("M-14 0 H14 M0 -14 V14", "#2a3a8c", 4) + li("M-14 -14 l5 8 M14 -14 l-5 8 M-22 2 h-10 M-22 8 h-9 M22 2 h10 M22 8 h9", "#2a3a8c", 2.6) + ci(-5, -4, 1.8, "#2a3a8c") + ci(5, -4, 1.8, "#2a3a8c"), 1.0, -8)   # o + que virou gatinho
+    carta += ci(-96, 150, 22, p["cor1"], t, 4) + li("M-106 150 h20 M-96 140 v20", escuro(p["cor1"], 0.3), 4)
+    frente_carta = em(440, 262, carta, 0.92, -7)
+    # a plateia, de costas
+    plateia = ""
+    for i in range(12):
+        x = TELA[0] + 40 + i * 122 + r.uniform(-16, 16); h = r.uniform(70, 130); plateia += el(x, 800 - h, 44, 56, t) + fo(f"M{n(x - 70)} 800 Q{n(x - 60)} {n(800 - h + 60)} {n(x)} {n(800 - h + 56)} Q{n(x + 60)} {n(800 - h + 60)} {n(x + 70)} 800 Z", t)
+        if i % 4 == 1: plateia += re_(x + 40, 800 - h - 60, 40, 30, 3, "#fffdf2", t, 4) + li(f"M{n(x + 60)} {n(800 - h - 30)} V{n(800 - h + 30)}", t, 7)
+    return [fundo, chao, pulp, frente_carta, plateia]
