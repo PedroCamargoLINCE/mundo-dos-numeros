@@ -110,7 +110,7 @@ dentro
 base _
 grade
 !!!!!!!!!!!
-!@@__p__@@!
+!@@__p__@k!
 !&&&&&&&&_!
 !_________!
 !_______z_!
@@ -119,6 +119,7 @@ grade
 coisas
 s porta vila c:b saida
 p loja "Um da Padaria" cena=padeiro vende=pao,cafe
+k objeto caderneta cena=cadernetaPadaria
 z npc Dois cena=doisFregues
 
 mapa pomar

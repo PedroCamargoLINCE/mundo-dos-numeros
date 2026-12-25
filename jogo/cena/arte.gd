@@ -160,6 +160,16 @@ static func veste(nome: String, t: String) -> Array:
 		"microfone": return ["rosto", li("M30 62 L22 28", t, 9) + li("M30 62 L22 28", "#5a5f7c", 4) + ci(21, 22, 9, "#dfe6f7", t) + li("M15 20 H27 M21 14 V30", t, 1.8)]
 		"boina": return ["cabeca", fo("M-27 4 Q-34 -14 -6 -20 Q28 -20 27 0 Q0 -8 -27 4 Z", "#2a9d8f", t) + li("M-2 -20 V-27", t, 5)]
 		"bandana": return ["cabeca", fo("M-23 5 Q0 -20 23 5 Z", v, t) + fo("M20 2 L36 -6 L34 10 Z", v, t)]
+		# adereços que o grupo ganha (nucleo/vestir.gd)
+		"gorroOrelha": return ["cabeca", fo("M17 2 Q35 4 33 24 Q31 34 24 28 Q19 16 14 6 Z", "#ffffff", t) + fo("M-22 4 Q-20 -26 4 -26 Q22 -22 22 4 Z", "#7a4fd0", t) + li("M-15 -12 l6 -6 l6 6 l6 -6 l6 6 l6 -6", "#ffd23f", 3) + re(-25, -2, 50, 9, 4, "#ffffff", t)]
+		"cachecolLongo": return ["rosto", fo("M-25 17 Q0 28 25 17 L27 33 Q0 44 -27 33 Z", "#8fd14f", t) + fo("M-24 30 L-9 34 L-13 92 L-30 90 Z", "#8fd14f", t) + li("M-15 22 L-17 37 M0 25 V40 M15 22 L17 37 M-23 46 L-11 48 M-25 60 L-12 62 M-27 74 L-13 76", "#1f9e6d", 3.4) + li("M-28 91 v7 M-21 92 v7 M-14 93 v7", t, 3)]
+		"alianca": return ["rosto", li("M-17 16 L0 40 L17 16", t, 3) + ci(0, 49, 9, "none", t, 8.5) + ci(0, 49, 9, "none", "#ffd23f", 3.6)]
+		"compacto": return ["rosto", ci(-31, 52, 19, "#20243c", t) + ci(-31, 52, 13, "none", "#5a5f7c", 1.6) + ci(-31, 52, 7, v, t, 2.4) + ci(-31, 52, 1.8, "#fffdf2")]
+		"novelo": return ["rosto", li("M30 62 Q44 74 34 84 Q24 92 40 96", t, 5) + li("M30 62 Q44 74 34 84 Q24 92 40 96", "#ffffff", 2.4) + ci(27, 52, 14, "#ffffff", t) + li("M16 48 Q28 40 38 50 M15 55 Q28 48 40 57 M21 63 Q24 50 34 41", "#9aa5c8", 2.6)]
+		"luva": return ["rosto", g("translate(30 50) rotate(14)", fo("M-9 13 V-6 Q-9 -13 -5 -13 Q-2 -20 2 -15 Q7 -19 9 -10 V-2 Q17 -8 17 0 Q15 8 9 9 V13 Z", "#ffffff", t, 3.6) + re(-11, 11, 22, 7, 2, "#e8213a", t, 3))]
+		"paleto": return ["rosto", fo("M-41 27 Q-42 12 -25 13 L-6 15 L0 30 L6 15 L25 13 Q42 12 41 27 L25 34 L22 76 H-22 L-25 34 Z", "#7a4fd0", t) + li("M0 31 V74", t, 3) + fo("M-12 15 L-5 15 L0 30 L-6 40 L-14 27 Z M12 15 L5 15 L0 30 L6 40 L14 27 Z", "#5b34a8", t, 2.8) + ci(6, 52, 2.8, "#ffd23f", t, 2)]
+		"coleteCroche": return ["rosto", fo("M-24 20 L-8 15 L0 36 L8 15 L24 20 L21 70 L0 74 L-21 70 Z", "#ff9fb8", t) + li("M-18 32 q4 -6 8 0 q4 -6 8 0 M6 32 q4 -6 8 0 M-18 44 q4 -6 8 0 q4 -6 8 0 q4 -6 8 0 q4 -6 8 0 M-17 56 q4 -6 8 0 q4 -6 8 0 q4 -6 8 0 q4 -6 8 0", "#ffffff", 2.8)]
+		"guardaChuva": return ["rosto", li("M38 82 Q38 91 31 91 Q25 91 25 84", t, 8) + li("M38 84 V-34", t, 8) + li("M38 82 Q38 91 31 91 Q25 91 25 84", "#c08a3a", 3.4) + li("M38 82 V-34", "#dfe6f7", 3) + li("M38 -36 Q16 -34 6 -14 M38 -36 Q28 -26 26 -10 M38 -36 Q48 -26 50 -10 M38 -36 Q60 -34 66 -20", t, 4.2) + ci(38, -39, 4, v, t, 2.6)]
 		# Abaixo de Zero
 		"coco": return ["cabeca", el(0, 3, 31, 7.5, "#2a2438", t) + fo("M-19 2 Q-21 -25 0 -25 Q21 -25 19 2 Z", "#2a2438", t) + re(-18.5, -6, 37, 6, 0, "#8a8fa8") + li("M-11 -16 Q-6 -21 2 -21", "#6b6584", 3)]
 		"carne": return ["rosto", g("translate(-31 54) rotate(-12)", re(-10, -13, 23, 31, 2, "#e9dcc0", t, 3.4) + re(-12, -16, 24, 32, 2, "#fffdf2", t, 3.6) + re(-12, -16, 24, 8, 1, v, t, 3) + li("M-7 -3 H7 M-7 3 H7 M-7 9 H1", t, 2.4) + li("M-12 -8 H12", t, 1.6, 'stroke-dasharray="2 3"'))]
@@ -220,6 +230,7 @@ static func objeto(nome: String, p: Dictionary, op_ := {}) -> Dictionary:
 		"memoria": s = g("rotate(-8)", re(-20, -46, 40, 34, 3, "#fffdf2", t) + li("M-12 -36 q6 -7 12 0 t12 0 M-12 -25 h15", p.cor1, 3.6)) + li("M22 -52 v9 M17.5 -47.5 h9", t, 3)
 		"tracinho": s = li("M-11 -16 H11", "#fff", 18) + li("M-11 -16 H11", t, 13) + li("M-11 -16 H11", p.cor3, 6)
 		"cama": s = re(-27, -60, 54, 58, 7, "#ffffff", t, 4.5) + re(-20, -55, 40, 16, 6, "#fffdf2", t, 3) + fora("M-27 -34 H27 V-8 Q27 -2 21 -2 H-21 Q-27 -2 -27 -8 Z", cor, t, 4.5, 0, 0) + li("M-27 -26 H27", "#ffffff", 3)
+		"caderneta": s = li("M0 -76 V-66", t, 4) + g("rotate(-4 0 -70)", re(-17, -66, 34, 44, 3, "#2b2f45", t, 4.5) + li("M10 -64 V-24", "#e8213a", 3.6) + re(-11, -56, 15, 9, 1, "#fffdf2", t, 2.4)) + ci(0, -73, 3.4, "#fffdf2", t, 2.4)
 		"poltrona": s = fora("M-24 -8 V-52 Q-24 -64 0 -64 Q24 -64 24 -52 V-8 Z", p.cor1, t, 4.5, 0, 0) + re(-31, -36, 15, 34, 7, p.cor1, t, 4.5) + re(16, -36, 15, 34, 7, p.cor1, t, 4.5) + re(-17, -28, 34, 20, 5, "#ffffff", t)
 		"escrivaninha": s = re(-29, -40, 58, 14, 3, p.cor2, t, 4.5) + re(-25, -27, 20, 25, 1, p.cor2, t) + li("M22 -26 V-2", t, 7) + li("M-19 -15 h8", t, 3.4) + g("rotate(-9)", re(0, -53, 21, 13, 1, "#fff", t, 3))
 		"batente": s = re(-7, -66, 14, 64, 2, p.cor2, t, 4.5) + li("M-3 -50 h9 M-3 -46 h9 M-3 -36 h9 M-3 -32 h9 M-3 -22 h9 M-3 -18 h9", p.cor1, 2.6)

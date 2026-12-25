@@ -76,7 +76,9 @@ func ativa(c: Dictionary) -> bool:
 	if c.tipo == "item" and v("pegou:%s:%s" % [e.mapa, c.id]): return false
 	return Roteiro.vale(c.get("se", ""), self)
 
+var _indice = null ## casa → coisa, só enquanto se procura um caminho: perguntar coisa por coisa travava o clique em mapa cheio
 func coisa_em(p: Vector2i):
+	if _indice != null: return _indice.get(p)
 	for c in coisas:
 		if c.x == p.x and c.y == p.y and c.tipo != "casa" and ativa(c): return c
 	return null
@@ -222,6 +224,7 @@ func interagir(c = null) -> bool:
 			"cama": await descansar(c)
 			"loja":
 				if c.has("cena"): await Roteiro.rodar(c.cena, self)
+				await Fiado.fechar_conta(self, c)
 				await ui.loja(c)
 			"cartaz": await arrancar(c)
 			"goteira": await pingar(c)
@@ -327,6 +330,11 @@ func _campo(ate: int) -> Dictionary:
 ## Caminho mais curto até p, casa por casa. Se não dá para pisar lá, para ao lado. Devolve null se não há.
 ## No gelo (nucleo/gelo.gd) um passo leva junto o escorregão inteiro, e só se para onde o gelo deixa.
 func caminho(p: Vector2i):
+	var i := {}
+	for c in coisas: if c.tipo != "casa" and not i.has(Vector2i(c.x, c.y)) and ativa(c): i[Vector2i(c.x, c.y)] = c
+	_indice = i; var r = _caminho(p); _indice = null
+	return r
+func _caminho(p: Vector2i):
 	var alvo = coisa_em(p)
 	var pisa: bool = livre(p) and (alvo == null or alvo.tipo != "bicho")
 	var porta: bool = alvo != null and alvo.tipo == "porta"
@@ -395,6 +403,8 @@ func v(nome: String):
 		"negativo": return N.negativo(e.valor)
 		"partido": return not N.inteiro(e.valor)
 		"virgulas", "vigilancia", "nivel", "zerados", "igualados", "contas": return e.get(nome)
+		"devendo": return maxi(0, -e.virgulas)
+		"maiorDivida": return e.maior_divida
 		"memorias": return e.memorias.size()
 		"venceu": return ultima != null and ultima.fim == "vitoria"
 		"igualou": return ultima != null and ultima.conta.igualados > 0
@@ -414,8 +424,8 @@ func meu_nome() -> String:
 	return "Você" if e.grupo.any(func(id): return id != "voce" and Gente.HEROIS[id].nome == n) else n
 func quem(q: String):
 	if q == "": return null
-	if q == "eu": return { "nome": meu_nome(), "valor": valor(), "visual": "voce" }.merged(Gente.HEROIS.voce)
-	for id in Gente.HEROIS: if Gente.HEROIS[id].nome == q: return Gente.HEROIS[id].merged({ "visual": id })
+	if q == "eu": return { "nome": meu_nome(), "valor": valor(), "visual": "voce" }.merged(Vestir.heroi(e, "voce"))
+	for id in Gente.HEROIS: if Gente.HEROIS[id].nome == q: return Vestir.heroi(e, id).merged({ "visual": id })
 	if Gente.PESSOAS.has(q): return Gente.PESSOAS[q].merged({ "nome": Gente.PESSOAS[q].get("chama", q) })
 	return { "nome": q }
 
@@ -443,9 +453,11 @@ func comando(c: String, a: Array, op: Dictionary) -> void:
 		"item":
 			var q := int(a[1]) if a.size() > 1 else 1
 			e.guardar_item(a[0], q)
-			if q > 0: await ui.efeito("item", { "id": a[0], "quantos": q })
+			if q > 0:
+				await ui.efeito("item", { "id": a[0], "quantos": q })
+				await Vestir.oferecer(self, a[0])
 		"virgulas":
-			e.virgulas = maxi(0, e.virgulas + int(a[0]))
+			e.virgulas += int(a[0])
 			await ui.efeito("virgulas", { "quantas": int(a[0]) })
 		"aprende":
 			if not a[0] in e.sinais:
@@ -550,7 +562,11 @@ func mercadoria(c: Dictionary, id: String) -> Dictionary:
 	return { "nome": "Vestígio de %s" % N.texto(k), "sobre": "Embrulhado em jornal. O vendedor nunca viu.", "preco": preco(c, 4 + int(absf(N.real(k)))), "tem": e.vestigios.get(k, 0) }
 func comprar(c: Dictionary, id: String) -> bool:
 	var d := mercadoria(c, id)
-	if e.virgulas < d.preco: return false
+	if d.tem and Vestir.e_adereco(id): return false # de cada adereço só existe um
+	match Fiado.como(self, c, d.preco):
+		"compra": pass
+		"fiado": Fiado.anotar(self)
+		_: return false
 	e.virgulas -= d.preco
 	if Itens.TODOS.has(id): e.guardar_item(id)
 	else: e.guardar_vestigio(id.substr(1))
@@ -570,7 +586,7 @@ func batalhar(lista: Array, op := {}) -> String:
 	var hs := []
 	for id in e.grupo:
 		var g: Dictionary = Gente.HEROIS[id]
-		hs.append({ "id": id, "nome": meu_nome() if id == "voce" else g.nome, "valor": e.valor_de(id), "vida": maxi(1, e.vida.get(id, e.vida_max(id))), "vida_max": e.vida_max(id), "vocacao": g.get("vocacao", ""), "guarda": g.has("guarda") })
+		hs.append({ "id": id, "nome": meu_nome() if id == "voce" else g.nome, "valor": e.valor_de(id), "vida": maxi(1, e.vida.get(id, e.vida_max(id))), "vida_max": e.vida_max(id), "vocacao": g.get("vocacao", ""), "guarda": g.has("guarda"), "gratis": Vestir.soma(e, id, "gratis") > 0, "disfarce": Vestir.soma(e, id, "disfarce") > 0, "abafa": Vestir.soma(e, id, "abafa") > 0, "firme": Vestir.soma(e, id, "firme") > 0 })
 	var b: Batalha; var caiu := "caiu:" + ",".join(lista)
 	while true:
 		b = _nova_batalha(hs, ins, op)
@@ -584,6 +600,7 @@ func batalhar(lista: Array, op := {}) -> String:
 	for h in b.herois: e.vida[h.id] = maxi(1, h.vida)
 	e.vestigios = _positivos(b.vestigios); e.itens = _positivos(b.itens)
 	e.contas += b.conta.operacoes
+	e.habitos = b.habitos; e.manias = b.manias
 	if b.fim == "vitoria":
 		if b.conta.has("abriu"): e.bandeiras.abriu91 = 1
 		if b.conta.fugiram: e.bandeiras.fugiram = e.bandeiras.get("fugiram", 0) + b.conta.fugiram # gente que vocês deixaram ir
@@ -597,13 +614,15 @@ func batalhar(lista: Array, op := {}) -> String:
 		for x in b.conta.vestigios: e.guardar_vestigio(x)
 		var subiu := e.ganhar_xp(b.conta.xp)
 		await ui.efeito("premio", b.conta.merged({ "subiu": subiu, "nivel": e.nivel }))
-	elif b.fim == "derrota" and op.get("perder", "") != "pode": await cair()
+	if b.mania_nova != "" and b.fim != "derrota": await ui.efeito("dom", { "nome": Manias.TODAS[b.mania_nova].nome, "sobre": Manias.TODAS[b.mania_nova].sobre })
+	if b.fim == "derrota" and op.get("perder", "") != "pode": await cair()
 	return b.fim
 
 ## Tudo que o seu estado e o lugar põem numa luta.
 func _nova_batalha(hs: Array, ins: Array, op: Dictionary) -> Batalha:
 	return Batalha.new(hs, ins, {
 		"sinais": e.sinais, "pode_igualar": e.pode_igualar, "pode_conluio": e.pode_conluio, "pode_una": v("somou") and "voce" in e.grupo, "tinta_max": e.tinta_max(), "ganho": e.ganho_tinta(), "inicio": e.passivo("inicio") + (1 if e.dom("voce") else 0), "azar": Batalha.AZAR + (Batente.AZAR if e.dom("treze") else 0.0),
+		"habitos": e.habitos, "manias": e.manias, "pode_mania": bool(v("somou")), "una_fala": bool(v("unaVoz")),
 		"vestigios": e.vestigios, "itens": e.itens, "semente": dado.randi(), "crivo": Array(str(op.crivo).split(" ", false)) if op.has("crivo") else [], "juros": int(op.get("juros", 0)), "pode_fugir": op.get("fuga", "") != "nao" and not op.has("chefe"),
 	})
 
@@ -613,7 +632,7 @@ func _positivos(d: Dictionary) -> Dictionary:
 	return r
 
 func cair() -> void:
-	var perde := e.virgulas / 4
+	var perde := maxi(0, e.virgulas) / 4
 	e.virgulas -= perde; e.curar(); e.vigiar(-30)
 	await ui.efeito("caiu", { "perde": perde })
 	if e.descanso.has("mapa"):
@@ -626,14 +645,17 @@ func descansar(c: Dictionary) -> void:
 	var preco := int(c.get("preco", 0))
 	if c.has("cena"): await Roteiro.rodar(c.cena, self)
 	if preco:
-		if e.virgulas < preco: await narrar("A diária custa %d vírgulas e você tem %d." % [preco, e.virgulas]); return
-		if await escolher("", "Dormir aqui custa %d vírgulas." % preco, ["Dormir", "Agora não"]) != 0: return
+		var fiado: bool = e.virgulas < preco and v("caderneta") and Fiado.cabe(self, preco)
+		if e.virgulas < preco and not fiado: await narrar("A diária custa %d vírgulas e você tem %d." % [preco, maxi(0, e.virgulas)]); return
+		if await escolher("", "Dormir aqui custa %d vírgulas." % preco, ["Dormir fiado" if fiado else "Dormir", "Agora não"]) != 0: return
+		if fiado: Fiado.anotar(self)
 		e.virgulas -= preco
 	await ui.efeito("dormir", {})
 	e.curar(); e.vigiar(-25); e.vencidos = {}
 	marcar_descanso()
 	ui.salvar()
 	await narrar("%s. A vigilância baixou, e os Restos voltaram a circular." % ("Vocês descansaram" if e.grupo.size() > 1 else "Você descansou"))
+	await Fiado.noite(self)
 	await Batente.noite(self, c.get("batente", ""))
 	ui.salvar()
 func marcar_descanso() -> void: e.descanso = { "mapa": e.mapa, "x": e.x, "y": e.y, "dir": e.dir }

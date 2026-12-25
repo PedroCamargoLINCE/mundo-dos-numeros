@@ -42,6 +42,9 @@
 | 2026-12-25 | Conteúdo paralelo mora em arquivos `lado_*.txt` e entra nos mapas da história por blocos `em mapa` | Sete frentes mexendo nos mesmos arquivos de ato dariam conflito toda hora. A emenda põe gente e troca cenas sem tocar na grade de ninguém (ver ROTEIRO.md) |
 | 2026-12-25 | Missão paralela não tem marcador no mapa nem aviso na tela: começa numa segunda conversa, numa porta que responde, num envelope | Pedido do Pedro: mundo cheio sem interface cheia. Quem conversa duas vezes acha; quem passa direto não perde nada da história |
 | 2026-12-25 | A carta para “Um” atravessa o jogo sem ninguém dizer de quem é nem para quem | Combinado com a frente da história, que fecha isso no ato 8. Regras em docs/PARALELO.md |
+| 2026-12-25 | Habilidade passiva nasce do que o jogador repete, e já aparece funcionando | Em vez de ensinar uma regra, o jogo repara num hábito que já é da pessoa. Não há nada para escolher nem tela para abrir |
+| 2026-12-25 | As vírgulas podem ficar abaixo de zero, com uma caderneta que é a mesma em toda loja | Quem joga vive um número negativo no bolso três atos antes de descer ao Abaixo de Zero. Pagar aumenta a página, então dever também é um jeito de crescer |
+| 2026-12-25 | Adereço é de uma pessoa e aparece no desenho dela | Dar um presente e ver o Treze de gorro diz mais do que um número no bolso. A pergunta “com quem fica?” é a única coisa nova na tela, e só na hora em que chega |
 | 2026-12-25 | Segurar X apressa o que não é seu: falas e a vez dos outros na luta. Nunca a esquiva nem a mira | Quem já leu ou já viu não espera, e quem está jogando não perde o tempo do golpe |
 | 2026-12-25 | Na fuga da cama, soltar a tecla no meio do caminho termina de entrar na faixa | Parar entre duas faixas era apanhar das duas |
 | 2026-12-25 | Perseguição se sente no corpo: coração, borda e câmera (`cena/rastro.gd`), sem barra nem aviso | Perigo que se ouve não precisa de medidor |

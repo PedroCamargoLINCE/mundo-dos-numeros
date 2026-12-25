@@ -14,14 +14,51 @@ A Una e você se mediam na porta uma vez por ano: dois riscos na mesma altura, q
 - Personagem novo: uma entrada em `DONS` e duas cenas, `medir_<id>` e `dom_<id>`, em `dados/cenas/x_progressao_batente.txt`. O teste acusa se faltar.
 - Cama nova: `batente="no poste da barraca"` diz onde se risca ali. Sem isso, é “no batente da porta”.
 
-## 2. Manias (a fazer)
-Habilidades passivas que nascem da repetição. Quem respira muito na luta aprende a respirar melhor. A mania aparece no meio da luta, já funcionando, na vez em que você fez aquilo de novo, e alguém diz o nome dela. Não há lista do que falta: no caderno só aparece o que já é seu.
+## 2. Manias (pronto)
+Habilidades passivas que nascem da repetição (`nucleo/manias.gd`). A luta conta o que você faz. Na vez em que passa do limite, a mania entra **já valendo**, no meio da luta, e alguém repara em voz alta: a Una, o Cinco, você mesmo. O que ela faz aparece num aviso depois da luta e fica anotado no caderno.
 
-## 3. Fiado (a fazer)
-A primeira coisa negativa do jogo é a sua carteira. Quando falta dinheiro, certas lojas deixam levar e anotam. As vírgulas ficam abaixo de zero, e a cada noite a dívida cresce um pouco. A caderneta é a mesma em toda parte e tem dona, que só se conhece no ato 4 (`docs/atos/4_abaixo.md`). Não dizer o nome antes.
+- Uma por luta, no máximo, e só depois da primeira soma.
+- Não há lista do que falta, nem contador à vista. No caderno só aparece o que já é seu.
+- Algumas dizem quem você está virando. “Mão pesada” nasce de zerar gente, funciona muito bem, e ninguém do grupo comenta.
+- “A mão que vai antes” pode nascer no ato 1, antes de a Una falar: é pista de que ela está ali.
+- Mania nova: uma entrada em `Manias.TODAS`, uma chamada de `Manias.contar` onde a coisa acontece e o efeito ao lado dela. Sem botão novo.
+- Pior caso medido, com todas de uma vez (`eq -- "4 torre" manias`): as lutas ficam até 11 pontos mais leves, em geral de 0 a 5.
 
-## 4. Adereços vestidos (a fazer)
-Quem ganha um adereço decide de quem ele é, numa cena curta. A pessoa passa a usar, e dá para ver no desenho.
+## 3. Fiado (pronto)
+A primeira coisa negativa do jogo é a sua carteira. Quando falta dinheiro numa loja que aceita, tentar comprar abre uma conversa: o vendedor tira uma caderneta de capa preta, que não é dele, e você assina ou não. As vírgulas ficam abaixo de zero e aparecem assim, com o traço (`nucleo/fiado.gd`, falas em `x_progressao_fiado.txt`).
+
+- **A mesma caderneta em toda parte.** Na segunda loja ela já abre na sua página. Ninguém sabe de quem é. A dona só se conhece no ato 4 (`docs/atos/4_abaixo.md`): **não dizer o nome antes**.
+- **Na padaria da vila não se vende fiado.** Lá tem uma caderneta pendurada num prego que ninguém veio buscar há onze anos.
+- **Quanto cabe na página:** 20, mais 5 por nível, mais 10 por conta paga (até três). Quem paga pode dever mais. O teto só vale para comprar: a história pode levar as vírgulas até onde quiser.
+- **Juros:** 10% por noite dormida, até o dobro da página. Na primeira noite tem um papel dobrado do lado da cama; nas outras, um aviso. A marca `noVermelho` desliga os juros.
+- **Pagar** é só ganhar vírgulas. Na próxima loja da caderneta, a conta aparece riscada.
+- **Quem aceita:** `fiado=cena` na loja do mapa (Caixeiro Vinte, Alfaiate, Dona Vinte e Nove, a Banca do Crivo). As pensões aceitam depois que você assinou.
+- **Para as cenas:** `devendo` (quanto deve, 0 se não deve), `maiorDivida`, `fiado` (quantas vezes), `caderneta`, `fiadoPago`. Em Parelha, a marca `divida` é outra coisa: são os “grátis” do Oitocentos.
+- **Perdoar numa cena:** `virgulas` até zerar e `marca fiadoDevia 0`. Sem a segunda linha, a próxima loja trata como conta paga.
+
+## 4. Adereços vestidos (pronto)
+Um adereço é de uma pessoa. Quando ele chega (comprado, dado ou achado), o jogo pergunta com quem fica. A pessoa aparece com ele no mapa, na fala, na luta e no caderno, e diz alguma coisa (`nucleo/vestir.gd`, falas em `x_progressao_vestir.txt`).
+
+- **Só vale para quem usa**, e só com a pessoa no grupo. Antes, o gorro no bolso dava vida a todos.
+- **Um por lugar do corpo:** `cabeca`, `rosto`, `pescoco`, `corpo`, `mao`. O que sai volta para o bolso. Chapéu de quem ganha gorro também sai.
+- **Trocar de dono:** o botão ao lado do adereço, no Bolso do caderno, passa para a próxima pessoa.
+- **De cada um só existe um.** A loja mostra “já é de vocês”.
+- **Jogo salvo antigo:** o que estava no bolso acha dono sozinho ao abrir, e ninguém fica com menos vida do que tinha (marca `bolsoAntigo`).
+- **Adereço novo:** em `itens.gd`, `adereco` com lugar, desenho e **uma** coisa que faz (`vida`, `inicio`, `gratis`, `disfarce`, `abafa`, `firme`), e o desenho em `Arte.veste`. O teste acusa se faltar. Fala própria é opcional: `veste_<item>_<quem>`.
+- **Foto de todos em todo mundo:** `tela telas_progressao vestir`.
+
+| Adereço | Onde | Preço | O que faz |
+|---|---|---|---|
+| Gorro de uma orelha só | Alfaiate; Oitocentos | 32 | +12 de vida |
+| Cachecol sem fim | Alfaiate; Baixa | 40 | +1 de tinta no começo |
+| Luva avulsa | Alfaiate | 55 | a primeira conta da luta sai de graça |
+| Aliança que gira | a escada dos dois números | | +18 de vida |
+| Óculos espelhados | Vinte da Fila | 110 | os outros miram menos |
+| Colete de crochê | Banca | 90 | +26 de vida |
+| Paletó com ombreira | Baixa | 160 | sofre um quarto a menos |
+| Guarda-chuva sem pano | Banca | 280 | uma vez por luta, não cai |
+| Compacto do Quinteto | o baile | | +2 de tinta no começo |
+| Novelo branco | a Madrinha | | +24 de vida |
 
 ## Curva
 Medida com `eq`, com os riscos repartidos por igual. Jogador distraído perde de 5% a 30% da vida nas lutas comuns e de 15% a 40% nos chefes.
