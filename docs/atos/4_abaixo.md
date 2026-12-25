@@ -47,6 +47,19 @@ Quando o seu valor é negativo, **a Una fala tudo ao contrário**. Ninguém expl
 13. **Dezoito.** De noite, na casa do Menos Nove. Ninguém bate no teto. Ele mede. *Deu nove.* Ninguém explica a conta.
 14. **Para cima.** Entre o zero e o um tem uma cidade. A Meia: “É a minha.”
 
+## O que mudou ao construir (versão 0.5.0)
+O desenho acima é o plano. O que está no jogo difere nestes pontos, todos [Claude]:
+- **O gelo aguenta quatro.** Com o Menos Quatro o grupo fica em cinco, e um vai pela margem (você escolhe quem; troca-se no caderno). Cada um dos três tem falas próprias no lago, no leilão e no prego, e as cenas se viram com quem estiver (`nogrupo.x`).
+- **A promessa do circo** (“Domingo eu te levo”) era do Menos Quatro para o Oito. É o lote 4 do leilão, e ninguém nunca cobriu. Quem recebe o circo é o Menos Oito, que é o que sobrou daquela altura. O Oito assiste da porta, do lado dele do risco.
+- **O Menos Três** existe: apareceu no dia em que o Menos Quatro saiu do poço, e fica do tamanho que ele lembra do filho menor.
+- **Os onze anos já estavam perdoados**, fazia nove. A Menos Cem não avisou para ele não parar de vir.
+- **As três vírgulas do selo** não saem do seu bolso, que deve trezentas. Saem do Cinco, do Treze e do sapato da Meia.
+- **A Régua chega pela Casa**, na praça vazia do Vermelho, depois do cofre. A fuga é no carrinho do Menos Vinte. O regulamento pede um selo de três, e não três selos de um.
+- **A Conta** vale mais para quem zerou mais gente (de −24 a −120), e o Menos Quatro avisa que ela volta.
+- **O traço do Vinte e Sete** vai a leilão (lote 3). Quem compra pode devolver, e ele volta a ter sombra. O Menos Zero consegue as três assinaturas quando percebe que a terceira é a dele.
+- **O Oito xinga sem pedir desculpa**, uma vez, na linha de giz. É o dia que o `docs/TOM.md` prometia.
+- A missão principal ganhou o passo `lotes` (olhar os lotes antes do leilão), e o fim do ato leva direto à promessa do próximo: a cidade entre o zero e o um.
+
 ## Pistas que já existiam e se pagam aqui
 - Prólogo: o marido da Dona Quatro no poço; o fiscal que é filho de dois Quatros, “um casal insuportável”; a porta do correio; as três cartas da Una, papel bom, selo caro; a placa da estrada.
 - Acrescentadas agora no prólogo: as batidas da vassoura (“Rato.”), as três vírgulas da terça-feira, e a Dona Quatro achando o fiscal magro.
