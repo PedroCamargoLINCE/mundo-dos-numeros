@@ -48,6 +48,7 @@ O recuo diz o que está dentro do quê. `*palavra*` sai colorida. `{valor}` vira
 | `corrida fuga` | a fuga em faixas (`nucleo/corrida.gd`); as ondas ficam em `Bichos.FUGA` |
 | `espelho` | põe o reflexo de volta onde começou |
 | `risca id` · `batente "no poste"` | risca alguém no batente na hora (mesmo sem nível sobrando) · faz a noite de medir, se houver risco para gastar (veja `docs/PROGRESSAO.md`) |
+| `vale` | a caixa de correio que manda dinheiro para a Vó. Marcas: `receitas` (quantas cartas chegaram), `vale` (envelope a caminho), `semCorreio` (a história põe onde carta não chega) |
 | `vigia n` · `cura` · `mesa` · `salva` · `cena outra` · `fim` | o que o nome diz |
 
 ## Mapas (`dados/mapas/*.txt`)

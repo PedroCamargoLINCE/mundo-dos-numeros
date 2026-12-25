@@ -78,6 +78,23 @@ Quem faz conluio junto vira dupla, e dupla tem nome, porque o Cinco é violeiro.
 - Acontece em qualquer cama: a conversa não fala do lugar, nem adianta segredo de ninguém.
 - Personagem novo: os pares dele em `Duplas.NOMES` e uma cena `dupla_<par>` para cada um. O teste acusa se faltar conversa.
 
+## 7. Cartas da Vó (pronto)
+Onde gastar o que sobra do ato 2 em diante. Desparelha, Parelha e a Baixa têm uma caixa de correio, e nela dá para mandar dinheiro para casa. A Vó usa para pagar o que deve desde a Tabuada, e responde na noite seguinte com uma **receita de cozinha que é truque de fuga disfarçado**, porque a Régua abre as cartas (`nucleo/receitas.gd`, textos em `x_progressao_receitas.txt`, caixas em `dados/mapas/x_progressao_correio.txt`).
+
+| Receita | Custa | O que muda, para sempre |
+|---|---|---|
+| Bolo de Ar | 30 | a vigilância sobe um terço a menos |
+| Caldo de Osso | 60 | comida recupera metade a mais |
+| Café de Três Dias | 100 | a primeira luta depois de dormir começa com o tinteiro cheio |
+| Pão com Recheio | 150 | quem cai não perde vírgulas |
+| Sal Grosso | 220 | tudo custa um quinto a menos nas lojas |
+| Conta paga | 300 | a Vó não deve mais nada, e manda o avental dela |
+
+- São 860 vírgulas, perto do que sobra para quem não gasta até o fim do ato 3. Não dá para ter tudo e as roupas também.
+- Um envelope de cada vez. Quase tudo ajuda fora da luta, porque a luta já não precisa de ajuda.
+- Na noite em que chega carta, conversa de dupla fica para a seguinte.
+- Onde o correio não chega, a história põe a marca `semCorreio`, e a carta espera.
+
 ## Curva
 Medida com `eq`, com os riscos repartidos por igual. Jogador distraído perde de 5% a 30% da vida nas lutas comuns e de 15% a 40% nos chefes.
 
@@ -90,4 +107,4 @@ Medida com `eq`, com os riscos repartidos por igual. Jogador distraído perde de
 
 **Ato 4, com quatro no grupo e juros 3.** Três ou quatro inimigos entre −25 e −70 tiram de 9% a 24% da vida. Com o Treze na frente dói menos, com a Meia no lugar dele dói mais. A Conta sozinha tira 10%, pouco para chefe. `eq -- "5"` mede as formações de exemplo.
 
-Hoje sobra dinheiro do ato 2 em diante, porque há pouco para comprar. É o que os adereços e o fiado vêm resolver.
+Hoje sobra dinheiro do ato 2 em diante, porque há pouco para comprar. É o que os adereços, o fiado e as cartas da Vó vêm resolver.

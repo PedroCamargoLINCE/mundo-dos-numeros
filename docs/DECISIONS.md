@@ -66,3 +66,4 @@
 | 2026-12-25 | As dicas de tecla mostram o que a pessoa usa: a última tecla que ela apertou para aquilo, WASD, mouse ou controle (`Controle.nome`, `Tecla`) | Quem joga com Espaço ou só com o mouse lia "Z" e ia procurar. Dispensa uma tela de configurar teclas |
 | 2026-12-25 | A `main` só recebe pela fila: etiqueta `fila` no pull request | Com dez frentes e checagem de cinco minutos, uma atropelava a outra, e a `main` ficou sem lutas por uma junção à mão |
 | 2026-12-25 | Par que faz conluio junto ganha uma conversa à noite e um nome de dupla sertaneja | A relação entre os companheiros cresce pelo que o jogador faz com eles na luta, e não por escolha em menu |
+| 2026-12-25 | O dinheiro que sobra vai para casa, e a Vó responde com receitas que valem para sempre | Gastar vira saudade, e a Vó continua na história depois do prólogo. Os truques ajudam fora da luta, que já está no ponto |
