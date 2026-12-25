@@ -43,7 +43,7 @@ O Lote 1, a Madrinha, o 291 e a contagem da praça são da história. Aqui ningu
 | História | Onde começa | Marcas | Notas |
 |---|---|---|---|
 | **A cortina amarela** (`cortina`) | depois do amanhecer, o Cento e Sessenta e Seis parado no lote ao lado do 83 | `cortinaDisse` | Ele é o filho que a Dona Oitenta e Três riscou (166 é duas vezes 83). Ela não pede desculpa e ele não bate: a janela abre, e só. Antes do amanhecer ele aparece na Baixa, olhando o portão |
-| Gente de volta aos lotes | depois do amanhecer | `sombraVista` | Cinquenta e Dois (o do açúcar), Quatro, Novinha e Oitenta e Um. Só conversa, para a cidade não amanhecer vazia. Lote n começa em x = 4 + 5·coluna, y = 5 + 4·linha |
+| Gente de volta aos lotes | depois do amanhecer | `sombraVista` | Cinquenta e Dois (o do açúcar), Quatro, Novinha, Oitenta e Um, Dezoito e Trinta e Oito. Só conversa, para a cidade não amanhecer vazia. Lote n começa em x = 4 + 5·coluna, y = 5 + 4·linha |
 
 ## Gente que atravessa os atos (`lado_caminho.txt`)
 | Quem | Onde | Marcas | Notas |
@@ -53,3 +53,7 @@ O Lote 1, a Madrinha, o 291 e a contagem da praça são da história. Aqui ningu
 
 ## Achados nos cantos (`lado_achados.txt`)
 Seis coisas pequenas fora da trilha, uma por mapa grande (estrada, Desparelha, Estrada das Duas Mãos, portão de Parelha, Parelha, o Crivo de manhã). Cada uma tem uma frase que só faz sentido naquele lugar. Para pôr mais: uma linha `+nome x y item vestigio vestigio=N texto="…"`; o teste acusa se o canto for inalcançável.
+
+No Crivo há ainda, sem missão:
+- **De noite, no caminho do portão ao Arquivo** (era o trecho em que mais se andava sem nada acontecer, medido pela frente de jogabilidade): o que sobrou em cinco lotes vazios (varal, poltrona, abajur aceso sem fio, caixote, lousa) e o Sessenta e Sete, que faz a ronda dormindo e confere lote por lote.
+- **De manhã, o caixote do correio** perto do portão: um recado de cada história de lado que você fechou (`postalSeis`, `postalBolo`, `postalAmigos`). É o jeito de o fim do jogo lembrar do que você fez no começo. História nova que queira mandar notícia: mais um `se` em `recados`.
