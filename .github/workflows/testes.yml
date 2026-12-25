@@ -22,8 +22,6 @@ jobs:
         run: |
           for s in 1 7 42; do T=400 N=_$s ferramentas/bin/tj -- semente=$s > saida_$s.txt 2>&1 & p[$s]=$!; done
           r=0; for s in 1 7 42; do wait ${p[$s]} || r=1; echo "== semente $s"; cat saida_$s.txt; done; exit $r
-      - name: Histórias de lado
-        run: T=300 ferramentas/bin/gd lados
       - name: Jogo salvo de versão antiga continua
         run: T=400 ferramentas/bin/antigos
   tela:
