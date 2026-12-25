@@ -24,6 +24,8 @@ cena escrivaninha
 cena batente
   > No batente há dois riscos para cada ano, sempre na mesma altura.
   memoria altura
+  se somou
+    batente "no batente do quarto de vocês"
 
 cena pomarAinda
   eu: O pomar. Se eu for sem falar com a Vó, ela me arranca a perna. E um Um sem perna é só um risco no chão.
@@ -220,6 +222,7 @@ cena voNoveSoma
   item pao 2
   missao una ponte
   Vó Nove: E vem cá. Me dá um abraço. Nos dois.
+  cena medirVo
 
 cena escolaAinda
   > A escola velha. A porta está encostada, e lá dentro alguma coisa range no ritmo de quem está esperando.
