@@ -203,7 +203,6 @@ def efeitos():
         t = tempo(d); grao = np.repeat(sorteio(s).uniform(0.2, 1, int(d * 160) + 2), SR // 160 + 1)[:len(t)]
         return filtro(sorteio(s + 1).normal(0, 1, len(t)), lo, hi) * grao * np.exp(-k * t) * envelope(len(t), 0.006, 0.05)
     E = {}
-    E["passo"] = mesa(0, 0) * 0.45
     E["rasga"] = juntar((0, papel(0.42, 3.5, 900, 11000, 30), 1.2), (0.25, papel(0.2, 10, 900, 11000, 33), 0.9))
     t = tempo(3.9); sobe = np.sin(TAU * np.cumsum(70 * 2 ** (t * 0.85)) / SR) * (t / 3.9) ** 1.6
     E["soma1"] = juntar((0, sobe * envelope(len(t), 0.2, 0.04), 0.35), (0, filtro(g.normal(0, 1, len(t)), 300, 4000) * (t / 3.9) ** 2.5 * envelope(len(t), 0.1, 0.03), 0.5), *[(3.9 - 3.9 * 0.82 ** k, surdo(0, 0), 0.2 + 0.03 * k) for k in range(12)])

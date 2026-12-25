@@ -1,22 +1,20 @@
-# Fila da main: ponha a etiqueta "fila" no pull request e pronto. Ela junta todos os que estão esperando, confere o conjunto uma vez
-# e envia para a main. Se o conjunto falha, tenta um por um, e quem falha sozinho sai da fila com o motivo num comentário.
+# Fila da main: ponha a etiqueta "fila" no pull request e pronto (chama-a-fila.yml dispara isto aqui).
+# Ela junta todos os que estão esperando, confere o conjunto uma vez e envia para a main.
+# Se o conjunto falha, tenta um por um, e quem falha sozinho sai da fila com o motivo num comentário.
 # Só etiqueta quem pode escrever no repositório. Os passos que têm permissão de escrita nunca rodam código dos pull requests.
 name: Fila
 run-name: Fila da main
 on:
-  pull_request_target:
-    types: [labeled]
   workflow_dispatch:
     inputs:
       quantos: { description: "Quantos levar de uma vez (0 = todos)", default: "0" }
 permissions: {}
 concurrency:
-  group: fila-${{ github.event_name == 'pull_request_target' && github.event.label.name != 'fila' && github.run_id || 'main' }}
+  group: fila
   cancel-in-progress: false
 jobs:
   montar:
     name: Montar o conjunto
-    if: github.event_name != 'pull_request_target' || github.event.label.name == 'fila'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions: { contents: read, issues: write, pull-requests: write }
@@ -28,9 +26,10 @@ jobs:
       arvore: ${{ steps.m.outputs.arvore }}
     steps:
       - uses: actions/checkout@v5
-        with: { ref: main, fetch-depth: 0, filter: "blob:none" }
+        with: { ref: main, fetch-depth: 0, filter: "blob:limit=1m" }
       - id: m
-        run: cp .github/fila.sh "$RUNNER_TEMP/"; "$RUNNER_TEMP/fila.sh" montar "${{ inputs.quantos || '0' }}"
+        env: { MAX: "${{ inputs.quantos }}" }
+        run: cp .github/fila.sh "$RUNNER_TEMP/"; "$RUNNER_TEMP/fila.sh" montar "$MAX"
   testes:
     name: Conferir
     needs: montar
@@ -56,7 +55,7 @@ jobs:
       TESTES: ${{ needs.testes.result }}
     steps:
       - uses: actions/checkout@v5
-        with: { ref: main, fetch-depth: 0, filter: "blob:none" }
+        with: { ref: main, fetch-depth: 0, filter: "blob:limit=1m" }
       - run: |
           cp .github/fila.sh "$RUNNER_TEMP/"; F="$RUNNER_TEMP/fila.sh"
           de_novo() { gh workflow run fila.yml --ref main -f quantos="$1"; }
@@ -67,7 +66,10 @@ jobs:
           fi
           T=$("$F" juntar "$BASE" "$LISTA" | tail -1)
           [ "$T" = "$ARVORE" ] || { echo "::error::A junção saiu diferente da que foi conferida"; exit 1; }
-          if ! git push origin HEAD:refs/heads/main; then echo "A main andou por fora da fila. De novo."; de_novo 0; exit 0; fi
+          if ! git push origin HEAD:refs/heads/main; then
+            [ "$(git ls-remote origin refs/heads/main | cut -f1)" != "$BASE" ] || { echo "::error::O GitHub recusou o envio, e a main não andou"; exit 1; }
+            echo "A main andou por fora da fila. De novo."; de_novo 0; exit 0
+          fi
           echo "Entraram: $LISTA"
           V=$(grep -oP 'config/version="\K[^"]+' jogo/project.godot)
           gh release view "v$V" > /dev/null 2>&1 || gh workflow run main.yml --ref main

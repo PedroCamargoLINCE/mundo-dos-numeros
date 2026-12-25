@@ -1,0 +1,19 @@
+// Conteúdo paralelo: coisas escondidas nos cantos, para quem sai da trilha. Só blocos “em” (docs/ROTEIRO.md).
+
+em estrada
++ninho 4 23 item vestigio virgulas=9 texto="Nove vírgulas num ninho, atrás de um capão de árvores aonde ninguém tem motivo para ir. Alguém veio até aqui só para ter aonde ir."
+
+em desparelha
++ioio 2 3 item vestigio vestigio=1 texto="Um vestígio de *1* amarrado num barbante. Na outra ponta do barbante não tem nada. Era um ioiô, ou era um plano."
+
+em estradaPares
++arvoreSo 5 2 item vestigio vestigio=3 texto="Um vestígio de *3*, ao pé de uma árvore sem par. Ela se escondeu atrás das outras para ninguém contar."
+
+em portaoParelha
++sapato 4 20 item vestigio vestigio=2 texto="Um vestígio de *2*, dentro de um sapato de noivo. O outro pé do sapato foi embora andando."
+
+em parelha
++montinhos 2 2 item vestigio virgulas=14 texto="Catorze vírgulas, em dois montinhos de sete. Alguém passou a tarde tentando deixar ímpar e não teve coragem."
+
+em crivo
++morno 40 5 item vestigio vestigio=4 se=amanheceu texto="Um vestígio de *4*, num lote que ontem não era de ninguém. Está morno de sol. No Crivo nunca se tinha achado nada morno."
