@@ -340,13 +340,15 @@ func levantar(id: String, quem: String) -> Dictionary:
 	return { "ok": true, "eventos": ev + [{ "t": "levantou", "heroi": id, "quem": quem, "cura": q.vida }] }
 
 ## Usa um item do bolso: { cura } ou { tinta }. Gasta a vez do herói.
+var fartura := 1.0 ## quanto a comida rende (nucleo/receitas.gd); quem monta a luta é que diz
 func usar(id: String, item: String, def: Dictionary) -> Dictionary:
 	var h = heroi(id)
 	if h == null or h.vida <= 0 or h.agiu or fim != "" or itens.get(item, 0) <= 0: return _nao("Agora não.")
 	itens[item] -= 1; h.agiu = true
-	h.vida = mini(h.vida_max, h.vida + def.get("cura", 0))
+	var cura := ceili(def.get("cura", 0) * fartura)
+	h.vida = mini(h.vida_max, h.vida + cura)
 	tinta = mini(tinta_max, tinta + def.get("tinta", 0))
-	return { "ok": true, "eventos": [{ "t": "usou", "heroi": id, "item": item, "cura": def.get("cura", 0), "tinta": def.get("tinta", 0) }] }
+	return { "ok": true, "eventos": [{ "t": "usou", "heroi": id, "item": item, "cura": cura, "tinta": def.get("tinta", 0) }] }
 
 func ferir(h: Dictionary, d: int, ev: Array, motivo := "") -> void:
 	if h.respira: d = ceili(d / 2.0)

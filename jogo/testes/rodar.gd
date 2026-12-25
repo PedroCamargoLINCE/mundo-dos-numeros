@@ -17,8 +17,10 @@ func _tudo() -> void:
 	Roteiro.carregar(); Mapas.carregar()
 	arquivos(); janela(); numeros(); batalha(); pares(); primos(); negativos(); levantar(); roteiros(); mapas(); salvar()
 	ConfereCombate.tudo(self)
-	await batente(); await fiado(); await vestir(); await colcha(); await duplas(); manias()
+	await batente(); await fiado(); await vestir(); await colcha(); await duplas(); await receitas(); await botoes(); await reserva(); await noites(); manias()
 	await TesteMao.conferir(self)
+	await TesteViola.conferir(self)
+	await TesteJeito.conferir(self)
 	TesteGelo.conferir(self)
 	rumo()
 	if not "regras" in OS.get_cmdline_user_args(): await historia()
@@ -411,7 +413,52 @@ func duplas() -> void:
 	b = luta(hs.call(), [90], { "duplas": Duplas.de(a) }); ig(cheio - b.prever(conta).custo, b.custo(b.heroi("meia"), "+"), "a estreia sai sem o conluio"); ig(b.agir(conta).eventos[0].nome, "Cinco & Meia")
 	for q in b.herois: q.agiu = false
 	b.tinta = 9; ig(b.prever(conta).custo, cheio, "só a primeira")
+	a = Estado.new(); a.bandeiras = { "somou": 1 }; r = Robo.new(1, a); e(not Noite.espera(r.m), "nada espera"); a.nivel = 2; e(Noite.espera(r.m), "um risco espera"); await Noite.passar(r.m); e(not Noite.espera(r.m), "e a cama se cala")
 	for p in Duplas.NOMES: e(Roteiro.cenas.has("dupla_" + p) and Array(p.split("_")).all(func(id): return Gente.HEROIS.has(id)), "dupla sem conversa: " + p)
+
+## Cartas da Vó: manda-se dinheiro na caixa de correio, e na noite seguinte chega uma receita que vale para sempre.
+func receitas() -> void:
+	teste("receitas")
+	var a := Estado.new(); a.bandeiras = { "somou": 1, "mediu": 1 }; a.virgulas = 20; var r := Robo.new(1, a); var m := r.m; r.respostas = { "para a Vó": 0 }
+	await m.comando("vale", [], {}); ig([a.virgulas, m.v("vale")], [20, 0], "sem dinheiro, não manda")
+	a.virgulas = 1000; r.respostas = { "para a Vó": 1 }; await m.comando("vale", [], {}); ig(a.virgulas, 1000, "dá para não mandar"); r.respostas = { "para a Vó": 0 }
+	a.vigiar(30); ig(a.vigilancia, 30); await m.comando("vale", [], {}); await m.comando("vale", [], {}); ig([a.virgulas, m.v("vale"), m.v("receitas")], [970, 1, 0], "um envelope de cada vez")
+	a.bandeiras.semCorreio = 1; await m.comando("vale", [], {}); e(not await Receitas.noite(m) and a.virgulas == 970, "sem correio, nada sai nem chega"); a.bandeiras.erase("semCorreio")
+	e(await Receitas.noite(m) and Receitas.tem(a, "bolo") and not Receitas.tem(a, "caldo"), "chegou a primeira"); e(not await Receitas.noite(m), "sem vale, sem carta")
+	a.vigiar(30); ig(a.vigilancia, 50, "um terço a menos"); a.vigiar(-20); ig(a.vigilancia, 30, "baixar é igual")
+	for i in 5: await m.comando("vale", [], {}); await Receitas.noite(m)
+	ig([a.virgulas, m.v("receitas"), a.itens.get("aventalVo")], [1000 - 860, 6, 1], "as seis"); await m.comando("vale", [], {}); ig(a.virgulas, 140, "não mande mais")
+	ig([m.preco({}, 100), Receitas.cura(a, 28), m.v("cafe")], [80, 42, 0]); await Noite.passar(m); ig(m.v("cafe"), 1, "o café sai toda noite"); await m.batalhar(["resto@2"], {}); ig([m.v("cafe"), r.m.ultima.fartura], [0, 1.5], "o café é da primeira luta")
+	a.virgulas = 100; await m.cair(); ig(a.virgulas, 100, "pão com recheio")
+	for x in Receitas.TODAS: e(Roteiro.cenas.has("receita_" + x.id), "receita sem carta: " + x.id)
+	for c in ["desparelha", "parelha", "baixa"]: e(Mapas.todos[c].extras.any(func(x): return x.get("cena", "") == "valeCaixa") or Mapas.todos[c].coisas.values().any(func(x): return x.get("cena", "") == "valeBaixa"), "cidade sem correio: " + c)
+
+## Botões: cada noite no seu número de zerados, uma por vez; o vidro enche e dá tinta, e devolver esvazia.
+func botoes() -> void:
+	teste("botoes")
+	var a := Estado.new(); a.bandeiras = { "somou": 1, "mediu": 1 }; var r := Robo.new(1, a); var m := r.m
+	e(not await Botoes.noite(m), "ninguém zerado, nenhum botão"); a.zerados = 12
+	for i in 3: e(await Botoes.noite(m), "noite %d" % i)
+	e(not await Botoes.noite(m), "a quarta pede mais gente"); ig([a.itens.get("vidroBotoes"), a.vestidos.get("vidroBotoes"), a.passivo("inicio")], [1, "voce", 1], "o vidro")
+	a.zerados = 40; ig(a.passivo("inicio"), 3); e(Vestir.heroi(a, "voce").veste.contains("botoes9"), "cheio no desenho"); a.bandeiras.botoesDevolvidos = 40; ig([a.passivo("inicio"), Botoes.cheio(a)], [0, 0], "devolveu")
+
+## Reserva: quem ficou de fora traz alguma coisa de noite, e dormir duas vezes seguidas não rende.
+func reserva() -> void:
+	teste("reserva")
+	var a := Estado.new(); a.bandeiras = { "somou": 1, "mediu": 1 }; a.reserva = ["cinco", "meia", "treze", "menosQuatro"]; a.vigilancia = 50; var r := Robo.new(1, a)
+	await Reserva.noite(r.m); ig([a.virgulas > 0, a.vestigios.size(), a.vigilancia < 50], [true, 1, true], "cada um trouxe a sua parte")
+	var tinha := a.virgulas; await Reserva.noite(r.m); ig(a.virgulas, tinha, "sem conta nova, sem bico"); a.contas += Reserva.CONTAS; await Reserva.noite(r.m); e(a.virgulas > tinha, "dia novo, bico novo")
+	for id in Gente.HEROIS: if not id in ["voce", "una"]: e(Roteiro.cenas.has("bico_" + id), "sem bico: " + id)
+
+## As noites: carta e dupla se revezam, e estreia não divide a noite com outra.
+func noites() -> void:
+	teste("noites")
+	var a := Estado.new(); a.bandeiras = { "somou": 1, "mediu": 1, "mediuJunto": 1, "vale": 1 }; a.grupo = ["voce", "cinco", "meia"]; a.virgulas = 900; a.zerados = 1; a.poupados = ["dado", "relogio", "grude", "juros", "capanga"]
+	a.habitos = { "dupla:voce_cinco": 3, "dupla:cinco_meia": 4 }; var r := Robo.new(1, a); var m := r.m; r.respostas = { "Com quem fica": 0 }
+	await Noite.passar(m); ig([m.v("receitas"), Duplas.de(a).size(), a.retalhos, m.v("noitesDeBotao")], [1, 0, 0, 0], "a carta, e só")
+	a.bandeiras.vale = 1; await Noite.passar(m); ig([m.v("receitas"), Duplas.de(a), a.retalhos], [1, ["cinco_meia"], 0], "agora a dupla"); await Noite.passar(m); ig([m.v("receitas"), Duplas.de(a).size()], [2, 1], "e a carta de novo")
+	await Noite.passar(m); await Noite.passar(m); ig([a.retalhos, m.v("noitesDeBotao")], [2, 0], "o primeiro pano veio numa noite sem conversa")
+	await Noite.passar(m); ig([a.itens.has("colcha"), m.v("noitesDeBotao")], [true, 0], "a colcha pronta também é estreia"); await Noite.passar(m); ig(m.v("noitesDeBotao"), 1, "e só então o botão")
 
 func salvar() -> void:
 	teste("salvar")
@@ -454,6 +501,7 @@ func historia() -> void:
 		for f in r.falhas: e(false, f)
 		ig(r.m.e.mapa, "estradaPares", "saiu pelo sul"); e(bool(r.m.v("derivou")) and "cinco" in r.m.e.grupo, "ato completo"); ig(r.m.e.memorias.size(), 6, "memórias")
 		for q in ["quarenta", "meia", "racha"]: ig(r.m.e.missoes.get(q), "feita", "missão " + q)
+		ig([r.m.v("violaSolta"), r.m.v("visto.violaEstreia"), r.m.v("violas")], [1, 1, 1], "a viola do Cinco: estreou na praça e tocou de novo com um estalo"); e(r.m.v("chapeu") > 0, "e a praça pôs vírgula no chapéu")
 		for l in r.lutas: e(l.fim == "vitoria", str(l))
 		teste("Parelha, semente %d" % semente)
 		r.lutas = []
@@ -461,6 +509,7 @@ func historia() -> void:
 		for f in r.falhas: e(false, f)
 		ig(r.m.e.mapa, "crivoEstrada", "saiu para o Crivo"); ig(r.m.e.grupo, ["voce", "cinco", "meia"], "grupo"); ig([r.m.e.itens.get("limiteBaixo"), r.m.e.itens.get("limiteCima")], [1, 1], "os dois limites"); ig(r.m.e.memorias.size(), 9, "memórias")
 		for q in ["alma", "porta", "naoachado"]: ig(r.m.e.missoes.get(q), "feita", "missão " + q)
+		ig([r.m.v("jeito:avulsos1:F"), r.m.v("jeito:avulsos1:E"), r.m.v("jeitos.meia")], [1, 1, 2], "a Meia: a fresta da chegada e a que você achou")
 		for l in r.lutas: e(l.fim == "vitoria", str(l))
 		teste("O Crivo, semente %d" % semente)
 		r.lutas = []

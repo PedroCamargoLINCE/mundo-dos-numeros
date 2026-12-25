@@ -1,0 +1,10 @@
+# O jeito de cada um no mapa (nucleo/jeito.gd). Desenho em docs/MECANICAS.md.
+# A fresta aparece no cartório antes de a Meia entrar no grupo, e lá o narrador só diz que passa meia pessoa.
+
+# Chamada do fim da chegada ao depósito (entrarAvulsos): a Meia acabou de entrar no grupo. A fresta é a F, em cima da entrada.
+cena frestaEstreia
+  > Na parede atrás de vocês tem uma fresta, da largura de um palmo. A Meia já está medindo com o olho.
+  Meia: Onde revistam gente na entrada tem almoxarifado do outro lado. É lei.
+  jeito F
+  eu: Eram doze.
+  Meia: Eram.

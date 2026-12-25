@@ -15,6 +15,7 @@ cena c166
       - Cento e Sessenta e Seis: Venho no mesmo horário. Ela gosta de horário. Qualquer dia eu erro por cinco minutos, só para ver se ela reclama lá de cima.
     fim
   se missao.cortina = "cor"
+    musica cortina
     eu: Ela quer saber de quem foi a ideia da cortina amarela.
     Cento e Sessenta e Seis: Minha. Eu tinha seis anos. Disseram que o sol era amarelo, e eu quis um em casa.
     > Ele olha para a faixa de luz no chão da rua, a primeira que esta cidade viu. Compara.
@@ -23,6 +24,7 @@ cena c166
     > Lá em cima a janela abre inteira. Ninguém acena. O vento leva a cortina para fora, para o lado dele.
     Cento e Sessenta e Seis: Amanhã eu passo de novo. No mesmo horário.
     missao cortina feita
+    musica lugar
     fim
   se missao.cortina = "janela"
     Cento e Sessenta e Seis: Ela está na janela? Não me diz. Diz.
@@ -146,3 +148,19 @@ cena trintaOitoLote
   rodizio
     - Trinta e Oito: Plantei feijão. Dizem que precisa de sol. Vamos ver se esse aí é de confiança.
     - > Ela cavou a cova do feijão no lugar exato da antiga soleira. Para entrar na casa que ainda não tem, vai ser preciso pular a horta.
+
+# ---------- o quase cem: e se alguém desse o um que falta? ----------
+cena ladoNoventaNove
+  cena noventaNove
+  se amanheceu ou !passouPeneirada ou vestigio.1 = 0 ou ofereceuUm
+    fim
+  escolha : No seu bolso tem um vestígio de 1. É exatamente o que ele diz que falta.
+    - Oferecer o um
+      marca ofereceuUm
+      > Ele pega o vestígio com as duas mãos. Olha para o portão. Depois olha para o varal, para a panela, para a fila de gente que ele conhece pelo risco.
+      Noventa e Nove: Cem. Eu ia ser cem.
+      Noventa e Nove: Cem entra pela frente. E depois? Cem não é primo de ninguém. Eu ia ficar do lado de lá, redondo, sem ter com quem reclamar.
+      > Ele devolve o vestígio, fechando a sua mão em volta.
+      Noventa e Nove: Guarda. Passei a vida dizendo que faltava um. Se eu aceito, fico sem assunto.
+    - Deixar no bolso
+      > Você deixa. Ele continua contando o que falta, e parece em paz com a conta.

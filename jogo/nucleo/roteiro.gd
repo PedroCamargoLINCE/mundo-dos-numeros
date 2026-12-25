@@ -3,7 +3,9 @@ extends RefCounted
 ## Lê e executa as cenas escritas em dados/cenas/*.txt. A linguagem está explicada em docs/ROTEIRO.md.
 
 const COMANDOS := {
+	"vale": 0,
 	"marca": 1, "missao": 2, "vestigio": 1, "item": 1, "virgulas": 1, "aprende": 1, "entra": 1, "sai": 1, "valor": 1,
+	"viola": 0, "jeito": 1, # mecânicas (nucleo/viola.gd, nucleo/jeito.gd)
 	"luta": 1, "efeito": 1, "memoria": 1, "vai": 2, "cena": 1, "espera": 1, "olha": 2, "anda": 2, "musica": 1, "som": 1,
 	"abre": 1, "fim": 0, "vigia": 1, "cura": 0, "salva": 0, "podeigualar": 0, "podeconluio": 0, "mesa": 0, "xp": 1, "camera": 2, "danca": 1, "corrida": 1, "espelho": 0, "quadro": 1, "risca": 1, "batente": 0,
 }

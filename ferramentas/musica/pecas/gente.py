@@ -96,3 +96,22 @@ def cem(): # Inspetora Cem: por cento, por ordem, por favor. Cem por minuto, sem
     p.v("A*", "celesta", 0, a, oit=1, cam="melodia").v("A2", "violino", -3, a, oit=1, cam="melodia", pan=-.2).v("B*", "violino", 0, b, oit=0, cam="melodia").v("B2", "trompa", -5, b, oit=0, cam="melodia", pan=.25)
     p.v("*", "cordasVivas", -8, "1' 5' 1' 5' 1' 5' 1' 5'", rel=True, oit=0, pan=.2).v("*", "contrabaixo", -5, "1' . . . 1' . . .", rel=True, oit=-1).v("A2 B2", "coro", -11, "[1 5] - - - - - - -", rel=True, oit=1)
     p.v("*", "tique", -9, "xoxoxoxo", pan=-.4).v("*", "lapis", -11, "x.xxx.x.x.xxx.xx", 4, pan=.4).v("*", "mesa", -8, "x.......").v("A2 B*", "bumbao", -9, "x...x...").v("B2", "caixaClara", -12, "gggxgggxgggxggxx", 4); return p
+
+
+def amigos(): # 220 e 284: a soma dos pedaços de um dá o outro. Cada um começa a frase e o outro termina
+    p = Peca("amigos", 96, 57, "maior", tempos=3, sala="bar", alvo=-20.5, balanco=.05)
+    p.sec("A", "1 6 2 5 3m 6 2/5 1").sec("B", "4 5 3m 6 2 5 1 1"); p.forma("A B A2", A=.85, B=.92)
+    ele = "5 - 3 - 5 - | 8 - 6 - . . | . . . . . . | . . . . . . | 7 - 5 - 7 - | 10 - 8 - . . | . . . . . . | . . . . 3 -"
+    ela = ". . . . . . | . . . . 6 8 | 9 - 8 - 6 - | 5 - - - . . | . . . . . . | . . . . 8 10 | 9 - 6 - 7 - | 8 - - - - -"
+    p.v("A*", "clarinete", 0, ele, oit=0, cam="melodia", pan=-.3).v("A*", "violoncelo", 0, ela, oit=0, cam="melodia", pan=.3)
+    p.v("B", "clarinete", 0, "8 - - - 6 - | 7 - - - 5 - | 7 - - - 5 - | 8 - - - 6 - | 6 - - - 4 - | 7 - - - 5 - | 5 - - - - - | - - - . . .", oit=0, cam="melodia", pan=-.3).v("B", "violoncelo", 0, "6 - - - 4 - | 5 - - - 2 - | 5 - - - 3 - | 6 - - - 3 - | 4 - - - 2 - | 5 - - - 2 - | 3 - - - - - | - - - . . .", oit=0, cam="melodia", pan=.3)
+    p.v("*", "violao", -8, "1 . [3 5] . [3 5] .", rel=True, oit=0, pan=.15).v("*", "contrabaixo", -7, "1 - - - - .", rel=True, oit=-1).v("A2", "acordeao", -14, "[1 3 5] - - - - -", rel=True, oit=0); return p
+
+
+def cortina(): # 83 e 166: ele é duas vezes ela, e o dobro é a mesma nota uma oitava acima. No fim os dois tocam juntos
+    p = Peca("cortina", 66, 58, "maior", sala="quarto", alvo=-21)
+    p.sec("A", "1 4 1 5").sec("B", "6 4 1/5 1"); p.forma("A A2 B B2", A=.8, A2=.86, B=.95, B2=1.)
+    a = "3 - 5 - 8 - - 7 | 6 - - 5 4 - - . | 3 - 5 - 8 - 10 - | 9 - - - - - . ."
+    b = "10 - 8 - 6 - - 8 | 8 - 6 - 4 - - . | 5 - 8 - 7 - 5 - | 8 - - - - - . ."
+    p.v("A", "violoncelo", 0, a, oit=-1, cam="melodia", pan=-.3).v("A2", "violino", 0, a, oit=0, cam="melodia", pan=.35).v("B", "violoncelo", 0, b, oit=-1, cam="melodia", pan=-.3).v("B2", "violoncelo", 0, b, oit=-1, cam="melodia", pan=-.3).v("B2", "violino", -1, b, oit=0, cam="melodia", pan=.35)
+    p.v("*", "piano", -8, "1 5 8 10 12 10 8 5", rel=True, oit=-1, pan=.1).v("A2 B*", "cordas", -14, "[1 5 10] - - - - - - -", rel=True, oit=-1).v("B*", "contrabaixo", -10, "1 - - - - - - .", rel=True, oit=-1); return p

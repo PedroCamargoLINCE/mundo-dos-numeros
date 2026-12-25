@@ -84,6 +84,10 @@ try {
 $logs = Get-ChildItem (Join-Path $dados "logs") -Filter *.log -ErrorAction SilentlyContinue
 foreach ($l in $logs) { "--- $($l.Name)"; $t = Get-Content $l.FullName; $t | Select-Object -First 40; Copy-Item $l.FullName fotos; if ($t -match "SCRIPT ERROR|SHADER ERROR|CrashHandler") { $falhas += "erro no registro $($l.Name)" } }
 if (-not $logs) { "sem registros em $dados" }
+# em tela cheia, com placa de vídeo de verdade, a foto sai velha: quem diz se o desenho encheu a tela é o próprio jogo
+$telas = @($logs | ForEach-Object { Get-Content $_.FullName -Encoding UTF8 } | Select-String 'tela: janela (\(.+?\)), desenho (\(.+?\))')
+if ($telas.Count -lt 2) { $falhas += "o jogo não anotou a ida e a volta da tela cheia" }
+foreach ($m in $telas) { if ($m.Matches[0].Groups[1].Value -ne $m.Matches[0].Groups[2].Value) { $falhas += "o jogo não desenha na janela inteira: $($m.Line)" } }
 # folha com todas as fotos, em texto no registro: quem trabalha de longe só alcança o registro
 $fs = Get-ChildItem fotos -Filter *.png | Sort-Object Name; $n = [math]::Ceiling($fs.Count / 2)
 $folha = New-Object System.Drawing.Bitmap 1600, (450 * [math]::Max(1, $n)); $g = [System.Drawing.Graphics]::FromImage($folha); $g.InterpolationMode = "HighQualityBicubic"
