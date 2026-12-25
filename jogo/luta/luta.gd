@@ -62,7 +62,7 @@ func _montar_mesa() -> void:
 	var cima := HBoxContainer.new(); cima.add_theme_constant_override("separation", 18); v.add_child(cima)
 	cima.add_child(quem); quem.custom_minimum_size.x = 190; quem.clip_text = true
 	linha_op.add_theme_constant_override("h_separation", 10); linha_op.add_theme_constant_override("v_separation", 8); linha_op.size_flags_horizontal = SIZE_EXPAND_FILL; cima.add_child(linha_op)
-	cima.add_child(tinta); tinta.size_flags_vertical = SIZE_SHRINK_CENTER
+	cima.add_child(tinta); tinta.size_flags_vertical = SIZE_SHRINK_CENTER; tinta.size_flags_horizontal = SIZE_EXPAND | SIZE_SHRINK_END; linha_op.size_flags_stretch_ratio = 30
 	var baixo := HBoxContainer.new(); baixo.add_theme_constant_override("separation", 26); v.add_child(baixo)
 	linha_sinal.add_theme_constant_override("separation", 12); baixo.add_child(linha_sinal); linha_sinal.size_flags_horizontal = SIZE_EXPAND_FILL
 	linha_mais.add_theme_constant_override("separation", 10); baixo.add_child(linha_mais); linha_mais.size_flags_vertical = SIZE_SHRINK_CENTER
@@ -239,6 +239,7 @@ func _encher() -> void:
 		bt.pressed.connect(func(): conta = k; Som.toque("confirma"); _marcar_conta(); _custos(); if linha_sinal.get_child_count(): linha_sinal.get_child(0).grab_focus())
 		bt.focus_entered.connect(func(): conta = k; _marcar_conta(); _custos(); _prever(foco_sinal if foco_sinal in b.sinais else b.sinais[0]))
 		linha_op.add_child(bt)
+	linha_op.visible = todos.size() > 1 # sem escolha a fazer, não há botão: o nome ao lado já diz com quanto
 	for s in b.sinais:
 		var bs := BotaoSinal.new(); bs.sinal = s; bs.p = p; linha_sinal.add_child(bs)
 		bs.pressed.connect(func(): escolheu.emit({ "t": "operar", "sinal": s }))
