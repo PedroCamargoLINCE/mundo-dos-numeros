@@ -30,7 +30,7 @@ func ritmo(d: float, mexe: Vector2, pular: bool) -> float:
 	if pede != "": return 0.0
 	if _folga > 0: _folga -= d; return 0.45
 	if segurando > 0: segurando -= d; return 0.25
-	if not ensina and ajudas > 0 and g.intocavel <= 0 and g.pulo <= 0 and vai_pegar(g.eu, VE * 0.8):
+	if not ensina and ajudas > 0 and g.intocavel <= 0 and g.pulo <= 0 and _vem(VE * 0.8):
 		ajudas -= 1; segurando = SEGURA; return 0.25
 	return 1.0
 
@@ -43,9 +43,9 @@ func _aula(d: float, mexe: Vector2, pular: bool) -> void:
 	if mexe != Vector2.ZERO: _andou += d
 	if not aprendeu.has("andar"):
 		if _andou > 0.35: aprendeu.andar = true
-		elif g.intocavel <= 0 and vai_pegar(g.eu, VE): pede = "andar"
+		elif g.intocavel <= 0 and _vem(VE): pede = "andar"
 	elif not aprendeu.has("confirmar"):
-		if _parede == null and g.tempo > 2.1:
+		if _parede == null and g.tempo > 2.1 and not g.calma() and g.porta == null:
 			# de cima a baixo, sem vão: não há para onde ir a não ser por dentro
 			var lado := 1.0 if g.eu.x > Golpes.TAM.x / 2 else -1.0
 			_parede = { "p": Vector2(-24.0 if lado > 0 else Golpes.TAM.x + 24, Golpes.TAM.y / 2), "v": Vector2(lado * 260, 0), "r": 0.0, "caixa": Vector2(16, Golpes.TAM.y), "forma": "barra", "uid": g.fontes[0].uid, "idade": 0.0, "parede": true }
@@ -58,6 +58,8 @@ func _aula(d: float, mexe: Vector2, pular: bool) -> void:
 
 func acabou() -> bool: return not ensina or aprendeu.size() >= 2
 
+## Vem pancada em algum dos seus lugares? Separado da Una, você está em dois.
+func _vem(em: float) -> bool: return g.corpos().any(func(o): return vai_pegar(o, em))
 ## Alguma coisa vai pegar em o daqui a pouco, se ninguém sair do lugar?
 func vai_pegar(o: Vector2, em: float) -> bool:
 	for b in g.balas:

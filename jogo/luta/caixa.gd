@@ -11,7 +11,7 @@ var robo := false
 var piloto := Callable() ## quem desvia nos testes: recebe os Golpes, devolve [direção, pular]
 var ensina := false
 var ajuda := 0 ## quantas vezes a Una segura o tempo nesta rodada
-var una := {} ## a aparência dela, quando ela pode falar e segurar o tempo
+var una_cara := {} ## a aparência dela, quando ela pode falar e segurar o tempo
 var casa: Principal
 var dela: TempoDela
 var _tecla: Tecla
@@ -25,42 +25,53 @@ var _parando := false
 var _reage := 0.0
 var _ordem := [Vector2.ZERO, false]
 var _faiscas: Array[Dictionary] = []
+var una := 0 ## 0 = não há Una aí dentro, 1 = grita e você não entende, 2 = você ouve
+var dentro := Dentro.new() ## o pedaço igual, a grade de dois furos, a voz da Una
 
 func _ready() -> void:
 	custom_minimum_size = Golpes.TAM; size = Golpes.TAM; pivot_offset = size / 2; mouse_filter = MOUSE_FILTER_IGNORE
 	_pessoa = Pessoa.criar(quem, p, 58); _pessoa.sombra = false; add_child(_pessoa); _pessoa.z_index = 1
 	if g.espelhada: _vidro = Pessoa.criar(no_vidro if not no_vidro.is_empty() else quem, p, 58); _vidro.sombra = false; add_child(_vidro); _vidro.z_index = 1
 	dela = TempoDela.new(g, ensina and not robo, 0 if robo else ajuda)
-	if ajuda and not una.is_empty(): _abraco = Pessoa.criar(una, p, 58); _abraco.sombra = false; _abraco.modulate = Color(0.75, 0.9, 1.0, 0.0); add_child(_abraco)
+	if ajuda and not una_cara.is_empty(): _abraco = Pessoa.criar(una_cara, p, 58); _abraco.sombra = false; _abraco.modulate = Color(0.75, 0.9, 1.0, 0.0); add_child(_abraco)
+	dentro.c = self; add_child(dentro)
+	if g.fontes.all(func(f): return f.avesso): # quem está abaixo de zero vira a caixa junto
+		rotation = PI; create_tween().tween_property(self, "rotation", 0.0, 0.55).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	create_tween().tween_property(self, "_abre", 1.0, 0.28).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	Som.toque("encontro")
 
 func _process(d: float) -> void:
 	scale = Vector2(_abre, 0.25 + 0.75 * _abre)
 	if not _parando:
-		var mexe := Vector2.ZERO; var pula := false
+		var mexe := Vector2.ZERO; var pula := false; var solta := false
 		if not robo:
 			mexe = Input.get_vector("esquerda", "direita", "cima", "baixo", 0.25)
 			pula = _apertou or Input.is_action_just_pressed("confirmar") or Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT)
+			solta = Input.is_action_just_pressed("voltar")
 			if mexe == Vector2.ZERO and Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT): mexe = ((get_local_mouse_position() - g.eu) / 14.0).limit_length(1)
 		elif piloto.is_valid():
 			_reage += d
 			if _reage > 0.12: _reage = 0.0; _ordem = piloto.call(g)
-			mexe = _ordem[0]; pula = _ordem[1]
+			mexe = _ordem[0]; pula = _ordem[1]; solta = _ordem.size() > 2 and _ordem[2]
 		_apertou = false
 		var anda := dela.ritmo(d, mexe, pula)
 		if pula and not robo and g.recarga > 0 and g.recarga < 0.14: _apertou = true # apertou um tiquinho antes: vale assim que der
 		_mostrar_tempo(d)
-		for ev in g.passo(minf(d, 0.04) * anda, mexe, pula) if anda > 0 else []:
+		if anda > 0: dentro.ouvir(minf(d, 0.04) * anda, mexe)
+		for ev in g.passo(minf(d, 0.04) * anda, mexe, pula, solta) if anda > 0 else []:
 			match ev[0]:
 				"acerto": Som.toque("dano"); Controle.vibrar(0.4, 0.9, 0.22); _tranco(); _sacode(); _estoura(g.eu, Estilo.CORAL, 14)
 				"gota": Som.toque("pega"); _estoura(g.eu, Color("#2456c9"), 10)
 				"pulo": Som.toque("lanca")
+				"igual": Som.toque("igualou"); dentro.guardou(); _estoura(g.eu, Estilo.SOL, 18)
+				"solta": Som.toque("rasga", 1.5, 0.6)
+				"junta": Som.toque("soma1", 1.4, 0.6)
 		if g.acabou(): _fechar()
 	for q in _faiscas: q.p += q.v * d; q.t += d
 	_faiscas = _faiscas.filter(func(q): return q.t < 0.45)
 	_pessoa.position = g.eu + Vector2(0, 27); _pessoa.olhar = g.olhar; _pessoa.andando = g.olhar != Vector2.ZERO
 	_pessoa.modulate.a = 0.35 if g.pulo > 0 or g.intocavel > 0 and fmod(g.tempo, 0.16) < 0.08 else 1.0
+	_pessoa.visible = g.abertura < 6
 	if _vidro != null:
 		_vidro.position = g.reflexo() + Vector2(0, 27); _vidro.olhar = g.olhar * Vector2(-1, 1); _vidro.andando = _pessoa.andando; _vidro.modulate.a = _pessoa.modulate.a * 0.8
 	queue_redraw()
@@ -98,7 +109,7 @@ func _estoura(o: Vector2, cor: Color, n: int) -> void:
 
 func _draw() -> void:
 	var ink := Color(Estilo.TINTA); var q := Rect2(Vector2.ZERO, size)
-	draw_rect(q.grow(11).grow_individual(0, 0, 6, 6), Color(ink, 0.35)); draw_rect(q.grow(9), ink); draw_rect(q, Color("#fdfaf0"))
+	draw_rect(q.grow(11).grow_individual(0, 0, 6, 6), Color(ink, 0.35)); draw_rect(q.grow(9), ink); draw_rect(q, Color("#fdfaf0") if not dentro.avesso() else Color("#dfe3f6"))
 	for x in range(32, int(size.x), 32): draw_line(Vector2(x, 0), Vector2(x, size.y), Color("#dfe6f7"), 2)
 	for y in range(30, int(size.y), 32): draw_line(Vector2(0, y), Vector2(size.x, y), Color("#dfe6f7"), 2)
 	if g.espelhada: draw_rect(Rect2(size.x / 2, 0, size.x / 2, size.y), Color("#bfe9fb", 0.45)); draw_line(Vector2(size.x / 2, 0), Vector2(size.x / 2, size.y), ink, 5); draw_line(Vector2(size.x / 2, 0), Vector2(size.x / 2, size.y), Color.WHITE, 2)
@@ -111,11 +122,11 @@ func _draw() -> void:
 		var o: Vector2 = g.gota.p + Vector2(0, sin(g.tempo * 5) * 3)
 		draw_circle(o, 15, Color("#2456c9", 0.18), true, -1, true); draw_colored_polygon(PackedVector2Array([o + Vector2(0, -17), o + Vector2(8, 0), o + Vector2(-8, 0)]), Color("#2456c9")); draw_circle(o + Vector2(0, 3), 9, Color("#2456c9"), true, -1, true); draw_circle(o + Vector2(-3, 1), 2.4, Color.WHITE, true, -1, true)
 	for f in _faiscas: draw_circle(f.p, 5.0 * (1 - f.t / 0.45), f.cor, true, -1, true)
-	draw_circle(g.eu, 4.5, Color.WHITE, true, -1, true); draw_circle(g.eu, 3, Estilo.CORAL, true, -1, true)
+	for o in g.corpos(): draw_circle(o, 4.5, Color.WHITE, true, -1, true); draw_circle(o, 3, Estilo.CORAL, true, -1, true)
 	if _veu > 0: _escurecer()
 	# quanto falta
 	draw_rect(Rect2(0, size.y - 5, size.x * clampf(1 - g.tempo / (g.dura + g.espera), 0, 1), 5), Color(p.cor1))
-	if dela.pede != "" and not una.is_empty(): _escrito("Sai daí!" if dela.pede == "andar" else "Não tem buraco? Vai POR DENTRO!", Vector2(size.x / 2, -24), 26, Color.WHITE)
+	if dela.pede != "" and una != 1 and not una_cara.is_empty(): _escrito("Sai daí!" if dela.pede == "andar" else "Não tem buraco? Vai POR DENTRO!", Vector2(size.x / 2, -24), 26, Color.WHITE)
 
 func _escrito(t: String, o: Vector2, tam: int, cor: Color, borda := 10) -> void:
 	var f: Font = Estilo.titulo(); var w := f.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, tam).x

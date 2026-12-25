@@ -548,10 +548,7 @@ func batalhar(lista: Array, op := {}) -> String:
 		hs.append({ "id": id, "nome": meu_nome() if id == "voce" else g.nome, "valor": e.valor_de(id), "vida": maxi(1, e.vida.get(id, e.vida_max(id))), "vida_max": e.vida_max(id), "vocacao": g.get("vocacao", ""), "guarda": g.has("guarda") })
 	var b: Batalha; var caiu := "caiu:" + ",".join(lista)
 	while true:
-		b = Batalha.new(hs, ins, {
-			"sinais": e.sinais, "pode_igualar": e.pode_igualar, "pode_conluio": e.pode_conluio, "pode_una": v("somou") and "voce" in e.grupo, "tinta_max": e.tinta_max(), "ganho": e.ganho_tinta(), "inicio": e.passivo("inicio") + (1 if e.dom("voce") else 0), "azar": Batalha.AZAR + (Batente.AZAR if e.dom("treze") else 0.0),
-			"vestigios": e.vestigios, "itens": e.itens, "semente": dado.randi(), "crivo": Array(str(op.crivo).split(" ", false)) if op.has("crivo") else [], "pode_fugir": op.get("fuga", "") != "nao" and not op.has("chefe"),
-		})
+		b = _nova_batalha(hs, ins, op)
 		ultima = b
 		await ui.batalha(b, op.merged({ "caiu": v(caiu) }))
 		if b.fim == "vitoria": e.bandeiras.erase(caiu)
@@ -576,6 +573,13 @@ func batalhar(lista: Array, op := {}) -> String:
 		await ui.efeito("premio", b.conta.merged({ "subiu": subiu, "nivel": e.nivel }))
 	elif b.fim == "derrota" and op.get("perder", "") != "pode": await cair()
 	return b.fim
+
+## Tudo que o seu estado e o lugar põem numa luta.
+func _nova_batalha(hs: Array, ins: Array, op: Dictionary) -> Batalha:
+	return Batalha.new(hs, ins, {
+		"sinais": e.sinais, "pode_igualar": e.pode_igualar, "pode_conluio": e.pode_conluio, "pode_una": v("somou") and "voce" in e.grupo, "tinta_max": e.tinta_max(), "ganho": e.ganho_tinta(), "inicio": e.passivo("inicio") + (1 if e.dom("voce") else 0), "azar": Batalha.AZAR + (Batente.AZAR if e.dom("treze") else 0.0),
+		"vestigios": e.vestigios, "itens": e.itens, "semente": dado.randi(), "crivo": Array(str(op.crivo).split(" ", false)) if op.has("crivo") else [], "juros": int(op.get("juros", 0)), "pode_fugir": op.get("fuga", "") != "nao" and not op.has("chefe"),
+	})
 
 func _positivos(d: Dictionary) -> Dictionary:
 	var r := {}
