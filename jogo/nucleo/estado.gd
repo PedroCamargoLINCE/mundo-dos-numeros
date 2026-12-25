@@ -44,7 +44,8 @@ var tempo := 0.0
 func _init() -> void:
 	vida = { "voce": vida_max("voce") }
 
-func vida_max(id: String) -> int: return 16 + Gente.HEROIS[id].vida + nivel * 3 + riscos.get(id, 0) * Batente.VIDA + passivo("vida")
+## Até a 0.4.0 o nível sozinho dava 4 de vida. Quem vem de lá fica com isso até a primeira medida, para não acordar mais fraco no meio da estrada.
+func vida_max(id: String) -> int: return 16 + Gente.HEROIS[id].vida + nivel * (4 if bandeiras.has("deAntes") else 3) + riscos.get(id, 0) * Batente.VIDA + passivo("vida")
 func riscos_livres() -> int: return nivel - 1 - riscos.values().reduce(func(a, b): return a + b, 0)
 func dom(id: String) -> bool: return id in grupo and riscos.get(id, 0) >= Batente.DOM
 ## Soma do que os adereços guardados no bolso dão.
@@ -90,6 +91,7 @@ static func de_dados(d) -> Estado:
 	var e := Estado.new()
 	for c in CAMPOS:
 		if d.has(c): e.set(c, _inteiros(d[c]) if c != "tempo" else float(d[c]))
+	if not d.has("riscos"): e.bandeiras.deAntes = 1 # salvo até a 0.4.0
 	for id in e.vida: if Gente.HEROIS.has(id): e.vida[id] = mini(e.vida[id], e.vida_max(id))
 	return e
 

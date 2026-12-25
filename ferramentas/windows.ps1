@@ -63,5 +63,11 @@ try {
 $logs = Get-ChildItem (Join-Path $dados "logs") -Filter *.log -ErrorAction SilentlyContinue
 foreach ($l in $logs) { "--- $($l.Name)"; $t = Get-Content $l.FullName; $t | Select-Object -First 40; Copy-Item $l.FullName fotos; if ($t -match "SCRIPT ERROR|SHADER ERROR|CrashHandler") { $falhas += "erro no registro $($l.Name)" } }
 if (-not $logs) { "sem registros em $dados" }
+# folha com todas as fotos, em texto no registro: quem trabalha de longe só alcança o registro
+$fs = Get-ChildItem fotos -Filter *.png | Sort-Object Name; $n = [math]::Ceiling($fs.Count / 2)
+$folha = New-Object System.Drawing.Bitmap 1600, (450 * [math]::Max(1, $n)); $g = [System.Drawing.Graphics]::FromImage($folha); $g.InterpolationMode = "HighQualityBicubic"
+for ($i = 0; $i -lt $fs.Count; $i++) { $im = [System.Drawing.Image]::FromFile($fs[$i].FullName); $g.DrawImage($im, ($i % 2) * 800, [math]::Floor($i / 2) * 450, 800, 450); $im.Dispose() }
+$g.Dispose(); $folha.Save((Join-Path (Resolve-Path fotos) "folha.jpg"), [System.Drawing.Imaging.ImageFormat]::Jpeg)
+"::group::folha.jpg em base64"; $b = [Convert]::ToBase64String([IO.File]::ReadAllBytes((Join-Path (Resolve-Path fotos) "folha.jpg"))); for ($i = 0; $i -lt $b.Length; $i += 4000) { "@@" + $b.Substring($i, [math]::Min(4000, $b.Length - $i)) }; "::endgroup::"
 if ($falhas) { $falhas | ForEach-Object { "::error::$_" }; exit 1 }
 "O programa abriu, jogou, salvou, fechou e continuou."
