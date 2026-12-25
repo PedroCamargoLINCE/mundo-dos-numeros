@@ -33,13 +33,19 @@ static func bateu(b: Batalha, um: String, outro: String, ev: Array) -> void:
 
 static func de(e: Estado) -> Array: return NOMES.keys().filter(func(p): return e.bandeiras.has("dupla:" + p))
 
-## Uma conversa por noite, com os dois ali: primeiro quem mais bateu junto.
-static func noite(m: Mundo) -> void:
-	var e := m.e; var vez := ""
+## O par que está para conversar, com os dois ali: primeiro quem mais bateu junto.
+static func vez(e: Estado) -> String:
+	var r := ""
 	for p in NOMES:
 		if e.bandeiras.has("dupla:" + p) or e.habitos.get("dupla:" + p, 0) < VEZES or not Array(p.split("_")).all(func(id): return id in e.grupo): continue
-		if vez == "" or e.habitos["dupla:" + p] > e.habitos["dupla:" + vez]: vez = p
-	if vez == "": return
-	e.bandeiras["dupla:" + vez] = 1
-	await Roteiro.rodar("dupla_" + vez, m)
-	await m.ui.efeito("dom", { "nome": NOMES[vez], "sobre": "Em cada luta, a primeira conta da dupla não gasta tinta com o conluio." })
+		if r == "" or e.habitos["dupla:" + p] > e.habitos["dupla:" + r]: r = p
+	return r
+
+## Uma conversa por noite.
+static func noite(m: Mundo) -> bool:
+	var p := vez(m.e)
+	if p == "": return false
+	m.e.bandeiras["dupla:" + p] = 1
+	await Roteiro.rodar("dupla_" + p, m)
+	await m.ui.efeito("dom", { "nome": NOMES[p], "sobre": "Em cada luta, a primeira conta da dupla não gasta tinta com o conluio." })
+	return true

@@ -37,8 +37,10 @@ cena entrarBaixa
     fim
   marca viuBaixa
   camera 0 5 1.6
+  quadro baixaVista
   > Um muro. Dá para ver que é antigo, e que ninguém parou de subir.
   > Encostada nele, como quem pede desculpa pelo incômodo, tem uma vila. Telhado de lata, varal, panela no fogo. Todo mundo aqui tem um risco vermelho no corpo. Uma moça penteia o cabelo por cima do dela.
+  quadro fim
   camera 0 0 1
   Una: Eu esperava uma prisão.
   Meia: A prisão é lá dentro. Aqui é onde puseram quem não coube.
@@ -1148,9 +1150,10 @@ cena madrinha
 
 # ---------- a praça ----------
 cena pracaCrivo
-  musica silencio
+  musica derivada
   camera 0 3 1.4
   > A rua em frente à torre está cheia de gente de roupão. No meio, o caminhão da Régua. Em cima dele, o cano e as duas letras.
+  musica cem
   Inspetora Cem: Boa noite. Desculpem o horário. A Contagem foi antecipada, porque hoje cedo o Crivo inteiro fez um barulho de *cem por cento*.
   Inspetora Cem: São cinco nomes por mês. É o nosso contrato. Eu trouxe a lista. Tomei a liberdade de acrescentar um.
   > Ela vira a prancheta para todo mundo ver. Embaixo dos cinco nomes tem outro, escrito com tinta fresca. *91*.
@@ -1160,6 +1163,7 @@ cena pracaCrivo
   Treze: Não.
   Noventa e Um: Sai da frente. Eu não te conheço.
   Treze: Eu sei. Não.
+  musica silencio
   Madrinha Noventa e Sete: *Esse não.*
   > Não foi alto. Mas a rua inteira se vira, porque a maioria nunca tinha ouvido a voz dela sem um alto-falante no meio.
   > Ela desce os degraus da torre de lado, um por um, de pantufas. Leva duas agulhas de aço na mão.
@@ -1175,11 +1179,13 @@ cena pracaCrivo
   Madrinha Noventa e Sete: E as luvas nunca foram minhas.
   espera 1
   anda "Madrinha Noventa e Sete" 5 2
+  quadro agulhas
   > Ela sobe no caminhão sozinha. Ajeita o xale. Senta de frente para o cano, como quem senta para uma fotografia.
   Madrinha Noventa e Sete: Pode ligar. Eu sou primo. Você não vai achar *nada* dentro de mim.
   Inspetora Cem: Oito, o bo…
   > Ela olha para o lado. Não tem ninguém ali. Faz tempo que não tem. Ela mesma estende a mão.
   > A Madrinha levanta as agulhas.
+  quadro fim
   som passa
   efeito derivar
   marca derivouMadrinha
@@ -1200,6 +1206,7 @@ cena pracaCrivo
   Dona Oitenta e Três: Eu vi.
   > É a senhora da janela. Está de camisola, no meio da rua. Parece surpresa de ter falado.
   Dona Oitenta e Três: Eu fico na janela há quarenta anos para não ver nada. Mas *isto eu vi*, caralho.
+  musica faltaUm
   > Ela para na frente do Noventa e Um e cruza os braços. Depois vem o Cinquenta e Três. Depois os capangas, um por um, de camiseta. Ombro encostando em ombro. No Crivo ninguém nunca encostou em ninguém.
   Inspetora Cem: Que bonito. Vinte e cinco primos. *Vinte e cinco por cento*. Isso não é maioria nem em condomínio.
   som portao
@@ -1216,15 +1223,18 @@ cena pracaCrivo
   > Você dá um passo à frente.
   eu: *Lote um.*
   espera 1.2
+  musica silencio
   > A Inspetora conta a rua. Conta de novo. Vira a prancheta de lado, para ver se muda.
   Inspetora Cem: Noventa e nove.
   Noventa e Nove: SOU EU! É O *MEU* NÚMERO!
   Inspetora Cem: Noventa e nove por cento não é cem por cento. Ainda falta…
   Dona Oitenta e Três: Falta a senhora.
   espera 1
+  quadro faltaUm
   > Tem um lugar vago na fila, no fim, ao lado do Noventa e Nove. Ele chega um pouco para lá, por educação.
   > A Inspetora olha para o lugar por mais tempo do que o regulamento permite.
   Inspetora Cem: …Eu vou precisar de um formulário maior.
+  quadro fim
   > O caminhão não pega. Vão embora empurrando.
   marca pracaCrivo 0
   marca cemFoi
@@ -1240,11 +1250,13 @@ cena amanhecer
   musica amanhecer
   > O sol nunca passou por cima do muro. Então, de madrugada, começaram a tirar pedra. Primeiro uma, depois todo mundo.
   camera -6 -4 2.5
+  quadro faixaDeLuz
   > Às seis e dez, uma faixa de luz entra na rua e para no meio dos lotes vazios. As pessoas saem para olhar. Uma criança pisa na luz e tira o pé depressa.
   camera 0 0 1.5
   Meia: A rede do Pátio, as cortinas da cela, a manta. Ela passou a vida fazendo coisa para ninguém se machucar *com ela*.
   Cinco: Ela riscou o próprio filho.
   Meia: É. As duas coisas.
+  quadro fim
   > O Treze não está ouvindo. Ele está olhando para uma casa branca, lá embaixo, na primeira coluna.
   Treze: Eu preciso de companhia para ir até ali. São nove passos. Eu já contei. Faz dezenove anos que eu contei.
   marca trezeNaPorta

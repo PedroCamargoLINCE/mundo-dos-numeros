@@ -86,7 +86,7 @@ func jogar(qual: int, e: Estado = null) -> void:
 	if e == null: m.por("i")
 	else: m.acertar()
 	m.montar(); mudou_mapa()
-	if e == null: m.marcar_descanso()
+	if e == null: m.marcar_descanso(); palco.deitar("C")
 	await efeito("entrar", {})
 	if e == null: await m.rodar(func(): await Roteiro.rodar(m.mapa().entrar, m))
 	salvar()
@@ -117,11 +117,16 @@ func aplicar_ajustes(gravar := true) -> void:
 	fala_.velocidade = ajustes.texto; Controle.vibra = ajustes.vibra; palco.corre_sempre = ajustes.corre; painel.sempre = ajustes.painel
 	if DisplayServer.get_name() != "headless": # a tela cheia comum deixa uma linha preta na borda no Windows
 		var quer := DisplayServer.WINDOW_MODE_EXCLUSIVE_FULLSCREEN if ajustes.cheia else DisplayServer.WINDOW_MODE_WINDOWED
-		if DisplayServer.window_get_mode() != quer and (ajustes.cheia or DisplayServer.window_get_mode() in [DisplayServer.WINDOW_MODE_FULLSCREEN, DisplayServer.WINDOW_MODE_EXCLUSIVE_FULLSCREEN]): DisplayServer.window_set_mode(quer)
+		if DisplayServer.window_get_mode() != quer and (ajustes.cheia or DisplayServer.window_get_mode() in [DisplayServer.WINDOW_MODE_FULLSCREEN, DisplayServer.WINDOW_MODE_EXCLUSIVE_FULLSCREEN]): DisplayServer.window_set_mode(quer); _anotar_tela()
 	if gravar:
 		var c := ConfigFile.new()
 		for k in ajustes: c.set_value("jogo", k, ajustes[k])
 		c.save("user://ajustes.cfg")
+
+## Vai para o registro porque em tela cheia exclusiva a foto do Windows sai com um quadro velho: só o jogo sabe em que tamanho está desenhando.
+func _anotar_tela() -> void:
+	for i in 10: await get_tree().process_frame
+	print("tela: janela %s, desenho %s" % [DisplayServer.window_get_size(), get_viewport().get_texture().get_image().get_size()])
 
 func _notification(q: int) -> void:
 	if q == NOTIFICATION_APPLICATION_FOCUS_OUT and not robo: pausar()
@@ -344,6 +349,8 @@ func efeito(nome: String, d: Dictionary) -> void:
 		"andaeu":
 			var t := create_tween(); palco.eu.andando = true; t.tween_property(palco.eu, "position", Palco.pe(m.e.x, m.e.y), 0.35); await t.finished; palco.eu.andando = false
 		"conferir": palco.conferir()
+		"jeito": await palco.jeito.fazer(d.coisa, d.quem)
+		"azar": palco.jeito.tombo(d.coisa)
 		"espelho": if palco.vidro != null: palco.vidro.position = Palco.pe(m.reflexo.x, m.reflexo.y)
 		"buraco": # o chão sumiu debaixo de você
 			palco.parar(); Som.toque("caiu"); Controle.vibrar(0.3, 1.0, 0.35); _partir(d.n); var t := create_tween(); t.tween_property(palco.eu, "scale", Vector2(0.05, 0.05), 0.4).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN); t.parallel().tween_property(palco.eu, "rotation", 2.5, 0.4); await t.finished

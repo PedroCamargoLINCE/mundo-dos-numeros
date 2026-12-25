@@ -7,6 +7,9 @@ em portaoParelha
 +madame 29 12 npc "Madame Trinta e Seis" cena=madame parado=1 dir=e
 +colador 14 5 npc "Colador" cena=coladorParelha parado=1 dir=e
 
+em crivoEstrada
++colador 13 6 npc "Colador" cena=coladorBeira parado=1 dir=b
+
 em baixa
 +colador 27 23 npc "Colador" cena=coladorBaixa se="!amanheceu"
 

@@ -33,7 +33,7 @@ static func desparelha(r) -> void:
 	await r.ir("m T 2 3 r 6 5 4 x 7 c")
 	await r.ir("B E s S")
 	await r.ir("p 4 q d B f v 1 X[+1] 1 4 s q b P p S")
-	await r.ir("5 P 7 k a 1 u c p r t M s c A v m s d Q[pao] s f C c l g e s 5 O x g u N")
+	await r.ir("5 P 7 k a 1 u c p r t M s c A v m s d Q[pao] s f C c l g e s 5 O # x g u N")
 	await r.ir("d d S u y m U V q")
 
 static func porao(r) -> void:
@@ -56,7 +56,7 @@ static func parelha(r) -> void:
 	await r.ir("1 2 b n u G m D")
 
 static func avulsos(r) -> void:
-	await r.ir("1 2 3 4 b f k 0 6 M[base,*6] A W T e t N[*3] X n")
+	await r.ir("1 2 3 4 E b f k 0 6 M[base,*6] A W T e t N[*3] X n")
 	await r.ir("y Q W t M[*3] C D a c b f t u N[base,/2] E K")
 
 static func palacio(r) -> void:

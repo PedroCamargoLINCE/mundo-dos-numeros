@@ -1,13 +1,14 @@
 class_name Clima
 ## O lugar também briga. Um mapa com `clima tique` põe o relógio da torre dentro da caixa; a primeira luta ali vem com uma fala, de quem estiver no grupo.
 ## tique: os golpes andam aos trancos, no passo do relógio · vento: rajadas empurram você e tudo que voa · lampada: a luz falha e volta
-## holofote: um facho varre a caixa; iluminado, tudo vem mais depressa, e no escuro eles atiram de memória · fio: o crochê no chão prende o pé; pulando, não
+## holofote: um facho varre a caixa; iluminado, tudo vem mais depressa, e no escuro eles atiram de memória · gelo: você demora a sair e demora a parar · fio: o crochê no chão prende o pé; pulando, não
 
 const TODOS := {
 	"tique": [["cinco", "Está ouvindo? O relógio manda em tudo aqui dentro. Até no soco dos outros."], ["voce", "Tique. Eles só andam no tique."]],
 	"vento": [["una", "Segura no chão! Eu não peso nada e você pesa menos do que acha!"], ["voce", "Que vento é esse?"]],
 	"lampada": [["cinco", "Essa lâmpada é do tempo da minha avó. Quando ela piscar, lembra onde eles estavam."], ["voce", "A luz está falhando."]],
 	"holofote": [["treze", "Fica fora da luz. No escuro eles atiram de *memória*, e a memória aqui é péssima."], ["voce", "A luz está me procurando."]],
+	"gelo": [["menosQuatro", "O chão daqui não tem freio. *Pensa antes de ir.*"], ["cinco", "Eu danço em qualquer chão. Neste aqui eu caio."], ["voce", "Meu pé foi e eu fiquei."]],
 	"fio": [["treze", "É tudo crochê. O chão também. Levanta o pé, senão ela te *termina*."], ["cinco", "Cuidado com o barbante. Pula, que ele não pega."], ["voce", "O chão está agarrando."]],
 }
 const TIQUE := 0.56

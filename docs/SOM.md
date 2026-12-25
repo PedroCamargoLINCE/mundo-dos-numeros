@@ -22,11 +22,16 @@ Ninguém que fez esta trilha tem ouvido. Ela foi escrita como partitura, tocada 
 
 E mais: a música volta do compasso onde parou, o caderno aberto a abafa, os efeitos que são notas caem no acorde da hora, a voz de cada número cai na escala da música, e cada lugar tem o seu eco e o seu ar de fundo.
 
+## A vez do inimigo toca junto (`jogo/som/golpes_som.gd`)
+Cada coisa jogada na caixa é uma nota do acorde da hora, encaixada no pedacinho de compasso seguinte, então um ataque cheio vira arpejo. Forma nova de bala: diga em `TIMBRE` se é corda, madeira, metal ou boca. O que avisa antes se ouve riscar, e depois descer. Cada sinal também tem som próprio quando a conta acerta (`Som.CONTAS`).
+
 ## O som das coisas (`jogo/som/fontes.gd`)
 Fogueira, fogão, goteira, poço, abajur, balanço, a Derivada, água e copa de árvore se ouvem de perto, do lado em que estão. Coisa nova que faz barulho: um laço `F_nome` em `ferramentas/musica/efeitos.py` e uma linha em `Fontes.COISAS`. O passo muda com o chão (`Som.CHAO` e `Som.PISO`).
 
 ## De quem é cada instrumento e cada tema
 Una: assobio, 1 1 2 3 5 8. Vó Nove: nove tempos, de três em três. Fiscal Oito: marcha de fagote. Basílio: trompa com pausas de estadista. Treze: tuba, treze tempos, e o último tropeça. Sete Vidas: canção de cabaré em sete. Dona Vinte e Cinco: cinco vozes que entram uma por vez. Doutor Meia-Meia-Meia: frases de seis compassos. Dividido: a metade dele do bolero do motel, com as pausas do tamanho dela. Inspetora Cem: cem por minuto. Cinco: viola. Treze: tuba. Menos Quatro (camada `quatro`): fagote. Desparelha anda em cinco tempos e sobe pelos ímpares. Parelha anda pelos pares, em espelho. O Crivo usa os primos 2 3 5 7. A cantiga do 91 tem sete notas em treze tempos. O dueto do Cinco com o Trinta e Cinco é cinco contra sete.
+
+A Derivada: cada frase é a diferença entre as notas da anterior, até sobrar uma nota só e depois nenhuma. O irmão do Prefeito: a música dele com os lugares da resposta vazios. A rua do Crivo se juntando (`faltaUm`): nove compassos de onze, noventa e nove tempos, e a melodia nunca chega na última nota.
 
 ## Fazer
 ```
