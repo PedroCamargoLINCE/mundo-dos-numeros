@@ -30,6 +30,7 @@ a npc "Duzentos e Oitenta e Quatro" cena=amigosJuntos se=avulsosLivres
 em parelha
 j trancada=ladoCasaPar
 b cena=ladoBasilio
+3 cena=ladoPerfeito
 
 em avulsos2
 U cena=ladoUmDeNovo
