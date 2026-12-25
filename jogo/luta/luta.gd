@@ -54,6 +54,7 @@ func _ready() -> void:
 	# só fala com quem ficou parado olhando para a mesa: o resto se descobre pelo que aparece em cima do inimigo
 	if op.get("tutorial", "") == "menos": _se_hesitar("O número é a vida dele, a força dele e o nome dele. Escolha *−* para tirar o seu valor do valor dele. Se chegar a *0*, acabou.")
 	elif op.get("tutorial", "") == "igual": _se_hesitar("Você é *2*. Ele é *8*. Tire de dois em dois até ele ficar igual a você, e então mostre o *=*.")
+	if op.has("chefe") and not b.inimigos.is_empty(): Efeitos.chefe(fundo, b.inimigos[0].nome, Color(inim[b.inimigos[0].uid].gente.cor), Color(p.tinta))
 	_rodar.call_deferred()
 
 ## Nada para apertar agora: só animação.
