@@ -69,7 +69,9 @@ static func paradas(m: Mundo, de: Vector2i) -> Array[Vector2i]:
 ## Casas em que dá para parar, saindo de `de`, e de onde não se chega mais a nenhuma porta: buracos sem volta. Tem de vir vazio.
 static func presos(m: Mundo, de: Vector2i) -> Array[Vector2i]:
 	var r: Array[Vector2i] = []
-	var portas := m.coisas.filter(func(c): return c.tipo == "porta" and m.ativa(c)).map(func(c): return Vector2i(c.x, c.y))
+	# portão também é saída (abre para quem tem o valor certo, e a mesa de conta fica do lado de cá), e gatilho também:
+	# ele segura quem passa, roda a cena dele e some, e dali a pessoa segue
+	var portas := m.coisas.filter(func(c): return c.tipo in ["porta", "portao", "gatilho"] and m.ativa(c)).map(func(c): return Vector2i(c.x, c.y))
 	if portas.is_empty(): return r
 	for a in paradas(m, de):
 		var daqui := paradas(m, a)

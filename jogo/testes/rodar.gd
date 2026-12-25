@@ -217,6 +217,7 @@ func negativos() -> void:
 	ig(b.inimigo(1).intencao.t, "chamar", "ela chama a próxima página"); b.passar(); ig([b.vivos().size(), b.inimigo(3).valor.x, b.inimigo(3).nome], [2, -36, "Dívida da Viúva"])
 	b.inimigo(3).valor = N.de(40); b._conferir(b.inimigo(3), N.de(-36), []); ig(b.inimigo(3).valor.x, -1, "ninguém quita: sobra uma taxa")
 	espera.call(b, 1); b.passar(); ig(b.inimigo(1).valor.x, -40, "perdoou 36"); b.passar(); ig(b.inimigo(4).valor.x, -44, "onze anos")
+	b.inimigo(4).valor = Vector3i(-2, 5, 1); b._conferir(b.inimigo(4), N.de(-1), []); ig(b.inimigo(4).valor.x, -1, "dívida picada não arredonda para zero: sem isso a luta travava")
 	b.inimigo(4).valor = N.de(-3); e(not b.leva_baixa(b.inimigo(4), b.inimigo(4).valor), "na própria dívida ele não dá baixa")
 	b.inimigo(4).valor = N.de(-4); e(b.igualar(4).ok, "mas se reconhece nela"); ig([b.inimigo(1).valor.x, b.fim], [4, "vitoria"], "e ela fica no azul")
 

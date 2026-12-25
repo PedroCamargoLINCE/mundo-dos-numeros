@@ -1,6 +1,7 @@
 class_name Carreira
 extends Control
 ## Desenha a Corrida: a cama do motel ladeira abaixo, com a Régua atrás. ↑ ↓ trocam de faixa, ← → adiantam e atrasam.
+## No tema "lago" é o carrinho do sorveteiro no Lago Zero, com o gelo abrindo atrás. (A queda tem tela própria: cena/queda.gd.)
 
 signal acabou
 const Y0 := 404.0
@@ -13,6 +14,15 @@ const FALAS := {
 	"onda0": ["Fiscal Doze: Encostem a cama!", "Fiscal Dezoito: Encostem a cama!"], "onda1": ["Inspetora Cem: Boa noite. Vocês têm zero por cento de chance. Arredondei para cima."], "onda2": ["Fiscal Oito: Parem, por favor. É o regulamento."],
 	"meio2": ["Fiscal Oito: Eu estou mirando. Estou mirando MUITO bem."],
 	"largou0": ["Fiscal Dezoito: Perdemos a roda.", "Fiscal Doze: As duas."], "largou1": ["Inspetora Cem: Noventa e nove por cento das fugas acabam em acidente. Anotem o um."],
+}
+const FALAS_LAGO := {
+	"boa": ["Menos Vinte: Na testa! Era o de passas!", "Meia: Bem no meio. Eu cobrava ingresso.", "Una: MAIS UMA!", "Menos Quatro: Anotado. A favor."],
+	"ruim": ["Meia: Parabéns, você deu troco para eles.", "Una: Essa era para DEIXAR no gelo!", "Menos Quatro: Isso aí foi juro."],
+	"bateu": ["Menos Vinte: O carrinho é alugado!", "Meia: Isso eu vou cobrar.", "Menos Quatro: Buraco não se discute. Desvia-se.", "Una: Você dirige igual você dança!"],
+	"trocou": ["Menos Vinte: Calma, tem roda no isopor. Não pergunta.", "Menos Vinte: Outra roda. Esta era a do domingo.", "Menos Vinte: Última. Mentira. Mas finge."],
+	"onda0": ["Fiscal Doze: Encostem o carrinho!", "Fiscal Dezoito: Encostem o… isso é um carrinho de sorvete?"], "onda1": ["Inspetora Cem: Cem por cento dos nomes devidos são recolhidos."],
+	"meio2": [],
+	"largou0": ["Fiscal Dezoito: O gelo abriu.", "Fiscal Doze: Embaixo da gente."], "largou1": ["Inspetora Cem: Anotem o atraso. Só o atraso."],
 }
 var casa: Principal
 var c: Corrida
@@ -40,8 +50,9 @@ func _ready() -> void:
 		var n := Faixa.new(); n.tela = self; n.f = f; n.z_index = f * 3; add_child(n); faixas.append(n)
 	algoz = Node2D.new(); add_child(algoz); algoz.visible = false
 	cama = Node2D.new(); add_child(cama)
-	var o := Arte.objeto("camaFuga", p); var s := Sprite2D.new(); s.texture = o.tex; s.centered = false; s.offset = o.pe * Arte.ESC; s.scale = Vector2.ONE / Arte.ESC; cama.add_child(s)
-	var gente := [[Gente.PESSOAS["Vezes"], 84, -44], [Vestir.heroi(casa.m.e, "voce").merged({ "valor": casa.m.valor() }, true), 34, -46]]
+	var o := Arte.objeto("carrinhoSorvete" if c.tema == "lago" else "camaFuga", p); var s := Sprite2D.new(); s.texture = o.tex; s.centered = false; s.offset = o.pe * Arte.ESC; s.scale = Vector2.ONE / Arte.ESC; cama.add_child(s)
+	if c.tema == "lago": s.scale *= 1.7
+	var gente := [[Gente.PESSOAS["Menos Vinte" if c.tema == "lago" else "Vezes"], 84, -44], [Vestir.heroi(casa.m.e, "voce").merged({ "valor": casa.m.valor() }, true), 34, -46]]
 	for id in casa.m.e.grupo.slice(1): gente.append([Vestir.heroi(casa.m.e, id).merged({ "visual": id }), -6 - 38 * (gente.size() - 2), -48])
 	for q in gente: var n := Pessoa.criar(q[0], p, 60); n.sombra = false; n.position = Vector2(q[1], q[2]); n.olhar = Vector2(1, 0); cama.add_child(n)
 	falando = Estilo.rotulo("", 23, Estilo.TINTA, Estilo.texto(720)); falando.add_theme_stylebox_override("normal", Estilo.caixa(Estilo.PAPEL, 12, 4, 4, 10)); falando.visible = false; falando.z_index = 40; add_child(falando)
@@ -66,7 +77,7 @@ func _process(d: float) -> void:
 	cama.z_index = roundi(c.y) * 3 + 1; cama.modulate.a = 0.45 if c.intocavel > 0 and fmod(c.tempo, 0.18) < 0.09 else 1.0
 	if not c.atras.is_empty():
 		algoz.position = Vector2(c.atras.x, ys(c.atras.f) + 18 - absf(sin(_anda * 0.017)) * 4); algoz.z_index = roundi(c.atras.f) * 3 + 1; algoz.rotation = 0
-		if c.atras.has("tempo") and c.atras.resta < 7 and not _vez.has("meio2"): _diz("meio2", algoz)
+		if c.atras.has("erra") and c.atras.resta < 7 and not _vez.has("meio2"): _diz("meio2", algoz)
 	elif algoz.visible:
 		_cai += d; algoz.position.x -= (120 + 420 * _cai) * d; algoz.rotation = -minf(_cai, 1) * 0.5 if _cai_como != "desistiu" else 0.0
 		if algoz.position.x < -260: algoz.visible = false
@@ -101,12 +112,12 @@ func _evento(ev: Array) -> void:
 func _vestir(o: Dictionary) -> void:
 	for f in algoz.get_children(): f.queue_free()
 	algoz_gente = []; algoz.visible = true; algoz.rotation = 0
-	var a := Arte.objeto("viatura", p); var s := Sprite2D.new(); s.texture = a.tex; s.centered = false; s.offset = a.pe * Arte.ESC; s.scale = Vector2.ONE / Arte.ESC; algoz.add_child(s)
+	var a := Arte.objeto(o.get("carro", "viatura"), p); var s := Sprite2D.new(); s.texture = a.tex; s.centered = false; s.offset = a.pe * Arte.ESC; s.scale = Vector2.ONE / Arte.ESC; algoz.add_child(s)
 	for i in o.quem.size():
 		var n := Pessoa.criar(Gente.PESSOAS[o.quem[i]], p, 60); n.sombra = false; n.position = Vector2(20 - i * 52, -54); n.olhar = Vector2(1, 0); algoz.add_child(n); algoz_gente.append(n)
 
 func _diz(qual: String, _de: Node2D) -> void:
-	var l: Array = FALAS[qual]; var i: int = _vez.get(qual, 0); _vez[qual] = i + 1
+	var l: Array = (FALAS_LAGO if c.tema == "lago" else FALAS)[qual]; var i: int = _vez.get(qual, 0); _vez[qual] = i + 1
 	if l.is_empty() or qual.begins_with("onda") and i > 0: return
 	var t: String = l[i % l.size()]
 	if qual.begins_with("onda") or qual.begins_with("largou"): t = "\n".join(l)
@@ -115,6 +126,7 @@ func _diz(qual: String, _de: Node2D) -> void:
 
 func _draw() -> void:
 	var ink := Color(p.tinta); var w := size.x
+	if c.tema == "lago": _lago(ink, w); return
 	draw_rect(Rect2(0, 0, w, 372), Color(p.cor3).darkened(0.25))
 	draw_circle(Vector2(w * 0.58, 96), 46, Color("#fff6da"), true, -1, true); draw_circle(Vector2(w * 0.58 + 17, 86), 40, Color(p.cor3).darkened(0.25), true, -1, true)
 	for k in 26: draw_circle(Vector2(fmod(k * 197.0 - _anda * 0.02, w + 20), 20 + (k * 71) % 190), 1.6 + k % 3 * 0.6, Color(1, 1, 1, 0.75), true, -1, true)
@@ -173,3 +185,27 @@ class Faixa extends Node2D:
 			draw_string(Estilo.texto(760), Vector2(x + 18, 62), nome, HORIZONTAL_ALIGNMENT_LEFT, -1, 24, ink); draw_string(ft, Vector2(x + w1 + 36, 72), v, HORIZONTAL_ALIGNMENT_LEFT, -1, 52, Estilo.CORAL)
 		for e in tela._efeitos:
 			draw_string_outline(ft, e.p, e.texto, HORIZONTAL_ALIGNMENT_LEFT, -1, 46, 16, ink); draw_string(ft, e.p, e.texto, HORIZONTAL_ALIGNMENT_LEFT, -1, 46, e.cor)
+
+## O Lago Zero de lado: céu escuro, os zerados de pé lá no fundo, o gelo liso com rachadura, e a beirada quebrando atrás de vocês.
+func _lago(ink: Color, w: float) -> void:
+	draw_rect(Rect2(0, 0, w, 372), Color(p.tinta).lerp(Color(p.cor3), 0.3))
+	for k in 30: draw_circle(Vector2(fposmod(k * 197.0 - _anda * 0.05 - c.tempo * 30, w + 20), fposmod(k * 71.0 + c.tempo * (40 + k % 5 * 9), 372.0)), 2.0 + k % 3, Color(0.78, 0.8, 0.86, 0.7), true, -1, true)
+	draw_rect(Rect2(0, 300, w, 72), Color("#c9d6ee").lerp(Color(p.cor3), 0.35))
+	var z := Arte.objeto("zeradoGelo", p, { "v": 0 }); var tz: Vector2 = z.tex.get_size() / Arte.ESC
+	for i in int(w / 210) + 3:
+		var x := i * 210.0 - fmod(_anda * 0.3, 210.0) - 60; var q := int(floorf(_anda * 0.3 / 210.0)) + i
+		if q % 4 == 3: continue
+		draw_texture_rect(Arte.objeto("zeradoGelo", p, { "v": q % 3 }).tex, Rect2(Vector2(x, 372 - tz.y * 0.95 - (q * 13) % 22), tz * 0.95), false, Color(1, 1, 1, 0.55))
+	draw_rect(Rect2(0, 366, w, size.y - 366), Color("#dfe8f7").lerp(Color(p.cor3), 0.12)); draw_rect(Rect2(0, 360, w, 12), ink)
+	for f in range(1, Corrida.FAIXAS):
+		var y := ys(f - 0.5) + 8
+		for i in 16: var x := fposmod(i * 96.0 - _anda, 1536.0) - 100; draw_rect(Rect2(x, y - 2, 30, 4), Color(ink, 0.16))
+	for i in 7: # rachaduras passando
+		var x := fposmod(i * 260.0 - _anda, 1820.0) - 200; var y := 400.0 + (i * 83) % 250
+		draw_polyline(PackedVector2Array([Vector2(x, y), Vector2(x + 40, y + 14), Vector2(x + 62, y - 6), Vector2(x + 110, y + 10)]), Color(ink, 0.3), 3.0, true)
+	# a beirada vem comendo o lago
+	var borda := PackedVector2Array([Vector2(0, 366)])
+	for i in 9: borda.append(Vector2(36 + 22 * sin(c.tempo * 5 + i * 1.7) + (10 if i % 2 else 0), 366 + i * (size.y - 408) / 8.0))
+	borda.append(Vector2(0, size.y - 42)); draw_colored_polygon(borda, Color(p.tinta).lerp(Color("#2a3f6b"), 0.5))
+	for i in 8: draw_line(borda[i + 1], borda[i + 2], Color(1, 1, 1, 0.9), 4, true)
+	draw_rect(Rect2(0, size.y - 42, w, 42), ink)

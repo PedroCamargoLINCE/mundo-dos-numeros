@@ -24,7 +24,7 @@ var aberto: Control ## caderno, mesa ou loja na tela
 var titulo_: Titulo
 var placa := PlacaCrivo.new() ## no Pátio, o primo da vez
 var ajustes := { "musica": 0.6, "efeitos": 0.8, "texto": 1.0, "cheia": false, "esquiva": true, "una": 1, "corre": false, "vibra": true, "painel": false }
-var carreira: Carreira
+var carreira: Control ## Carreira (a cama, o carrinho de sorvete) ou Queda
 var pausa: Pausa
 
 func _ready() -> void:
@@ -238,8 +238,9 @@ func batalha(b: Batalha, op: Dictionary) -> void:
 func corrida(c: Corrida) -> void:
 	var antes := Som.atual
 	await _iris(0.0, 0.4)
-	Som.musica(Som.CORRIDAS.get(c.get("tema"), "corrida"), 0.2)
-	var t := Carreira.new(); t.casa = self; t.c = c; t.p = palco.p; t.robo = robo or not ajustes.esquiva
+	Som.musica(Som.CORRIDAS.get(c.tema, "corrida"), 0.2)
+	var t: Control = Queda.new() if c.tema == "queda" else Carreira.new()
+	t.casa = self; t.c = c; t.p = palco.p; t.robo = robo or not ajustes.esquiva
 	carreira = t; camada_luta.add_child(t); palco.visible = false; painel.visible = false
 	_iris(1700.0, 0.4)
 	await t.acabou

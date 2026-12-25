@@ -1,7 +1,7 @@
 class_name Percurso
 ## O caminho da história, trecho por trecho, para o robô. Cada trecho começa onde o anterior termina.
 
-const TRECHOS := ["prologo", "desparelha", "porao", "torre", "parelha", "avulsos", "palacio", "baixa", "cidade", "patio", "agulha"]
+const TRECHOS := ["prologo", "desparelha", "porao", "torre", "parelha", "avulsos", "palacio", "baixa", "cidade", "patio", "agulha", "lago", "vermelho", "leilao", "avesso", "cofre"]
 
 static func trecho(r, qual: String) -> void:
 	match qual:
@@ -16,6 +16,11 @@ static func trecho(r, qual: String) -> void:
 		"cidade": await cidade(r)
 		"patio": await patio(r)
 		"agulha": await agulha(r)
+		"lago": await lago(r)
+		"vermelho": await vermelho(r)
+		"leilao": await leilao(r)
+		"avesso": await avesso(r)
+		"cofre": await cofre(r)
 
 static func prologo(r) -> void:
 	await r.comecar()
@@ -99,4 +104,42 @@ static func agulha(r) -> void:
 	await r.ir("7 9 d e г n e l x s δ")
 	await r.ir("p 1 V i V s")
 	await r.ir("а z z k i k g s s s д")
-	await r.ir("c")
+
+# ---------- ato 4: Abaixo de Zero ----------
+static func lago(r) -> void:
+	await r.ir("c") # o buraco do Pátio: a queda
+	await r.ir("g c A B C F f")
+	await r.ir("i G m[base,-9] p S")
+
+static func vermelho(r) -> void:
+	await r.ir("i o r 1 2 3 4 5 6 M 8 n p")
+	await r.ir("e 1 2 w T O C s")
+	await r.ir("f")
+	await r.ir("t V w s")
+	await r.ir("9 9 v")
+	r.respostas["Duas parcelas, nove anos"] = 1 # toma o café e não cobra
+	await r.ir("K r t V s")
+	await r.ir("k E")
+	r.respostas["Ele abre a mala"] = 1 # perdoa
+	await r.ir("Z 7 i v W")
+	r.respostas["Quem não deve nada a ninguém"] = 2 # o próprio Menos Zero
+	await r.ir("1 5 p C")
+
+static func leilao(r) -> void:
+	await r.ir("L")
+	await r.ir("a b c d e T s")
+	await r.ir("w s h")
+	await r.ir("6 8 R D m C 8 o s")
+	await r.ir("p w s 7 S")
+
+static func avesso(r) -> void:
+	await r.ir("7 4 2 3 w M i b")
+	await r.ir("K t 9 9 s N")
+	await r.ir("L c k X[base] k s")
+	await r.ir("b 9 9 9 s S")
+
+static func cofre(r) -> void:
+	await r.ir("p O K")
+	await r.ir("z K T s")
+	await r.ir("w s")
+	await r.ir("9 K s")

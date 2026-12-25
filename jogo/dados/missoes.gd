@@ -39,6 +39,20 @@ const TODAS := {
 		"amanhecer": "O Treze quer companhia para atravessar a rua até o lote 91.",
 		"dueto": "A Sete está esperando no cassino, de portas abertas.",
 		"menos": "O Menos mora abaixo de zero. Desça pelo que sobrou do Pátio.",
+		"lago": "Vocês caíram até passar do zero. Siga o homem da lanterna escura.",
+		"vermelhoPorta": "A porta do Vermelho só abre para quem é negativo. Tem uma mesa de conta na margem, e um vestígio preso no gelo.",
+		"casaCem": "No Vermelho, quem sabe onde mora todo mundo é a dona da Casa de Penhores e Leilões.",
+		"cobrancas": "A Menos Cem diz onde mora o Menos em troca de três cobranças: o sorveteiro, a viúva e o Vinte e Sete, que sumiu na nevasca.",
+		"leilao": "As três cobranças estão feitas. Volte à Casa de Penhores, que hoje tem leilão.",
+		"lotes": "Hoje tem leilão, e a Menos Cem só fala de endereço depois do último lote. O salão fica no fundo da Casa.",
+		"pensaoNoite": "Você deu um lance com tudo que tinha e mais um pouco. Agora pertence à Casa. Vá dormir na pensão.",
+		"avesso": "O Menos mora na Vila do Avesso, ao sul do Vermelho, embaixo do assoalho de uma casa que você conhece.",
+		"escolaAvesso": "As cartas estão na escola do avesso. Para ouvir a Una direito, esteja acima de zero.",
+		"menosNove": "Você leu as três cartas. Volte à casa do nove, embaixo do assoalho.",
+		"cofre": "O contrato com o nome da Una está no cofre da Casa de Penhores.",
+		"geloFuga": "A Régua desceu com a máquina consertada. Corra para o lago.",
+		"dezoito": "Passe a noite na casa do Menos Nove.",
+		"entremeio": "Entre o zero e o um tem uma cidade. A Meia sabe o caminho, e não queria saber.",
 	} },
 	"fila": { "nome": "O tracinho do Seu Sete", "passos": {
 		"achar": "Seu Sete perdeu o tracinho do meio no pomar, perto das pedras. Não pergunte o que ele fazia lá.",
@@ -80,6 +94,19 @@ const TODAS := {
 	"tempo": { "nome": "O tempo do menino", "passos": {
 		"baqueta": "O baterista do cassino arremessou uma baqueta no segurança e acertou o lote 15.",
 	}, "premio": { "virgulas": 14, "vestigio": "7", "xp": 24 } },
+	"circo": { "nome": "Domingo eu te levo", "passos": {
+		"lote": "No leilão vai sair a promessa de um pai de levar o filho ao circo. Lance mínimo de quatro vírgulas, e ninguém nunca cobriu.",
+		"levar": "A promessa está no seu bolso. O dono dela anda com você. O menino divide um quarto na pensão, com um risco de giz no meio.",
+	}, "premio": { "virgulas": 4, "vestigio": "4", "xp": 44 } },
+	"sabor": { "nome": "Um sabor que venda", "passos": {
+		"achar": "Ninguém compra sorvete abaixo de zero. O Menos Vinte precisa de um sabor que venda. Ele aceita sugestão de qualquer coisa de bolso.",
+	}, "premio": { "virgulas": 20, "xp": 30 } },
+	"cinzas": { "nome": "Cinza com palavra", "passos": {
+		"juntar": "O Menos Nove cola cartas queimadas. Há cinza com palavra inteira no lago, no Vermelho, na nevasca e na Vila do Avesso. Traga quatro.",
+	}, "premio": { "virgulas": 18, "vestigio": "9", "xp": 40 } },
+	"traco": { "nome": "O traço", "passos": {
+		"assinar": "O Menos Zero quer três assinaturas dizendo que ele é negativo: do Menos Mil, da Menos Sessenta e de alguém que não deva nada a ninguém.",
+	}, "premio": { "virgulas": 10, "xp": 26 } },
 	"quinteto": { "nome": "O quinto do Quinteto", "passos": {
 		"onze": "O Quinteto Sexy precisa de um onze por uma noite. Tem uma mesa no cassino, e uma goteira.",
 	}, "premio": { "virgulas": 55, "vestigio": "11", "xp": 36 } },

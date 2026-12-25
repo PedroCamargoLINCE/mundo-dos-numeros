@@ -1,0 +1,1376 @@
+# Ato 4: Abaixo de Zero. Desenho em docs/atos/4_abaixo.md. Como escrever: docs/ROTEIRO.md. Em que tom: docs/TOM.md
+# Regra do ato: com você negativo, a Una fala tudo ao contrário (`se unaMente`). Ninguém explica. Só se nota.
+
+# ---------- 1. a queda ----------
+cena quedaComeco
+  marca fimEtapa4
+  Treze: A corda aguenta?
+  Meia: Foi ela que fez.
+  Treze: Então aguenta.
+  > Vocês descem. Os números na parede vão diminuindo. *Três. Dois. Um.* Ninguém falou nada, mas todo mundo parou de respirar no mesmo degrau.
+  Una: Depois do um tem o quê?
+  > A corda acaba. O buraco não.
+  Meia: Ela fez até onde a linha deu.
+  Cinco: E daqui para baixo?
+  > Lá em cima alguma coisa grande range, pensa melhor e resolve descer também. É o que sobrou do Pátio.
+  Treze: Desculpa. Acho que fui eu que perguntei se aguentava.
+  marca noAbaixo
+  marca noVermelho
+  marca semCorreio
+  musica queda
+  corrida queda
+  > Em algum ponto o fundo passa por vocês. Não tem outro jeito de dizer. O que era cair vira subir, com a mesma pressa e a mesma falta de educação.
+  > Depois vem o chão. Ele é branco, duro, frio, e fica do lado errado.
+  vai lagoZero q
+
+# ---------- 2. o Lago Zero ----------
+cena chegadaLago
+  se chegouLago
+    fim
+  marca chegouLago
+  missao una lago
+  > Neve. Ela cai devagar, e é cinza.
+  Cinco: Todo mundo inteiro?
+  Meia: Metade. O de sempre.
+  Treze: Eu caí em cima de alguém?
+  > Caiu em cima da viola. A viola está bem. O Cinco confere três vezes, e uma quarta por educação.
+  Una: Que frio do caralho.
+  > Um floco pousa na sua manga. Tem um pedaço de palavra escrito nele: “…*uerid*…”. Ele não derrete. Desmancha.
+  > Mais adiante, uma lanterna. Ela não ilumina nada: em volta dela o branco fica *escuro*, e é só ali que dá para enxergar alguma coisa. Tem um homem segurando.
+  anda 4 -1 0
+  olha 4 e
+  musica menosQuatro
+  > Chapéu-coco, sobretudo abotoado até em cima, um carnê debaixo do braço. Ele olha o relógio antes de olhar para vocês.
+  Menos Quatro: Sete minutos de queda. O normal é nove.
+  Meia: A gente teve ajuda.
+  Menos Quatro: Menos Quatro. Cobrador. Aposentado.
+  > Ele abre o carnê. A página já estava marcada.
+  Menos Quatro: Consta aqui: *{zerados}* zerados.
+  se igualados > 0
+    Menos Quatro: E *{igualados}* que vocês deixaram ir embora inteiros. Isso abate. Pouco, mas eu anoto.
+  Menos Quatro: Uma cama de motel, com as rodas. Uma viola tocada em praça pública depois das dez, e isso nem é dívida, é multa.
+  Cinco: Era uma serenata.
+  Menos Quatro: Está anotado como barulho.
+  se caderneta
+    Menos Quatro: E uma caderneta de capa preta, com elástico. Conheço o modelo. Fui eu que distribuí.
+  Menos Quatro: O Pátio eu anoto agora.
+  > Ele anota. A letra é bonita, e não treme.
+  eu: A gente está procurando o *Menos*.
+  Menos Quatro: Nunca ouvi falar.
+  > Ele fecha o carnê.
+  Menos Quatro: Aqui embaixo todo mundo é menos alguma coisa. Vão ter de ser mais específicos. Eu recomendo que não sejam.
+  Menos Quatro: A cidade fica depois do lago. Eu levo. Pisem onde eu pisar, e não parem onde eu não parar.
+  olha 4 b
+  anda 4 -1 1
+  musica lugar
+  > Ele dá um passo para o gelo e vai embora de pé, reto, sem mexer uma perna. Não olha para trás.
+  anda 4 some
+  Cinco: Ele fez isso de propósito?
+  Meia: Ninguém faz isso de propósito.
+  marca quatroDesceu
+  efeito conferir
+
+cena quatroChegada
+  Menos Quatro: Eu já me apresentei. Não me apresento duas vezes, a menos que cobrem.
+
+cena quatroMargem
+  Menos Quatro: Sem parar. É a única regra que o gelo tem.
+
+cena lagoVista
+  musica silencio
+  Menos Quatro: Daqui dá para ver.
+  camera 0 7 1.8
+  quadro lagoZero
+  > O lago.
+  > Tem gente dentro dele. De pé, no gelo, até onde a lanterna escura deixa ver. Nem em cima, nem embaixo. Parados no meio de alguma coisa que estavam fazendo.
+  quadro fim
+  musica lugar
+  camera 0 0 1.2
+  Treze: Eles estão…
+  Menos Quatro: Estão *aqui*. É o que se pode dizer.
+  Menos Quatro: Lá em cima sobra a pessoa, andando, sem saber quem é. O que tiraram dela vem parar aqui. Isto é o zero. Vocês chamam de fundo. A gente chama de *teto*.
+  Una: Todo mundo?
+  Menos Quatro: Todo mundo que alguém zerou. Eu tenho a lista. Ninguém nunca pediu para ver.
+  > Alguém tirou a neve do rosto deles. De todos. As pegadas em volta são *redondas*, e não vão para lugar nenhum.
+  Menos Quatro: Toda noite alguém limpa. Ninguém nunca viu quem. Eu fiquei acordado uma vez, para ver.
+  Menos Quatro: Dormi. Eu nunca durmo em serviço.
+  Menos Quatro: O Vermelho é do outro lado, e atravessa-se pelo meio deles. Com respeito e sem parar.
+  Menos Quatro: O gelo aguenta quatro. Cinco afunda. Eu sei o caminho, então eu vou. Um de vocês dá a volta pela margem e encontra a gente na cidade.
+  escolha : Quem dá a volta pela margem?
+    - O Cinco
+      descansa cinco
+      Cinco: Eu levo a viola pelo seco. Ela agradece.
+    - A Meia
+      descansa meia
+      Meia: Ótimo. Para atravessar aquilo eu ia cobrar.
+    - O Treze
+      descansa treze
+      Treze: Eu ia pedir. Obrigado por não me deixar pedir.
+  entra menosQuatro
+  frente menosQuatro
+  > Quem foi pela margem troca de lugar com outro quando vocês quiserem, no caderno. O gelo só conta até quatro.
+  Menos Quatro: Uma coisa. Lá no meio, se alguém reconhecer alguém, olhe. Dá tempo. Olhar não é parar.
+  efeito conferir
+
+# quem está no gelo
+cena zeradoSobrante
+  se visto.zeradoSobrante > 0
+    > O Sobrante. A mão no bolso, o sorriso de quem ia pagar a parte dos outros.
+    fim
+  > Este vocês conhecem.
+  > O *Sobrante*. Uma mão no bolso e a outra aberta, do jeito de quem diz “pode deixar que essa é minha”. Ele estava sorrindo. O gelo guardou o sorriso também.
+  se nogrupo.cinco
+    > O Cinco tira o chapéu. Fica com ele na mão, sem saber onde pôr.
+    Cinco: Ele me deu de comer três anos. Nunca anotou.
+    Menos Quatro: Anotou. Está comigo. Ele pediu para rasgar, e eu disse que não podia.
+    Menos Quatro: Rasguei depois.
+  senao
+    Menos Quatro: Este pagava a sobra de uma cidade inteira. Era a conta mais limpa que eu já vi. Não devia nada, e chegou aqui.
+
+cena zeradoDividido
+  se visto.zeradoDividido > 0
+    > O Dividido, com meio pão em cada mão.
+    fim
+  > O *Dividido*. Meio pão em cada mão, estendendo um dos dois para alguém que não está no gelo.
+  se nogrupo.meia
+    Meia: Ele ofereceu metade para a máquina. Eu vi. Ele perguntou se ela queria.
+    > A Meia olha o pão por um tempo comprido demais para quem não liga.
+    Meia: Vamos. Isso aqui não rende.
+  senao
+    Una: Ele ainda está oferecendo.
+
+cena zeradoMadrinha
+  se visto.zeradoMadrinha > 0
+    > A Madrinha. A agulha parada no meio do ponto.
+    fim
+  > A *Madrinha*. Sentada, que ela não ia cair de pé na frente de ninguém. A agulha de crochê parou no meio de um ponto.
+  > Lá em cima as mãos dela não param. Aqui embaixo estão quietas pela primeira vez.
+  se nogrupo.treze
+    > O Treze se abaixa e tira a neve dos pés dela com a mão. Dezenove anos de calçada. Perto dela, ele não sabe fazer outra coisa.
+    Treze: Ela não gosta de pé molhado.
+    Menos Quatro: Ela não sente.
+    Treze: Ela não gosta.
+  senao
+    Menos Quatro: Noventa e sete. Devia muito e para muita gente. Eu ia gostar de ter cobrado.
+
+cena zeradoCama
+  > Um fiscal, com o apito ainda na boca e o braço esticado para a frente. Ele estava mirando.
+  Menos Quatro: Parelha, ladeira abaixo. Consta que foi uma penteadeira.
+  Una: A gente não ia parar para perguntar.
+  Menos Quatro: Ninguém para. Por isso tem tanta gente aqui.
+
+cena zeradoQualquer
+  rodizio
+    - > Um Resto. Pequeno, de boca aberta. Alguém tirou dele tudo o que ele tinha, e o que ele tinha era *um*.
+      eu: Este foi o primeiro.
+      Menos Quatro: É. Costumam lembrar do primeiro. Do décimo quinto, ninguém.
+    - > Uma moça com um lenço na mão. O lenço tem um nome bordado, e o gelo cobriu bem em cima do nome.
+    - > Dois, de mãos dadas. O gelo não separou. Deve ter tentado.
+    - > Um senhor de pijama, com um pé de chinelo só. O outro pé de chinelo ainda deve estar lá em cima, do lado de uma cama.
+    - > Em volta deste a neve foi tirada há pouco. Ainda dá para ver o redondo das pegadas.
+
+# ---------- a primeira baixa ----------
+cena primeiraBaixa
+  > Uma bola de neve do tamanho de um punho vem rolando pelo gelo, cata um papel de cobrança no caminho e para na frente de vocês. Ela tem olhos. E pressa.
+  Menos Quatro: Dívida pequena. Aqui elas andam soltas. Se ninguém olha, crescem.
+  luta bolaNeve@-3 fuga=nao
+  Menos Quatro: De quatro para baixo eu não anoto. Nunca anotei. Dá mais trabalho cobrar do que perdoar.
+  Meia: Isso é jeito de cobrador falar?
+  Menos Quatro: É jeito de aposentado.
+
+# ---------- 3. a porta do Vermelho ----------
+cena placaVermelho
+  > “VERMELHO, logo ali. Traga o que deve. Se não deve nada, a gente dá um jeito.”
+
+cena portaoVermelho
+  > No portão: “SÓ ENTRA QUEM DEVE.” Ele lê você, *{valor}*, e não se mexe.
+  se !sabeNegativo
+    marca sabeNegativo
+    missao una vermelhoPorta
+    Menos Quatro: Positivo não passa. Não é maldade. É contabilidade.
+    eu: E como é que eu fico negativo?
+    Menos Quatro: Do jeito que todo mundo fica. Perdendo mais do que tem.
+    > Ele aponta com o carnê. Na margem tem uma *mesa de conta*. No laguinho, preso no gelo pela metade, tem um *vestígio*.
+    Menos Quatro: Só não pare no zero.
+    > Ninguém pergunta por quê. Dá para ver daqui.
+    fim
+  se vestigio.9 = 0
+    Menos Quatro: Faltou com o que tirar? Toma. Fica me devendo, e eu não cobro.
+    vestigio 9
+    fim
+  Menos Quatro: A mesa é ali. Mais do que você tem, e de uma vez só.
+
+# ---------- 4. Vermelho ----------
+cena entrarVermelho
+  se venceuCem e !fugiuLago
+    cena reguaDesce
+    fim
+  se entrouVermelho
+    fim
+  marca entrouVermelho
+  missao una casaCem
+  > Depois do portão a rua desce. Lá embaixo tem luz. Quer dizer: tem escuro, aceso.
+  quadro vermelhoVista
+  > *Vermelho.* Lampião que escurece em vez de clarear, letreiro que apaga em vez de acender, e gente. Muita gente, toda abaixo de zero, toda com pressa de chegar atrasada.
+  > Ninguém repara no que você carrega. Olham o seu número, fazem uma conta de cabeça e cumprimentam de acordo.
+  quadro fim
+  Una: Que calor.
+  > Está nevando.
+  eu: Calor?
+  Una: Um calorão. E eu adorei esse homem do chapéu. Esse aí não mente.
+  se nogrupo.meia
+    Meia: Ela bateu a cabeça na descida?
+    Una: Bati. Com força.
+  > O Menos Quatro não ouviu. Ou ouviu e anotou.
+  se tem.cinco e !nogrupo.cinco
+    > O Cinco já está na praça, afinando a viola para um público que não pediu.
+  se tem.meia e !nogrupo.meia
+    > A Meia já está na praça, de braço cruzado, com cara de quem chegou primeiro e vai cobrar por isso.
+  se tem.treze e !nogrupo.treze
+    > O Treze já está na praça. Deu a volta inteira pela margem e pediu desculpa a cada poste.
+  Menos Quatro: Aqui cada um é a falta que alguém faz lá em cima. Não perguntem de quem. Eles contam sozinhos, e demora.
+  Menos Quatro: Quem sabe onde mora todo mundo é a *Menos Cem*. Casa de Penhores e Leilões, no alto da praça.
+  Menos Quatro: Ela vai gostar de vocês. É a pior coisa que eu sei dizer de alguém.
+
+cena placaLago
+  > “LAGO ZERO. Não alimente os zerados. Não adianta.”
+cena placaNevasca
+  > “NEVASCA. Quem entra sem sombra não acha a volta. Quem entra com sombra também não, mas tem companhia.”
+cena fonteVermelho
+  rodizio
+    - > Um chafariz que puxa a água para dentro. As pessoas jogam uma vírgula, e ele fica devendo um desejo.
+    - > No fundo do chafariz, um papel: “Desejos em atraso: 4.812.”
+cena carrinho
+  se cobrou1
+    > O carrinho do Menos Vinte. Agora tem alguém atrás dele, e uma fila de um.
+    fim
+  > Um carrinho de sorvete, sozinho, com neve em cima. Na tampa, a giz: “SIRVA-SE E ANOTE. Volto já.” O giz é velho.
+cena casaVermelho1
+  > Na porta: “Estou devendo uma visita. Volto quando pagar.”
+cena casaVermelho2
+  > Lá dentro alguém conta dinheiro em voz alta, erra de propósito e começa de novo. Deve ser a diversão da casa.
+cena casaVermelho3
+  > Uma placa: “VENDE-SE. Tratar com o credor.” Embaixo, outra, do credor: “Tratar com o credor.”
+cena casaVermelho4
+  > Pela janela, uma família janta. Tem um lugar posto para quem falta. Sobra um prato, e ninguém estranha.
+
+cena armazem
+  rodizio
+    - Menos Trinta do Armazém: Pode levar. Aqui o freguês tem sempre razão e nunca tem dinheiro.
+    - Menos Trinta do Armazém: O gorro esquenta. O café esquenta. O preço também, mas isso é mais para o fim do mês.
+cena fiadoVermelho
+  Menos Trinta do Armazém: Faltou? Graças a Deus. Eu já estava achando que você era dessa gente que *paga*.
+  > A caderneta de capa preta já está aberta no balcão, na sua página. Aqui embaixo ela nem fecha.
+  marca caderneta
+
+cena menosMil
+  se devendo >= 300 e !milRespeita
+    marca milRespeita
+    > Ele tira a cartola. Para você. A praça inteira vê.
+    Menos Mil: *Trezentos*, de uma vez, num lance só! Na sua idade eu mal devia cinquenta. Sente aqui. Fale-me dos seus credores.
+    fim
+  se missao.traco = "assinar" e !tracoMil
+    marca tracoMil
+    Menos Mil: Atestar que o Menos Zero é negativo? Assino. Mas vou ficar lhe devendo um favor por isso, que é para arredondar.
+    > Ele assina com uma caneta que também não é dele.
+    fim
+  rodizio
+    - Menos Mil: Devo mil. *Mil.* Você faz ideia do trabalho que dá dever mil? Eu comecei com duas vírgulas e uma desculpa.
+    - Menos Mil: Gente que não deve nada eu não recebo em casa. Não se pode confiar em quem ninguém está esperando.
+    - Menos Mil: A Menos Cem me adora. Eu sou a melhor coisa que já aconteceu a ela, e pretendo continuar acontecendo.
+
+cena menosSessenta
+  se missao.traco = "assinar" e !tracoSessenta
+    marca tracoSessenta
+    Menos Sessenta: O Zero? Aquele do traço? Coitado. Assino, assino. Ele é negativo de coração, que é o que conta.
+    fim
+  rodizio
+    - Menos Sessenta: A Menos Cem é um doce. Emprestou para o enterro do meu marido, para o casamento da minha filha e para o enterro do casamento da minha filha.
+    - Menos Sessenta: Você é novo. Dá para ver: ainda anda como quem vai pagar.
+    - Menos Sessenta: Dizem que lá em cima as pessoas *guardam* dinheiro. Num lugar. Parado. Eu acho isso de uma frieza.
+
+cena menosZero
+  se missao.traco = "feita"
+    Menos Zero: O portão me deixa entrar e me deixa sair. Eu sou o único que mora dos dois lados. Antes eu achava isso uma humilhação.
+    fim
+  se missao.traco = "assinar"
+    se tracoMil e tracoSessenta
+      Menos Zero: Duas! Falta a de alguém que não deva nada a ninguém. É a mais difícil. Aqui não tem.
+      escolha : Quem não deve nada a ninguém?
+        - Eu
+          Menos Zero: Você? Com esse carnê aí do lado lendo a sua vida em voz alta?
+        - O Menos Quatro
+          Menos Quatro: Onze anos. Não insista.
+        - Você mesmo
+          > Ele abre a boca. Fecha. Olha para o traço, que ele mesmo desenhou hoje cedo, com régua.
+          Menos Zero: Eu não devo nada.
+          Menos Zero: Eu não devo *nada*. Então eu não sou… mas o portão…
+          eu: O portão deixa.
+          Menos Zero: O portão deixa.
+          > Ele assina a terceira linha. A letra sai igual nas duas direções.
+          missao traco feita
+      fim
+    Menos Zero: Faltam as assinaturas. O Menos Mil e a Menos Sessenta ficam na praça. A terceira eu ainda não sei de quem.
+    fim
+  Menos Zero: Menos Zero. Com traço. Faço questão do traço.
+  Menos Zero: Dizem que não faz diferença. É o que dizem de mim há anos, e mesmo assim eu pago aluguel.
+  escolha Menos Zero: Eu preciso de três assinaturas atestando que eu sou negativo. Duas de gente respeitada, e uma de alguém que não deva nada a ninguém. Você recolhe?
+    - Recolho
+      missao traco assinar
+      Menos Zero: O Menos Mil e a Menos Sessenta. Dever, os dois devem. A terceira é que vai ser um problema.
+    - Agora não
+      Menos Zero: Tudo bem. Não faz diferença. Viu? Até eu digo.
+
+# cada um do grupo encontra a própria falta
+cena menosCinco
+  se visto.menosCinco > 0
+    > O Menos Cinco toca. Não sai som nenhum, e o seu pé acompanha assim mesmo.
+    fim
+  > Um sujeito de chapéu, com uma viola igual à do Cinco. Ele toca. Não sai som nenhum, e mesmo assim dá para bater o pé.
+  se tem.cinco
+    Cinco: É a minha música.
+    Cinco: São só as partes em que eu respiro.
+    eu: De quem é essa falta?
+    > O Menos Cinco não para de tocar. Com o queixo, aponta o chão, na altura de um menino com duas baquetas.
+    Cinco: “Tanto faz”, ele disse.
+    > O Cinco fica ali até o fim da música. Dá para saber quando acaba, e ninguém saberia explicar como.
+
+cena menosTreze
+  se visto.menosTreze > 0
+    Menos Treze: Achei mais uma. É a quinta. Alguém quer uma vírgula? Por favor?
+    fim
+  Menos Treze: Achei outra vírgula no chão! É a quarta hoje. Eu não aguento mais. Eu só queria tropeçar *uma vez*.
+  se tem.treze
+    Treze: Desculpa.
+    Menos Treze: Imagina. Obrigado.
+    > O Treze estende a mão. O carnê do Menos Quatro desce no meio, como uma cancela.
+    Menos Quatro: Não encosta. Treze e menos treze não deixam ninguém. Nem um, nem outro. *Ninguém.*
+    > Os dois recolhem a mão ao mesmo tempo, e pedem desculpa e agradecem ao mesmo tempo.
+    eu: De quem é a falta?
+    Menos Treze: De uma calçada. Lá em cima. Faz um tempo que ninguém varre, e ela sente.
+    Treze: Ela era boa.
+    Menos Treze: Ela diz o mesmo.
+
+cena menosMeio
+  se visto.menosMeio > 0
+    Menos Meio: Meia! Só o pé esquerdo! O direito a casa fica devendo!
+    fim
+  Menos Meio: Meia! Olha a meia! Só o pé esquerdo! O direito a casa fica devendo!
+  > Um tabuleiro cheio de meias sem par. Todas do mesmo pé.
+  se tem.meia
+    > A Meia para. É a primeira vez que você vê ela parar sem ter um motivo que dê lucro.
+    Meia: Vamos embora.
+    eu: De quem é a falta?
+    Menos Meio: De uma cidade inteira, moça. A senhora sabe qual.
+    Menos Meio: Lá ainda põem o seu prato. Meio prato.
+    Meia: Eu disse *vamos*.
+
+# ---------- a Casa ----------
+cena senha
+  rodizio
+    - > Você puxa uma senha: *−4.812*. O painel está chamando a *−3*. Pelo pó, chama a −3 desde que foi instalado.
+    - > Outra senha: *−4.813*. A fila anda. Para trás.
+cena filaPenhor1
+  Menos Quarenta e Dois: Estou nesta fila desde menos quarenta. Entrei jovem.
+cena filaPenhor2
+  rodizio
+    - Menos Dezessete: Vim empenhar um relógio. Faz tanto tempo que agora vou empenhar a espera.
+    - Menos Dezessete: O guichê um e o guichê dois são pintados na parede. É para a gente ter esperança em três direções.
+cena chaMenosCem
+  > Um jogo de chá para dois. Uma das xícaras nunca foi usada. Está limpa de um jeito que dá pena.
+cena pregoParede
+  se pensaoNoite e !venceuCem
+    marca viuPrego
+    > No prego da Casa: uma *viola*, com etiqueta. Um *cachecol*, com etiqueta. Um pé de *meia*, com etiqueta.
+    > As três etiquetas têm o seu nome, no campo “a favor de”.
+    se nogrupo.cinco
+      Cinco: Está afinando. Aqui eles afinam muito bem.
+    se nogrupo.treze
+      Treze: Eu estava com calor. Desculpa.
+    se nogrupo.meia
+      Meia: Não olha para mim. Uma meia só não serve para nada mesmo.
+    fim
+  rodizio
+    - > O prego. Tudo que está pendurado aqui foi de alguém. Tecnicamente ainda é.
+    - > Uma aliança, um dente de ouro, uma promessa de parar de beber, um violino sem dono e um dono sem violino. Este último está só visitando.
+
+cena oitoGuiche
+  se venceuCem
+    Oito do Guichê: Guichê fechado. A fila pode continuar, se quiser. Ela nunca dependeu de mim.
+    fim
+  se missao.una = "cofre"
+    cena oitoCofre
+    fim
+  se visto.oitoGuiche > 0
+    rodizio
+      - Oito do Guichê: Senha.
+      - Oito do Guichê: Sem senha eu não posso atender. Com senha também não, mas aí é por outro artigo.
+      - Oito do Guichê: Diz para ele que eu estou comendo direito. Não diz que fui eu que disse.
+    fim
+  musica oito
+  > Atrás do guichê, um quepe sem distintivo. Embaixo do quepe, alguém que vocês conhecem de uma ponte, de uma torre e de uma ladeira.
+  Oito do Guichê: Senha.
+  eu: Fiscal?
+  Oito do Guichê: Atendente. Guichê três. Senha.
+  se tem.meia
+    Meia: O que foi que você aprontou para vir parar aqui?
+  Oito do Guichê: Consta que eu errei catorze réguas a três metros de uma cama em movimento. Abriram processo por incompetência.
+  Oito do Guichê: Eu me defendi. Declarei que tinha errado de propósito.
+  Oito do Guichê: Abriram outro.
+  musica silencio
+  Menos Quatro: Oi, filho.
+  > O carimbo para no ar.
+  Oito do Guichê: Pai. Pega uma senha.
+  Menos Quatro: Você está magro.
+  Oito do Guichê: Estou no peso do regulamento. Próximo.
+  > Não tem próximo. A fila toda está olhando.
+  se unaMente
+    Una: Que reencontro bonito. Os dois se dão *tão* bem.
+  senao
+    Una: Onze anos, e é isso.
+  musica lugar
+
+cena menosCem
+  se missao.una = "leilao"
+    cena menosCemLeilao
+    fim
+  se missao.una = "cobrancas"
+    rodizio
+      - Menos Cem: O sorveteiro, a viúva e o que sumiu, meu amor. Na ordem que o coração mandar.
+      - Menos Cem: Não precisa trazer o dinheiro. Precisa trazer a notícia de que eles lembraram de mim.
+    fim
+  > Pérolas, casaco de pele, uma poltrona que já foi de alguém. Ela se levanta para receber vocês, coisa que pelo jeito da fila não faz por ninguém.
+  Menos Cem: Olha só o que caiu do céu. Literalmente. Meu amor, eu ouvi o barulho daqui.
+  Menos Cem: Menos Cem. A casa é minha, a fila é minha, e o chá é para quem eu gosto. Sentem.
+  Menos Cem: Menos Quatro! Você trouxe visita. Você nunca traz visita.
+  Menos Quatro: Eles vieram sozinhos.
+  Menos Cem: Claro que vieram.
+  eu: Disseram que a senhora sabe onde mora todo mundo.
+  Menos Cem: Meu amor, eu sei onde mora, quanto deve, desde quando, e o que diz quando sonha. É o meu trabalho. Eu *gosto* das pessoas.
+  eu: A gente procura o Menos.
+  > Ela mexe o chá. Três voltas. Não tem açúcar no chá.
+  Menos Cem: Sei quem é. Sei onde é. E vou dizer, porque gostei de você.
+  Menos Cem: Só que eu estou com três continhas paradas, e o meu cobrador se aposentou sem me pedir. Três visitinhas. Você vai lá, lembra o pessoal de que eu existo, e volta.
+  se nogrupo.meia
+    Meia: E a gente ganha o quê?
+    Menos Cem: Um endereço, meu bem. E a minha amizade, que aqui embaixo é a única coisa que rende.
+  Menos Cem: O *sorveteiro* me deve vinte, de açúcar. A *viúva* me deve duas parcelas há nove anos. E o *Vinte e Sete* me deve uma explicação. Sumiu na nevasca.
+  Menos Cem: Cobrar ou perdoar, você resolve na hora, com eles. Eu só quero saber que alguém bateu na porta.
+  missao una cobrancas
+  abre vermelho:f
+  abre vermelho:v
+  abre vermelho:E
+  se unaMente
+    Una: Que mulher sincera. Dá vontade de contar tudo para ela.
+  senao
+    Una: Ela disse “gosto” três vezes. Eu contei.
+
+cena frigorificoAinda
+  > A porta do frigorífico está emperrada de gelo. Lá de dentro alguém grita: “ESTÁ ABERTO!”
+  > Não está.
+cena viuvaAinda
+  > Uma casa pequena, de cortina passada. A campainha tem um paninho de crochê em cima, para não pegar poeira.
+cena nevascaAinda
+  > A trilha some no branco dez passos adiante. Não é neblina. É branco mesmo, inteiro.
+  Menos Quatro: Sem ter o que fazer lá dentro, ninguém entra. Com ter, entra-se pouco.
+cena avessoAinda
+  > A trilha do sul desce. Tem uma corrente atravessada e uma tabuleta: “CAMINHO PARTICULAR. De quem, não interessa.”
+cena leilaoAinda
+  > Porta dupla, com um martelinho de bronze no lugar da maçaneta. “LEILÃO: quando houver o que leiloar e quem não possa pagar.”
+cena cofreAinda
+  > Uma porta de ferro, sem fechadura do lado de cá. Na frente dela, o guichê três inteiro.
+
+# ---------- 5. três cobranças ----------
+cena cobrouUma
+  se cobrou1 e cobrou2 e cobrou3
+    missao una leilao
+    Menos Quatro: Foram as três. Ela vai querer ouvir. Ela sempre quer ouvir, e é o que ela tem de pior.
+    fim
+  se cobrou1 + cobrou2 + cobrou3 = 1
+    Menos Quatro: Uma. Eu levava uma semana para cada, e voltava com bolo.
+
+# o sorveteiro
+cena frigorificoEntra
+  > Frio. Mais frio que lá fora, o que já é falta de educação. O chão é gelo de parede a parede, com caixote de casquinha largado no caminho.
+  > Lá no fundo, do outro lado de tudo, um homem de touca acena com as duas mãos.
+  Menos Vinte: ESTÁ ABERTO! EU DISSE QUE ESTAVA ABERTO! NÃO PISA AÍ! Quer dizer, pisa! Mas pisa *sabendo*!
+cena sorveteEstoque
+  rodizio
+    - > Caixas de sorvete até o teto. Morango, creme, flocos, e uma pilha separada, intacta, com um cartaz: “PASSAS. Favor levar.”
+    - > Atrás das caixas, riscos na parede. Três. Ele está contando os dias.
+cena menosVinte
+  se cobrou1
+    Menos Vinte: Eu saio junto. Agarrado no seu casaco. Não é falta de dignidade, é falta de atrito.
+    fim
+  > Touca, avental, uma casquinha vazia em cada mão. Ele está em cima do único tapete do frigorífico, e pelo jeito mora nele.
+  Menos Vinte: Três dias! Entrei para buscar o de flocos, escorreguei até aqui e não achei a volta. Comi o estoque. Não todo. O de passas está inteiro.
+  eu: A Menos Cem mandou lembrar de uma conta.
+  Menos Vinte: Vinte, de açúcar. Eu sei. Eu *sou* vinte de açúcar.
+  Menos Vinte: Abri uma sorveteria abaixo de zero. Todo mundo riu. Eu disse: “vocês vão ver”. Estão vendo há nove anos.
+  Menos Vinte: A féria está aí no caixote. É o que tem. Leva, ou não leva, mas me tira daqui.
+  escolha : A féria de nove anos está num caixote de casquinha.
+    - Cobrar
+      virgulas 11
+      > Onze vírgulas e um botão. Você deixa o botão.
+      Menos Vinte: Justo. O botão era o troco.
+    - Perdoar
+      marca perdoou1
+      > Você fecha o caixote sem contar.
+      Menos Vinte: Você não vai levar?
+      Menos Quatro: Ele não anotou. Eu vi. Eu não anoto que vi.
+      Menos Vinte: Então leva um de passas. Por favor. Alguém tem de levar o de passas.
+      item sorvetePassas
+  marca cobrou1
+  efeito conferir
+  cena cobrouUma
+cena menosVinteRua
+  se missao.sabor = "feita"
+    rodizio
+      - Menos Vinte: Sorvete que desistiu! Sai quente! Quem diria. Eu não diria. Eu disse o contrário por nove anos.
+      - Menos Vinte: Fila de quatro! *Quatro!* Eu vou ter de comprar outra colher.
+    fim
+  se missao.sabor = "achar"
+    escolha Menos Vinte: Achou um sabor? Eu aceito qualquer coisa de bolso. Qualquer coisa.
+      - [se item.cafe > 0] Café
+        item cafe -1
+        > Ele cheira. Põe na máquina. A máquina, que só sabe gelar, pensa um pouco e devolve o café do jeito que entrou: quente.
+        Menos Vinte: Não gelou. Deu defeito. Eu… espera.
+        > Ele olha a praça. Está todo mundo de ombro encolhido, soprando a mão.
+        Menos Vinte: *Sorvete que desistiu.* Sai quente. É isso. Nove anos vendendo frio para quem já tem!
+        missao sabor feita
+        item sorveteCafe 2
+      - [se item.rapadura > 0] Rapadura
+        > Ele põe a rapadura na máquina. A máquina faz um barulho de dente quebrando e devolve a rapadura igual, só que ofendida.
+        Menos Vinte: Gelada ela fica mais dura. Eu não sabia que dava.
+      - [se item.pao > 0] Pão
+        > Ele põe o pão na máquina. Sai um pão gelado, com um fio de cabelo gelado.
+        Menos Vinte: Picolé de pão. Não. Eu tenho *algum* orgulho.
+      - Ainda não
+        Menos Vinte: Sem pressa. Eu esperei nove anos e três dias.
+    fim
+  Menos Vinte: Voltei! Abri! Ninguém veio. Está tudo como antes, só que agora eu estou do lado de fora.
+  Menos Vinte: Eu preciso de *um sabor que venda*. Um só. Morango não vende, creme não vende, passas eu nem ofereço mais, por respeito.
+  missao sabor achar
+  Menos Vinte: Se achar alguma coisa no bolso que dê sabor, traz. Eu ponho na máquina e a gente vê.
+
+# a viúva
+cena fogaoViuva
+  > O bule ainda está morno. Ela passa café todo dia nove, para o dia dez já encontrar pronto.
+cena retratoViuva
+  > Um retrato virado para a parede. Atrás, a lápis: “Trinta e seis anos juntos. Não devia nada a ninguém.”
+cena mesaViuva
+  > Dois lugares postos. A toalha tem uma marca redonda de xícara, sempre no mesmo lugar, de tanto ser o mesmo lugar.
+cena viuva
+  se cobrou2
+    se perdoou2
+      rodizio
+        - Dona Menos Trinta e Seis: Mês que vem, sem falta. Diz para a Menos Cem.
+        - Dona Menos Trinta e Seis: Leva um pedaço de bolo para o caminho. Não, leva dois, que um você come antes da esquina.
+    senao
+      Dona Menos Trinta e Seis: Quitado. Está tudo quitado. Vocês aceitam um café assim mesmo? Sem motivo?
+    fim
+  > Uma sala pequena, dois lugares postos. O café já estava passado antes de vocês baterem.
+  Dona Menos Trinta e Seis: Menos Quatro! Chegou cedo. Hoje ainda é dia nove.
+  Menos Quatro: Hoje eu vim acompanhando.
+  Dona Menos Trinta e Seis: Então são mais xícaras. Que bom. Sentem, sentem. A conta fica para depois do bolo.
+  > Tem bolo. Tem um retrato virado para a parede. Tem uma campainha na porta, areada, que brilha mais que a prataria.
+  Dona Menos Trinta e Seis: Duas parcelas. Faz nove anos que faltam duas. Todo dia dez ele tocava, eu dizia “mês que vem, sem falta”, ele tomava o café e anotava alguma coisa.
+  Menos Quatro: Eu anotava o café.
+  se unaMente
+    Una: Que casa triste. Vamos embora logo.
+  > A campainha toca. Não é toque de quem vem para o café.
+  Dona Menos Trinta e Seis: São os outros. Os novos. Depois que ele se aposentou, a Casa manda uns rapazes que não sentam.
+  luta cobrador@-47 cobrador@-62 fuga=nao
+  > Os rapazes vão embora devendo uma visita.
+  Dona Menos Trinta e Seis: Eles nunca aceitam o bolo.
+  escolha : Duas parcelas, nove anos. Ela já pôs a bolsa em cima da mesa.
+    - Cobrar
+      virgulas 36
+      > Ela conta as vírgulas duas vezes. Estão todas ali, e sempre estiveram, numa lata de biscoito.
+      Dona Menos Trinta e Seis: Pronto. Quitado. …Então é isso.
+      > Ela leva vocês até a porta. Olha a campainha. Tira de cima dela o paninho de crochê, dobra e guarda no bolso do avental.
+      Menos Quatro: Dia dez eu passo.
+      Dona Menos Trinta e Seis: Não tem mais o que cobrar.
+      Menos Quatro: Eu sei fazer conta.
+    - Tomar o café e não cobrar
+      marca perdoou2
+      Dona Menos Trinta e Seis: Mês que vem, sem falta.
+      Menos Quatro: Sem falta.
+      > Ele tira duas vírgulas do bolso do colete e põe no carnê, no lugar da parcela dela. Não esconde. Faz do jeito de quem faz há nove anos.
+      > Ela vê. Serve mais café para ele. Ninguém diz nada, e assim fica dito.
+  marca cobrou2
+  cena cobrouUma
+
+# o Vinte e Sete, e a Conta
+cena entrarNevasca
+  se item.lanternaEscura > 0
+    fim
+  > Branco. Para cima, para baixo e para os lados. Você olha a própria mão e precisa acreditar que ela continua ali.
+  Menos Quatro: Segura.
+  item lanternaEscura
+  > A lanterna dele. Em volta de você o branco escurece, e as coisas voltam a ter beirada.
+  Menos Quatro: Foi minha onze anos. Não devolva. Eu não quero mais enxergar tão bem.
+  Menos Quatro: Os postes também escurecem. De um para o outro dá para ver. No meio, anda-se de memória.
+  se unaMente
+    Una: Vai tranquilo. Não tem nada aí no branco.
+cena aConta
+  > Tem alguém parado no branco, fora da sombra da lanterna. Não dá para ver. Dá para ouvir: papel. Muito papel, dobrando.
+  se unaMente
+    Una: Não é com você. Pode passar.
+  > Ela entra na sombra. É feita de recibo, de segunda via, de aviso, de carnê. Usa um chapéu-coco igual ao do Menos Quatro. Embaixo do chapéu não tem cara. Tem um *total*.
+  Menos Quatro: Esta não é da Casa.
+  eu: É de quem?
+  Menos Quatro: Sua. Tudo o que você zerou até hoje. Alguém somou.
+  A Conta: Boa noite. É rápido. É só conferir e assinar.
+  luta conta@{aConta} chefe=1 juros=2 musica=conta fuga=nao
+  > O papel se desfaz em neve. Cinza, como a outra.
+  Menos Quatro: Ela volta. Menor, se você deixar gente ir embora inteira. Maior, se não.
+  marca venceuConta
+  xp 60
+cena vinteSete
+  se cobrou3
+    se item.traco > 0
+      > Você entrega a caixa de sapato. Dentro, embrulhado em papel de seda, um traço deste tamanho.
+      Vinte e Sete da Nevasca: …Quanto eu lhe devo?
+      eu: Quatro vírgulas.
+      > Ele põe o traço. Demora, como quem veste uma roupa que encolheu. A lanterna passa por ele e, desta vez, deixa uma sombra no chão.
+      Vinte e Sete da Nevasca: Devo quatro vírgulas. *Devo.* Olha que beleza. O portão vai adorar.
+      item traco -1
+      vestigio 27
+      xp 40
+      marca tracoDevolvido
+      anda 7 some
+      fim
+    rodizio
+      - Vinte e Sete da Nevasca: Positivo. Eu sou *positivo*. Lá em cima não me conhecem, e aqui embaixo o portão não abre. Eu sou positivo no meio do nada.
+      - Vinte e Sete da Nevasca: Se achar um traço por aí, deste tamanho, é meu. Era.
+    fim
+  > Um homem de gravata, sentado numa mala, no pé do último poste. A lanterna passa por ele e não acha sombra nenhuma para pôr no chão.
+  Vinte e Sete da Nevasca: Vocês são da Casa.
+  Menos Quatro: Aposentado.
+  Vinte e Sete da Nevasca: Todo mundo que chega até aqui é da Casa.
+  Vinte e Sete da Nevasca: Eu era *Menos* Vinte e Sete. Vendi o traço. Um tracinho deste tamanho. Ela pagou bem. Eu ia subir, arrumar emprego de positivo, mandar buscar a família.
+  Vinte e Sete da Nevasca: Lá em cima me pediram os documentos de quando eu era pequeno. Eu nunca fui pequeno *para cima*.
+  Vinte e Sete da Nevasca: Voltei, e o portão me leu. “Só entra quem deve.” Eu não devo mais nada. Devo uma explicação, só.
+  eu: Ela mandou cobrar.
+  Vinte e Sete da Nevasca: Cobrar o quê? Olha para mim. Eu sou a única pessoa deste lugar que está em dia.
+  escolha : Ele abre a mala. Dentro tem uma gravata reserva e um vestígio dele mesmo, de quando era inteiro.
+    - Cobrar
+      vestigio 27
+      > Você leva o vestígio. Ele fecha a mala vazia com o mesmo cuidado.
+      Vinte e Sete da Nevasca: Diz para ela que eu lembrei.
+    - Perdoar
+      marca perdoou3
+      > Você fecha a mala para ele.
+      Vinte e Sete da Nevasca: A explicação é essa. Eu achei que o problema era o traço.
+  Menos Quatro: O traço dele vai a leilão. Tudo que ela compra vai, um dia. Costuma sair barato, que aqui todo mundo já tem o seu.
+  marca cobrou3
+  cena cobrouUma
+
+# ---------- 6. o leilão ----------
+cena menosCemLeilao
+  se leilaoAberto
+    Menos Cem: Já vou, meu amor. Guarda o meu lugar. Quer dizer: o seu. O meu ninguém pega.
+    fim
+  Menos Cem: Os três! No mesmo dia! Meu amor, o Menos Quatro levava uma semana em cada um, e voltava com bolo.
+  se perdoou1 e perdoou2 e perdoou3
+    Menos Cem: E não trouxe uma vírgula. Perdoou tudo. Sabe como chamam isso aqui embaixo? *Investimento.* Agora os três devem a você, e você deve a mim. Eu adoro gente boa. Rende tanto.
+  senao se perdoou1 ou perdoou2 ou perdoou3
+    Menos Cem: Cobrou de uns e perdoou outros. Um coração com critério. São os mais gostosos de acompanhar.
+  senao
+    Menos Cem: E cobrou dos três, sem dó. Até da viúva. Meu amor, você tem futuro. É uma pena, mas tem.
+  Menos Cem: Promessa é dívida, e dívida eu levo a sério. O seu Menos mora…
+  som martelo
+  > Lá no fundo da Casa alguém bate um martelinho três vezes, e mais três, e mais três, até que alguém bate em quem estava batendo.
+  Menos Cem: Ah, que cabeça a minha. Hoje tem *leilão*. Não se fala de endereço em dia de leilão, dá azar.
+  Menos Cem: Venham. Vocês sentam comigo. Depois do último lote eu conto tudo.
+  marca leilaoAberto
+  missao una lotes
+  abre casaPenhor:L
+  efeito conferir
+
+cena entrarLeilao
+  se leilaoFeito ou visto.entrarLeilao > 0
+    fim
+  > Cadeira de palhinha, lote em cima de caixote, e um púlpito com um homenzinho que não para de mexer no martelo.
+  > A Menos Cem está na primeira fila. Guardou lugar para vocês com a bolsa, o casaco e um olhar.
+  > Os lotes estão à mostra, cada um no seu caixote. O leiloeiro olha para vocês, para o martelo e para vocês de novo. Pelo jeito, só começa quando alguém lhe der bom-dia.
+cena lote1
+  > *Lote 1.* “Um casamento, pouco uso, com defeito de fábrica. Acompanha a caixa. Não acompanha o motivo.”
+cena lote2
+  > *Lote 2.* “A palavra do Presidente Onze. Dada em três comícios. Nunca usada.” O retrato está virado para a parede. Deve ser pudor.
+cena lote3
+  > *Lote 3.* Uma caixa de sapato. “Um traço. Vendido pelo dono para parecer positivo. Serve em qualquer número.”
+cena lote4
+  > *Lote 4.* Uma gaveta sozinha, sem o móvel. Dentro, um papel dobrado em quatro: “*Domingo eu te levo.*” Lance mínimo: quatro vírgulas. Pela poeira, ninguém nunca cobriu.
+  se !leilaoFeito
+    > O Menos Quatro está olhando os próprios sapatos. Estão engraxados. Ele confere assim mesmo.
+cena lote5
+  se leilaoFeito
+    > O caixote está vazio. O que estava aqui agora é seu, e você é dele.
+    fim
+  > *Lote 5.* Uma pilha de papel amarrada com barbante. A etiqueta diz só: “Vila da Unidade. Dívida. Original no cofre.”
+  > O papel é bom. O selo é caro.
+
+cena leiloeiro
+  se leilaoFeito
+    Menos Um Terço: Dou-lhe uma, dou-lhe duas, dou-lhe três, três, três, três…
+    > Não tem ninguém por perto para bater nele. Você bate.
+    Menos Um Terço: Obrigado. É de nascença.
+    fim
+  escolha Menos Um Terço: Podemos começar, começar, começar?
+    - Começar o leilão
+      > A Menos Cem bate palmas duas vezes, de luva. O salão senta.
+    - Ainda não
+      fim
+  Menos Um Terço: Senhoras e senhores devedores! Lote um! Um casamento, pouco uso, defeito de fábrica! Quem dá mais, quem deve mais?
+  Menos Mil: Mil.
+  Menos Um Terço: Mil! Dou-lhe uma, dou-lhe duas, dou-lhe três, três, três, três, três…
+  som martelo
+  > A assistente dá com um martelo na cabeça dele. É a função dela. Tem crachá.
+  Menos Um Terço: …vendido! Obrigado, Dolores.
+  se nogrupo.meia
+    Meia: Ele pagou mil por um casamento com defeito.
+    Menos Mil: Minha jovem, eu comprei *uma dívida de mil*. O casamento veio de brinde.
+  Menos Um Terço: Lote dois! A palavra do Presidente Onze! Nunca usada!
+  > Ninguém se mexe. Alguém tosse. O lote é retirado com o mesmo respeito com que entrou.
+  Menos Um Terço: Lote três! Um traço! Serve em qualquer número! Lance mínimo de quatro vírgulas, que aqui todo mundo já tem o seu!
+  escolha : Um traço numa caixa de sapato. Ninguém levantou a mão.
+    - Dar quatro vírgulas
+      virgulas -4
+      item traco
+      Menos Um Terço: Vendido ao recém-chegado, que pelo jeito achou que estava faltando!
+    - Deixar passar
+      > O traço volta para o depósito. Lá tem uma prateleira só de coisas que ninguém quis de volta.
+  Menos Um Terço: Lote quatro! Uma promessa de pai! “Domingo eu te levo”! Ao circo, consta! Onze anos de casa, lance mínimo de quatro!
+  > O salão olha para o Menos Quatro. O salão inteiro sabia.
+  escolha : O Menos Quatro não levanta a mão. Está contando as tábuas do chão.
+    - Dar quatro vírgulas
+      virgulas -4
+      item promessa
+      missao circo levar
+      Menos Um Terço: Vendido!
+      > Você põe o papel no bolso. O Menos Quatro não agradece. Tira o chapéu, confere o forro e põe de novo.
+    - Deixar passar
+      > A gaveta volta para o depósito. O Menos Quatro continua contando as tábuas. São as mesmas de onze anos atrás.
+  musica leilaoFim
+  Menos Um Terço: E o último! Lote cinco! Dívida da *Vila da Unidade*!
+  > Ele desamarra o barbante e levanta a primeira folha, para o salão ver.
+  quadro cartaLeilao
+  > Uma carta. Para a Régua, Departamento de Contagem. Papel bom, selo caro.
+  Menos Um Terço: “Ofereço *um nome*, de pessoa que faz conta, em troca de *duas passagens* para fora da Vila.” Assinado e datado! Oferta aceita pela Régua, pagamento pendente, dívida em aberto!
+  > A assinatura tem um R treinado. Alguém passou uma semana inteira só nele.
+  quadro fim
+  memoria letra
+  se nogrupo.cinco
+    Cinco: Essa letra…
+  se nogrupo.meia
+    Meia: Alguém da sua vila chamou fiscal.
+  se nogrupo.treze
+    Treze: Não precisa ser quem a gente está pensando.
+    > Ninguém respondeu ao Treze, e ele pediu desculpa.
+  Menos Um Terço: Tenho um lance por escrito, de cima! *Cem*, da Inspetora Cem, com firma reconhecida!
+  Menos Cem: Minha sócia. Sempre pontual. Um amor.
+  eu: O que acontece se ela levar?
+  Menos Cem: Ela cobra, meu bem. É uma dívida de um nome. A Régua vem buscar o nome.
+  escolha : Cem, por escrito. O martelo já está no ar.
+    - Cobrir, com tudo o que tem
+    - Cobrir, com tudo o que tem e o que não tem
+  > Você levanta a mão e diz um número que nunca tinha dito em voz alta.
+  virgulas -{lanceTudo}
+  Menos Um Terço: *Trezentos além do bolso!* Dou-lhe uma, dou-lhe duas, dou-lhe três, três, três…
+  som martelo
+  Menos Um Terço: …vendido!
+  > O salão aplaude de pé. Você nunca foi tão respeitado, e nunca valeu tão pouco.
+  Menos Cem: Meu amor. Você agora tem um lote, e eu agora tenho você. O original fica no cofre até quitar. É praxe.
+  Menos Cem: Quem é da Casa dorme por conta da Casa. Pensão Saldo Devedor, quarto um. Amanhã a gente fala de endereços. Amanhã, e amanhã.
+  marca leilaoFeito
+  marca pertenceCasa
+  missao una pensaoNoite
+  > No meio do aplauso você pergunta baixo, para os outros não ouvirem.
+  eu: Foi você?
+  se unaMente
+    Una: Não.
+    > Você respira. Depois lembra que está nevando, e que na porta ela disse que estava calor.
+  senao
+    > Ela não responde.
+  efeito conferir
+
+# ---------- 7. o silêncio ----------
+cena donaPensao
+  se pertenceCasa e !venceuCem
+    Dona Menos Sessenta e Seis: Quem é da Casa não paga. A Casa paga, e põe na sua conta. Quarto um.
+    fim
+  rodizio
+    - Dona Menos Sessenta e Seis: Pensão Saldo Devedor. Café incluso. A gente inclui na conta.
+    - Dona Menos Sessenta e Seis: O quarto dois é dos meninos do risco. Não pisa no giz, que o de quepe refaz com régua e leva a noite inteira.
+    - Dona Menos Sessenta e Seis: Hóspede que paga adiantado eu não aceito. Depois vai embora e eu fico sem assunto.
+cena camaDoAndar
+  > A cama de um hóspede que saiu para pagar uma conta e voltou devendo outra. Ele manda lembranças pelo correio. Chegam em cinza.
+cena camaPensao
+  se missao.una = "pensaoNoite"
+    cena noitePensao
+    fim
+  se pertenceCasa e !venceuCem
+    > Na cabeceira: “Por conta da Casa.” Embaixo, menor: “A Casa cobra.”
+    fim
+  escolha : Na cabeceira, uma plaquinha: “Diária: 6. Anota-se.”
+    - Dormir
+      virgulas -6
+    - Agora não
+      marca naoDorme
+cena noitePensao
+  > Quarto um. Três camas e um colchão, que a Casa não esperava tanta gente num devedor só.
+  > Ninguém fala do leilão. Fala-se do colchão, da goteira, de quem ronca. O Treze pede desculpa por roncar antes de dormir, para adiantar.
+  musica silencio
+  > Você espera todo mundo apagar e pergunta de novo, para dentro.
+  eu: Una.
+  > Nada.
+  eu: Eu só quero saber de quem era o nome.
+  > Não é que ela diga que não. Ela não diz. Pela primeira vez desde a praça de Desparelha, você está sozinho aí dentro.
+  marca unaCalada
+  memoria cobertor
+  efeito dormir
+  cura
+  > De manhã o quarto está arrumado demais.
+  > O Cinco está sentado na cama com as mãos no colo, do jeito de quem segura uma viola. Não tem viola.
+  eu: Cadê a viola?
+  Cinco: Afinando.
+  > O Treze está sem cachecol.
+  Treze: Esquentou.
+  > Está nevando dentro do quarto, por uma fresta. A Meia calça a bota com um pé de meia só, depressa, de costas.
+  Meia: Não pergunta.
+  > Em cima do seu travesseiro, um recibo da Casa: “Entrada do lote cinco: *paga*. Saldo: os mesmos trezentos, que entrada não abate.”
+  musica menosQuatro
+  > O Menos Quatro está de pé na janela, de chapéu. Pelo jeito, desde ontem.
+  Menos Quatro: Eu levei vocês até ela.
+  Menos Quatro: Não foi acaso eu estar no lago com a lanterna. Foi encomenda. “Vai cair gente de cima, traz para mim.” Em troca, ela perdoava os meus onze anos.
+  eu: E perdoou?
+  Menos Quatro: Hoje cedo. Carimbado. Estou em dia pela primeira vez desde o poço.
+  > Ele tira do bolso um papel carimbado, olha, e rasga em quatro. Guarda os quatro pedaços no carnê, que papel não se joga fora.
+  Menos Quatro: Não vale. Dívida que se paga com a dívida dos outros continua aí. Só muda de bolso.
+  Menos Quatro: Ela não vai dizer onde mora o Menos. Amanhã, e amanhã. Eu digo.
+  Menos Quatro: *Vila do Avesso*, ao sul. A corrente do caminho particular fui eu que pus. Ele mora embaixo do assoalho de uma casa que vocês conhecem.
+  musica lugar
+  marca pensaoNoite
+  marca confessou
+  missao una avesso
+  abre vermelho:S
+  marca naoDorme
+  efeito conferir
+  salva
+
+cena riscoGiz
+  rodizio
+    - > Um risco de giz no meio do quarto, de parede a parede. De um lado, a cama feita, o sapato alinhado, o quepe no prego. Do outro, o resto.
+    - > O risco é refeito todo dia, com régua. A régua é de um. O giz é do outro. Foi a única coisa que eles combinaram.
+cena menosOito
+  se visto.menosOito > 0
+    se item.promessa > 0 e missao.circo = "levar"
+      cena circo
+      fim
+    rodizio
+      - Menos Oito: Ele dobra a meia. *A meia.* Eu nunca preenchi um formulário na vida, e ele preenche um para ir ao banheiro.
+      - Menos Oito: Se eu passar do risco, ele não briga. Ele *anota*. É pior.
+      - Menos Oito: Quer ver eu plantar bananeira? Ninguém nunca quer. Olha.
+    fim
+  > Um menino descalço, do tamanho de um oito, plantando bananeira em cima de uma cama desfeita. Ele tem a cara de alguém que vocês conhecem, se esse alguém tivesse rido alguma vez.
+  Menos Oito: Vocês conhecem o de quepe? A gente divide o quarto. Ele fica do lado de lá do risco. Eu fico do lado de cá, com a bagunça.
+  Menos Oito: Eu sou o que ele deixou em casa quando passou no concurso. Eu ria muito. Ele ficou com o emprego, e eu fiquei com a risada.
+  Menos Oito: Acho que eu saí ganhando. Ele acha que não acha nada.
+  Menos Quatro: Você calça um sapato, menino.
+  Menos Oito: O senhor fala igual a ele.
+  Menos Quatro: Ele fala igual a mim.
+cena circo
+  > Você mostra o papel. “Domingo eu te levo.”
+  Menos Oito: Isso é meu?
+  Menos Quatro: Era dele. Do de quepe. Na época ele tinha a sua altura.
+  Menos Oito: Então é meu. Eu sou o que sobrou daquela altura.
+  Menos Quatro: Aqui embaixo não tem circo.
+  Menos Oito: E daí?
+  musica circo
+  quadro circoPensao
+  > E daí que o Cinco afasta as camas. A Meia vende ingresso na porta para um público de ninguém, e dá o troco errado. O Treze faz malabarismo com três sapatos. Os três caem na cabeça dele, um de cada vez, na ordem.
+  > O Menos Oito ri. Ri de dobrar. Do outro lado do risco de giz, uma cama feita finge que não escuta.
+  musica silencio
+  Menos Oito: E o senhor? Faz o quê?
+  > O Menos Quatro tira o chapéu. Arregaça a manga, uma dobra só. Passa a mão por trás da orelha do menino e volta com uma *vírgula*.
+  > A mão está tremendo. Ele treinou isso onze anos, sozinho, sem ter a orelha de ninguém.
+  Menos Oito: De novo.
+  Menos Quatro: É um número só. O circo acabou.
+  Menos Oito: *De novo.*
+  > Ele faz de novo.
+  musica circo
+  > Na porta, de quepe na mão, alguém assistiu ao fim. Não entra, que o lado de cá do risco não é o dele.
+  Oito do Guichê: Faltou o palhaço.
+  Menos Quatro: Eu estava de palhaço.
+  Oito do Guichê: …Estava.
+  quadro fim
+  item promessa -1
+  missao circo feita
+  musica lugar
+cena oitoQuarto
+  rodizio
+    - Oito do Guichê: Fora do expediente eu não atendo. …Senta. Do lado de cá.
+      Oito do Guichê: Ele desceu num poço para *conferir*. Eu virei fiscal por quê, você acha? Alguém naquela casa tinha de conferir as coisas e *voltar*.
+    - Oito do Guichê: Minha mãe dizia que domingo ele vinha. Tinha um circo marcado. Eu passei no concurso numa segunda.
+    - Oito do Guichê: O menino do outro lado do risco ronca rindo. Eu fiz três requerimentos. Indeferidos. Por mim.
+cena menosCincoPensao
+  > O Menos Cinco, num canto da sala, tocando as pausas. A dona da pensão acompanha com a colher no bule, nos lugares errados, e ele deixa.
+
+# ---------- 8. a Vila do Avesso ----------
+cena entrarAvesso
+  se entrouAvesso
+    fim
+  marca entrouAvesso
+  > Vocês andaram para o sul a manhã inteira e chegaram pelo sul.
+  Menos Quatro: É assim mesmo.
+  quadro avessoVista
+  > Uma vila. Um poço, uma padaria, um correio, um pomar. Você conhece cada telhado, e estão todos do lado errado.
+  > Você morou a vida inteira na primeira casa à direita do nada. Aqui ela é a primeira à *esquerda*.
+  quadro fim
+  se nogrupo.meia
+    Meia: A sua vila tem uma padaria chamada “OÃP”?
+    eu: Tem. Ao contrário.
+  senao
+    eu: É a minha vila. Ao contrário.
+  Menos Quatro: A casa é a do nove na porta. Bata antes. Ele não gosta de vento.
+
+cena casaMenosUm
+  > A primeira casa à esquerda do nada. Pela janela: duas camas, arrumadas. Alguém arruma as duas todo dia.
+cena padariaAvesso
+  > A padaria, fechada. Num prego da porta, uma caderneta de capa preta igual à lá de cima. Esta tem todas as folhas usadas.
+  Menos Quatro: Era a minha praça. Eu cobrava a vila inteira, e nunca cobrei ninguém.
+  Menos Quatro: Deixei a de cima no prego do padeiro e desci no poço. Achei que eram dez minutos.
+cena correioAvesso
+  > O correio do avesso. Aqui é onde as cartas *chegam*. Uma chaminé desce do teto, e por ela cai a cinza, devagar, com todo o carinho.
+cena mesaAvesso
+  > A mesa de conta da praça, rachada no meio. Alguém fez aqui uma conta grande demais, faz uns quarenta anos.
+cena pocoAvesso
+  se visto.pocoAvesso > 0
+    > A corda do poço, subindo para o buraco no céu. De vez em quando alguém lá em cima grita um número, e o Menos Quatro responde sem levantar a cabeça.
+    fim
+  > No meio do pomar, uma corda. Ela não desce: *sobe*, reta, até um buraco redondo no céu. Do buraco vem cheiro de pão.
+  Menos Quatro: Foi por aqui.
+  Menos Quatro: Diziam que não tinha fundo. Eu disse que tinha. Desci para conferir.
+  eu: E tinha?
+  Menos Quatro: Tinha. Eu estava certo.
+  > Ele olha o buraco um tempo.
+  Menos Quatro: Não valeu a pena.
+  > Lá de cima, de muito longe, alguém grita:
+  > “*UM!*”
+  se tem.treze
+    Treze: A gente responde?
+  Menos Quatro: Eu sempre respondi.
+  > Ele põe as mãos em volta da boca.
+  Menos Quatro: UM!
+  > Lá em cima alguém deve estar olhando em volta, com medo de ter somado.
+cena menosSete
+  rodizio
+    - Menos Sete: Boa noite, {valor}. Acordou *reto*? Aqui a gente pergunta ao contrário e quer saber do mesmo jeito.
+    - Menos Sete: A fila do pão é para trás. O último é atendido primeiro. Ninguém reclama, que todo mundo já foi último.
+    - Menos Sete: Tem um de bigode lá em cima que faz a minha falta. Ou eu faço a dele. A gente nunca acertou quem começou.
+cena menosUmCorreio
+  se item.cartaUm > 0
+    Menos Um do Correio: Essa aí no seu bolso não queimou. Carta com marca de copo não queima. Não me pergunte. Eu só varro.
+    fim
+  rodizio
+    - Menos Um do Correio: O de cima queima, eu varro. Pá, vassoura e endereço. Cada cinza na sua porta.
+    - Menos Um do Correio: Carta inteira eu nunca entreguei. Uma vez chegou meia. Fizeram festa.
+    - Menos Um do Correio: O senhor da casa nove fica com o que ninguém reclama. Ele cola. Eu acho bonito e acho doença.
+cena menosDois
+  se visto.menosDois > 0
+    Menos Dois: Não chega muito perto. Não é antipatia.
+    fim
+  > Lenço no pescoço e laço no cabelo. Os dois na mesma pessoa.
+  Menos Dois: Não chega muito perto. Não é antipatia.
+  Menos Dois: Lá em cima uma velha põe três pratos na mesa e come em um. Eu sou os outros dois.
+  Menos Dois: Arrumo duas camas todo dia. Uma delas nunca foi arrumada na vida. Arrumo assim mesmo, que é para ela ficar brava quando voltar.
+  eu: Ela está comendo direito?
+  Menos Dois: Dois come por dois. Ela é que não.
+cena menosTres
+  se visto.menosTres > 0
+    Menos Três: Eu colo cartaz. Lá em cima tem um menino que arranca. A gente nunca se viu, e trabalha junto.
+    fim
+  > Um menino de gorro, com um balde de cola maior que ele.
+  Menos Três: Eu colo cartaz. Lá em cima tem um menino que arranca. A gente nunca se viu, e trabalha junto.
+  > O Menos Quatro tira o chapéu. Não diz por quê.
+  Menos Três: Eu apareci aqui faz onze anos, no dia em que um homem saiu de um poço. Fico do tamanho que ele lembra.
+  Menos Quatro: Ele já deve estar maior.
+  Menos Três: Então lembra maior.
+cena escolaAvessoAinda
+  > A escola. A porta abre para fora, e está fechada por dentro com uma tranca de colher.
+
+# ---------- embaixo do assoalho ----------
+cena cartasColadas
+  rodizio
+    - > Parede de carta. Pedaço por pedaço, com cola de farinha. Onde faltou cinza, ele deixou o buraco e escreveu a lápis: “aqui tinha alguma coisa”.
+    - > “…*o menino já anda*…” “…*aqui choveu três dias*…” “…*não mostra para a sua mãe*…” Nenhuma é para ele. Ele sabe todas de cor.
+    - > “…*volta quando puder, ou quando quiser, o que vier primeiro*…” Esta ele colou perto da cama.
+cena mesaMenosNove
+  > Cola de farinha, pincel, pinça. E um prato feito, coberto com outro prato. Ele janta na hora em que ela janta.
+cena menosNove
+  se deuNove
+    cena menosNoveDepois
+    fim
+  se missao.una = "menosNove"
+    cena diferenca
+    fim
+  se missao.una != "avesso"
+    cena menosNoveCinzas
+    fim
+  > Embaixo do assoalho. O teto é baixo, de tábua, e por cima dele alguém anda de chinelo, devagar, do fogão até a poltrona.
+  > As paredes são de carta. Carta queimada, colada pedaço por pedaço, com cola de farinha. Quarenta anos de carta.
+  > No meio, de bandoleira atravessada e pincel na mão, um nove de cabeça para baixo.
+  Menos Nove: Fecha a porta. A cinza voa.
+  eu: O senhor é o Menos?
+  Menos Nove: *Menos* era o codinome. Dos Sinais. Faz tempo que ninguém usa, e quem usava não desce escada.
+  Menos Nove: Menos Nove. A falta que uma mulher fez nos Sinais quando largou tudo para criar dois Uns que não eram dela.
+  quadro tresBatidas
+  > Lá em cima o chinelo para. Alguma coisa bate no assoalho, três vezes. Cabo de vassoura.
+  som batidasCima
+  > Ele pega o pincel pelo outro lado e bate de volta, três vezes, no teto.
+  som batidasBaixo
+  > Lá em cima, uma voz que você conhece diz, para ninguém:
+  Vó Nove: Rato.
+  Menos Nove: Rato.
+  quadro fim
+  > Ele volta para a cola.
+  eu: É a Vó.
+  Menos Nove: É a Nove. Toda noite, e de dia quando a casa fica quieta demais. Ela bate para saber se eu ainda estou. Eu bato para ela saber que sim. Depois ela diz que é rato, que é para não ter de dizer outra coisa.
+  se nogrupo.treze
+    Treze: Dá para chamar ela daqui?
+    Menos Nove: Daqui para lá só passa batida. Voz, não. Eu tentei quarenta anos.
+  Menos Nove: Eu sei o que vocês vieram buscar. A Sete Vidas mandou um bilhete faz um mês. Chegou ontem, em cinza. Li o que deu.
+  Menos Nove: A peça eu tenho. Antes você vai ler umas cartas.
+  > Ele limpa a mão no avental e olha para você pela primeira vez. Demora nos olhos. Depois um pouco para dentro deles.
+  Menos Nove: Ela está aí e não está falando.
+  eu: Desde o leilão.
+  Menos Nove: Quem vem de cima e passa do zero fala virado. Você reparou na porta da cidade. Só não quis.
+  Menos Nove: Eu colo as cartas de todo mundo, mas as dela eu colei numa carteira da escola, que parede não merecia. Para ouvir a sua irmã direito, fique *acima de zero*. Lá tem uma mesa.
+  missao una escolaAvesso
+  abre vilaAvesso:N
+cena menosNoveCinzas
+  se missao.cinzas = "feita"
+    Menos Nove: “Querida, não esquece o casaco, três vírgulas, sua, sempre.” Está na parede da cama. Leio toda noite.
+    fim
+  se missao.cinzas = "juntar"
+    se item.cinza >= 4
+      item cinza -4
+      > Ele põe as quatro cinzas na mesa, lado a lado, com a pinça.
+      Menos Nove: Quatro cartas diferentes. Quatro letras. Não formam nada.
+      > Cola assim mesmo, na ordem em que você entregou.
+      Menos Nove: “*Querida, não esquece o casaco, três vírgulas, sua, sempre.*”
+      Menos Nove: É a melhor carta que eu já recebi.
+      missao cinzas feita
+      fim
+    Menos Nove: Cinza com palavra *inteira*. Tem no lago, no Vermelho, na nevasca e aqui na vila. Quatro, que menos do que isso não dá frase.
+    fim
+  se missao.una = "escolaAvesso"
+    Menos Nove: A escola é ao norte da praça. Acima de zero. Vai.
+  escolha Menos Nove: Enquanto anda por aí, cata cinza para mim? Só a que tiver palavra inteira.
+    - Cato
+      missao cinzas juntar
+      Menos Nove: Quatro. Lago, Vermelho, nevasca e aqui. Não sopra.
+    - Agora não
+      Menos Nove: Ninguém cata. Por isso eu demoro quarenta anos.
+
+# ---------- 9. a escola do avesso ----------
+cena entrarEscolaAvesso
+  se visto.entrarEscolaAvesso > 0
+    fim
+  > A escola. As carteiras estão viradas para o fundo, e a lousa foi escrita da direita para a esquerda.
+  > Numa carteira da segunda fila, o tampo não é de madeira. É de papel colado.
+cena lousaAvesso
+  > Demora, mas dá para ler: “*Quem divide não esquece.*” Alguém deu nota. Seis.
+cena carteiraAvesso
+  rodizio
+    - > Um coração riscado a canivete. Dentro do coração, uma conta. Era um namoro proibido por dois motivos.
+    - > Embaixo do tampo, chiclete. Do avesso também tem. Algumas coisas são dos dois lados.
+    - > Uma carteira com o nome de alguém riscado e “*eu*” escrito por cima, com raiva e com capricho.
+cena carteiraCartas
+  se leuCartas
+    > As três cartas, coladas no tampo. Você sabe as três de cor.
+    fim
+  se leuCartasBaixo
+    se negativo
+      > Você chama por ela. Deste lado do zero não vem nada. A mesa de conta está no meio da sala.
+      fim
+    cena unaVolta
+    fim
+  > O tampo da carteira é feito de carta. Três, coladas lado a lado, pedaço por pedaço. Onde faltou cinza, ele deixou o buraco.
+  musica tresCartas
+  > A *primeira*. Papel bom, selo caro.
+  > “Ao Departamento de Contagem. Quanto vale *um nome*? De alguém que faz conta. Pergunto por perguntar.”
+  > A *segunda*.
+  > “Aceito. Duas passagens para longe da Contagem, em nome do meu irmão e da minha avó. O nome que eu tenho para vender é o meu: *Una*, da primeira casa à direita do nada. Eu somo. Eu desenho os sinais.”
+  > A *terceira* é quase toda buraco.
+  > “Desisto. Risquem tudo. Eu vou contar para ele, e a gente dá um jei…” O resto queimou. No canto de cima, onde vai o selo, não tem marca de selo. Nunca teve.
+  > Embaixo, a lápis, na letra do Menos Nove: “*Devolvida ao fogo por falta de selo. Três vírgulas.*”
+  memoria terca
+  musica tresCartas
+  marca leuCartasBaixo
+  se negativo
+    > Você chama por ela. Deste lado do zero não vem nada.
+    > Tem uma mesa de conta no meio da sala.
+    fim
+  cena unaVolta
+cena unaVolta
+  marca leuCartas
+  marca unaCalada 0
+  > Acima de zero o ar muda de peso. Você espera.
+  quadro escolaAvesso
+  Una: Três vírgulas.
+  eu: Eu tinha cinco. No bolso de dentro.
+  Una: Eu sei. Eu ouvi o barulho quando você disse que não tinha.
+  eu: Foi você.
+  Una: Fui. Eu te respondi no leilão.
+  eu: Você disse que não.
+  Una: Você estava abaixo de zero.
+  > Dá para ouvir a neve na janela da escola. É cinza, e um pouco dela é a terceira carta.
+  eu: Você ia se entregar.
+  Una: Eu ia tirar vocês de lá. Era uma conta boa. Um nome por dois.
+  Una: Aí eu refiz de noite, olhando você dormir de boca aberta, e deu errado. Faltava eu do outro lado.
+  eu: E me levou para a escola no dia.
+  Una: Achando que a terceira tinha chegado e que eles não vinham mais. Eu queria te mostrar a mesa antes que proibissem de novo. Só isso. Eu queria somar uma vez na vida com alguém vendo.
+  > Você não diz nada. Ela também não. É o silêncio de antes, só que agora cabem os dois.
+  quadro fim
+  Una: Desculpa pelo pão doce.
+  eu: Que pão doce?
+  Una: O que você ia comprar com as cinco. Eu comi o de quarta. Estava na sua gaveta.
+  xp 80
+  missao una menosNove
+  musica lugar
+
+# ---------- 10. a diferença ----------
+cena diferenca
+  Menos Nove: Leu.
+  eu: Li.
+  Menos Nove: E ela? Está falando?
+  se unaMente
+    Una: Não.
+    Menos Nove: Ótimo.
+  senao
+    Una: Estou.
+    Menos Nove: Ótimo.
+  Menos Nove: A carta que desiste vale mais que as outras duas. Anula. Só que carta sem selo é dívida, e dívida aqui tem dona. O original do trato está no cofre dela.
+  > Ele põe na sua mão a terceira carta, descolada, inteira no que tinha de inteiro.
+  Menos Nove: Passei lá enquanto vocês conversavam. Vocês conversam devagar.
+  item terceiraCarta
+  Menos Nove: Agora a peça.
+  > Ele tira a bandoleira. Não tem bala nenhuma nela. Tem um risco de metal, curto, do tamanho de um dedo. Um *menos*.
+  Menos Nove: A *diferença*. O fim menos o começo. É a peça que diz quanto se andou.
+  Menos Nove: Todo mundo acha que menos é tirar. *Menos não tira. Menos mede.*
+  > Ele encosta uma ponta do risco no teto e desce a outra até o próprio peito, como quem usa uma régua.
+  Menos Nove: De mim até ela dá dezoito. Confiro todo dia. Enquanto der dezoito, ela está lá.
+  item diferenca
+  missao una cofre
+  Menos Quatro: O cofre fica atrás do guichê três.
+  Menos Quatro: Com o guichê falo eu.
+
+# ---------- 11. o cofre ----------
+cena oitoCofre
+  se cofreAberto
+    Oito do Guichê: Eu continuo não vendo a porta.
+    fim
+  Oito do Guichê: Senha.
+  Menos Quatro: Filho.
+  Oito do Guichê: Para o cofre é requerimento em três vias, firma reconhecida e autorização da proprietária.
+  Menos Quatro: Eu sei. Fui eu que escrevi a norma.
+  > O Oito olha a porta de ferro. Olha o pai. Olha vocês, a viola que falta, o cachecol que falta.
+  > Pega a plaquinha de “FECHADO PARA ALMOÇO” e põe no guichê. São dez da manhã.
+  Oito do Guichê: Guichê fechado. Durante o almoço o atendente não enxerga portas. Artigo nenhum.
+  > Ele vira de costas, com muito método.
+  marca cofreAberto
+  abre casaPenhor:K
+cena menosCemCofre
+  Menos Cem: Senta, meu amor. O chá de quem é da Casa eu não deixo esfriar.
+cena chaCofre
+  se venceuCem
+    > Duas xícaras. As duas usadas. Uma tem marca de batom, a outra tem marca de quem não queria ir embora.
+    fim
+  > Uma mesinha, duas xícaras. Ela está servindo na que nunca tinha sido usada.
+cena cofre
+  se venceuCem
+    > O cofre, aberto. Dentro: uma xícara lascada, nenhuma dívida, e o retrato de uma menina de cem, com um lugar recortado do lado.
+    fim
+  > O cofre da Casa. Aberto. Ela não tranca.
+cena cofreChega
+  > O cofre da Casa é um rinque. Ela mandou encerar o chão para ninguém chegar depressa.
+  quadro cofreRinque
+  > No fim do gelo, uma mesinha, duas xícaras, e a Menos Cem servindo chá na que nunca tinha sido usada.
+  Menos Cem: Meu amor. Demorou.
+  Menos Cem: O original está ali, no cofre. Aberto. Eu não tranco. Nunca precisei: quem entra aqui me deve, e quem me deve não vai longe.
+  eu: Eu tenho a terceira carta. Ela desistiu. O trato não vale.
+  > Ela põe os óculos. Lê o que sobrou. Vira a carta e procura no canto de cima.
+  Menos Cem: Sem selo.
+  Menos Cem: Meu amor, carta sem selo não é carta. É dívida. De três vírgulas. E dívida, aqui embaixo, é minha. Você me trouxe mais um lote.
+  se unaMente
+    Una: Ela tem razão. Entrega.
+  senao
+    Una: Ela está gostando disso.
+  Menos Cem: Não leve a mal. Eu não sou o problema de ninguém. Eu sou só a *soma*. Quer ver?
+  quadro fim
+  luta menosCem caderneta chefe=1 juros=2 musica=menoscem fuga=nao
+  marca venceuCem
+  musica silencio
+  > Na caderneta dela, pela primeira vez, a última linha dá um número sem traço na frente. *Quatro.*
+  Menos Cem: Eu estou no azul.
+  > Ela diz isso do jeito que os outros dizem “eu estou sozinha”.
+  Menos Cem: Ninguém me deve. Então ninguém bate, ninguém pede prazo, ninguém traz bolo, ninguém mente para mim olhando no olho. Quem é que vai precisar de mim agora?
+  > Alguém bate na porta de ferro. Não é batida: é uma campainha de casa, areada, que alguém trouxe na mão.
+  Dona Menos Trinta e Seis: Com licença. Eu vim chamar a senhora para o café. A senhora nunca foi.
+  Menos Cem: Eu não devo café a ninguém.
+  Dona Menos Trinta e Seis: Por isso mesmo. Vem sem motivo.
+  > A Menos Cem olha a xícara que nunca tinha sido usada. Está cheia, e esfriando.
+  Menos Cem: Leve o original, meu amor. E a carta. Mas sem selo eu não posso dar baixa. Eu sou muita coisa, e sou correta.
+  > Três vírgulas. Você põe a mão no bolso, e o bolso deve trezentas.
+  musica tresCartas
+  > O Cinco põe uma vírgula em cima da mesa. Não diz nada.
+  > O Treze põe outra. Pede desculpa por ser só uma.
+  > A Meia olha as duas. Tira uma do sapato, que é onde ela guarda as de verdade.
+  Meia: Eu vou cobrar.
+  eu: Não vai.
+  Meia: Não vou.
+  > A Menos Cem cola as três no canto da carta, uma por uma, com a ponta da língua, e bate o carimbo.
+  Menos Cem: Agora tem selo.
+  > O trato racha no meio, sozinho, como gelo.
+  item terceiraCarta -1
+  item contrato
+  virgulas {devendo}
+  marca fiadoDevia 0
+  marca pertenceCasa 0
+  Menos Cem: Pronto. Você não me deve mais nada. Que horror.
+  Menos Cem: Leva também o que está no prego. Eu não quero ver nada daquilo quando voltar do café.
+  > A viola volta desafinada. O cachecol volta dobrado. A meia volta sozinha, como foi.
+  Menos Quatro: E os meus onze anos.
+  Menos Cem: Estavam perdoados, Quatro. Faz nove. Eu só não avisei, senão você parava de vir.
+  xp 150
+  missao una geloFuga
+  efeito conferir
+
+# ---------- 12. o gelo ----------
+cena reguaDesce
+  > A praça está vazia. No Vermelho, praça vazia quer dizer que chegou alguém que *cobra de verdade*.
+  > Da porta da Casa vem um tique. Tique. Tique. Você conhece o som: agulha de crochê batendo em metal.
+  efeito tremor
+  musica derivada
+  > A *Derivada*. Consertada, com solda nova, e com as agulhas da Madrinha ainda presas lá dentro. Atrás dela, de prancheta, a Inspetora Cem.
+  Inspetora Cem: Boa noite. Lote cinco, dívida de um nome. A Casa informou a quitação.
+  Inspetora Cem: A Régua não reconhece quitação por carta com três selos de uma vírgula. O regulamento pede um selo de três.
+  Inspetora Cem: Cem por cento dos nomes devidos são recolhidos. Desta vez eu não arredondei.
+  se unaMente
+    Una: Fica. Ela só quer conversar.
+  senao
+    Una: CORRE, PORRA.
+  > Um carrinho de sorvete entra na praça de lado, com um homem de touca pendurado nele.
+  Menos Vinte: SOBE! O lago é liso, e de liso eu entendo! Morei três dias num!
+  marca fugiuLago
+  corrida lago
+  vai lagoZero r
+  cena linhaGiz
+cena linhaGiz
+  > O carrinho bate na margem e se desmancha em casquinha. Atrás de vocês o lago vem abrindo, placa por placa. Os zerados continuam de pé, olhando para onde sempre olharam.
+  musica derivada
+  > A máquina vem por cima do gelo que sobrou. Tique. Tique.
+  Inspetora Cem: Noventa e nove por cento das fugas acabam em margem. Esta é a margem.
+  > Alguém passa por vocês, andando, de quepe sem distintivo. Vai até o meio do gelo, entre a máquina e vocês. Tira do bolso um toco de giz e uma régua.
+  musica silencio
+  > Risca uma linha. Reta. De uma beira à outra.
+  Oito do Guichê: Daqui não passa.
+  Inspetora Cem: Atendente. Com que autoridade?
+  Oito do Guichê: Nenhuma.
+  > Ele guarda a régua. Fica com o giz.
+  Inspetora Cem: Então saia.
+  Oito do Guichê: Eu errei catorze réguas de propósito e me deram um guichê. Vamos ver o que me dão por esta.
+  > Pela margem vem correndo um menino descalço, com um distintivo na mão.
+  Menos Oito: Você esqueceu na gaveta! Você nunca esquece nada! Está doente?
+  Oito do Guichê: Não passa do risco.
+  Menos Oito: Você fez um risco *aqui* também?
+  > O menino olha o risco. Olha a máquina. Olha o pai, na margem, de chapéu na mão.
+  > E pisa em cima da linha.
+  Menos Quatro: Filho. Os dois. Não.
+  Oito do Guichê: Puta que pariu, menino.
+  > Ele não pede desculpa pelo linguajar. Podia dar um passo para trás, que tem regulamento para isso. Abre os braços.
+  musica abraco
+  quadro abracoOito
+  > Oito e menos oito.
+  > Não tem clarão nem barulho. Tem um abraço, e depois não tem ninguém no abraço. Um quepe cai no gelo, de boca para cima.
+  quadro fim
+  som geloRacha
+  efeito tremor
+  > O gelo abre na linha de giz, de uma beira à outra, reto, como tudo o que ele fazia. A máquina fica do lado de lá, com a água no meio.
+  Inspetora Cem: Anotem. Um atendente. Um menor.
+  > Ela demora para escrever o resultado. É a primeira vez que você vê a Régua demorar.
+  > O Menos Quatro vai até a beira e pega o quepe. Limpa com a manga. Não põe em lugar nenhum. Fica segurando.
+  Menos Quatro: Eu risquei numa placa, uma vez: “fui. não vá.”
+  Menos Quatro: Ele foi.
+  marca abracou
+  missao una dezoito
+  vai casaMenosNove m
+  cena noiteDezoito
+cena zeradoOito
+  > No gelo novo, onde a linha fechou, tem alguém de pé. Um só. Olhando bem, ele está em duas posturas ao mesmo tempo: uma reta, e uma rindo.
+  se tem.menosQuatro
+    > O Menos Quatro não chega perto. Tira o chapéu de longe.
+
+# ---------- 13. dezoito ----------
+cena noiteDezoito
+  musica dezoito
+  > Embaixo do assoalho. O Menos Nove põe mais água no feijão sem perguntar quantos são.
+  > O Menos Quatro senta num caixote, com o quepe no joelho. Ninguém senta perto, e ninguém senta longe.
+  > O Cinco afina a viola, que voltou do prego meio tom abaixo. Não toca. Fica afinando.
+  > Anoitece. Dá para saber porque lá em cima o chinelo vai do fogão até a poltrona.
+  > Todo mundo olha para o teto. O Menos Nove já está com o pincel na mão, pelo lado do cabo.
+  espera 2
+  > Ninguém bate.
+  espera 2
+  Menos Nove: Ela atrasa, às vezes. Quando a novela está boa.
+  espera 2
+  > Ele bate. Três vezes.
+  som batidasBaixo
+  espera 2.5
+  > Nada.
+  > Você devolve a peça sem ele pedir. Ele encosta uma ponta no teto e desce a outra até o peito, como faz todo dia.
+  > Olha o número. Mede de novo, mais devagar, que às vezes é a mão.
+  quadro dezoito
+  Menos Nove: Deu nove.
+  > Ninguém pergunta. A Meia faz a conta: dá para ver a hora em que ela termina, porque ela para de respirar.
+  > Você faz também. Depois faz de novo, querendo errar.
+  se unaMente
+    Una: Ela está bem. Está ótima. Não aconteceu nada.
+  senao
+    Una: Não. Mede de novo. *Mede de novo.*
+  > O Menos Nove põe a peça de volta na sua mão e fecha os seus dedos em volta dela, com as duas mãos dele.
+  Menos Nove: Menos mede. Eu avisei que era só isso que ele fazia.
+  > Lá em cima o chinelo vai da poltrona até a porta. Devagar. Para. Fica parado, do jeito de quem não lembra o que veio buscar.
+  quadro fim
+  marca deuNove
+  efeito dormir
+  cura
+  cena paraCima
+
+# ---------- 14. para cima ----------
+cena paraCima
+  > De manhã o Menos Nove já arrumou a mochila de todo mundo. Mal, e com muita cola.
+  Menos Nove: Vocês vão subir. Pelo poço, não: o poço dá na vila, e na vila agora tem Régua em cada batente.
+  Menos Nove: Tem outro caminho. Entre o zero e o um. É apertado, é comprido, e tem uma cidade inteira morando nele.
+  eu: Entre o zero e o um não tem nada.
+  > A Meia está olhando para o chão.
+  Meia: Tem.
+  Meia: É a minha.
+  missao una entremeio
+  salva
+  cena fimEtapaCinco
+cena menosNoveDepois
+  rodizio
+    - Menos Nove: Eu continuo batendo. Três vezes, toda noite. Uma hora ela lembra para que serve a vassoura.
+    - Menos Nove: Nove. Eu medi de novo hoje. Não me pergunte o que deu.
+    - Menos Nove: A subida para a cidade da moça ainda não abriu. Quando abrir, vocês vão ouvir. É um barulho de fração.
+cena fimEtapaCinco
+  se fimEtapa5
+    fim
+  marca fimEtapa5
+  > Fim do quarto ato.
+  > O caminho entre o zero e o um ainda está sendo aberto. O jogo foi salvo. Quando a próxima parte sair, você continua deste ponto.
+  > Enquanto isso, o Abaixo de Zero continua aí: tem cinza para catar, sabor para inventar e um traço para respeitar.

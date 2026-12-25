@@ -274,7 +274,7 @@ func ir(id: String, marca: String) -> void:
 	await ui.efeito("entrar", { "calma": mapa().entrar != "" or e.vigilancia >= 50 and not mapa().dentro }) # sem cena na chegada, a mão volta antes de a tela abrir toda
 	if mapa().abrigo: marcar_descanso()
 	if mapa().entrar != "": await Roteiro.rodar(mapa().entrar, self)
-	elif Procurado.blitz(self) and not mapa().dentro and Roteiro.cenas.has("blitz"): await Roteiro.rodar("blitz", self)
+	elif Procurado.blitz(self) and not mapa().dentro and not v("noAbaixo") and Roteiro.cenas.has("blitz"): await Roteiro.rodar("blitz", self) # abaixo de zero a Régua não faz ronda
 	ui.salvar()
 
 func encontrar(c: Dictionary) -> void:
@@ -433,6 +433,9 @@ func v(nome: String):
 		"negativo": return N.negativo(e.valor)
 		"partido": return not N.inteiro(e.valor)
 		"virgulas", "vigilancia", "nivel", "zerados", "igualados", "contas": return e.get(nome)
+		"lanceTudo": return e.virgulas + 300 # o lance do leilão: tudo o que você tem e mais trezentas
+		"aConta": return -4 * clampi(6 + e.zerados / 2, 6, 30) # quanto vale a Conta que vem cobrar você no ato 4: tudo que você zerou
+		"unaMente": return e.bandeiras.get("unaMente", 0) != 0 or (N.negativo(e.valor) and e.bandeiras.get("noAbaixo", 0) != 0) # abaixo de zero, com você negativo, a Una fala tudo ao contrário
 		"devendo": return maxi(0, -e.virgulas)
 		"maiorDivida": return e.maior_divida
 		"memorias": return e.memorias.size()
@@ -443,6 +446,7 @@ func v(nome: String):
 	if nome.begins_with("item."): return e.itens.get(k, 0)
 	if nome.begins_with("vestigio."): return e.vestigios.get(k, 0)
 	if nome.begins_with("tem."): return k in e.grupo or k in e.reserva
+	if nome.begins_with("nogrupo."): return k in e.grupo
 	if nome.begins_with("sinal."): return { "mais": "+", "menos": "−", "vezes": "×", "dividir": "÷", "potencia": "^", "raiz": "√" }[k] in e.sinais
 	if nome.begins_with("memoria."): return k in e.memorias
 	return e.bandeiras.get(nome, 0)
@@ -508,13 +512,20 @@ func comando(c: String, a: Array, op: Dictionary) -> void:
 		"sai":
 			e.grupo.erase(a[0]); e.reserva.erase(a[0])
 			await ui.efeito("grupo", {})
+		"descansa": # manda alguém do grupo para a reserva
+			if a[0] in e.grupo: e.grupo.erase(a[0]); e.reserva.append(a[0]); await ui.efeito("grupo", {})
+		"frente": # traz alguém da reserva; se o grupo está cheio, o último vai descansar
+			if a[0] in e.reserva:
+				e.reserva.erase(a[0])
+				if e.grupo.size() >= Estado.GRUPO: e.reserva.append(e.grupo.pop_back())
+				e.grupo.append(a[0]); await ui.efeito("grupo", {})
 		"valor": await mudar_valor(N.de(a[0]), a.size() > 1)
 		"luta": await batalhar(a, op)
 		"efeito": await ui.efeito(a[0], op)
 		"memoria": await lembrar(a[0])
 		"vai": await ir(a[0], a[1])
 		"cena": await Roteiro.rodar(a[0], self)
-		"corrida": await ui.corrida(Corrida.new({ "fuga": Bichos.FUGA }[a[0]], dado.randi()))
+		"corrida": await ui.corrida(Corrida.new({ "fuga": Bichos.FUGA, "queda": [], "lago": Bichos.LAGO }[a[0]], dado.randi(), a[0]))
 		"espelho": montar_reflexo(); await ui.efeito("espelho", {})
 		"abre": e.bandeiras["aberta:" + a[0]] = 1; e.bandeiras["portao:" + a[0]] = 1
 		"vigia": e.vigiar(int(a[0]))
@@ -673,7 +684,7 @@ func _nova_batalha(hs: Array, ins: Array, op: Dictionary) -> Batalha:
 	return Batalha.new(hs, ins, {
 		"sinais": e.sinais, "pode_igualar": e.pode_igualar, "pode_conluio": e.pode_conluio, "pode_una": v("somou") and "voce" in e.grupo, "tinta_max": e.tinta_max(), "ganho": e.ganho_tinta(), "inicio": (99 if v("cafe") else 0) + e.passivo("inicio") + (1 if e.dom("voce") else 0), "azar": Batalha.AZAR + (Batente.AZAR if e.dom("treze") else 0.0), "baixa": Batalha.BAIXA + (Batente.VISTA if e.dom("menosQuatro") else 0),
 		"duplas": Duplas.de(e), "habitos": e.habitos, "manias": e.manias, "pode_mania": bool(v("somou")), "una_fala": v("unaVoz") and not v("unaCalada") and not v("unaMente"),
-		"vestigios": e.vestigios, "itens": e.itens, "semente": dado.randi(), "crivo": Array(str(op.crivo).split(" ", false)) if op.has("crivo") else [], "juros": int(op.get("juros", 0)), "pode_fugir": op.get("fuga", "") != "nao" and not op.has("chefe"),
+		"vestigios": e.vestigios, "itens": e.itens, "semente": dado.randi(), "crivo": Array(str(op.crivo).split(" ", false)) if op.has("crivo") else [], "juros": int(op.get("juros", mapa().juros if mapa().juros != "" else 0)), "pode_fugir": op.get("fuga", "") != "nao" and not op.has("chefe"),
 		"empreitada": op.get("empreitada", {}),
 	})
 
@@ -695,6 +706,7 @@ func cair() -> void:
 func descansar(c: Dictionary) -> void:
 	var preco := int(c.get("preco", 0))
 	if c.has("cena"): await Roteiro.rodar(c.cena, self)
+	if v("naoDorme"): e.bandeiras.erase("naoDorme"); return # a cena da cama resolveu: ou já dormiram nela, ou não quiseram
 	if preco:
 		var fiado: bool = e.virgulas < preco and v("caderneta") and Fiado.cabe(self, preco)
 		if e.virgulas < preco and not fiado: await narrar("A diária custa %d vírgulas e você tem %d." % [preco, maxi(0, e.virgulas)]); return
@@ -723,6 +735,7 @@ func pegar(c: Dictionary) -> void:
 		if c.has("texto"): await narrar(c.texto)
 		await comando("item", [c.item], {})
 	if c.has("memoria"): await lembrar(c.memoria)
+	if c.has("texto") and not (c.has("vestigio") or c.has("virgulas") or c.has("item")): await narrar(c.texto)
 	if c.has("cena"): await Roteiro.rodar(c.cena, self)
 
 func lembrar(id: String) -> void:

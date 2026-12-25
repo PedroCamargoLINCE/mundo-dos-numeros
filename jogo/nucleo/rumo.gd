@@ -9,10 +9,14 @@ const PARA := {
 	"parelha": ["portaoParelha", "p"], "disfarce": ["estradaPares", "l"], "portaoPar": ["portaoParelha", "p"], "vezes": ["motel", "V"], "cartorio": ["cartorio", "D"],
 	"avulsos": ["avulsos2", "D"], "carcereiro": ["avulsos2", "K"], "reencontro": ["motel", "V"], "palacio": ["gabinete", "X"],
 	"crivo": ["crivoEstrada", "S"], "baixa": ["baixa", "t"], "muro": ["baixa", "9"], "registro": ["arquivo", "a"], "cassino": ["cassino", "V"],
-	"torre97": ["croche", "t"], "amanhecer": ["crivo", "г"], "dueto": ["cassino", "V"],
+	"torre97": ["croche", "t"], "amanhecer": ["crivo", "г"], "dueto": ["cassino", "V"], "menos": ["patioVazio", "c"],
+	"lago": ["lagoZero", "G"], "vermelhoPorta": ["lagoZero", "m"], "casaCem": ["casaPenhor", "C"], "leilao": ["casaPenhor", "C"], "lotes": ["salaoLeilao", "T"],
+	"pensaoNoite": ["pensaoVermelho", "C"], "avesso": ["casaMenosNove", "9"], "escolaAvesso": ["escolaAvesso", "k"], "menosNove": ["casaMenosNove", "9"],
+	"cofre": ["cofrePenhor", "z"], "geloFuga": ["vermelho", "M"],
 }
 ## Passos sem rumo de propósito: cenas que vêm até você, o Pátio (que é o próprio desafio) e o fim do que está pronto.
-const SEM := ["praca", "patio1", "patio2", "patio3", "pracaCrivo", "menos"]
+## No ato 4: as três cobranças se fazem em qualquer ordem, a noite do dezoito vem sozinha, e Entremeio ainda não abriu.
+const SEM := ["praca", "patio1", "patio2", "patio3", "pracaCrivo", "cobrancas", "dezoito", "entremeio"]
 
 ## O próximo mapa no caminho até lá, ou "" se não há. Portas trancadas contam: chegar até elas já é o caminho.
 ## Só quando as portas não bastam vale também quem leva você numa cena (a porta do cassino, por exemplo).

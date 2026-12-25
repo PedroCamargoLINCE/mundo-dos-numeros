@@ -12,5 +12,8 @@ const TODAS := {
 	"meias": { "titulo": "Meias trocadas", "texto": "A Una usava uma meia de cada cor. Você achava que era distração. Era para você ter sempre a outra igual à dela." },
 	"lugar": { "titulo": "Nomes no cimento", "texto": "O cimento da calçada estava fresco e a Una quis pôr os nomes. Escreveu um só. Você disse que faltava o seu. Ela disse que não, que tinha escrito *para os dois* e que era para você prestar mais atenção." },
 	"blefe": { "titulo": "Blefe", "texto": "A Una era péssima no baralho: quando tinha carta boa, cantarolava. Você nunca contou para ela. Passou anos perdendo de propósito, por causa da música." },
+	"letra": { "titulo": "Letra boa", "texto": "Ela passou um mês treinando a letra em papel de pão. Disse que era para um concurso de caligrafia. Você riu do R dela. Ela treinou o R mais uma semana, e não era concurso nenhum." },
+	"cobertor": { "titulo": "Cobertor", "texto": "A Una dizia que não sentia frio. Toda madrugada puxava o cobertor inteiro para o lado dela, dormindo, e de manhã jurava que tinha sido você. Você nunca puxou de volta." },
+	"terca": { "titulo": "Terça-feira", "texto": "“Me empresta três vírgulas?” Você perguntou para quê. Ela disse “para nada”, rindo, daquele jeito de quando era para tudo. Você disse que não tinha. Tinha cinco, no bolso de dentro. Ia comprar um pão doce." },
 	"escuro": { "titulo": "Apagar a luz", "texto": "Ela dizia que não tinha medo do escuro. Dizia isso segurando o seu pulso, toda noite, até dormir. Agora está tudo escuro, e o seu próprio polegar está no seu pulso." },
 }
