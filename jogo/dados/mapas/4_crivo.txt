@@ -26,16 +26,16 @@ grade
 ^^......9..:.....6.....:.........7..:...i.....^^
 ^^.........:.........v.:............:...*....^^^
 ^^^........:.E...".....:..u..F......:.........^^
-^^.........:...........:...........,:.........^^
+^^....q....:...........:...........,:.........^^
 ^^.........:...........:XW......"...:......,.^^^
-^^.......y.:...e.......:.......f....:.x......^^^
+^^.......y.:...e.......:.......f....:.x.....q^^^
 ^^.........:...:.......:....z..:....:.........^^
 ^^^........:...:..m....:.".w...:....:......"..^^
 ^^.........:/..:*......:....*..:../.:........^^^
 ^^^..q::::::::::::::::::8:::::::::::::::::l...^^
 ^^^.................PPP:PPP............"...,..^^
-^^.".*.....,......".t.PPP.g.K........,........^^
-^^^,#............".Y..314..........,."........^^
+^^.".*.....,.q....".t.PQP.g.K........,q.......^^
+^^^,#...q........".Y..314.......q..,."........^^
 #######################G########################
 #######################:########################
 #######################S########################
@@ -76,8 +76,9 @@ q objeto barraco
 m objeto banco
 W mesa
 X objeto pedra
+Q gatilho cena=peneirada chao=: se="missao.una = 'muro' e !peneirada"
 P gatilho cena=peneirada chao=. se="missao.una = 'muro' e !peneirada"
-1 npc "Noventa e Um" dir=c parado=1 se=peneirando
+1 npc "Noventa e Um" dir=c parado=1 chao=: se=peneirando
 3 npc "Capanga Dezessete" dir=c parado=1 se=peneirando
 4 npc "Capanga Quarenta e Três" dir=c parado=1 se=peneirando
 8 npc "Noventa e Nove" dir=b parado=1 se=peneirando
@@ -104,10 +105,10 @@ coisas
 s porta baixa e:b saida chao=_
 c cama
 v objeto vassouras cena=vassouras
-r objeto quadro cena=retratoTreze
+r objeto retratoVirado cena=retratoTreze
 j objeto cadeira
 g goteira 1
-t objeto novelo cena=trico
+t objeto novelo cor=#fff6ea cena=trico
 M mesa
 
 mapa crivo
@@ -163,12 +164,12 @@ grade
 ##;;Г...;....;.,..;.,.,;....;....;....;.,..;..z,;....;;;##
 ##;;....;,,..;...,;,...;.,..;,.,*;....;.,..;.9..;....;;;##
 ##;;.г..;,n./;.n,.;.n,.;.n./;.n..;..а.c.n..;.n.*;.n..;;;##
-##;;;;;;;;;;;;;;;;;;;5;;;;;;;;;;;;;;;M;;;;;;;;;;;;;;;;;;##
-##;;;;;;;;;;;;;;;;;;;;;;;;;;;;;V;S;;;;;C;Z;;;;;;;;;;;;;;##
-##;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;T;;;j;;;;K;;;;;;;;;;;;;;##
-##;;;;;;;;;;;;;;;;;;;;;;;;;;;;;U;R;I;;;;;;;k;;;;;;;;;;;;##
-##;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;O;6;8;0;;;;;;;;;;;;;;##
-##;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;##
+##;;;;;;;;;;;;;;;;;;;5;;;;;;;;;;;;;;;;M;;;;;;;;;;;;;;;;;##
+##;;;;;;;;;;;;;;;;;;;;;;;;;;;;V;;S;;;;;C;;;;;;;;;;;;;;;;##
+##;;;;;;;;;;;;;;;;;;;;;;;;;;;;;T;;;;j;;;;;;;K;;;;;;;;;;;##
+##;;;;;;;;;;;;;;;;;;;;;;;;;;;;U;R;I;;;;;Zk;;;;;;;;;;;;;;##
+##;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;O;6;;;;;;;;;;;;;;;;;;##
+##;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;0;;;;;8;;;;;;;;;;;;;;;;##
 ##;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;##
 ##########################################################
 ##########################################################
@@ -255,7 +256,7 @@ z item vestigio item=cafe
 1 bicho gemeo@29 gemeo@31 raio=5 chao=; se="!amanheceu"
 2 bicho testador@23 capanga@17 raio=5 chao=; se="!amanheceu"
 3 bicho falsoPrimo@49 falsoPrimo@77 raio=5 chao=; se="!amanheceu"
-4 bicho gemeo@41 gemeo@43 raio=4 chao=; se="!amanheceu"
+4 bicho gemeo@41 gemeo@43 capanga@17 raio=4 chao=; se="!amanheceu"
 5 bicho capanga@19 testador@23 raio=4 chao=; se="!amanheceu e !pracaCrivo"
 7 npc "Setenta e Sete" cena=setentaSete se=amanheceu
 9 npc "Sessenta e Três" cena=sessentaTres se=amanheceu
@@ -339,8 +340,8 @@ grade
 !_G________________________!
 !&&&&___Jq_________________!
 !__________________________!
-!_g_____________________M__!
-!__________________________!
+!_g__________D__________M__!
+!__________E___F___________!
 !(_____________S__________(!
 !!!!!!!!!!!!!s!!!!!!!!!!!!!!
 coisas
@@ -364,6 +365,9 @@ b npc "Vinte e Três do Baile" cena=quinteto
 G objeto garrafas cena=garrafas
 g goteira 9
 S npc "Segurança Sessenta e Um" cena=seguranca parado=1
+D npc "Noventa e Um" parado=1 dir=c se="batida e !amanheceu"
+E npc "Capanga Dezessete" parado=1 dir=c se="batida e !amanheceu"
+F npc "Capanga Quarenta e Três" parado=1 dir=c se="batida e !amanheceu"
 M mesa
 q item memoria memoria=blefe
 m item vestigio vestigio=2 texto="Um vestígio de *2*, no fundo de um copo."
@@ -381,7 +385,7 @@ grade
 !====G===G=G===!
 !=b====d=====M=!
 !===&&&&&&&=m==!
-!==============!
+!=======t======!
 !==============!
 !=cj========j==!
 !============c=!
@@ -392,6 +396,7 @@ s porta crivo б:b saida chao==
 d npc "Cinquenta e Um" cena=cinquentaUm parado=1
 m npc "Dona Cinquenta e Três" cena=cinquentaTres
 G objeto garrafas cena=garrafas
+t npc "Testador Vinte e Três" cena=testadorBebendo parado=1 dir=c se="testadorBar e !amanheceu"
 j objeto mesaJogo
 c objeto cadeira
 b objeto barril
@@ -445,17 +450,17 @@ grade
 !_______________!
 !_l_m_________l_!
 !_______________!
+!L_____________L!
 !_______________!
+!L_________a___L!
 !_______________!
-!__________a____!
-!_______________!
-!_______________!
+!L_____________L!
 !____b__________!
-!_______________!
+!L_____________L!
 !__c____________!
+!L_____________L!
 !_______________!
-!_______________!
-!_______________!
+!L_____________L!
 !_______________!
 !!!!!!!!s!!!!!!!!
 coisas
@@ -465,6 +470,7 @@ b objeto lanterna ligado=lanternaB cena=lanternaB
 c objeto lanterna ligado=lanternaC cena=lanternaC
 m npc "Setenta e Três" parado=1 cena=apresentadorPatio
 l objeto grade
+L objeto plateia
 
 mapa patio2
 nome Pátio, segunda noite
@@ -484,15 +490,15 @@ grade
 !_____________s_!
 !___________m___!
 !_______________!
+!L______________!
 !_______________!
-!_______________!
-!_______________!
+!L______________!
 !________1______!
+!L______________!
 !_______________!
+!L__2___________!
 !_______________!
-!___2___________!
-!_______________!
-!______3________!
+!L_____3________!
 !_______________!
 !n______________!
 !ggg||||||||||||!
@@ -503,9 +509,10 @@ z porta patio2 z:c saida trancada=celaTranca chao=_
 g gatilho cena=bossNoventaUm chao=_
 n npc "Noventa e Um" parado=1 dir=d
 m npc "Setenta e Três" parado=1 cena=apresentadorPatio
-1 bicho capanga@17 raio=4
-2 bicho capanga@43 raio=4
-3 bicho capanga@19 capanga@17 raio=4
+1 bicho capanga@17 capanga@19 raio=4
+2 bicho capanga@43 testador@23 raio=4
+3 bicho capanga@19 capanga@17 capanga@43 raio=4
+L objeto plateia
 
 mapa patio3
 nome Pátio, última noite
@@ -601,12 +608,12 @@ grade
 coisas
 s porta crivo а:b saida chao=_
 z porta agulha2 s:c
-n objeto novelo cena=novelos
+n objeto novelo cor=#fff6ea cena=novelos
 c npc "Capanga Dezessete" cena=capangaNovelo parado=1 se="!amanheceu"
 d npc "Capanga Quarenta e Três" cena=capangaEscada parado=1 se="!amanheceu"
 j objeto cadeira
 v item vestigio vestigio=11 texto="Um vestígio de *11*, usado de marcador de ponto."
-1 bicho gemeo@59 gemeo@61 raio=4 se="!amanheceu"
+1 bicho gemeo@59 gemeo@61 capanga@43 raio=4 se="!amanheceu"
 
 mapa agulha2
 nome Torre, segundo andar
@@ -633,15 +640,15 @@ grade
 coisas
 s porta agulha1 z:b saida chao=_
 z porta croche s:c
-q objeto quadro cena=retratos
-n objeto novelo cena=novelos
+q objeto retrato91 cena=retratos
+n objeto novelo cor=#fff6ea cena=novelos
 M mesa
 g goteira 11
 h goteira 6
-P portao >10 chao=_
+P portao >10 chao=_ solto=amanheceu
 x objeto caixaSapato cena=caixaSapato
-1 bicho capanga@19 testador@23 raio=4 se="!amanheceu"
-2 bicho gemeo@71 gemeo@73 raio=3 se="!amanheceu"
+1 bicho capanga@19 testador@23 seguranca@61 raio=4 se="!amanheceu"
+2 bicho gemeo@71 gemeo@73 falsoPrimo@91 raio=3 se="!amanheceu"
 
 mapa croche
 nome Quarto da Madrinha
@@ -671,7 +678,7 @@ i npc "Madrinha zerada" cena=madrinhaZerada parado=1 se=amanheceu
 k npc "Duzentos e Noventa e Um" cena=gavetaCartas parado=1 dir=e se=amanheceu
 g objeto gaveteiro cena=comoda
 a objeto abajur
-n objeto novelo cena=novelos
+n objeto novelo cor=#fff6ea cena=novelos
 p objeto poltrona
 c cama
 

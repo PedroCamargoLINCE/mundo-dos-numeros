@@ -100,11 +100,20 @@ func espelho() -> void:
 	for d in passos: m.e.dir = _lado(d); await m.pisar(m.aqui() + d)
 	if not m.v("chapas:" + m.e.mapa): falhas.append("as chapas não acenderam em " + m.e.mapa)
 
-## "=" resolve o espelho da sala. "a b M[+3,-1] L[pao,v3]": vai até cada símbolo; entre colchetes, as contas da mesa ou as compras. "x*3" vai três vezes.
+## A última noite do Pátio: fica em cima de um primo até a lista acabar.
+func esperar_patio() -> void:
+	var c := m.patio.casa(19); m.e.x = c.x; m.e.y = c.y; var mapa0 := m.e.mapa
+	for i in 4000:
+		if m.e.mapa != mapa0: return
+		m.passar_patio(0.05)
+	falhas.append("o Pátio não acabou")
+
+## "=" resolve o espelho da sala, "~" espera a última noite do Pátio. "a b M[+3,-1] L[pao,v3]": vai até cada símbolo; entre colchetes, as contas da mesa ou as compras. "x*3" vai três vezes.
 func ir(ids: String) -> void:
 	for id in ids.split(" ", false):
 		if falhas.size() > 5: return
 		if id == "=": await espelho(); continue
+		if id == "~": esperar_patio(); continue
 		if id.contains("["): pedidos = Array(id.get_slice("[", 1).trim_suffix("]").split(","))
 		for i in (int(id.substr(2)) if id.length() > 2 and id[1] == "*" else 1): await ate(id[0])
 		if pedidos.size(): falhas.append("em %s, %s não abriu mesa nem loja" % [m.e.mapa, id]); pedidos = []

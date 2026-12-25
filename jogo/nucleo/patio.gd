@@ -27,7 +27,7 @@ func _init(m: Dictionary) -> void:
 	if m.passo != "": passo = float(m.passo)
 	mudo = m.mudo; acaba = m.patioFim != ""; segura = int(m.segura)
 
-func ks(quando := i) -> Array: return lista[quando % lista.size()]
+func ks(quando := i) -> Array: return lista[quando % lista.size()] if lista.size() else []
 func numero(p: Vector2i) -> int:
 	var q := p - canto
 	return q.y * LADO + q.x + 1 if q.x >= 0 and q.y >= 0 and q.x < LADO and q.y < LADO else 0

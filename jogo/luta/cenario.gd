@@ -31,6 +31,12 @@ func _draw() -> void:
 		"avulsos": _estantes()
 		"palacio": _espelhos()
 		"noite": _luar(); _morros(); _copas(_perto, 46, 74, 11)
+		"baixa": _muro(); _barracos(); _varal()
+		"crivo": _cidade()
+		"cassino": _palco()
+		"arquivo": _gavetas()
+		"patio": _plateia()
+		"croche": _renda()
 		_: _morros()
 	if dentro and regiao in ["vila", "pomar", "desparelha", "estrada", "parelha"]: _sala()
 
@@ -77,6 +83,79 @@ func _espelhos() -> void:
 			draw_rect(Rect2(o - r, r * 2), c); draw_circle(o - Vector2(0, r.y), r.x, c, true, -1, true)
 	for i in 6: var x := size.x * i / 5; draw_rect(Rect2(x - 17, 0, 34, y0), Color(p.chao).darkened(0.08)); draw_rect(Rect2(x + 5, 0, 12, y0), Color(p.chao).darkened(0.2))
 	draw_rect(Rect2(0, y0 - 26, size.x, 26), Color(p.parede).darkened(0.2))
+
+## O muro visto de baixo: ocupa o céu inteiro e ainda assim alguém pôs mais uma fileira.
+func _muro() -> void:
+	var a := Color("#8c97b8").lerp(_perto, 0.35); draw_rect(Rect2(0, 46, size.x, y0), a)
+	for l in 9: for i in 19:
+		var x := size.x * (i - 0.5 * (l % 2)) / 18; draw_rect(Rect2(x + 2, 50 + l * 44, size.x / 18 - 4, 40), a.lightened(0.05 + ((i * 7 + l * 5) % 4) * 0.025))
+	for i in 13: draw_rect(Rect2(size.x * (i + 0.25) / 13, 14, size.x / 26, 34), a)
+
+func _barracos() -> void:
+	for i in 7:
+		var w := size.x / 7 * (0.86 + (i * 31 % 4) * 0.07); var x := size.x * i / 7 + (i * 47 % 13) - 8; var h := 74.0 + (i * 59 % 5) * 15
+		var c := _perto.lerp(Color(p.cor1), 0.12 + (i % 3) * 0.1).darkened(0.12); draw_rect(Rect2(x, y0 - h, w, h), c)
+		for k in 5: draw_rect(Rect2(x + w * k / 5, y0 - h, 3, h), c.darkened(0.12))
+		var t := PackedVector2Array([Vector2(x - 12, y0 - h + 8), Vector2(x + 6, y0 - h - 24 - i % 3 * 8), Vector2(x + w + 12, y0 - h - 16), Vector2(x + w + 8, y0 - h + 8)]); draw_colored_polygon(t, c.darkened(0.28))
+		draw_rect(Rect2(x + w * (0.2 + i % 2 * 0.35), y0 - h * 0.7, 34, 28), _luz.lightened(0.25))
+
+func _varal() -> void:
+	for i in 2:
+		var a := Vector2(size.x * (0.06 + i * 0.52), y0 - 190 + i * 14); var b := a + Vector2(size.x * 0.38, -16); _fio(a, b, 30)
+		for k in 6:
+			var o := a.lerp(b, (k + 0.7) / 7) + Vector2(0, sin(PI * (k + 0.7) / 7) * 30); var c: Color = [Color(p.cor1), Color("#fffdf2"), Color(p.cor2)][(k + i) % 3].lerp(_longe, 0.22); draw_rect(Rect2(o, Vector2(34, 42 + k % 3 * 8)), c); draw_line(o + Vector2(4, 36), o + Vector2(30, 6), Color("#e8213a", 0.7), 4, true)
+
+## A cidade dos primos: casas iguais, quase todas apagadas, e a torre com uma luz acesa.
+func _cidade() -> void:
+	var ceu := Color(p.chao).darkened(0.35 if Color(p.chao).v < 0.5 else 0.0); draw_rect(Rect2(0, 0, size.x, y0), ceu)
+	if Color(p.chao).v < 0.5: for i in 26: draw_circle(Vector2(fmod(i * 397.0, size.x), fmod(i * 131.0, 120)), 1.5 + i % 2, Color(1, 1, 0.9, 0.5))
+	var a := ceu.lerp(Color(p.cor1), 0.2); draw_rect(Rect2(0, y0 - 190, size.x, 190), a.darkened(0.1)); for i in 25: draw_rect(Rect2(size.x * i / 25, y0 - 206, size.x / 50, 18), a.darkened(0.1))
+	var x := size.x * 0.5 - 10; draw_rect(Rect2(x, y0 - 246, 110, 246), a.darkened(0.42)); draw_colored_polygon(PackedVector2Array([Vector2(x - 16, y0 - 242), Vector2(x + 55, y0 - 306), Vector2(x + 126, y0 - 242)]), a.darkened(0.42))
+	draw_circle(Vector2(x + 55, y0 - 200), 54, Color(1, 0.85, 0.45, 0.12), true, -1, true); draw_rect(Rect2(x + 38, y0 - 220, 34, 42), Color("#ffd98a")); draw_line(Vector2(x + 55, y0 - 220), Vector2(x + 55, y0 - 178), a.darkened(0.42), 4)
+	for i in 10:
+		var w := size.x / 10; var o := Vector2(w * i, y0); var c := a.darkened(0.3 + (i % 2) * 0.07)
+		if i in [3, 7]: draw_rect(Rect2(o + Vector2(w / 2 - 3, -56), Vector2(6, 56)), c); draw_rect(Rect2(o + Vector2(w / 2 - 26, -78), Vector2(52, 30)), Color("#fffdf2").lerp(a, 0.45)); draw_line(o + Vector2(w / 2 - 20, -52), o + Vector2(w / 2 + 20, -74), Color("#e8213a"), 5, true); continue
+		draw_rect(Rect2(o + Vector2(10, -88), Vector2(w - 20, 88)), c); draw_colored_polygon(PackedVector2Array([o + Vector2(2, -86), o + Vector2(22, -134), o + Vector2(w - 22, -134), o + Vector2(w - 2, -86)]), c.darkened(0.12))
+		for k in 2: draw_rect(Rect2(o + Vector2(26 + k * (w - 78), -64), Vector2(26, 30)), Color("#ffd98a") if i in [1, 5] and k == 0 else c.darkened(0.3))
+
+## O cassino: cortina, lâmpadas e dois canhões de luz procurando alguém.
+func _palco() -> void:
+	var a := Color(p.parede); draw_rect(Rect2(0, 0, size.x, y0), a.darkened(0.3))
+	for i in 22: var w := size.x / 22; draw_rect(Rect2(i * w, 0, w * 0.55, y0), a.darkened(0.12 + (i % 3) * 0.05))
+	for k in [[0.24, 0.42], [0.76, 0.58]]: draw_colored_polygon(PackedVector2Array([Vector2(size.x * k[0] - 14, 0), Vector2(size.x * k[0] + 14, 0), Vector2(size.x * k[1] + 170, y0), Vector2(size.x * k[1] - 170, y0)]), Color(1, 0.93, 0.7, 0.13))
+	for i in 9: draw_circle(Vector2(size.x * (i + 0.5) / 9, 6), size.x / 15, a.darkened(0.02 + (i % 2) * 0.08), true, -1, true)
+	for i in 28: var o := Vector2(size.x * (i + 0.5) / 28, y0 - 34); draw_circle(o, 15, Color(p.cor2, 0.2), true, -1, true); draw_circle(o, 7, Color("#fff3c4") if i % 3 else Color(p.cor2), true, -1, true)
+	draw_rect(Rect2(0, y0 - 20, size.x, 20), Color(p.cor2).darkened(0.25))
+
+## O Arquivo: gavetas até o teto. Quarenta e uma têm etiqueta.
+func _gavetas() -> void:
+	var a := Color(p.parede); draw_rect(Rect2(0, 0, size.x, y0), a.darkened(0.42)); var n := 14; var w := size.x / n
+	for l in 6: for i in n:
+		var q := Rect2(i * w + 4, y0 - 66 - l * 66, w - 8, 58); var h := i * 5 + l * 3; draw_rect(q, a.darkened(0.12 + (h % 3) * 0.06)); draw_rect(Rect2(q.position + Vector2(w / 2 - 18, 36), Vector2(28, 7)), a.darkened(0.5))
+		if h % 2: draw_rect(Rect2(q.position + Vector2(w / 2 - 24, 10), Vector2(40, 17)), Color("#fffdf2").lerp(a, 0.2))
+		if h % 11 == 4: draw_rect(Rect2(q.position + Vector2(0, 14), Vector2(w - 8, 52)), a.lightened(0.05)); for k in 4: draw_rect(Rect2(q.position + Vector2(8 + k * 5, 2 + k * 3), Vector2(w - 34, 14)), Color("#fffdf2").darkened(k * 0.06))
+	var e := size.x * 0.66; for s in [0, 62]: draw_line(Vector2(e + s, 0), Vector2(e + s + 56, y0), a.darkened(0.6), 9, true)
+	for k in 9: draw_line(Vector2(e + 7 * k + 4, 44 * k + 20), Vector2(e + 7 * k + 66, 44 * k + 20), a.darkened(0.6), 7, true)
+
+## O Pátio: arquibancada escura. Ninguém aplaude.
+func _plateia() -> void:
+	var a := Color(p.parede).darkened(0.25); draw_rect(Rect2(0, 0, size.x, y0), a)
+	for l in 4:
+		var y := y0 - 250 + l * 72; var c := a.darkened(0.2 + l * 0.12); draw_rect(Rect2(0, y, size.x, 90), c)
+		for i in 15:
+			var o := Vector2(size.x * (i + 0.5 * (l % 2) + 0.2) / 15, y - 6 - (i * 13 + l * 7) % 9); draw_circle(o, 21, c, true, -1, true); draw_rect(Rect2(o + Vector2(-27, 14), Vector2(54, 40)), c)
+			if (i * 3 + l) % 5 and l > 0: for s in [-7, 7]: draw_circle(o + Vector2(s, -2), 3.4, Color("#fff6da", 0.75), true, -1, true)
+	for k in [0.18, 0.82]: draw_colored_polygon(PackedVector2Array([Vector2(size.x * k - 10, 0), Vector2(size.x * k + 10, 0), Vector2(size.x * 0.5 + 330, y0), Vector2(size.x * 0.5 - 330, y0)]), Color(0.8, 0.88, 1, 0.09))
+
+## A casa da Madrinha: uma toalha de crochê do tamanho da parede.
+func _renda() -> void:
+	var a := Color(p.parede); draw_rect(Rect2(0, 0, size.x, y0), a.darkened(0.06)); for i in 18: draw_rect(Rect2(size.x * i / 18, 0, size.x / 36, y0), a.darkened(0.11))
+	for q in [[Vector2(size.x * 0.5, y0 - 170), 230.0], [Vector2(size.x * 0.1, y0 - 60), 130.0], [Vector2(size.x * 0.9, y0 - 60), 130.0]]:
+		var o: Vector2 = q[0]; var r: float = q[1]; var c := Color("#fff8ee", 0.72)
+		for k in 5: draw_arc(o, r * (0.2 + k * 0.17), 0, TAU, 64, c, 4, true)
+		for k in 24: var d := Vector2.from_angle(TAU * k / 24); draw_line(o + d * r * 0.2, o + d * r * 0.88, c, 2.4, true); draw_arc(o + d * r * 0.93, r * 0.115, 0, TAU, 14, c, 3.4, true)
+		for k in 12: draw_circle(o + Vector2.from_angle(TAU * (k + 0.5) / 12) * r * 0.45, r * 0.06, c, true, -1, true)
+	draw_rect(Rect2(0, y0 - 30, size.x, 30), a.darkened(0.3)); for i in 40: draw_circle(Vector2(size.x * (i + 0.5) / 40, y0 - 30), size.x / 80, a.darkened(0.3), true, -1, true)
 
 func _luar() -> void:
 	draw_rect(Rect2(0, 0, size.x, y0), Color(p.chao).darkened(0.25))

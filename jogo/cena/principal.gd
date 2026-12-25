@@ -149,11 +149,12 @@ func batalha(b: Batalha, op: Dictionary) -> void:
 	Som.toque("encontro")
 	Som.musica(op.get("musica", "luta"), 0.25)
 	await _piscar()
+	placa.visible = false
 	luta = Luta.new(); luta.b = b; luta.op = op.merged({ "regiao": m.mapa().regiao, "dentro": m.mapa().dentro }); luta.p = palco.p; luta.casa = self
 	camada_luta.add_child(luta); palco.visible = false; painel.visible = false
 	await luta.acabou
 	await _iris(0.0, 0.45)
-	luta.queue_free(); luta = null
+	luta.queue_free(); luta = null; placa.visible = true
 	palco.visible = true; painel.visible = true; palco.conferir(); palco.camera.reset_smoothing()
 	Som.musica(antes)
 	if b.fim != "derrota": await _iris(1700.0, 0.4)

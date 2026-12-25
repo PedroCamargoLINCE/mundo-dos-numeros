@@ -648,7 +648,7 @@ grade
 ^^....,.....:....*.........^^
 ^^......%...:...m.........^^^
 ^^..........:.......%.....^^^
-^^..,......ggg.....,.......^^
+^^..,......hgh.....,.......^^
 ^^......,...:.............^^^
 ^^^.........r.......,......^^
 ^^^.........:...,......w..^^^
@@ -671,6 +671,7 @@ i marca chao=:
 T placa placa cena=placaCrivo
 m objeto pedra cena=marcoCrivo
 g gatilho cena=primeiroRiscado chao=: se="!primeiroRiscado"
+h gatilho cena=primeiroRiscado chao=. se="!primeiroRiscado"
 r npc Riscado dir=c parado=1 chao=: se="!primeiroRiscado"
 1 bicho riscado@21 riscado@33 raio=5
 2 bicho riscado@35 raio=4

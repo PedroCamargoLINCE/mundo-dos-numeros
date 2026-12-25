@@ -35,7 +35,7 @@ const TODAS := {
 		"patio2": "Segunda noite. O chão não avisa mais. A saída fica do outro lado.",
 		"patio3": "Última noite. A Madrinha vai chamar todos os crivos juntos. Esteja em cima de um primo.",
 		"torre97": "A Madrinha pediu “por favor”. A torre fica no lote 97, no fim da cidade.",
-		"pracaCrivo": "É dia de peneirada.",
+		"pracaCrivo": "A Régua veio buscar os nomes que o Crivo ficou devendo.",
 		"amanhecer": "O Treze quer companhia para atravessar a rua até o lote 91.",
 		"dueto": "A Sete está esperando no cassino, de portas abertas.",
 		"menos": "O Menos mora abaixo de zero. Desça pelo que sobrou do Pátio.",

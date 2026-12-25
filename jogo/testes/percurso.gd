@@ -1,7 +1,7 @@
 class_name Percurso
 ## O caminho da história, trecho por trecho, para o robô. Cada trecho começa onde o anterior termina.
 
-const TRECHOS := ["prologo", "desparelha", "porao", "torre", "parelha", "avulsos", "palacio"]
+const TRECHOS := ["prologo", "desparelha", "porao", "torre", "parelha", "avulsos", "palacio", "baixa", "cidade", "patio", "agulha"]
 
 static func trecho(r, qual: String) -> void:
 	match qual:
@@ -12,6 +12,10 @@ static func trecho(r, qual: String) -> void:
 		"parelha": await parelha(r)
 		"avulsos": await avulsos(r)
 		"palacio": await palacio(r)
+		"baixa": await baixa(r)
+		"cidade": await cidade(r)
+		"patio": await patio(r)
+		"agulha": await agulha(r)
 
 static func prologo(r) -> void:
 	await r.comecar()
@@ -58,3 +62,41 @@ static func palacio(r) -> void:
 	await r.ir("= P")
 	await r.ir("q X")
 	await r.ir("V b K r l S")
+
+static func baixa(r) -> void:
+	await r.ir("T m g v 1 2 w S")
+	await r.ir("t 9 7 6 z e")
+	await r.ir("c v r g t M[base] s")
+	await r.ir("2 w o v u i y x l q a b c d f m 7 6 t t t g G S")
+
+static func cidade(r) -> void:
+	await r.ir("u n α β γ ε ζ в г δ N")
+	await r.ir("S")
+	await r.ir("1 2 3 4 5 v w x y z q g a e d B c а ν")
+	await r.ir("a l a l a f g M[+5] P S d o k M[base] a s")
+	await r.ir("б")
+	await r.ir("d m M b s")
+	await r.ir("a б")
+	await r.ir("d d s")
+	await r.ir("δ")
+	await r.ir("S r R p t 1 g q m J G M[+9] 1 M[base] 1 b s")
+	await r.ir("b δ")
+	await r.ir("t t V")
+
+static func patio(r) -> void:
+	await r.ir("x t y v c P")
+	await r.ir("m a b c")
+	await r.ir("r x t t P")
+	await r.ir("1 2 3 g")
+	await r.ir("x t P")
+	await r.ir("~")
+
+static func agulha(r) -> void:
+	await r.ir("а")
+	await r.ir("n c d v 1 z")
+	await r.ir("h g M[+11] P 1 2 q n x z")
+	await r.ir("t")
+	await r.ir("7 9 d e г n e l x s δ")
+	await r.ir("p 1 V i V s")
+	await r.ir("а z z k i k g s s s д")
+	await r.ir("c")

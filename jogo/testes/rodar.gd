@@ -235,7 +235,7 @@ func salvar() -> void:
 	ig([a.mapa, a.descanso.mapa], ["estrada", "estrada"], "jogo salvo na 0.1.0 continua na estrada"); e(m.livre(m.aqui()), "e num lugar livre")
 
 func historia() -> void:
-	for semente in [1, 7, 42]:
+	for semente in [1] if "rapido" in OS.get_cmdline_user_args() else [1, 7, 42]:
 		teste("prólogo, semente %d" % semente)
 		var r := Robo.new(semente)
 		await Percurso.prologo(r)
@@ -256,6 +256,13 @@ func historia() -> void:
 		for f in r.falhas: e(false, f)
 		ig(r.m.e.mapa, "crivoEstrada", "saiu para o Crivo"); ig(r.m.e.grupo, ["voce", "cinco", "meia"], "grupo"); ig([r.m.e.itens.get("limiteBaixo"), r.m.e.itens.get("limiteCima")], [1, 1], "os dois limites"); ig(r.m.e.memorias.size(), 9, "memórias")
 		for q in ["alma", "porta", "naoachado"]: ig(r.m.e.missoes.get(q), "feita", "missão " + q)
+		for l in r.lutas: e(l.fim == "vitoria", str(l))
+		teste("O Crivo, semente %d" % semente)
+		r.lutas = []
+		for t in ["baixa", "cidade", "patio", "agulha"]: await Percurso.trecho(r, t)
+		for f in r.falhas: e(false, f)
+		ig(r.m.e.mapa, "patioVazio", "chegou ao fim do ato"); ig(r.m.e.missoes.get("una"), "menos", "próximo: o Menos"); ig(r.m.e.grupo, ["voce", "cinco", "meia", "treze"], "grupo de quatro"); ig(r.m.e.itens.get("dentro"), 1, "a peça de dentro"); ig(r.m.e.memorias.size(), 12, "memórias")
+		for q in ["cartas", "boaIdeia", "tempo", "quinteto"]: ig(r.m.e.missoes.get(q), "feita", "missão " + q)
 		for l in r.lutas: e(l.fim == "vitoria", str(l))
 		print("  nível %d, %d vírgulas, lutas: %s" % [r.m.e.nivel, r.m.e.virgulas, " | ".join(r.lutas.map(func(l): return "%s %dr %s" % [l.nome, l.rodadas, l.vida]))])
 		if semente == 1 and "diario" in OS.get_cmdline_user_args(): print("\n".join(r.diario))

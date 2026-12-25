@@ -66,14 +66,14 @@ cena trezeBaixa
     Treze: De uma pessoa.
     missao una muro
     fim
+  se !vinteSeis e avulsosLivres
+    marca vinteSeis
+    Treze: Vocês vieram por Parelha, não foi? Por acaso conheceram um *Vinte e Seis*? De barba.
+    eu: Estava preso. Agora está solto.
+    > Ele varre o mesmo pedaço de chão três vezes.
+    Treze: Que bom. Que bom. Não precisa dizer que eu perguntei.
+    fim
   se missao.una = "muro"
-    se !vinteSeis e avulsosLivres
-      marca vinteSeis
-      Treze: Vocês vieram por Parelha, não foi? Por acaso conheceram um *Vinte e Seis*? De barba.
-      eu: Estava preso. Agora está solto.
-      > Ele varre o mesmo pedaço de chão três vezes.
-      Treze: Que bom. Que bom. Não precisa dizer que eu perguntei.
-      fim
     Treze: O portão é ali no meio. Cuidado com o degrau. Todo mundo tropeça, e eu sempre estou perto.
     fim
   se !trezeLuvas
@@ -432,6 +432,8 @@ cena cinquentaUm
 cena testadorBar
   item atestado -1
   > Você põe o papel no balcão um segundo antes de a porta abrir.
+  marca testadorBar
+  efeito conferir
   Testador Vinte e Três: Boa noite. Inspeção de rotina. Número, por favor.
   Cinquenta e Um: Ci-cinquenta e um.
   > O Testador lê o atestado. Lê de novo. Aproxima do nariz.
@@ -739,6 +741,7 @@ cena batida
   som parede
   efeito tremor
   musica perigo
+  camera -8 6 1.2
   > A porta da frente se abre com educação. O terno branco entra primeiro. Trinta capangas entram depois.
   Noventa e Um: Boa noite. Peço desculpas pela hora.
   > Ele pega o papelzinho da mão do Setenta e Três, lê e dobra em quatro.
@@ -749,8 +752,9 @@ cena batida
   Noventa e Um: Com catorze eu já sabia a lista inteira.
   > Ele olha a baqueta apontada para o rosto dele. Alguma coisa quase muda.
   Noventa e Um: Levem os três. E os amigos.
-  luta seguranca capanga@43 capanga@17 fuga=nao musica=familia
-  > Vocês derrubam três. Atrás deles vêm mais nove. Atrás dos nove, a rua.
+  camera 0 0 0.6
+  luta seguranca capanga@17 fuga=nao musica=familia
+  > Vocês derrubam dois. Atrás deles vêm mais nove. Atrás dos nove, a rua.
   Meia: Eu conto trinta. Eu paro de contar quando fica deprimente.
   Noventa e Um: Quem põe uma pessoa dentro da outra cai. É a lei, e a lei não sou eu: é o chão. *O Pátio decide.*
   efeito dormir
@@ -1130,10 +1134,9 @@ cena madrinha
   Treze: A senhora disse que parecia primo.
   Madrinha Noventa e Sete: E parece. Olhe bem para ele. Se eu pusesse ele *na frente* de todo mundo, no lugar mais alto, com o terno mais branco, quem é que ia ter coragem de testar?
   > Ninguém responde. Embaixo da janela, um motor para. Depois outro.
-  Madrinha Noventa e Sete: Que dia é hoje?
-  Meia: Primeiro.
   som sirene
-  Madrinha Noventa e Sete: Ah, meu Deus. É dia de *peneirada*.
+  Meia: É a Régua.
+  Madrinha Noventa e Sete: Ah, meu Deus. Os cinco nomes. Eu fiquei devendo os *cinco nomes*.
   missao una pracaCrivo
   marca pracaCrivo
   vai crivo j:c
@@ -1162,10 +1165,12 @@ cena pracaCrivo
   Madrinha Noventa e Sete: Minha filha. Escreve.
   > A Cem escreve.
   Noventa e Um: Madrinha, não. Fala para eles que é mentira. Fala que foi o chão. A senhora fala, e eu acredito. Eu juro que eu acredito.
+  anda "Madrinha Noventa e Sete" -4 1
   > Ela arruma a gola dele. Tira um fiapo do ombro.
   Madrinha Noventa e Sete: Você é *sete vezes treze*, meu bem. É a coisa mais bonita que já me puseram na porta.
   Madrinha Noventa e Sete: E as luvas nunca foram minhas.
   espera 1
+  anda "Madrinha Noventa e Sete" 5 2
   > Ela sobe no caminhão sozinha. Ajeita o xale. Senta de frente para o cano, como quem senta para uma fotografia.
   Madrinha Noventa e Sete: Pode ligar. Eu sou primo. Você não vai achar *nada* dentro de mim.
   Inspetora Cem: Oito, o bo…
@@ -1205,7 +1210,7 @@ cena pracaCrivo
   > Dentro de você, alguém limpa a garganta.
   Una: *Presente.*
   > Você dá um passo à frente.
-  eu: Um.
+  eu: *Lote um.*
   espera 1.2
   > A Inspetora conta a rua. Conta de novo. Vira a prancheta de lado, para ver se muda.
   Inspetora Cem: Noventa e nove.
@@ -1425,3 +1430,7 @@ cena comoda
   > Uma cômoda que não range. Alguém encerou as gavetas para não fazerem barulho.
 cena vassourasFora
   > Uma vassoura encostada no muro. Ela não cai mais. Ou ainda não percebeu que pode.
+cena testadorBebendo
+  rodizio
+    - Testador Vinte e Três: Eu testo gente. Pelo dois, pelo três, pelo cinco. Ninguém nunca *me* testou. Eu acho que ia chorar.
+    - Testador Vinte e Três: Mais uma. É para fins de inspeção.

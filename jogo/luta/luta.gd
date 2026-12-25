@@ -33,7 +33,7 @@ var piloto := Callable() ## robô que também joga a esquiva
 func _ready() -> void:
 	set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	fundo.p = p; fundo.set_anchors_and_offsets_preset(PRESET_FULL_RECT); add_child(fundo)
-	var ce := Cenario.new(); ce.p = p; ce.regiao = op.get("regiao", ""); ce.dentro = op.get("dentro", false); ce.set_anchors_and_offsets_preset(PRESET_FULL_RECT); fundo.add_child(ce)
+	var ce := Cenario.new(); ce.p = p; ce.regiao = op.get("regiao", "").trim_suffix("_dentro"); ce.dentro = op.get("dentro", false); ce.set_anchors_and_offsets_preset(PRESET_FULL_RECT); fundo.add_child(ce)
 	arena.set_anchors_and_offsets_preset(PRESET_FULL_RECT); arena.mouse_filter = MOUSE_FILTER_IGNORE; add_child(arena)
 	_montar_mesa()
 	add_child(faixa); faixa.set_anchors_and_offsets_preset(PRESET_CENTER_TOP); faixa.grow_horizontal = GROW_DIRECTION_BOTH; faixa.offset_top = 34; faixa.modulate.a = 0; faixa.pivot_offset = Vector2(0, 40)
@@ -81,7 +81,7 @@ func _arrumar(anima := true) -> void:
 	var xs: Array = [[0.28], [0.18, 0.4], [0.12, 0.28, 0.44], [0.09, 0.21, 0.33, 0.45]][clampi(v.size() - 1, 0, 3)]
 	for k in v.size(): v[k].mover(Vector2(w * xs[k], base - (34 if k % 2 else 0)), anima)
 	var hs := her.values()
-	var hx: Array = [[0.76], [0.69, 0.86], [0.63, 0.77, 0.91], [0.575, 0.695, 0.815, 0.935]][hs.size() - 1]
+	var hx: Array = [[0.76], [0.69, 0.86], [0.63, 0.77, 0.91], [0.56, 0.68, 0.8, 0.92]][hs.size() - 1]
 	for k in hs.size(): hs[k].mover(Vector2(w * hx[k], base - (28 if k % 2 else 0)), anima)
 
 # ---------- a vez do grupo ----------
@@ -243,11 +243,19 @@ func _encher() -> void:
 		var bs := BotaoSinal.new(); bs.sinal = "="; bs.p = p; bs.aceso = b.vivos().any(func(i): return b.iguais(i.uid).size() > 0); linha_sinal.add_child(bs)
 		bs.disabled = not bs.aceso
 		bs.pressed.connect(func(): escolheu.emit({ "t": "igualar" })); bs.focus_entered.connect(func(): foco_sinal = "="; _prever("="))
-	_mais("Respirar", "+2 de tinta e metade do dano", { "t": "respirar" })
-	for q in b.caidos(): _mais("Levantar %s (2)" % q.nome, "Gasta 2 de tinta. Volta com um terço da integridade.", { "t": "levantar", "quem": q.id })
-	for id in b.itens: if b.itens[id] > 0 and (Itens.TODOS[id].has("cura") or Itens.TODOS[id].has("tinta")): _mais("%s ×%d" % [Itens.TODOS[id].nome, b.itens[id]], Itens.TODOS[id].sobre, { "t": "item", "id": id })
-	if b.de_pe().filter(func(x): return not x.agiu).size() > 1: _mais("Trocar (Q)", "Passa a vez para outro do grupo", { "t": "trocar" })
-	if b.pode_fugir: _mais("Fugir", "", { "t": "fugir" })
+	var usa: Array = b.itens.keys().filter(func(id): return b.itens[id] > 0 and (Itens.TODOS[id].has("cura") or Itens.TODOS[id].has("tinta")))
+	var no_bolso := gaveta == "bolso" and usa.size() > 0
+	if not no_bolso:
+		_mais("Respirar", "+2 de tinta e metade do dano", { "t": "respirar" })
+		for q in b.caidos(): _mais("Levantar %s (2)" % q.nome, "Gasta 2 de tinta. Volta com um terço da integridade.", { "t": "levantar", "quem": q.id })
+	# com muita coisa de comer, o bolso também vira gaveta
+	if no_bolso or usa.size() <= 2: for id in usa: _mais("%s ×%d" % [Itens.TODOS[id].nome, b.itens[id]], Itens.TODOS[id].sobre, { "t": "item", "id": id })
+	if usa.size() > 2:
+		var bo := _mais("Fechar o bolso" if no_bolso else "Bolso (%d)" % usa.size(), "O que dá para comer e beber no meio de uma briga", {})
+		bo.set_meta("gaveta", "bolso"); bo.pressed.connect(func(): gaveta = "" if no_bolso else "bolso"; Som.toque("foco"); _encher(); _focar_gaveta("bolso"))
+	if not no_bolso:
+		if b.de_pe().filter(func(x): return not x.agiu).size() > 1: _mais("Trocar (Q)", "Passa a vez para outro do grupo", { "t": "trocar" })
+		if b.pode_fugir: _mais("Fugir", "", { "t": "fugir" })
 	_marcar_conta(); _custos()
 	var aceso = null
 	for x in linha_sinal.get_children(): if x.sinal == "=" and x.aceso: aceso = x
@@ -259,10 +267,12 @@ func _encher() -> void:
 var ks: Array = [] ## que primos o crivo vai chamar no fim desta rodada
 var gaveta := "" ## "parceiro" ou "vestigio" quando há contas demais para mostrar juntas
 func _focar_gaveta(g: String) -> void:
-	for x in linha_op.get_children(): if x is Button and x.get_meta("gaveta", "") == g: x.grab_focus()
-func _mais(t: String, sub: String, r: Dictionary) -> void:
-	var x := Estilo.botao(t, 20); x.tooltip_text = sub; x.pressed.connect(func(): escolheu.emit(r)); linha_mais.add_child(x)
-	x.focus_entered.connect(func(): foco_sinal = ""; _prever(""); tinta.gasta = -2 if r.t == "respirar" else 0)
+	for x in linha_op.get_children() + linha_mais.get_children(): if x is Button and x.get_meta("gaveta", "") == g: x.grab_focus()
+func _mais(t: String, sub: String, r: Dictionary) -> Button:
+	var x := Estilo.botao(t, 20); x.tooltip_text = sub; linha_mais.add_child(x)
+	if r.has("t"): x.pressed.connect(func(): gaveta = "" if gaveta == "bolso" else gaveta; escolheu.emit(r))
+	x.focus_entered.connect(func(): foco_sinal = ""; _prever(""); tinta.gasta = -2 if r.get("t", "") == "respirar" else 0)
+	return x
 func _marcar_conta() -> void:
 	for x in linha_op.get_children(): if x is Button:
 		if x.has_meta("gaveta"): x.add_theme_stylebox_override("normal", Estilo.caixa(Estilo.SOL if x.get_meta("gaveta") == gaveta else Color("#e4e8f4"), 11, 4, 4, 9)); continue

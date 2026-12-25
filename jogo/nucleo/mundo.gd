@@ -381,9 +381,13 @@ func v(nome: String):
 	return e.bandeiras.get(nome, 0)
 
 # ---------- o que as cenas mandam fazer ----------
+## O nome que aparece quando você fala ou luta. Se alguém do grupo já tem esse nome, fica “Você”.
+func meu_nome() -> String:
+	var n := N.nome(e.valor)
+	return "Você" if e.grupo.any(func(id): return id != "voce" and Gente.HEROIS[id].nome == n) else n
 func quem(q: String):
 	if q == "": return null
-	if q == "eu": return { "nome": N.nome(e.valor), "valor": valor(), "visual": "voce" }.merged(Gente.HEROIS.voce)
+	if q == "eu": return { "nome": meu_nome(), "valor": valor(), "visual": "voce" }.merged(Gente.HEROIS.voce)
 	for id in Gente.HEROIS: if Gente.HEROIS[id].nome == q: return Gente.HEROIS[id].merged({ "visual": id })
 	if Gente.PESSOAS.has(q): return Gente.PESSOAS[q].merged({ "nome": Gente.PESSOAS[q].get("chama", q) })
 	return { "nome": q }
@@ -537,7 +541,7 @@ func batalhar(lista: Array, op := {}) -> String:
 	var hs := []
 	for id in e.grupo:
 		var g: Dictionary = Gente.HEROIS[id]
-		hs.append({ "id": id, "nome": N.nome(e.valor) if id == "voce" else g.nome, "valor": e.valor_de(id), "vida": maxi(1, e.vida.get(id, e.vida_max(id))), "vida_max": e.vida_max(id), "vocacao": g.get("vocacao", ""), "guarda": g.has("guarda") })
+		hs.append({ "id": id, "nome": meu_nome() if id == "voce" else g.nome, "valor": e.valor_de(id), "vida": maxi(1, e.vida.get(id, e.vida_max(id))), "vida_max": e.vida_max(id), "vocacao": g.get("vocacao", ""), "guarda": g.has("guarda") })
 	var b := Batalha.new(hs, ins, {
 		"sinais": e.sinais, "pode_igualar": e.pode_igualar, "pode_conluio": e.pode_conluio, "pode_una": v("somou") and "voce" in e.grupo, "tinta_max": e.tinta_max(), "ganho": e.ganho_tinta(), "inicio": e.passivo("inicio"),
 		"vestigios": e.vestigios, "itens": e.itens, "semente": dado.randi(), "crivo": Array(str(op.crivo).split(" ", false)) if op.has("crivo") else [], "pode_fugir": op.get("fuga", "") != "nao" and not op.has("chefe"),

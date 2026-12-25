@@ -29,4 +29,5 @@ func _draw() -> void:
 		if acende: cor = cor.lerp(Color(p.cor1), 0.55 + 0.35 * sin(q.t * 24))
 		draw_rect(r, cor); draw_rect(Rect2(r.position, Vector2(r.size.x, 5 * k)), cor.lightened(0.22)); draw_rect(Rect2(r.position + Vector2(0, r.size.y - 7 * k), Vector2(r.size.x, 7 * k)), cor.darkened(0.25))
 		var s := str(n); var tam := int(26 * k)
+		if n == 1 and k > 0.9: draw_line(o + Vector2(14, 46), o + Vector2(50, 18), Color(p.cor1, 0.8), 5, true) # o risco mais velho de todos
 		if tam > 8: draw_string(f, o + Vector2(0, T / 2 + 10), s, HORIZONTAL_ALIGNMENT_CENTER, T, tam, Color(1, 1, 1, 0.9) if acende else Color(ink, 0.72))

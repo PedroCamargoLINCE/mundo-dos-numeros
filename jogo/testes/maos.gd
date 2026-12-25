@@ -164,10 +164,20 @@ func _pelo_patio(alvo: Dictionary) -> bool:
 					if not calmo() or m.aqui() == para and pr.palco.rota.is_empty(): break
 	return false
 
+## A última noite: vai para cima de um primo e fica até a lista acabar.
+func esperar_patio() -> void:
+	await sossegar(); var mapa0 := m.e.mapa; var c := m.patio.casa(19)
+	if not await _pelo_patio({ "x": c.x, "y": c.y }): falhas.append("não cheguei à casa 19, parei em %s" % m.aqui()); return
+	for i in 60 * 60:
+		await um()
+		if m.e.mapa != mapa0: await sossegar(); return
+	falhas.append("o Pátio não acabou")
+
 func ir(ids: String) -> void:
 	for id in ids.split(" ", false):
 		if falhas.size() > 3: return
 		if id == "=": await espelho(); continue
+		if id == "~": await esperar_patio(); continue
 		if id.contains("["): pedidos = Array(id.get_slice("[", 1).trim_suffix("]").split(","))
 		for i in (int(id.substr(2)) if id.length() > 2 and id[1] == "*" else 1): await ate(id[0])
 		if pedidos.size(): falhas.append("em %s, %s não abriu mesa nem loja" % [m.e.mapa, id]); pedidos = []

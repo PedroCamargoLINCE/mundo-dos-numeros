@@ -343,6 +343,15 @@ static func objeto(nome: String, p: Dictionary, op_ := {}) -> Dictionary:
 		"barraco":
 			c = Rect2(-80, -130, 160, 140)
 			s = fo("M-64 0 V-74 H60 V0 Z", "#c98f5e", t, 5) + li("M-44 0 V-74 M-22 0 V-74 M40 0 V-74", t, 3) + fo("M-76 -70 L-60 -104 H70 L74 -70 Z", "#8fa0c6", t, 5) + li("M-46 -72 L-36 -102 M-20 -72 L-14 -102 M8 -72 L10 -102 M34 -72 L32 -102", t, 3) + re(-6, -50, 30, 50, 1, t) + re(-58, -52, 22, 20, 1, "#ffe58a", t, 4)
+		"vassouras": s = el(0, -1, 30, 5, t).replace("/>", ' opacity="0.2"/>') + "".join(range(5).map(func(i): return g("translate(%d 0) rotate(%d)" % [-22 + i * 11, -7 + i * 4], li("M0 -14 V-84", t, 7.5) + li("M0 -16 V-82", [p.cor2, "#c98a4b", p.cor2, "#e9b872", "#c98a4b"][i], 3) + fora("M-7 -22 H7 L10 0 H-10 Z", "#e9b872", t, 4) + li("M-5 -8 v6 M0 -10 v8 M5 -8 v6", t, 2.2))))
+		"caixaSapato":
+			s = el(0, -1, 28, 6, t).replace("/>", ' opacity="0.2"/>') + re(-26, -24, 52, 22, 3, p.cor2, t, 4.5) + re(-20, -46, 40, 22, 2, "#b8743a", t, 4.5) + re(-23, -54, 46, 11, 2, "#d99a55", t, 4.5) + "".join([-14, -5, 5, 14].map(func(x): return ci(x, -48.5, 2, t)))
+			s += op(0.28, fo("M-27 -24 V-52 Q-27 -80 0 -80 Q27 -80 27 -52 V-24 Z", "#e6f8ff")) + li("M-27 -24 V-52 Q-27 -80 0 -80 Q27 -80 27 -52 V-24", t, 4) + li("M-18 -52 Q-17 -68 -6 -72", "#ffffff", 4)
+		"retrato91":
+			s = re(-22, -70, 44, 54, 2, p.cor2, t, 4.5) + re(-16, -64, 32, 42, 1, "#e6f0fb", t, 3) + g("translate(-12 -61) scale(0.2)", li(GLIFOS["9"][0], t, 24) + g("translate(62 0)", li(GLIFOS["1"][0], t, 24))) + ci(-9, -30, 4.5, "#ffffff", t, 2.6) + ci(9, -30, 4.5, "#ffffff", t, 2.6) + li("M0 -78 V-70", t, 3)
+		"retratoVirado": s = re(-22, -66, 44, 50, 2, "#a5764a", t, 4.5) + li("M-22 -66 L22 -16 M22 -66 L-22 -16", t, 2.6) + fora("M-6 -40 H6 L12 -14 H-12 Z", "#c98a4b", t, 3.4)
+		"plateia":
+			c = Rect2(-40, -70, 80, 78); s = "".join([[-16, -30], [14, -34], [-2, -14]].map(func(q): return ci(q[0], q[1] - 12, 11, "#1c1230", p.parede, 3) + fo("M%s %s q-15 2 -15 20 h32 q0 -18 -15 -20 Z" % [q[0], q[1]], "#1c1230", p.parede, 3) + ci(q[0] - 4, q[1] - 13, 2.4, "#fff6da") + ci(q[0] + 4, q[1] - 13, 2.4, "#fff6da")))
 		"cerca": s = li("M0 0 V-32", "#fff", 14) + li("M0 0 V-32", t, 9) + li("M0 -4 V-29", p.cor2, 4)
 		"vidraca":
 			c = Rect2(-44, -110, 88, 118)

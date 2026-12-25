@@ -31,8 +31,10 @@ func _ir() -> void:
 		"mapa":
 			await jogar(estado(a[1], a[2], { "vigilancia": 30, "missoes": { "una": "procurar" }, "ordem_missoes": ["una"], "bandeiras": { "acordou": 1, "falouVo": 1, "somou": 1 if a.size() > 3 else 0, "caderno": 1 } }))
 			await seg(0.8); await foto("mapa_" + a[1])
-		"tudo": # o mapa inteiro numa foto só
-			await jogar(estado(a[1], a[2], { "bandeiras": { "acordou": 1 } })); pr.palco.camera.set_process(false)
+		"tudo": # tudo <mapa> <marca> [marcas,separadas]: o mapa inteiro numa foto só
+			var bs := { "acordou": 1 }
+			if a.size() > 3: for k in a[3].split(","): bs[k] = 1
+			await jogar(estado(a[1], a[2], { "bandeiras": bs })); pr.palco.camera.set_process(false)
 			var g: Array = pr.m.mapa().grade; var tam := Vector2(g[0].length(), g.size()) * Palco.T; pr.palco.set_process(false); pr.painel.visible = false
 			var c := pr.palco.camera; c.limit_left = -9999; c.limit_top = -9999; c.limit_right = 99999; c.limit_bottom = 99999; c.position_smoothing_enabled = false
 			c.zoom = Vector2.ONE * minf(root.get_visible_rect().size.x / tam.x, root.get_visible_rect().size.y / tam.y); c.position = tam / 2; await seg(2.4); await foto("tudo_" + a[1])
@@ -93,8 +95,8 @@ func _ir() -> void:
 			pr.luta.linha_sinal.get_child(1).grab_focus(); await seg(0.5); await foto("luta2")
 			pr.luta.escolheu.emit({ "t": "operar", "sinal": "−" }); await seg(0.3); pr.luta.escolheu.emit({ "t": "alvo", "uid": 1 }); await seg(0.55); await foto("luta3"); await seg(0.5); await foto("luta4"); await seg(1.2)
 			await foto("luta5")
-		"fundo": # fundo <mapa> <bicho,bicho…>: a luta naquele lugar
-			await jogar(estado(a[1], a[2], { "valor": "8", "sinais": ["+", "−", "×", "÷"], "pode_igualar": true, "grupo": ["voce", "cinco", "meia"], "bandeiras": { "acordou": 1 } }))
+		"fundo": # fundo <mapa> <marca> <bicho,bicho…> [grupo]: a luta naquele lugar
+			await jogar(estado(a[1], a[2], { "valor": "8", "sinais": ["+", "−", "×", "÷"], "pode_igualar": true, "grupo": Array(a[4].split(",")) if a.size() > 4 else ["voce", "cinco", "meia"], "bandeiras": { "acordou": 1 } }))
 			pr.m.batalhar(a[3].split(","), {}); await seg(2.4); await foto("fundo_" + a[1])
 		"cartoes":
 			await jogar(estado("vila", "8:b", { "valor": "2" }))

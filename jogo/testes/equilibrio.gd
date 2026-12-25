@@ -18,6 +18,10 @@ const TRECHOS := {
 	"3 rua": ["2", 6, ["cinco"], ["grude@14 grude@21", "duplaA duplaB", "juros@12 juros@5", "intimacao resto@6", "juros duplaA duplaB"]],
 	"3 motel": ["6", 7, ["cinco", "meia"], ["cupido grude@9 grude@6", "intimacao juros cupido@20", "duplaA duplaB intimacao@14", "duplaA duplaB juros@7 resto@9"]],
 	"3 avulsos": ["4", 8, ["cinco", "meia"], ["juros@8 juros@3 juros@5", "intimacao@24 cupido resto@11 resto@7", "duplaA@30 duplaB@42 intimacao@15", "carcereiro cadeado@24 cadeado@45"]],
+	"4 estrada": ["1", 9, ["cinco", "meia"], ["riscado", "riscado@21 riscado@33", "riscado@35", "capanga@17 capanga@19"]],
+	"4 cidade": ["2", 9, ["cinco", "meia"], ["gemeo@29 gemeo@31", "testador@23 capanga@17", "falsoPrimo@49 falsoPrimo@77", "gemeo@41 gemeo@43 capanga@17", "capanga@19 testador@23", "seguranca capanga@17"]],
+	"4 pátio": ["2", 10, ["cinco", "meia", "treze"], ["capanga@17 capanga@19", "capanga@43 testador@23", "capanga@19 capanga@17 capanga@43", "noventaUm"]],
+	"4 torre": ["13", 10, ["cinco", "meia", "treze"], ["gemeo@59 gemeo@61 capanga@43", "capanga@19 testador@23 seguranca", "gemeo@71 gemeo@73 falsoPrimo@91", "madrinha"]],
 	"3 palácio": ["8", 9, ["cinco", "meia"], ["reflexo@30 grude@15 grude@27", "reflexo@12 reflexo@20 intimacao@28", "duplaA@40 duplaB@27 cupido@49", "prefeito prefeitoVidro"]],
 }
 
