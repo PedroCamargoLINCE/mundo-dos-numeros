@@ -15,7 +15,7 @@ func _init() -> void: _tudo.call_deferred()
 
 func _tudo() -> void:
 	Roteiro.carregar(); Mapas.carregar()
-	arquivos(); numeros(); batalha(); pares(); primos(); negativos(); levantar(); roteiros(); mapas(); salvar()
+	arquivos(); janela(); numeros(); batalha(); pares(); primos(); negativos(); levantar(); roteiros(); mapas(); salvar()
 	ConfereCombate.tudo(self)
 	await batente()
 	await TesteMao.conferir(self)
@@ -35,6 +35,14 @@ func arquivos(pasta := "res://") -> void:
 		var linhas := FileAccess.get_file_as_string(x).split("\n")
 		for i in linhas.size(): if linhas[i].begins_with("<<<<<<< ") or linhas[i].begins_with(">>>>>>> ") or linhas[i] == "=======": e(false, "%s:%d: sobrou marca de conflito" % [x, i + 1])
 		if f.get_extension() == "gd": var s = load(x); e(s is GDScript and s.can_instantiate(), "%s não compila" % x)
+
+func janela() -> void:
+	teste("janela")
+	var barra := Vector2i(16, 39)
+	ig(Principal.caber(Vector2i(1280, 720), barra, Rect2i(0, 0, 1920, 1040)).size, Vector2i(1280, 720), "sobra tela, não mexe")
+	for area in [Rect2i(0, 0, 1366, 720), Rect2i(0, 48, 1366, 720), Rect2i(60, 0, 1220, 1024), Rect2i(-1280, 0, 1280, 680)]:
+		var q := Principal.caber(Vector2i(1280, 720), barra, area); var fora := Rect2i(q.position, q.size + barra)
+		e(area.encloses(fora), "janela %s sai da área %s" % [fora, area]); e(absf(float(q.size.x) / q.size.y - 16.0 / 9) < 0.01, "proporção %s" % q.size)
 
 func c(a, s, b, exata := false) -> String:
 	var r := N.operar(a, s, b, exata)
