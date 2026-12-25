@@ -106,6 +106,12 @@ O outro lado da colcha. De cada pessoa zerada sobra um botão no seu bolso, e qu
 - Só acontece em noite sem carta e sem conversa de dupla, e as camas não avisam.
 - **Para a história:** no Lago Zero dá para devolver. A marca `botoesDevolvidos` diz quantos já voltaram, e o vidro esvazia sozinho. `botoes` ainda não é palavra de condição: usar `zerados`.
 
+## 9. Bicos da reserva (pronto)
+O grupo leva quatro, e do ato 4 em diante sobra gente. Quem fica de fora arruma um bico e volta de noite com alguma coisa (`nucleo/reserva.gd`, `x_progressao_reserva.txt`): o Cinco traz vírgulas, a Meia um vestígio, o Treze baixa a vigilância, o Menos Quatro abate a caderneta ou recebe de alguém. Assim escolher quem luta também é escolher quem vai para a rua.
+
+- Só rende depois de umas contas feitas: dormir duas vezes seguidas não paga nada.
+- Personagem novo: uma cena `bico_<id>`, com a paga dentro dela.
+
 ## Curva
 Medida com `eq`, com os riscos repartidos por igual. Jogador distraído perde de 5% a 30% da vida nas lutas comuns e de 15% a 40% nos chefes.
 

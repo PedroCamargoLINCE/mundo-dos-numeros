@@ -17,7 +17,7 @@ func _tudo() -> void:
 	Roteiro.carregar(); Mapas.carregar()
 	arquivos(); janela(); numeros(); batalha(); pares(); primos(); negativos(); levantar(); roteiros(); mapas(); salvar()
 	ConfereCombate.tudo(self)
-	await batente(); await fiado(); await vestir(); await colcha(); await duplas(); await receitas(); await botoes(); manias()
+	await batente(); await fiado(); await vestir(); await colcha(); await duplas(); await receitas(); await botoes(); await reserva(); manias()
 	await TesteMao.conferir(self)
 	TesteGelo.conferir(self)
 	rumo()
@@ -438,6 +438,14 @@ func botoes() -> void:
 	for i in 3: e(await Botoes.noite(m), "noite %d" % i)
 	e(not await Botoes.noite(m), "a quarta pede mais gente"); ig([a.itens.get("vidroBotoes"), a.vestidos.get("vidroBotoes"), a.passivo("inicio")], [1, "voce", 1], "o vidro")
 	a.zerados = 40; ig(a.passivo("inicio"), 3); e(Vestir.heroi(a, "voce").veste.contains("botoes9"), "cheio no desenho"); a.bandeiras.botoesDevolvidos = 40; ig([a.passivo("inicio"), Botoes.cheio(a)], [0, 0], "devolveu")
+
+## Reserva: quem ficou de fora traz alguma coisa de noite, e dormir duas vezes seguidas não rende.
+func reserva() -> void:
+	teste("reserva")
+	var a := Estado.new(); a.bandeiras = { "somou": 1, "mediu": 1 }; a.reserva = ["cinco", "meia", "treze", "menosQuatro"]; a.vigilancia = 50; var r := Robo.new(1, a)
+	await Reserva.noite(r.m); ig([a.virgulas > 0, a.vestigios.size(), a.vigilancia < 50], [true, 1, true], "cada um trouxe a sua parte")
+	var tinha := a.virgulas; await Reserva.noite(r.m); ig(a.virgulas, tinha, "sem conta nova, sem bico"); a.contas += Reserva.CONTAS; await Reserva.noite(r.m); e(a.virgulas > tinha, "dia novo, bico novo")
+	for id in Gente.HEROIS: if not id in ["voce", "una"]: e(Roteiro.cenas.has("bico_" + id), "sem bico: " + id)
 
 func salvar() -> void:
 	teste("salvar")

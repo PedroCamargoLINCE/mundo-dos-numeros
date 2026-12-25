@@ -3,6 +3,7 @@ class_name Noite
 
 static func passar(m: Mundo, onde := "") -> void:
 	if not await Receitas.noite(m) and not await Duplas.noite(m): await Botoes.noite(m) # uma conversa por noite
+	await Reserva.noite(m)
 	await Colcha.noite(m)
 	await Fiado.noite(m)
 	await Batente.noite(m, onde)
