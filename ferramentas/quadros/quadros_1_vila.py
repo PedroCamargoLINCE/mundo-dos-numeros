@@ -3,9 +3,8 @@ import random
 from quadros import *
 from pecas import *
 
-def vilaManha():
-    """A primeira casa à direita do nada, na manhã da Contagem."""
-    p = PALETAS["vila"]; t = p["tinta"]; r = random.Random(11); H = 356.0
+def _vila(p, placas=True):
+    t = p["tinta"]; r = random.Random(11); H = 356.0
     ceu = tudo(p["cor3"]) + sinais_no_ceu("#ffffff", 3)
     sol = (905, 262)
     ceu += ci(*sol, 250, claro(p["cor3"], 0.12)) + ci(*sol, 186, claro(p["cor3"], 0.26)) + ci(*sol, 122, p["cor2"]) + ci(sol[0] - 14, sol[1] - 14, 84, claro(p["cor2"], 0.4))
@@ -23,7 +22,7 @@ def vilaManha():
     for x, y in [(380, 552), (700, 566), (1010, 546), (530, 536), (1180, 570)]: meio += li(f"M{x} {y} h10 M{x + 22} {y - 8} h6", escuro(p["caminho"], 0.3), 4)
     cores = [p["cor1"], p["cor2"], p["cor3"], p["cor1"], p["cor2"]]
     for i in range(5):
-        x = 236 + i * 262; meio += casa(x, 484 - (i % 2) * 6, 216, 250 + (i * 37 % 3) * 16, cores[i], p, [0.3, 0.5, 0.7, 0.5, 0.3][i], placa=str([1, 4, 5, 6, 7][i]))
+        x = 236 + i * 262; meio += casa(x, 484 - (i % 2) * 6, 216, 250 + (i * 37 % 3) * 16, cores[i], p, [0.3, 0.5, 0.7, 0.5, 0.3][i], placa=str([1, 4, 5, 6, 7][i]) if placas else "")
         meio += poste(x + 238, 500, 1.25, p)
     meio += cerca(470, 1380, 664, p)
     # à esquerda da primeira casa não tem nada: o papel acaba
@@ -39,9 +38,28 @@ def vilaManha():
         frente += tufo(x, 760 + r.uniform(-8, 6), r.uniform(1.4, 2.4), p["mato"], t) if i % 3 else flor(x, 756, r.uniform(1.5, 2.1), [p["cor1"], p["cor2"]][i % 2], t)
     return [ceu, longe, meio, frente]
 
+def _espelho(camadas):
+    """A mesma pintura vista do Avesso: tudo do lado errado, até o que está escrito."""
+    return [g("translate(1280 0) scale(-1 1)", c) for c in camadas]
+
+def vilaManha():
+    """A primeira casa à direita do nada, na manhã da Contagem."""
+    return _vila(PALETAS["vila"])
+
+def avessoVista():
+    """A Vila do Avesso: você conhece cada telhado, e estão todos do lado errado."""
+    return _espelho(_vila(PALETAS["avesso"], False))
+
 def mesaSoma():
     """A escola velha, depois da soma: do outro lado da mesa não tem ninguém."""
-    p = PALETAS["pomar_dentro"]; t = p["tinta"]; R = 340.0
+    return _escola(PALETAS["pomar_dentro"])
+
+def escolaAvesso():
+    """A escola do Avesso, onde a Una volta a falar. A mesma sala, do outro lado."""
+    return _espelho(_escola(PALETAS["avesso_dentro"]))
+
+def _escola(p):
+    t = p["tinta"]; R = 340.0
     fundo = parede(p["parede"], R, t, 20, 84)
     fundo += lousa(178, 44, 470, 190, t, ["1×1=1", "2×1=2", "3×1="], alt=38)
     fundo += em(303, 196, ci(0, 0, 5.5, t) + li("M0 0 L-15 -9 M0 0 L13 -13 M0 0 L17 6 M0 0 L-7 14", t, 2.2))    # o buraco de bala no igual

@@ -1,0 +1,18 @@
+# Procurado pelo número (nucleo/procurado.gd). Desenho em docs/MECANICAS.md.
+# Ninguém explica o disfarce: o cartaz pede, em letra miúda, que o procurado deixe de ser.
+
+# A primeira vez que a vigilância passa do meio, na rua.
+cena procuradoEstreia
+  som apito
+  > Um apito, longe. Depois, mais perto, um pincel de cola raspando num poste.
+  > O cartaz ainda escorre. “PROCURA-SE”, e um número. É o seu. Embaixo, em letra miúda: “quem for, queira deixar de ser”.
+
+# A primeira vez que um fiscal olha para você e não acha o número que procura.
+cena procuradoPassou
+  Fiscal Três: Cidadão. Passou por aqui {procurado}?
+  escolha Fiscal Três: Da sua altura. Mesma cara. Outro número.
+    - “Foi para lá.”
+      Fiscal Três: Para lá. A Régua agradece ao número de bem.
+      vigia -5
+    - “Nunca vi.”
+      Fiscal Três: Ninguém nunca viu. É o que mais me preocupa nele.
