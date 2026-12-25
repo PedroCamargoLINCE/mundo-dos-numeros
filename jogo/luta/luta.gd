@@ -115,6 +115,8 @@ func _vez_do_grupo() -> void:
 		var h = b.heroi(atual)
 		if h == null or h.agiu or h.vida <= 0: atual = b.de_pe().filter(func(x): return not x.agiu)[0].id
 		conta = { "heroi": atual }; ks = b.crivos(); placa.ks = ks
+		if ks.is_empty() and b.juros > 0: placa.titulo = "JUROS DE %d" % b.juros; placa.legenda = "no fim da rodada, toda dívida cresce"
+		elif ks.is_empty(): placa.titulo = ""
 		_encher(); _mesa(true); modo = "acao"
 		var r: Dictionary = await _pedir()
 		var res := {}
@@ -325,6 +327,7 @@ func _prever(s: String) -> void:
 			l.curta = "= %s" % N.texto(r.valor) if not r.has("vidro") else "devolve"
 			if r.resto != null: l.previsao += "  (resto %s)" % N.texto(r.resto); l.curta += " r%s" % N.texto(r.resto)
 			if ks.size() and not r.has("vidro") and b.vai_ser_riscado(l.dados, r.valor, ks): l.previsao += "  e o crivo risca"
+			elif not r.has("vidro") and b.leva_baixa(l.dados, r.valor): l.previsao += "  e leva baixa"; l.curta += ", baixa"
 		else: l.previsao = r.motivo; l.curta = "não dá"
 
 ## Sozinho, o inimigo leva a frase inteira em cima. Com mais gente, cada um leva só o selo.
@@ -399,6 +402,13 @@ func _animar(ev: Array) -> void:
 			"perdeu_vez": if not inim[e.uid].dados.memoria.has("azar"): inim[e.uid].avisar("Ainda não sabe quem é", Color("#8a2be2")); await casa.espera(0.7)
 			"azar": Som.toque("nao"); _conta_na_faixa("QUE AZAR", 0.9); inim[e.uid].tremer(); await inim[e.uid].dizer("*" + e.texto + "*", robo)
 			"crivo": placa.passa = 1.0; _conta_na_faixa("CRIVO DO %d" % e.k, 0.8); Som.toque("crivo"); await casa.espera(0.75)
+			"baixa":
+				var l: Lugar = inim[e.uid]; Som.toque("igualou"); _conta_na_faixa("BAIXA", 0.8); her[e.heroi].passo_a_frente(); l.avisar("Perdoado", Estilo.VERDE); l.gente.humor = ""; await casa.espera(0.45); await l.ir_embora(); _arrumar()
+			"juros":
+				placa.passa = 1.0; _conta_na_faixa("JUROS DE %d" % e.k, 0.7); Som.toque("crivo")
+				for q in e.quem: inim[q.uid].trocar(q.depois)
+				await casa.espera(0.7)
+			"aviso": inim[e.uid].avisar(e.texto, Color("#8a2be2")); Som.toque("pega"); await casa.espera(0.7)
 			"riscou":
 				var l: Lugar = inim[e.uid]; Som.toque("rasga"); casa.tremer(8); _riscar(l); l.avisar("Riscado", Color("#e8213a")); await casa.espera(0.3); await l.zerar(); _arrumar()
 			"desmanchou":

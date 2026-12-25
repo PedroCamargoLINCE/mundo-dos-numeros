@@ -35,7 +35,7 @@ static func dano_de(v, forca := 1.0) -> int:
 func _init(hs: Array, ins: Array, op := {}) -> void:
 	if op.has("semente"): dado.seed = op.semente
 	else: dado.randomize()
-	for k in ["sinais", "pode_igualar", "pode_conluio", "pode_fugir", "pode_una", "tinta_max", "ganho", "crivo", "azar"]:
+	for k in ["sinais", "pode_igualar", "pode_conluio", "pode_fugir", "pode_una", "tinta_max", "ganho", "crivo", "azar", "juros"]:
 		if op.has(k): set(k, op[k])
 	tinta = op.get("tinta", mini(tinta_max, ganho + 2 + op.get("inicio", 0)))
 	vestigios = op.get("vestigios", {}).duplicate()
@@ -207,9 +207,16 @@ func _conferir(i: Dictionary, antes: Vector3i, ev: Array) -> void:
 		if not i.resto: conta.zerados += 1
 		conta.xp += i.get("xp", 3)
 		conta.virgulas += i.get("virgulas", ceili(absf(N.real(i.original))))
-		ev.append({ "t": "zerou", "uid": i.uid }); _testemunhar(i, "zerou", ev)
+		ev.append({ "t": "zerou", "uid": i.uid })
+		_saiu(i, "zerado", ev)
+		_testemunhar(i, "zerou", ev)
 		return
-	if i.regras.get("pureza", false):
+	if i.regras.get("divida", false):
+		# quem nasceu devendo e de repente se vê no azul não sabe o que fazer com isso
+		if not i.crise and N.negativo(antes) and N.real(i.valor) > 0:
+			i.crise = true; i.perde_vez = true
+			ev.append({ "t": "crise", "uid": i.uid, "para": "positivo" })
+	elif i.regras.get("pureza", false):
 		if not i.crise and N.primo(antes) and not N.primo(i.valor):
 			i.crise = true; i.perde_vez = true
 			ev.append({ "t": "crise", "uid": i.uid, "para": "composto" })
@@ -259,7 +266,9 @@ func igualar(uid: int) -> Dictionary:
 	var guarda: bool = not i.regras.get("sem_vestigio", false)
 	if guarda: conta.vestigios.append(i.original)
 	if hs[0].has("uid"): hs[0].vivo = false; hs[0].saida = "igualado"; conta.igualados += 1
-	ev.append({ "t": "igualou", "uid": uid, "heroi": hs[0].get("id", ""), "gemeo": hs[0].get("uid", 0), "vestigio": i.original if guarda else null }); _testemunhar(i, "igualou", ev)
+	ev.append({ "t": "igualou", "uid": uid, "heroi": hs[0].get("id", ""), "gemeo": hs[0].get("uid", 0), "vestigio": i.original if guarda else null })
+	_saiu(i, "igualado", ev)
+	_testemunhar(i, "igualou", ev)
 	_conferir_fim(ev)
 	return { "ok": true, "eventos": ev }
 
@@ -340,6 +349,40 @@ func _riscar(i: Dictionary, k: int, ev: Array) -> void:
 	var guarda: bool = not i.resto and not i.regras.get("sem_vestigio", false)
 	if guarda: conta.vestigios.append(sobra)
 	ev.append({ "t": "riscou", "uid": i.uid, "k": k, "vestigio": sobra if guarda else null })
+
+## Alguém saiu da luta (zerado, igualado, baixa). Quem ficou e se importa com isso reage: `ao_ver_sair` em dados/bichos.gd.
+func _saiu(i: Dictionary, como: String, ev: Array) -> void:
+	for o in vivos(): if o.has("ao_ver_sair"): o.ao_ver_sair.call(self, o, i, como, ev)
+
+# ---------- Abaixo de Zero: a baixa e os juros ----------
+const BAIXA := 4 ## até que distância do zero o Menos Quatro perdoa
+var juros := 0 ## na arena com juros: no fim de cada rodada, todo inimigo se afasta do zero este tanto
+## Há alguém de pé que sabe dar baixa?
+func tem_baixa() -> bool: return de_pe().any(func(h): return h.vocacao == "baixa")
+## Dívida pequena não se cobra: no fim da rodada, quem estiver a quatro ou menos do zero vai embora perdoado.
+func leva_baixa(i: Dictionary, v: Vector3i) -> bool:
+	if not tem_baixa() or i.regras.get("sem_baixa", false) or i.regras.get("nao_zera", false) and not i.regras.get("com_baixa", false): return false
+	var na := na_hora_do_crivo(i, v)
+	return not N.zero(na) and absf(N.real(na)) <= BAIXA
+func _fechar_rodada(ev: Array) -> void:
+	for i in vivos():
+		if not leva_baixa(i, i.valor): continue
+		i.vivo = false; i.saida = "baixa"
+		conta.xp += i.get("xp", 3); conta.virgulas += i.get("virgulas", ceili(absf(N.real(i.original)))) / 2
+		var guarda: bool = not i.resto and not i.regras.get("sem_vestigio", false)
+		if not i.resto: conta.igualados += 1
+		if guarda: conta.vestigios.append(i.valor)
+		ev.append({ "t": "baixa", "uid": i.uid, "heroi": de_pe().filter(func(h): return h.vocacao == "baixa")[0].id, "vestigio": i.valor if guarda else null })
+		_saiu(i, "baixa", ev)
+	_conferir_fim(ev)
+	if fim != "" or juros <= 0: return
+	var quem := []
+	for i in vivos():
+		if i.regras.get("sem_juros", false) or N.zero(i.valor): continue
+		var r := N.operar(i.valor, "−" if N.negativo(i.valor) else "+", juros, true)
+		if not r.ok: continue
+		quem.append({ "uid": i.uid, "antes": i.valor, "depois": r.valor }); i.valor = r.valor
+	if quem.size(): ev.append({ "t": "juros", "k": juros, "quem": quem })
 
 # ---------- o azar do Treze ----------
 const AZAR := 0.13
@@ -427,7 +470,7 @@ func passar(pancadas = null, pegos := {}) -> Array:
 				for a in alvos:
 					if pancadas == null or not pancadas.has(i.uid): ferir(a, dano(i), ev)
 					elif pancadas[i.uid] > 0: ferir(a, golpe(i) * pancadas[i.uid], ev)
-				if N.negativo(i.valor) and tinta > 0:
+				if N.negativo(i.valor) and not N.negativo(i.original) and tinta > 0: # quem foi empurrado para baixo de zero bebe tinta; quem nasceu lá, não
 					tinta -= 1
 					ev.append({ "t": "sugou", "uid": i.uid, "tinta": 1 })
 			"operar":
@@ -464,6 +507,7 @@ func passar(pancadas = null, pegos := {}) -> Array:
 					planejar(n); n.novato = true
 					ev.append({ "t": "chamou", "uid": i.uid, "novo": n.uid })
 			"fugir": i.vivo = false; i.saida = "fugiu"; conta.fugiram += 1; ev.append({ "t": "escapou", "uid": i.uid })
+			"fazer": p.f.call(self, i, ev) # coisa só dele: a função mora em dados/bichos.gd
 			_: ev.append({ "t": "esperou", "uid": i.uid })
 		if p.has("depois") and i.vivo:
 			var r := N.operar(i.valor, p.depois[0], p.depois[1], true)
@@ -474,6 +518,7 @@ func passar(pancadas = null, pegos := {}) -> Array:
 		_conferir_fim(ev)
 	if fim == "": _guardar(pegos, ev)
 	if fim == "": _passar_crivo(ks, ev)
+	if fim == "": _fechar_rodada(ev)
 	if fim != "": return ev
 	rodada += 1; azarado = false
 	for h in herois:
@@ -564,6 +609,7 @@ func _nota(v: Vector3i, valores: Array, prefere: bool, i: Dictionary) -> float:
 			return 40 if (valores + ([N.de(1)] if pode_una else [])).any(func(h): return absf(N.real(h)) == falta) else -falta
 	if N.zero(v): return 100
 	if _ks.size() and vai_ser_riscado(i, v, _ks): return 88
+	if leva_baixa(i, v): return 86
 	var igualavel: bool = pode_igualar and not i.resto and not i.regras.get("sem_igual", false)
 	if igualavel and v in valores: return 110 if prefere else 95
 	var m := -absf(N.real(v))
