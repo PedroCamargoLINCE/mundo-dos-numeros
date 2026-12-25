@@ -104,6 +104,37 @@ static var TODOS := {
 		"sobre": "O braço direito da Madrinha. Terno branco, sem uma mancha. Recita a lista para dormir e nunca reparou que não está nela." },
 	"madrinha": { "nome": "Madrinha Noventa e Sete", "valor": "97", "veste": "coque xale agulhas", "cor": "cor1", "forca": 0.9, "xp": 110, "virgulas": 97, "regras": { "nao_zera": true, "sem_igual": true, "sem_crise": true, "sem_vestigio": true, "sem_azar": true },
 		"sobre": "Faz crochê e nunca levantou a voz. Não adianta dividir, não adianta tirar: ela puxa o fio e volta a ser quem era. Só uma lei pega a Madrinha, e é a dela." },
+	# Abaixo de Zero
+	"cobrador": { "nome": "Cobrador", "valor": "-12", "veste": "coco gravata", "cor": "cor1", "forca": 1.5, "xp": 26, "virgulas": 14, "regras": { "divida": true }, "padrao": ["atacar", "atacar", { "t": "operar", "sinal": "−", "com": "3", "fala": "Multa por atraso." }],
+		"sobre": "Bate na porta às seis da manhã. Diz que não é pessoal, e é verdade: ele não guardou o seu nome." },
+	"boleto": { "nome": "Boleto", "valor": "-30", "veste": "papelada", "cor": "#fffdf2", "forca": 1.15, "xp": 28, "virgulas": 10, "regras": { "divida": true },
+		"sobre": "Vence em três rodadas. Vencido, bate em todo mundo e tira a segunda via de si mesmo." },
+	"bolaNeve": { "nome": "Bola de Neve", "valor": "-6", "veste": "gorro", "cor": "#e9f1ff", "forca": 1.3, "xp": 24, "virgulas": 8, "regras": { "divida": true },
+		"sobre": "Começou como um favorzinho. Dobra toda rodada. Quem deixa para depois descobre de onde vem o nome." },
+	"frenteFria": { "nome": "Frente Fria", "valor": "-20", "veste": "gorro cachecol", "cor": "cor3", "forca": 1.4, "xp": 28, "virgulas": 12, "regras": { "divida": true }, "padrao": [{ "t": "fechar", "sinal": "+", "fala": "Hoje não entra nada." }, "atacar", "atacar"],
+		"sobre": "Chega sem avisar e fecha o mais. Para quem está devendo, é a pior porta para fechar." },
+	"avaliador": { "nome": "Avaliador", "valor": "-25", "veste": "monoculo gravata", "cor": "cor2", "forca": 1.35, "xp": 30, "virgulas": 25, "regras": { "divida": true },
+		"sobre": "Olha o seu bolso, acha tudo uma porcaria e fica com a melhor peça de garantia. Devolve se perder. Só se perder." },
+	"fiador": { "nome": "Fiador", "valor": "-40", "veste": "barba oculos", "cor": "cor3", "forca": 0.9, "xp": 30, "virgulas": 4, "regras": { "divida": true }, "padrao": [{ "t": "esperar", "aviso": "assinou sem ler" }, "atacar"],
+		"sobre": "Assinou para ajudar um amigo. O amigo mudou de cidade, de nome e de sinal." },
+	"devedor": { "nome": "Devedor", "valor": "-18", "veste": "chapeu", "cor": "cor2", "forca": 1.5, "xp": 20, "virgulas": 2, "regras": { "divida": true, "atras": "fiador", "motivo": "Ele tem fiador. A cobrança vai para o fiador." },
+		"sobre": "Deve, não nega, e tem um fiador. Enquanto o fiador estiver de pé, ele assobia." },
+	"avesso": { "nome": "Avesso", "valor": "-5", "veste": "capuz", "cor": "#8f86b8", "forca": 1.45, "xp": 26, "virgulas": 9, "regras": { "sem_crise": true, "sem_vestigio": true },
+		"sobre": "Escolhe alguém e vira o contrário dele. Somar com o próprio avesso não deixa ninguém. É rápido, e depois não tem conserto." },
+	"conta": { "nome": "A Conta", "valor": "-48", "veste": "papelada coco", "cor": "#fffdf2", "forca": 0.85, "xp": 100, "virgulas": 0, "regras": { "nao_zera": true, "com_baixa": true, "sem_igual": true, "sem_crise": true, "sem_azar": true, "sem_vestigio": true },
+		"padrao": [
+			{ "t": "atacar", "fala": "Eu sou só o que você fez. Somado. Com a sua letra." },
+			{ "t": "sugar", "quanto": 2, "fala": "Taxa de emissão." },
+			{ "t": "atacar", "todos": true, "vezes": 0.7, "fala": "Cada conta sua deixou um papel em algum lugar. Eu sou a pilha." },
+			{ "t": "atacar", "fala": "Pode dividir. Todo mundo divide. *Parcelado eu rendo mais.*" },
+		],
+		"sobre": "Tudo que você fez até hoje, somado, com a sua letra. Dividir não paga: parcela. Zerar foi como ela ficou desse tamanho. Ela só vai embora perdoada." },
+	"parcela": { "nome": "Parcela", "valor": "-12", "veste": "papelada", "cor": "#fffdf2", "forca": 0.8, "xp": 6, "virgulas": 0, "resto": true, "regras": { "nao_zera": true, "com_baixa": true, "sem_crise": true, "sem_vestigio": true }, "padrao": ["atacar", { "t": "esperar", "aviso": "vence no dia dez" }],
+		"sobre": "Um pedaço da Conta. Parece menor. Corre juros igual." },
+	"menosCem": { "nome": "Menos Cem", "valor": "-100", "veste": "perolas pele", "cor": "cor1", "forca": 0.8, "xp": 150, "virgulas": 0, "regras": { "nao_zera": true, "sem_igual": true, "sem_crise": true, "sem_vestigio": true, "sem_azar": true, "sem_juros": true, "sem_baixa": true, "imune": ["+", "−", "×", "÷", "^", "√"], "motivo": "Nela ninguém encosta. Quem segura a Casa é quem deve." },
+		"sobre": "Chama todo mundo de meu amor e nunca deixou ninguém acabar de pagar. Ela não é o problema de ninguém: ela é a soma. Perdoe o que devem a ela e veja o que sobra." },
+	"caderneta": { "nome": "Dívida do Sorveteiro", "valor": "-24", "veste": "papelada toucaSorvete", "cor": "#fffdf2", "forca": 0.7, "xp": 10, "virgulas": 0, "regras": { "nao_zera": true, "com_baixa": true, "sem_crise": true, "sem_vestigio": true, "sem_igual": true }, "padrao": [{ "t": "esperar", "aviso": "não queria estar aqui" }, { "t": "atacar", "vezes": 0.8 }],
+		"sobre": "Uma página da caderneta dela. Não se quita: sempre sobra uma taxa. Mas dívida pequena tem quem perdoe." },
 }
 
 ## Quem persegue a cama na fuga de Parelha, na ordem (nucleo/corrida.gd).
@@ -114,6 +145,14 @@ const FUGA := [
 ]
 
 static var LOGICA := {
+	"boleto": { "pensar": _boleto },
+	"bolaNeve": { "pensar": _bolaNeve },
+	"avaliador": { "pensar": _avaliador },
+	"avesso": { "pensar": _avesso },
+	"conta": { "ao_mudar": _parcelar },
+	"parcela": { "ao_mudar": _parcelar },
+	"menosCem": { "pensar": _menosCem, "ao_ver_sair": _caderneta },
+	"caderneta": { "ao_mudar": _taxa },
 	"crupie": { "pensar": _crupie },
 	"noventaUm": { "ao_mudar": _noventaUm, "ao_riscar": func(b, i, _k, ev): _noventaUm(b, i, i.valor, ev) },
 	"madrinha": { "pensar": _madrinha, "ao_mudar": _novelo, "ao_riscar": _desmancha },
@@ -128,6 +167,99 @@ static var LOGICA := {
 	"umDez": { "ao_igualar": _uns },
 	"umUm": { "ao_igualar": _uns },
 }
+
+## ---------- Abaixo de Zero ----------
+## Vence em três rodadas: duas de aviso, e na terceira cobra de todo mundo e tira a segunda via (dobra).
+static func _boleto(_b: Batalha, i: Dictionary):
+	var falta: int = 2 - i.passo % 3
+	if falta > 0: return { "t": "esperar", "aviso": "vence em %d rodadas" % falta if falta > 1 else "vence na próxima" }
+	return { "t": "atacar", "todos": true, "vezes": 1.5, "fala": "VENCIDO.", "depois": ["×", "2"] }
+## Dobra toda rodada, até virar avalanche.
+static func _bolaNeve(_b: Batalha, i: Dictionary):
+	if absf(N.real(i.valor)) >= 90: return { "t": "atacar", "todos": true, "vezes": 0.8, "aviso": "virou avalanche" }
+	return { "t": "atacar", "depois": ["×", "2"] }
+## Leva a peça de que você mais tem. Só devolve vencido (ela entra nos vestígios da vitória).
+static func _avaliador(b: Batalha, i: Dictionary):
+	if i.passo % 3 != 0 or b.vestigios.values().all(func(q): return q <= 0): return "atacar"
+	return { "t": "fazer", "f": _penhorar, "aviso": "está de olho no seu bolso" }
+static func _penhorar(b: Batalha, i: Dictionary, ev: Array) -> void:
+	var k := ""
+	for v in b.vestigios: if b.vestigios[v] > 0 and (k == "" or b.vestigios[v] > b.vestigios[k]): k = v
+	if k == "": ev.append({ "t": "esperou", "uid": i.uid }); return
+	b.vestigios[k] -= 1; b.conta.vestigios.append(N.de(k))
+	ev.append({ "t": "aviso", "uid": i.uid, "texto": "Penhorou um vestígio de %s" % N.texto(k) }); ev.append({ "t": "disse", "uid": i.uid, "texto": "Isto fica de garantia. Não vale nada, mas fica." })
+## Vira o contrário do maior do grupo. Mexeu nele? Daqui a pouco ele vira de novo.
+static func _avesso(b: Batalha, i: Dictionary):
+	var hs := b.de_pe()
+	if i.passo % 2 == 0 or hs.is_empty(): return "atacar"
+	var h: Dictionary = hs[0]
+	for o in hs: if absf(N.real(o.valor)) > absf(N.real(h.valor)): h = o
+	var o: Vector3i = N.operar(0, "−", h.valor, true).valor
+	return "atacar" if o == i.valor else { "t": "virar", "para": N.chave(o), "aviso": "vai virar o avesso de %s" % h.nome }
+## A Conta não zera nem vira crédito, e dividir só parcela: cada pedaço é uma Parcela nova, e o que não couber na sala fica com ela.
+static func _parcelar(b: Batalha, i: Dictionary, antes: Vector3i, ev: Array) -> void:
+	if N.zero(i.valor):
+		i.valor = antes; ev.append({ "t": "virou", "uid": i.uid, "antes": N.de(0), "depois": antes })
+		if not b.inimigos[0].memoria.has("zerar"): b.inimigos[0].memoria.zerar = true; ev.append({ "t": "disse", "uid": i.uid, "texto": "Zerar? Foi zerando que eu fiquei deste tamanho." })
+		return
+	if N.real(i.valor) > 0:
+		var era: Vector3i = i.valor; i.valor = N.operar(0, "−", era, true).valor; ev.append({ "t": "virou", "uid": i.uid, "antes": era, "depois": i.valor })
+		if not b.inimigos[0].memoria.has("credito"): b.inimigos[0].memoria.credito = true; ev.append({ "t": "disse", "uid": i.uid, "texto": "Crédito? Aqui não se trabalha com crédito." })
+	var op = null
+	for k in range(ev.size() - 1, -1, -1): if ev[k].t == "operou": op = ev[k]; break
+	if op == null or op.alvo != i.uid or op.sinal != "÷" or not N.inteiro(op.operando) or absi(op.operando.x) < 2 or not N.inteiro(i.valor): return
+	var partes: int = absi(op.operando.x) - 1; var cabem: int = mini(partes, Batalha.MAX_INIMIGOS - b.vivos().size())
+	if not b.inimigos[0].memoria.has("parcelou"): b.inimigos[0].memoria.parcelou = true; ev.append({ "t": "disse", "uid": i.uid, "texto": "Parcelou? Parcelado também corre juro." })
+	for k in cabem:
+		var d: Dictionary = TODOS.parcela.duplicate(true); d.tipo = "parcela"; d.valor = i.valor; d.merge(LOGICA.parcela)
+		var n := b.entrar(d); b.planejar(n); n.novato = true
+		ev.append({ "t": "chamou", "uid": i.uid, "novo": n.uid })
+	if partes > cabem:
+		var era: Vector3i = i.valor; i.valor = N.fazer(i.valor.x * (partes - cabem + 1)); ev.append({ "t": "cresceu", "uid": i.uid, "sinal": "×", "com": N.de(partes - cabem + 1), "antes": era, "depois": i.valor })
+
+## A Menos Cem não apanha: ela é o que devem a ela. Cada dívida perdoada sai do livro. No azul, ela não tem mais o que fazer aqui.
+const CADERNETA := [
+	{ "nome": "Dívida da Viúva", "valor": "-36", "veste": "papelada veu", "fala": "Trinta e seis, duas parcelas, nove anos. Essa aqui eu adoro. Ela *nunca* vai pagar." },
+	{ "nome": "Onze anos", "valor": "-44", "veste": "papelada coco", "fala": "E a sua, Quatro. Onze anos. Você mesmo nunca deu baixa nela, que eu sei. Não pode. É a regra mais velha da casa." },
+]
+static func _menosCem(b: Batalha, i: Dictionary):
+	var n: int = i.memoria.get("chamadas", 0)
+	if b.vivos().all(func(o): return o.get("tipo", "") != "caderneta") and n < CADERNETA.size():
+		i.memoria.chamadas = n + 1
+		var d: Dictionary = TODOS.caderneta.duplicate(true); d.merge(CADERNETA[n], true); d.tipo = "caderneta"; d.merge(LOGICA.caderneta); d.erase("fala")
+		if n == CADERNETA.size() - 1: d.regras.erase("com_baixa"); d.regras.erase("sem_igual"); d.regras.sem_juros = true; d.regras.sem_baixa = true
+		return { "t": "chamar", "quem": d, "fala": CADERNETA[n].fala }
+	var vez: int = i.memoria.get("vez", 0); i.memoria.vez = vez + 1
+	match vez % 3:
+		0: return { "t": "atacar", "jeito": "perolas", "fala": "Senta, meu amor. Toma um chá. É por conta da casa, e a casa anota." } if vez == 0 else { "t": "atacar", "jeito": "perolas" }
+		1: return { "t": "fazer", "f": _renegociar, "aviso": "vai renegociar", "fala": "Renegociei. Ficou ótimo para todo mundo." }
+	return { "t": "atacar", "todos": true, "vezes": 0.7, "jeito": "abraco", "fala": "Vem cá. Vem, que a tia não morde." }
+static func _renegociar(b: Batalha, _i: Dictionary, ev: Array) -> void:
+	var quem := []
+	for o in b.vivos():
+		if o.get("tipo", "") != "caderneta" or o.regras.get("sem_juros", false): continue
+		var antes: Vector3i = o.valor; o.valor = N.operar(o.valor, "−", 4, true).valor; quem.append({ "uid": o.uid, "antes": antes, "depois": o.valor })
+	if quem.size(): ev.append({ "t": "juros", "k": 4, "quem": quem })
+static func _caderneta(b: Batalha, ela: Dictionary, i: Dictionary, como: String, ev: Array) -> void:
+	if i.get("tipo", "") != "caderneta" or not como in ["baixa", "igualado"]: return
+	var antes: Vector3i = ela.valor; var d := absi(i.original.x)
+	ela.valor = N.operar(ela.valor, "+", d, true).valor
+	ev.append({ "t": "cresceu", "uid": ela.uid, "sinal": "+", "com": N.de(d), "antes": antes, "depois": ela.valor })
+	if N.real(ela.valor) < 0:
+		ev.append({ "t": "disse", "uid": ela.uid, "texto": ["Perdoou? Com que autoridade? …Ah. Com a dele.", "Menos uma página. Tudo bem. O livro é grosso."][mini(ela.memoria.get("perdoadas", 0), 1)] }); ela.memoria.perdoadas = ela.memoria.get("perdoadas", 0) + 1
+		return
+	ev.append({ "t": "disse", "uid": ela.uid, "texto": "Quatro. *Positivo.* Eu estou no azul." }); ev.append({ "t": "disse", "uid": ela.uid, "texto": "Ninguém me deve nada. Então quem é que vai bater na minha porta?" })
+	ela.vivo = false; ela.saida = "parou"; b.conta.xp += ela.xp
+	for o in b.vivos(): o.vivo = false; o.saida = "parou"
+	ev.append({ "t": "parou", "uid": ela.uid })
+## Dívida dela não se quita: sempre sobra uma taxa.
+static func _taxa(b: Batalha, i: Dictionary, _antes: Vector3i, ev: Array) -> void:
+	if N.real(i.valor) < 0 and N.inteiro(i.valor): return
+	var ela = null
+	for o in b.vivos(): if o.get("tipo", "") == "menosCem": ela = o
+	var antes: Vector3i = i.valor; i.valor = N.de(-1) if N.real(i.valor) >= 0 else N.de(roundi(N.real(i.valor)))
+	if ela != null and not ela.memoria.has("taxa") and N.real(antes) >= 0: ela.memoria.taxa = true; ev.append({ "t": "disse", "uid": ela.uid, "texto": "Quitar? Aqui ninguém quita, meu amor. Sempre sobra uma taxa." })
+	ev.append({ "t": "virou", "uid": i.uid, "antes": antes, "depois": i.valor })
 
 static func _crupie(b: Batalha, i: Dictionary):
 	match i.passo % 3:
