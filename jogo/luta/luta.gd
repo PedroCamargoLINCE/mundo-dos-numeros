@@ -543,7 +543,7 @@ func _voar(de: Lugar, para: Lugar, e: Dictionary) -> void:
 	if robo: await t.finished
 	elif mira != null: await _mirar_de(mira, para)
 	else: await _mirar(para, 0.68)
-	n.queue_free(); Som.toque("acerta" if e.sinal in ["−", "÷", "√"] else "cresce")
+	n.queue_free(); Som.toque("acerta" if e.sinal in ["−", "÷", "√"] else "cresce", 1.0, 0.75); Som.toque(Som.CONTAS.get(e.sinal, "conta_mais"))
 	Efeitos.golpe(arena, para, e.sinal, Color(de.gente.cor), Color(p.tinta))
 	await para.trocar(e.depois)
 

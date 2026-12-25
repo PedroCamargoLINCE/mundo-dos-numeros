@@ -37,7 +37,7 @@ func _ready() -> void:
 	dela.vidro = g.espelhada and not robo and casa != null and not casa.m.v("sabeVidro"); _luz = g.eu
 	dela.fecha = not robo and casa != null and not casa.m.v("sabeFecha")
 	if ajuda and not una_cara.is_empty(): _abraco = Pessoa.criar(una_cara, p, 58); _abraco.sombra = false; _abraco.modulate = Color(0.75, 0.9, 1.0, 0.0); add_child(_abraco)
-	dentro.c = self; add_child(dentro)
+	dentro.c = self; add_child(dentro); add_child(GolpesSom.new(g))
 	if g.fontes.all(func(f): return f.avesso): # quem está abaixo de zero vira a caixa junto
 		rotation = PI; create_tween().tween_property(self, "rotation", 0.0, 0.55).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	create_tween().tween_property(self, "_abre", 1.0, 0.28).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)

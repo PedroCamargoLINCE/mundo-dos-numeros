@@ -791,7 +791,7 @@ cena festaNaPraca
   marca maquina
   efeito conferir
   som sirene
-  musica perigo
+  musica derivada
   camera 0 4 0.8
   anda J 0 -3
   Alto-falante: Boa noite, Desparelha. O Pacto não foi assinado. A Régua lamenta e procede à *demonstração*.
