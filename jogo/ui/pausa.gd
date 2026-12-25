@@ -25,6 +25,7 @@ func _ready() -> void:
 const UNA := ["nunca", "quando eu cair", "sempre"]
 static func rotulo(casa: Principal, q: String) -> String:
 	match q:
+		"cheia": return "Tela cheia (F11): %s" % ("sim" if casa.ajustes.cheia else "não")
 		"esquiva": return "Desviar dos golpes: %s" % ("você, na mão" if casa.ajustes.esquiva else "automático")
 		"una": return "A Una segura o tempo: %s" % UNA[casa.ajustes.una]
 		"corre": return "Correr: %s" % ("sempre" if casa.ajustes.corre else "segurando a tecla")
