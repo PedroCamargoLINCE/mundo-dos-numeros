@@ -123,7 +123,7 @@ func aplicar_ajustes(gravar := true) -> void:
 ## Vai para o registro porque em tela cheia exclusiva a foto do Windows sai com um quadro velho: só o jogo sabe em que tamanho está desenhando.
 func _anotar_tela() -> void:
 	for i in 10: await get_tree().process_frame
-	print("tela: janela %s, desenho %s" % [DisplayServer.window_get_size(), Vector2i(get_viewport().get_texture().get_size())])
+	print("tela: janela %s, desenho %s" % [DisplayServer.window_get_size(), get_viewport().get_texture().get_image().get_size()])
 
 func _notification(q: int) -> void:
 	if q == NOTIFICATION_APPLICATION_FOCUS_OUT and not robo: pausar()
