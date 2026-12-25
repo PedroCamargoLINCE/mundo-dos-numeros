@@ -657,10 +657,7 @@ func descansar(c: Dictionary) -> void:
 	marcar_descanso()
 	ui.salvar()
 	await narrar("%s. A vigilância baixou, e os Restos voltaram a circular." % ("Vocês descansaram" if e.grupo.size() > 1 else "Você descansou"))
-	if not await Receitas.noite(self): await Duplas.noite(self) # uma conversa comprida por noite
-	await Colcha.noite(self)
-	await Fiado.noite(self)
-	await Batente.noite(self, c.get("batente", ""))
+	await Noite.passar(self, c.get("batente", ""))
 	ui.salvar()
 func marcar_descanso() -> void: e.descanso = { "mapa": e.mapa, "x": e.x, "y": e.y, "dir": e.dir }
 

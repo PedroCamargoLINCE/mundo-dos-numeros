@@ -410,6 +410,7 @@ func duplas() -> void:
 	b = luta(hs.call(), [90], { "duplas": Duplas.de(a) }); ig(cheio - b.prever(conta).custo, b.custo(b.heroi("meia"), "+"), "a estreia sai sem o conluio"); ig(b.agir(conta).eventos[0].nome, "Cinco & Meia")
 	for q in b.herois: q.agiu = false
 	b.tinta = 9; ig(b.prever(conta).custo, cheio, "só a primeira")
+	a = Estado.new(); a.bandeiras = { "somou": 1 }; r = Robo.new(1, a); e(not Noite.espera(r.m), "nada espera"); a.nivel = 2; e(Noite.espera(r.m), "um risco espera"); await Noite.passar(r.m); e(not Noite.espera(r.m), "e a cama se cala")
 	for p in Duplas.NOMES: e(Roteiro.cenas.has("dupla_" + p) and Array(p.split("_")).all(func(id): return Gente.HEROIS.has(id)), "dupla sem conversa: " + p)
 
 ## Cartas da Vó: manda-se dinheiro na caixa de correio, e na noite seguinte chega uma receita que vale para sempre.
