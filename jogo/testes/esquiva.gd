@@ -50,4 +50,5 @@ static func pensar(g: Golpes, atento: bool) -> Array:
 			n += minf(perto, 60) * (3 if perto < 4 else 1)
 		n -= (g.eu + dir * 40).distance_to(Golpes.TAM / 2) * 0.12
 		if n > nota: nota = n; melhor = dir
-	return [melhor, atento and nota < 10]
+	var perto_da_porta: bool = g.porta != null and g.porta.y > g.eu.y - 55 and g.porta.y < g.eu.y
+	return [melhor, atento and (nota < 10 or perto_da_porta and not g.pode_soltar and g.porta.y > g.eu.y - 26), g.por_um_triz() or atento and perto_da_porta]
