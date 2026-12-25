@@ -78,19 +78,31 @@ func _draw() -> void:
 				var pe := Vector2(q + k * 0.8, 117 - maxf(0, k) * 0.8)
 				draw_polyline([Vector2(q, 90), pe, pe + Vector2(dir if dir else (-4.0 if i == 0 else 4.0), 0)], c[0], c[1], true)
 				draw_circle(pe, c[1] / 2, c[0], true, -1, true); draw_circle(pe + Vector2(dir if dir else (-4.0 if i == 0 else 4.0), 0), c[1] / 2, c[0], true, -1, true)
+		if "descalco" in veste: # pé no chão: a ponta do sapato vira pele, com dedão
+			for i in 2:
+				var k: float = s * (-9.0 if i == 0 else 9.0); var q: float = _f.pes[i]; var lado: float = dir if dir else (-4.0 if i == 0 else 4.0)
+				var pe := Vector2(q + k * 0.8 + lado, 117 - maxf(0, k) * 0.8)
+				draw_circle(pe, 2.9, Color("#ffd9c4"), true, -1, true); draw_circle(pe + Vector2(signf(lado) * 4.6, -3.2), 2.4, ink, true, -1, true); draw_circle(pe + Vector2(signf(lado) * 4.6, -3.2), 1.2, Color("#ffd9c4"), true, -1, true)
 	var tex := Arte.corpo(valor, cor, tinta, resto)
 	draw_texture_rect(tex, Rect2(-Arte.MARGEM, Vector2(_f.larg, 100) + Arte.MARGEM * 2), false)
-	_olhos(olhos, ink)
+	var costas := de_costas()
+	if not costas: _olhos(olhos, ink)
 	for v in veste:
 		if v == "lenco": _lenco(rosto, ink)
+		elif costas and v in DO_ROSTO: continue
 		elif v in ["oculos", "coque", "nariz"]:
-			for o in olhos: draw_arc(o, 12, 0, TAU, 24, ink, 3.4, true)
-			draw_line(olhos[0] + Vector2(12, 0), olhos[1] - Vector2(12, 0), ink, 3.4)
+			if not costas:
+				for o in olhos: draw_arc(o, 12, 0, TAU, 24, ink, 3.4, true)
+				draw_line(olhos[0] + Vector2(12, 0), olhos[1] - Vector2(12, 0), ink, 3.4)
 		elif v == "oculosEscuros": _escuros(olhos)
 		var a := Arte.veste(v, tinta)
 		if a.size(): _peca(v, a[1], _f.cabeca if a[0] == "cabeca" else rosto)
 	if brilho > 0:
 		draw_texture_rect(Arte.corpo(valor, "#ffffff", "#ffffff"), Rect2(-Arte.MARGEM, Vector2(_f.larg, 100) + Arte.MARGEM * 2), false, Color(1, 1, 1, brilho))
+
+## Quem olha para o fundo do mapa está de costas para você: não mostra os olhos nem o que leva no rosto.
+const DO_ROSTO := ["oculos", "nariz", "oculosEscuros", "bigode", "barba", "monoculo", "tapaolho", "cachimbo", "piteira", "cicatriz", "microfone"]
+func de_costas() -> bool: return olhar.y < -0.5 and absf(olhar.x) < absf(olhar.y)
 
 func _peca(nome: String, desenho: String, onde: Vector2) -> void:
 	var c := Rect2(-80, -90, 160, 220)

@@ -4,23 +4,23 @@ extends Control
 ## o que fazer) aparece quando muda, fica uns segundos e some. Parar de andar traz tudo de volta.
 ## As regras estão em docs/INTERFACE.md.
 
-const FICA := { "bolso": 5.0, "olho": 6.0, "obj": 9.0 } ## segundos à vista depois de mudar
+const FICA_OBJ := 9.0 ## segundos que o recado fica à vista depois de mudar
 const PARADO := 3.0 ## segundos sem andar até o painel inteiro voltar
 
 var cartao := PanelContainer.new()
 var nome := Estilo.rotulo("", 24, Estilo.TINTA, Estilo.titulo())
-var faccao := Estilo.rotulo("", 17, Estilo.TINTA_FRACA, Estilo.texto(650))
+var faccao := HBoxContainer.new() ## as facções de agora, cada uma na sua cor
+var _valor = null
 var selos := HBoxContainer.new()
-var bolso := PanelContainer.new()
 var dinheiro := Estilo.rotulo("", 19, Estilo.TINTA, Estilo.texto(750))
-var vigia := PanelContainer.new()
 var olho := Olho.new()
+var _selos := {} ## id -> { caixa, le, pinta, fixo, fica, falta, antes }
 var objetivo := Estilo.rotulo("", 19, Estilo.TINTA)
 var caixa_obj := PanelContainer.new()
 var lugar_ := Estilo.rotulo("", 40, Color.WHITE, Estilo.titulo())
 var dicas := VBoxContainer.new() ## encaixe vazio, embaixo à direita: teclas que aparecem na hora em que servem
 var sempre := false ## para quem prefere tudo à vista o tempo todo
-var _falta := { "bolso": 0.0, "olho": 0.0, "obj": 0.0 }
+var _falta_obj := 0.0
 var _antes := {}
 var _mundo: Mundo
 var _parado := 0.0
@@ -31,13 +31,10 @@ func _ready() -> void:
 	add_child(cartao); cartao.position = Vector2(20, 18); cartao.mouse_filter = MOUSE_FILTER_IGNORE
 	cartao.add_theme_stylebox_override("panel", Estilo.caixa(Estilo.PAPEL, 12, 5, 4, 12))
 	var v := VBoxContainer.new(); v.add_theme_constant_override("separation", 0); cartao.add_child(v)
-	v.add_child(nome); v.add_child(faccao)
+	v.add_child(nome); v.add_child(faccao); faccao.add_theme_constant_override("separation", 6); v.add_theme_constant_override("separation", 2)
 	add_child(selos); selos.add_theme_constant_override("separation", 10); selos.mouse_filter = MOUSE_FILTER_IGNORE
-	for q in [[bolso, [Moeda.new(), dinheiro]], [vigia, [olho]]]:
-		var c: PanelContainer = q[0]; c.mouse_filter = MOUSE_FILTER_IGNORE; c.add_theme_stylebox_override("panel", Estilo.caixa(Estilo.PAPEL, 10, 0, 3, 7)); c.modulate.a = 0; c.visible = false
-		var h := HBoxContainer.new(); h.add_theme_constant_override("separation", 7); c.add_child(h)
-		for x in q[1]: h.add_child(x)
-		selos.add_child(c)
+	selo("bolso", [Moeda.new(), dinheiro], func(m: Mundo): return m.e.virgulas, func(m: Mundo): dinheiro.text = "%d vírgulas" % m.e.virgulas if m.e.virgulas != 1 else "1 vírgula")
+	selo("olho", [olho], func(m: Mundo): return m.e.vigilancia, func(m: Mundo): olho.nivel = m.e.vigilancia, func(m: Mundo): return m.e.vigilancia >= 50, 6.0) # perigo não se esconde
 	add_child(caixa_obj); caixa_obj.mouse_filter = MOUSE_FILTER_IGNORE; caixa_obj.modulate.a = 0
 	caixa_obj.add_theme_stylebox_override("panel", Estilo.caixa(Estilo.AVISO, 10, 0, 3, 10))
 	objetivo.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; objetivo.custom_minimum_size.x = 400; caixa_obj.add_child(objetivo)
@@ -51,41 +48,60 @@ func lugar(t: String) -> void:
 	lugar_.text = t
 	var w := create_tween(); w.tween_property(lugar_, "modulate:a", 1.0, 0.35); w.tween_interval(1.7); w.tween_property(lugar_, "modulate:a", 0.0, 0.6)
 
+## Um recurso novo do jogo ganha um selo aqui, e não um mostrador fixo. O selo aparece quando o valor muda e some sozinho.
+## pecas: os desenhos e rótulos, lado a lado. le(m): o valor vigiado (0 ou "" quer dizer "não tem": nem parado aparece).
+## pinta(m): atualiza as peças. fixo(m): verdadeiro enquanto o selo não pode se esconder. Chame depois de a história apresentar o recurso.
+func selo(id: String, pecas: Array, le: Callable, pinta: Callable, fixo := Callable(), fica := 5.0) -> void:
+	if _selos.has(id): return
+	var c := PanelContainer.new(); c.mouse_filter = MOUSE_FILTER_IGNORE; c.add_theme_stylebox_override("panel", Estilo.caixa(Estilo.PAPEL, 10, 0, 3, 7)); c.modulate.a = 0; c.visible = false
+	var h := HBoxContainer.new(); h.add_theme_constant_override("separation", 7); c.add_child(h)
+	for x in pecas: h.add_child(x)
+	selos.add_child(c)
+	_selos[id] = { "caixa": c, "le": le, "pinta": pinta, "fixo": fixo, "fica": fica, "falta": 0.0, "antes": null }
+
 ## Traz o painel inteiro de volta por uns segundos (ao fechar o caderno, ao sair de uma loja).
 func lembrar(s := 4.0) -> void:
-	for k in _falta: _falta[k] = maxf(_falta[k], s)
+	_falta_obj = maxf(_falta_obj, s)
+	for k in _selos: _selos[k].falta = maxf(_selos[k].falta, s)
 
 ## eu: onde você aparece na tela. A caixa que ficar por cima de você some um pouco.
 func mostrar(m: Mundo, livre: bool, eu := Vector2(-999, -999)) -> void:
 	var d := get_process_delta_time()
 	var o := m.objetivo()
-	var agora := { "bolso": m.e.virgulas, "olho": m.e.vigilancia, "obj": o, "mapa": m.e.mapa }
-	if m != _mundo: # jogo aberto agora: nada "mudou", mas o que fazer aparece
-		_mundo = m; _antes = agora.duplicate(); _falta = { "bolso": 0.0, "olho": 0.0, "obj": FICA.obj }
-	for k in FICA: if agora[k] != _antes[k]: _falta[k] = FICA[k]
-	if agora.mapa != _antes.mapa: _falta.obj = maxf(_falta.obj, 5.0)
-	_antes = agora
+	var novo: bool = m != _mundo # jogo aberto agora: nada "mudou", mas o que fazer aparece
+	if novo: _mundo = m; _antes = { "obj": o, "mapa": m.e.mapa }; _falta_obj = FICA_OBJ
+	if o != _antes.obj: _falta_obj = FICA_OBJ
+	if m.e.mapa != _antes.mapa: _falta_obj = maxf(_falta_obj, 5.0)
+	_antes = { "obj": o, "mapa": m.e.mapa }
 	_parado = _parado + d if livre and eu.distance_to(_onde) < 2.0 else 0.0
 	_onde = eu
 	var tudo: bool = sempre or _parado > PARADO
 	var no_tabuleiro: bool = m.patio != null and m.patio.numero(m.aqui()) > 0 # no Pátio, cada casa precisa aparecer
-	var ve := { # o que está à vista agora
-		"bolso": tudo and m.e.virgulas > 0 or _falta.bolso > 0,
-		"olho": tudo and m.e.vigilancia > 0 or _falta.olho > 0 or m.e.vigilancia >= 50, # perigo não se esconde
-		"obj": (tudo or _falta.obj > 0) and o != "" and not no_tabuleiro,
-	}
-	for k in _falta: _falta[k] = maxf(0.0, _falta[k] - d)
 	modulate.a = move_toward(modulate.a, 1.0 if livre else 0.0, d * 5.5)
-	nome.text = N.nome(m.e.valor); faccao.text = Estilo.faccao(m.e.valor)
-	dinheiro.text = "%d vírgulas" % m.e.virgulas if m.e.virgulas != 1 else "1 vírgula"
-	olho.nivel = m.e.vigilancia
+	nome.text = N.nome(m.e.valor)
+	if m.e.valor != _valor: # mudou de valor: as etiquetas de facção trocam
+		_valor = m.e.valor
+		for x in faccao.get_children(): faccao.remove_child(x); x.queue_free()
+		for x in Estilo.faccoes(m.e.valor).get_children(): x.get_parent().remove_child(x); faccao.add_child(x)
 	objetivo.text = o if o != "" else objetivo.text
 	selos.position = Vector2(22, cartao.position.y + cartao.size.y + 12)
 	caixa_obj.size = caixa_obj.get_combined_minimum_size(); caixa_obj.position = Vector2(20, size.y - caixa_obj.size.y - 22)
-	for q in [[bolso, ve.bolso], [vigia, ve.olho], [caixa_obj, ve.obj], [cartao, true]]:
+	var ve := [[cartao, true], [caixa_obj, (tudo or _falta_obj > 0) and o != "" and not no_tabuleiro]] # o que está à vista agora
+	_falta_obj = maxf(0.0, _falta_obj - d)
+	for k in _selos:
+		var q: Dictionary = _selos[k]; var v = q.le.call(m)
+		if novo: q.antes = v; q.falta = 0.0
+		if v != q.antes: q.falta = q.fica; q.antes = v
+		q.pinta.call(m)
+		var tem: bool = not (v is int and v == 0 or v is String and v == "")
+		ve.append([q.caixa, tudo and tem or q.falta > 0 or q.fixo.is_valid() and q.fixo.call(m)])
+		q.falta = maxf(0.0, q.falta - d)
+	for q in ve:
 		var c: Control = q[0]
 		var em_cima: bool = c.get_global_rect().grow_individual(34, 6, 34, 40).has_point(eu)
-		if q[1] and not c.visible: c.visible = true; c.modulate.a = 0.0
+		if q[1] and not c.visible: # chega com um pulinho, para o olho achar
+			c.visible = true; c.modulate.a = 0.0
+			if c != caixa_obj: c.pivot_offset = c.get_combined_minimum_size() / 2; c.scale = Vector2.ONE * 0.6; c.create_tween().tween_property(c, "scale", Vector2.ONE, 0.35).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT).set_delay(0.02)
 		c.modulate.a = move_toward(c.modulate.a, 0.0 if not q[1] else 0.18 if em_cima else 1.0, d * 4.0)
 		if not q[1] and c.modulate.a <= 0.0 and c != cartao: c.visible = false
 

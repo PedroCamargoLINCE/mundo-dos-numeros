@@ -1,5 +1,13 @@
 # Versões
 
+## 0.4.1
+Arrumação, com o que as frentes novas já trouxeram. A primeira versão na página aberta de downloads.
+- A tela ficou mais quieta: o painel do mapa some enquanto você anda, os avisos entram em fila, e o caderno só mostra página que já tem o que contar.
+- Riscos no batente: cada nível dá um risco, e quem se mede antes de dormir fica com ele.
+- Dividir por um número maior que o inimigo não derruba mais ninguém. Uma luta podia não acabar nunca por causa disso.
+- O jogo guarda a gravação anterior. Se a luz cair bem na hora de salvar, o caderno não se perde.
+- Jogos salvos em qualquer versão anterior continuam de onde pararam.
+
 ## 0.4.0
 O terceiro ato: o Crivo, a terra dos primos. Mais uma hora e meia, por estimativa.
 - Uma cidade de cem lotes em que só mora quem é primo, e a Baixa, a vila ao pé do muro, onde mora todo o resto.

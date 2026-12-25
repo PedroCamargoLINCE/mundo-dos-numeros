@@ -7,6 +7,7 @@ const HEROIS := {
 	"una": { "nome": "Una", "valor": "1", "vida": 0, "cor": "cor2", "veste": "laco", "sobre": "Cresceu com você. Desenha sinais proibidos num caderno e acha que ninguém percebe." },
 	"cinco": { "nome": "Cinco", "valor": "5", "vida": 2, "vocacao": "+", "cor": "cor2", "veste": "chapeu violao", "sobre": "Violeiro de Desparelha. Toca em compasso de cinco e jura que o problema é de quem dança." },
 	"meia": { "nome": "Meia", "valor": "1/2", "vida": 0, "vocacao": "×", "cor": "cor3", "veste": "trancas", "sobre": "Contrabandista de Entremeio. Vale um meio, cobra inteiro e não gosta de perguntas sobre a outra metade." },
+	"menosQuatro": { "nome": "Menos Quatro", "valor": "-4", "vida": 8, "vocacao": "baixa", "cor": "cor3", "veste": "coco carne", "sobre": "Cobrador aposentado. Fala pouco, chega na hora e carrega um carnê que ninguém mais usa. Dívida de quatro para baixo ele nem anota: no fim da rodada, dá baixa e manda a pessoa para casa." },
 	"treze": { "nome": "Treze", "valor": "13", "vida": 14, "vocacao": "azar", "guarda": true, "cor": "cor1", "veste": "cachecol", "sobre": "Varreu a mesma calçada por dezenove anos. Pede licença para entrar e desculpa por ter entrado. Com ele por perto, os outros têm um azar danado, e ele se mete na frente de quem está nas últimas." },
 }
 
