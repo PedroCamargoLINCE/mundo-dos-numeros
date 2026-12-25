@@ -41,6 +41,9 @@ static func rotulo(t: String, tam := 24, cor := TINTA, fonte: Font = null) -> La
 	l.add_theme_font_size_override("font_size", tam); l.add_theme_color_override("font_color", cor)
 	return l
 
+## Dinheiro por extenso. Abaixo de zero é o que se deve.
+static func virgulas(q: int) -> String: return "%s%d %s" % ["−" if q < 0 else "", absi(q), "vírgula" if absi(q) == 1 else "vírgulas"]
+
 static func rico(t: String, tam := 25, cor := TINTA) -> RichTextLabel:
 	var r := RichTextLabel.new()
 	r.bbcode_enabled = true; r.fit_content = true; r.scroll_active = false; r.mouse_filter = Control.MOUSE_FILTER_IGNORE

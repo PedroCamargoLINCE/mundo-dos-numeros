@@ -49,7 +49,7 @@ static func aprendeu(casa: Principal, s: String) -> void:
 static func mudou(casa: Principal, d: Dictionary) -> void:
 	Som.toque("mudou")
 	var c := _fundo(casa, Estilo.CEU)
-	var g := Pessoa.criar({ "valor": d.antes }.merged(Gente.HEROIS.voce), Paletas.TODAS.vila, 300)
+	var g := Pessoa.criar({ "valor": d.antes }.merged(Vestir.heroi(casa.m.e, "voce")), Paletas.TODAS.vila, 300)
 	var meio := casa.get_viewport().get_visible_rect().size / 2
 	g.position = meio + Vector2(0, 60); c.add_child(g)
 	var t := g.create_tween()
@@ -80,8 +80,29 @@ static func caiu(casa: Principal, perde: int) -> void:
 	var c := _fundo(casa, Color("#3a4a8c"))
 	_centro(c, "Você perdeu a conta", -90, 56, Estilo.titulo(), Color.WHITE)
 	_centro(c, ("Alguém levou você de volta. Faltam %d vírgulas no bolso." % perde) if perde else "Alguém levou você de volta para descansar.", 20, 27, Estilo.texto(620), Color.WHITE)
+	await _abre_por_cima(casa)
 	await _toque(casa)
 	casa.iris.material.set_shader_parameter("raio", -4.0); c.queue_free()
+
+## Você caiu, e pode refazer a conta na hora. Quem fala, a cada queda, é a Una.
+const UNA_REFAZ := ["Errou uma conta. Apaga e faz de novo.", "Eu vi de onde veio. Quando apertar, eu seguro o tempo.", "Ei. Eu estou aqui dentro, esqueceu? Se você cair, eu também caio. Levanta.", "Quantas vezes já foi? Não conta. É crime."]
+static func refazer(casa: Principal, vezes: int) -> bool:
+	var c := _fundo(casa, Color("#3a4a8c"))
+	_centro(c, "Você perdeu a conta", -150, 56, Estilo.titulo(), Color.WHITE)
+	if casa.m.v("somou") or "una" in casa.m.e.grupo: _centro(c, "“%s”" % UNA_REFAZ[mini(vezes, UNA_REFAZ.size()) - 1], -36, 27, Estilo.texto(620), Color.WHITE)
+	var v := VBoxContainer.new(); v.add_theme_constant_override("separation", 14); c.add_child(v); v.set_anchors_and_offsets_preset(Control.PRESET_CENTER); v.offset_left = -190; v.offset_right = 190; v.offset_top = 76
+	var r := [-1]; var bs := []
+	for t in ["Apagar e refazer", "Deixar que levem você"]:
+		var i := bs.size(); var b := Estilo.botao(t, 25); v.add_child(b); bs.append(b); b.pressed.connect(func(): r[0] = i)
+	await _abre_por_cima(casa)
+	await casa.espera(0.4) # quem estava apertando tudo não escolhe sem querer
+	bs[0].grab_focus()
+	while r[0] < 0: await casa.get_tree().process_frame
+	Som.toque("confirma"); casa.iris.material.set_shader_parameter("raio", -4.0); c.queue_free()
+	return r[0] == 0
+## A luta perdida fecha a íris, que fica por cima de tudo: o cartão cobre a tela e só então ela abre.
+static func _abre_por_cima(casa: Principal) -> void:
+	await casa.espera(0.22); casa.iris.material.set_shader_parameter("raio", 3000.0)
 
 ## 1 + 1 = 2.
 static func soma(casa: Principal) -> void:

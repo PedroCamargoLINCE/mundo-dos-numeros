@@ -42,7 +42,7 @@ func _ready() -> void:
 	dica.add_theme_stylebox_override("panel", Estilo.caixa(Color("#fff3c4"), 12, 5, 4, 14)); dica.mouse_filter = MOUSE_FILTER_IGNORE; add_child(dica)
 	dica_t.custom_minimum_size.x = 510; dica.add_child(dica_t); dica.set_anchors_and_offsets_preset(PRESET_TOP_RIGHT); dica.grow_horizontal = GROW_DIRECTION_BEGIN; dica.offset_left = -26; dica.offset_right = -26; dica.offset_top = 20; dica.visible = false
 	for h in b.herois:
-		var g: Dictionary = Gente.HEROIS[h.id].merged({ "valor": h.valor }, true)
+		var g: Dictionary = Vestir.heroi(casa.m.e, h.id).merged({ "valor": h.valor }, true)
 		var l := Lugar.new(); l.dados = h; l.heroi = true; l.luta = self
 		l.gente = Pessoa.criar(g, p, 168); l.gente.olhar = Vector2(-1, 0); her[h.id] = l; arena.add_child(l)
 	for i in b.inimigos: _por_inimigo(i)
@@ -51,6 +51,16 @@ func _ready() -> void:
 	if op.get("tutorial", "") == "menos": _dizer_dica("O número é a vida dele, a força dele e o nome dele. Escolha *−* para tirar o seu valor do valor dele. Se chegar a *0*, acabou.")
 	elif op.get("tutorial", "") == "igual": _dizer_dica("Você é *2*. Ele é *8*. Tire de dois em dois até ele ficar igual a você, e então mostre o *=*.")
 	_rodar.call_deferred()
+
+## Nada para apertar agora: só animação.
+func assistindo() -> bool: return modo == "" and not em_caixa and not mirando
+var mirando := false
+
+## Devolve o foco a um botão da mesa, depois de uma pausa.
+func focar() -> void:
+	if modo == "alvo":
+		for l in inim.values(): if l.focus_mode == FOCUS_ALL: l.grab_focus(); return
+	for x in linha_sinal.get_children(): if not x.disabled: x.grab_focus(); return
 
 func _dizer_dica(t: String) -> void: dica_t.text = Estilo.realce(t); dica.visible = true
 
@@ -171,11 +181,14 @@ func _esquivar():
 	var alvo = b.heroi(at[0].alvo)
 	if alvo == null or alvo.vida <= 0: alvo = b.de_pe()[0]
 	c.g = Golpes.new(at, 0, _dentro_da_caixa(alvo, c))
-	c.quem = Gente.HEROIS[alvo.id].merged({ "valor": alvo.valor }, true)
+	c.quem = Vestir.heroi(casa.m.e, alvo.id).merged({ "valor": alvo.valor }, true)
 	if "voce" in casa.m.e.grupo and casa.m.v("somou"): c.no_vidro = Gente.HEROIS.una
-	c.ensina = not casa.m.v("sabeDesviar"); casa.m.e.bandeiras["sabeDesviar"] = 1
+	c.ensina = not casa.m.v("sabeDesviar"); c.casa = casa
+	c.ajuda = [0, mini(3, op.get("caiu", 0)), 3][casa.ajustes.una]
+	if "una" in casa.m.e.grupo or casa.m.v("somou") and not casa.m.v("unaCalada"): c.una_cara = Gente.HEROIS.una
 	add_child(c); c.position = Vector2((size.x - c.size.x) / 2, size.y - c.size.y - 34)
 	await c.fim
+	if c.dela.acabou(): casa.m.e.bandeiras["sabeDesviar"] = 1
 	c.queue_free(); mesa.visible = true; em_caixa = false; _arrumar()
 	pegos = c.g.pegos
 	if pegos.size(): casa.m.e.bandeiras["conheceIgual"] = 1
@@ -277,7 +290,7 @@ func _encher() -> void:
 	var usa: Array = b.itens.keys().filter(func(id): return b.itens[id] > 0 and (Itens.TODOS[id].has("cura") or Itens.TODOS[id].has("tinta")))
 	var no_bolso := gaveta == "bolso" and usa.size() > 0
 	if not no_bolso:
-		_mais("Respirar", "+2 de tinta e metade do dano", { "t": "respirar" })
+		_mais("Respirar", "+%d de tinta e metade do dano" % b.folego(), { "t": "respirar" })
 		for q in b.caidos(): _mais("Levantar %s (2)" % q.nome, "Gasta 2 de tinta. Volta com um terço da integridade.", { "t": "levantar", "quem": q.id })
 	# com muita coisa de comer, o bolso também vira gaveta
 	if no_bolso or usa.size() <= 2: for id in usa: _mais("%s ×%d" % [Itens.TODOS[id].nome, b.itens[id]], Itens.TODOS[id].sobre, { "t": "item", "id": id })
@@ -302,7 +315,7 @@ func _focar_gaveta(g: String) -> void:
 func _mais(t: String, sub: String, r: Dictionary) -> Button:
 	var x := Estilo.botao(t, 20); x.tooltip_text = sub; linha_mais.add_child(x)
 	if r.has("t"): x.pressed.connect(func(): gaveta = "" if gaveta == "bolso" else gaveta; escolheu.emit(r))
-	x.focus_entered.connect(func(): foco_sinal = ""; _prever(""); tinta.gasta = -2 if r.get("t", "") == "respirar" else 0)
+	x.focus_entered.connect(func(): foco_sinal = ""; _prever(""); tinta.gasta = -b.folego() if r.get("t", "") == "respirar" else 0)
 	return x
 func _marcar_conta() -> void:
 	for x in linha_op.get_children(): if x is Button:
@@ -345,7 +358,7 @@ static func par(v) -> String: return "(%s)" % N.texto(v) if N.negativo(v) else N
 # ---------- animações ----------
 func _conta_na_faixa(t: String, tempo := 1.0) -> void:
 	dica.visible = false
-	faixa.text = t; faixa.reset_size(); faixa.pivot_offset = faixa.size / 2; faixa.scale = Vector2(0.6, 0.6)
+	faixa.text = t; faixa.reset_size(); faixa.position.x = (size.x - faixa.size.x) / 2; faixa.pivot_offset = faixa.size / 2; faixa.scale = Vector2(0.6, 0.6)
 	var w := create_tween(); w.tween_property(faixa, "modulate:a", 1.0, 0.1); w.parallel().tween_property(faixa, "scale", Vector2.ONE, 0.35).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	w.tween_interval(tempo); w.tween_property(faixa, "modulate:a", 0.0, 0.25)
 
@@ -427,7 +440,10 @@ func _animar(ev: Array) -> void:
 				if e.texto != "": await l.dizer(e.texto, robo)
 				await l.ir_embora(); _arrumar()
 			"parou": var l: Lugar = inim[e.uid]; l.gente.humor = "triste"; await casa.espera(0.8)
-			"respirou": Som.toque("respira"); her[e.heroi].avisar("+2 de tinta", Color("#2456c9")); tinta.tem = b.tinta; await casa.espera(0.35)
+			"respirou": Som.toque("respira"); her[e.heroi].avisar("+%d de tinta" % e.tinta, Color("#2456c9")); tinta.tem = b.tinta; await casa.espera(0.35)
+			"mania":
+				Som.toque("nivel"); _conta_na_faixa(e.nome.to_upper(), 1.2); tinta.tem = b.tinta
+				await her["voce" if e.quem == "una" else e.quem].dizer(e.texto, robo, e.quem == "una")
 			"levantou": her[e.quem].gente.humor = ""; tinta.tem = b.tinta; Som.toque("respira"); her[e.quem].avisar("De pé! +%d" % e.cura, Estilo.VERDE); await casa.espera(0.5)
 			"usou": Som.toque("pega"); her[e.heroi].avisar("+%d" % e.cura if e.cura else "+%d de tinta" % e.tinta, Estilo.VERDE); tinta.tem = b.tinta; await casa.espera(0.4)
 			"chamou": _por_inimigo(b.inimigo(e.novo)); inim[e.novo].position = Vector2(-200, 300); _arrumar(); Som.toque("resto"); await casa.espera(0.5)
@@ -457,17 +473,27 @@ func _voar(de: Lugar, para: Lugar, e: Dictionary) -> void:
 
 ## Um anel fecha em cima do alvo. Apertar quando ele encosta é acertar na mosca.
 func _mirar(para: Lugar, dura: float) -> void:
+	mirando = true
 	var m := Mira.new(); m.position = para.position + Vector2(0, -90); arena.add_child(m)
 	var t := 0.0; var nota := ""
+	# na primeira vez o tempo para no instante certo e espera a mão; na segunda, só passa devagar por ele
+	var ja: int = casa.m.e.bandeiras.get("sabeMirar", 0); var tecla: Tecla = null; var preso := 0.0
 	while t < dura + 0.09:
 		await get_tree().process_frame
-		t += get_process_delta_time(); m.falta = clampf(1 - t / dura, 0, 1)
-		if nota == "" and t > 0.14 and (Input.is_action_just_pressed("confirmar") or Input.is_action_just_pressed("ui_accept")):
+		var d := get_process_delta_time()
+		if ja == 0 and t + d >= dura and preso < 9.0:
+			preso += d; m.falta = 0.0
+			if tecla == null: tecla = Tecla.criar("confirmar", m.position + Vector2(0, -92)); arena.add_child(tecla)
+			if Input.is_action_just_pressed("confirmar") or Input.is_action_just_pressed("ui_accept") or Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT): t = dura; nota = "mosca"; break
+			continue
+		t += d * (0.4 if ja == 1 and absf(t - dura) < 0.14 else 1.0); m.falta = clampf(1 - t / dura, 0, 1)
+		if ja > 0 and nota == "" and t > 0.14 and (Input.is_action_just_pressed("confirmar") or Input.is_action_just_pressed("ui_accept")):
 			nota = "mosca" if absf(t - dura) < 0.085 else "cedo"; m.nota = nota
 			if nota == "mosca": break
-	m.queue_free()
+	mirando = false; m.queue_free(); casa.m.e.bandeiras["sabeMirar"] = mini(2, ja + 1)
+	if tecla != null: tecla.some = true
 	if nota == "mosca":
-		b.na_mosca(); tinta.tem = b.tinta; Som.toque("nota"); casa.tremer(5)
+		b.na_mosca(); tinta.tem = b.tinta; Som.toque("nota"); casa.tremer(5); Controle.vibrar(0.7, 0.3, 0.12); casa.golpe_seco(0.06)
 		para.avisar(["NA MOSCA!", "TOMA!", "ISSO, PORRA!", "NO MEIO!"].pick_random() + " +1 tinta", Estilo.SOL)
 class Mira extends Node2D:
 	var falta := 1.0; var nota := ""

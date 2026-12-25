@@ -26,6 +26,11 @@ var crivo: Array = [] ## na arena com crivo: que primo ele chama em cada rodada,
 var azarado := false ## o azar desta rodada já foi sorteado
 var conta := { "operacoes": 0, "zerados": 0, "igualados": 0, "riscados": 0, "moscas": 0, "esquivas": 0, "ilesas": 0, "guardados": 0, "fugiram": 0, "xp": 0, "virgulas": 0, "vestigios": [] }
 var serie := 0
+var habitos := {} ## o que se repete, luta após luta (nucleo/manias.gd)
+var manias: Array = []
+var pode_mania := false
+var mania_nova := "" ## a que nasceu nesta luta
+var una_fala := false
 var ultimo = null ## o último número que alguém do grupo jogou numa conta
 
 static func dano_de(v, forca := 1.0) -> int:
@@ -35,15 +40,16 @@ static func dano_de(v, forca := 1.0) -> int:
 func _init(hs: Array, ins: Array, op := {}) -> void:
 	if op.has("semente"): dado.seed = op.semente
 	else: dado.randomize()
-	for k in ["sinais", "pode_igualar", "pode_conluio", "pode_fugir", "pode_una", "tinta_max", "ganho", "crivo", "azar", "juros"]:
+	for k in ["sinais", "pode_igualar", "pode_conluio", "pode_fugir", "pode_una", "tinta_max", "ganho", "crivo", "azar", "pode_mania", "una_fala", "juros"]:
 		if op.has(k): set(k, op[k])
 	tinta = op.get("tinta", mini(tinta_max, ganho + 2 + op.get("inicio", 0)))
 	vestigios = op.get("vestigios", {}).duplicate()
 	itens = op.get("itens", {}).duplicate()
+	habitos = op.get("habitos", {}).duplicate(); manias = op.get("manias", []).duplicate()
 	for h in hs:
 		var c: Dictionary = h.duplicate()
 		c.valor = N.de(h.valor)
-		c.merge({ "agiu": false, "respira": false, "vocacao": "" })
+		c.merge({ "agiu": false, "respira": false, "vocacao": "", "gratis": false, "disfarce": false, "abafa": false, "firme": false })
 		herois.append(c)
 	for i in ins: entrar(i)
 	for i in vivos(): planejar(i)
@@ -80,6 +86,7 @@ func planejar(i: Dictionary) -> void:
 	if p.t == "atacar" and not p.get("todos", false):
 		var alvos := de_pe()
 		var h: Dictionary = alvos[dado.randi() % alvos.size()] if alvos.size() else {}
+		if h.get("disfarce", false) and dado.randf() < 0.5: h = alvos[dado.randi() % alvos.size()] # viu a si mesmo e pensou melhor
 		p.alvo = h.get("id", "")
 		# quem tem "guarda" se mete na frente de quem está nas últimas
 		if h.size() and h.vida * 3 <= h.vida_max:
@@ -88,7 +95,7 @@ func planejar(i: Dictionary) -> void:
 	i.intencao = p
 
 func dano(i: Dictionary) -> int: return dano_de(i.valor, i.forca * i.intencao.get("vezes", 1.0))
-func custo(h: Dictionary, sinal: String) -> int: return maxi(1, CUSTO[sinal] - (1 if h.vocacao == sinal else 0))
+func custo(h: Dictionary, sinal: String) -> int: return 0 if h.gratis else maxi(1, CUSTO[sinal] - (1 if h.vocacao == sinal else 0) - (1 if sinal == "÷" and h.id == "meia" and "corte" in manias else 0))
 
 func _nao(m: String, base := {}) -> Dictionary:
 	var r := { "ok": false, "motivo": m, "eventos": [] }
@@ -102,7 +109,7 @@ func operando(a: Dictionary) -> Dictionary:
 	if h.agiu: return _nao("%s já agiu nesta rodada." % h.nome)
 	if a.has("una"):
 		if not pode_una or h.id != "voce": return _nao("A Una não responde.")
-		return { "ok": true, "valor": N.de(1), "custo": 1, "parceiro": null }
+		return { "ok": true, "valor": N.de(1), "custo": 0 if "una" in manias else 1, "parceiro": null }
 	if a.has("vestigio"):
 		if vestigios.get(a.vestigio, 0) <= 0: return _nao("Você não tem esse vestígio.")
 		return { "ok": true, "valor": N.de(a.vestigio), "custo": 0, "parceiro": null }
@@ -115,7 +122,7 @@ func operando(a: Dictionary) -> Dictionary:
 		var r := N.operar(h.valor, a.interno, p.valor, true)
 		if not r.ok: return _nao(r.motivo)
 		if N.zero(r.valor): return _nao("Esse conluio não dá em nada.")
-		return { "ok": true, "valor": r.valor, "custo": custo(h, a.interno), "parceiro": p }
+		return { "ok": true, "valor": r.valor, "custo": custo(h, a.interno) - (1 if "dueto" in manias and "cinco" in [h.id, p.id] else 0), "parceiro": p }
 	return { "ok": true, "valor": h.valor, "custo": 0, "parceiro": null }
 
 ## Diz o que aconteceria, sem fazer. É o que a tela mostra em cima de cada inimigo.
@@ -154,10 +161,14 @@ func agir(a: Dictionary) -> Dictionary:
 	var h = heroi(a.heroi)
 	var i = inimigo(a.alvo)
 	var ev := []
+	var mania := Manias.da_conta(a)
+	if mania != "" and Manias.contar(self, mania, ev): p = prever(a) # a mania já vale nesta conta
 	tinta -= p.custo
-	h.agiu = true
+	h.agiu = true; h.gratis = false
 	if p.parceiro != null: p.parceiro.agiu = true
-	if a.has("vestigio"): vestigios[a.vestigio] -= 1
+	if a.has("vestigio"):
+		if "gole" in manias and not conta.has("gole"): conta.gole = 1
+		else: vestigios[a.vestigio] -= 1
 	conta.operacoes += 1
 	var antes: Vector3i = i.valor
 	i.valor = p.valor; ultimo = p.operando
@@ -210,6 +221,8 @@ func _conferir(i: Dictionary, antes: Vector3i, ev: Array) -> void:
 		conta.xp += i.get("xp", 3)
 		conta.virgulas += i.get("virgulas", ceili(absf(N.real(i.original))))
 		ev.append({ "t": "zerou", "uid": i.uid })
+		if not i.resto: Manias.contar(self, "mao", ev)
+		if "mao" in manias and not i.resto: pingo()
 		_saiu(i, "zerado", ev)
 		_testemunhar(i, "zerou", ev)
 		return
@@ -269,17 +282,23 @@ func igualar(uid: int) -> Dictionary:
 	if guarda: conta.vestigios.append(i.original)
 	if hs[0].has("uid"): hs[0].vivo = false; hs[0].saida = "igualado"; conta.igualados += 1
 	ev.append({ "t": "igualou", "uid": uid, "heroi": hs[0].get("id", ""), "gemeo": hs[0].get("uid", 0), "vestigio": i.original if guarda else null })
+	if hs[0].has("id"):
+		Manias.contar(self, "olho", ev)
+		if "olho" in manias: hs[0].vida = mini(hs[0].vida_max, hs[0].vida + 5); pingo()
 	_saiu(i, "igualado", ev)
 	_testemunhar(i, "igualou", ev)
 	_conferir_fim(ev)
 	return { "ok": true, "eventos": ev }
 
+func folego() -> int: return 3 if "respiro" in manias else 2
 func respirar(id: String) -> Dictionary:
 	var h = heroi(id)
 	if h == null or h.vida <= 0 or h.agiu or fim != "": return _nao("Agora não.")
 	h.agiu = true; h.respira = true
-	tinta = mini(tinta_max, tinta + 2)
-	return { "ok": true, "eventos": [{ "t": "respirou", "heroi": id }] }
+	var ev := []; Manias.contar(self, "respiro", ev)
+	var q := folego()
+	tinta = mini(tinta_max, tinta + q)
+	return { "ok": true, "eventos": ev + [{ "t": "respirou", "heroi": id, "tinta": q }] }
 
 ## Quem está de pé gasta a vez e 2 de tinta para levantar alguém com um terço da integridade.
 func caidos() -> Array: return herois.filter(func(h): return h.vida <= 0)
@@ -288,8 +307,9 @@ func levantar(id: String, quem: String) -> Dictionary:
 	if h == null or q == null or h.vida <= 0 or h.agiu or q.vida > 0 or fim != "": return _nao("Agora não.")
 	if tinta < 2: return _nao("Falta tinta: custa 2.")
 	tinta -= 2; h.agiu = true; q.agiu = true
-	q.vida = ceili(q.vida_max / 3.0)
-	return { "ok": true, "eventos": [{ "t": "levantou", "heroi": id, "quem": quem, "cura": q.vida }] }
+	var ev := []; Manias.contar(self, "ajuda", ev)
+	q.vida = ceili(q.vida_max / (2.0 if "ajuda" in manias else 3.0))
+	return { "ok": true, "eventos": ev + [{ "t": "levantou", "heroi": id, "quem": quem, "cura": q.vida }] }
 
 ## Usa um item do bolso: { cura } ou { tinta }. Gasta a vez do herói.
 func usar(id: String, item: String, def: Dictionary) -> Dictionary:
@@ -302,6 +322,8 @@ func usar(id: String, item: String, def: Dictionary) -> Dictionary:
 
 func ferir(h: Dictionary, d: int, ev: Array, motivo := "") -> void:
 	if h.respira: d = ceili(d / 2.0)
+	if h.abafa: d = ceili(d * 0.75)
+	if h.firme and d >= h.vida and h.vida > 0: d = h.vida - 1; h.firme = false; motivo = "Firme"
 	h.vida = maxi(0, h.vida - d)
 	ev.append({ "t": "feriu", "heroi": h.id, "dano": d, "texto": motivo })
 	if h.vida == 0: ev.append({ "t": "caiu", "heroi": h.id })
@@ -452,7 +474,7 @@ func passar(pancadas = null, pegos := {}) -> Array:
 	var ks := crivos()
 	if pancadas != null and not pancadas.is_empty():
 		conta.esquivas += 1
-		if pancadas.values().all(func(n): return n == 0): conta.ilesas += 1; tinta = mini(tinta_max, tinta + 1); ev.append({ "t": "ileso" })
+		if pancadas.values().all(func(n): return n == 0): conta.ilesas += 1; Manias.contar(self, "liso", ev); tinta = mini(tinta_max, tinta + (2 if "liso" in manias else 1)); ev.append({ "t": "ileso" })
 	for i in vivos():
 		if fim != "" or not i.vivo: continue
 		if i.perde_vez:
@@ -469,9 +491,12 @@ func passar(pancadas = null, pegos := {}) -> Array:
 					alvos = [h if h != null and h.vida > 0 else de_pe()[0]]
 				i.memoria.golpes = i.memoria.get("golpes", 0) + 1
 				ev.append({ "t": "atacou", "uid": i.uid, "alvos": alvos.map(func(a): return a.id) })
+				var na_frente: bool = p.has("guarda") and alvos[0].id == p.alvo
+				if na_frente and (pancadas == null or pancadas.get(i.uid, 1) > 0): Manias.contar(self, "escudo", ev)
+				var alivio := 2 / 3.0 if na_frente and "escudo" in manias else 1.0
 				for a in alvos:
-					if pancadas == null or not pancadas.has(i.uid): ferir(a, dano(i), ev)
-					elif pancadas[i.uid] > 0: ferir(a, golpe(i) * pancadas[i.uid], ev)
+					if pancadas == null or not pancadas.has(i.uid): ferir(a, ceili(dano(i) * alivio), ev)
+					elif pancadas[i.uid] > 0: ferir(a, ceili(golpe(i) * pancadas[i.uid] * alivio), ev)
 				if N.negativo(i.valor) and not N.negativo(i.original) and tinta > 0: # quem foi empurrado para baixo de zero bebe tinta; quem nasceu lá, não
 					tinta -= 1
 					ev.append({ "t": "sugou", "uid": i.uid, "tinta": 1 })

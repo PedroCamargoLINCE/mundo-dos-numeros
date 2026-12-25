@@ -110,7 +110,7 @@ func _grupo() -> void:
 	for s in e.sinais + (["="] if e.pode_igualar else []):
 		var i := TextureRect.new(); i.texture = Arte.sinal(s, "#ff5a47" if s != "=" else "#ffc21f", "#17246b"); i.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; i.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED; i.custom_minimum_size = Vector2(38, 38); ss.add_child(i)
 	for id in e.grupo + e.reserva:
-		var g: Dictionary = Gente.HEROIS[id]
+		var g := Vestir.heroi(e, id)
 		var q := g.merged({ "valor": e.valor_de(id) }, true)
 		var b: Button = null
 		if e.reserva.size() and id != "voce":
@@ -121,6 +121,9 @@ func _grupo() -> void:
 		h.add_child(Estilo.faccoes(q.valor))
 		var cresceu := Batente.resumo(e, id)
 		if cresceu != "": var r := Estilo.rotulo(cresceu, 19, Estilo.TINTA_FRACA); v.add_child(r); v.move_child(r, 2)
+	if e.manias.is_empty(): return
+	_txt("Manias", 26, Estilo.TINTA, Estilo.titulo())
+	for id in e.manias: _linha(null, Manias.TODAS[id].nome, Manias.TODAS[id].sobre)
 func _trocar(id: String) -> void:
 	var e := casa.m.e
 	if id in e.grupo: e.grupo.erase(id); e.reserva.append(id)
@@ -129,10 +132,18 @@ func _trocar(id: String) -> void:
 		e.reserva.erase(id); e.grupo.append(id)
 	_abrir(0); _entrar()
 
+## O adereço vai para a próxima pessoa do grupo, e depois da última volta para o bolso.
+func _passar(id: String) -> void:
+	var e := casa.m.e; var ordem: Array = e.grupo + [""]
+	Vestir.por(e, id, ordem[(ordem.find(e.vestidos.get(id, "")) + 1) % ordem.size()])
+	Som.toque("pega"); casa.palco.grupo(); _abrir(1)
+	var b := corpo.find_child("de_" + id, true, false)
+	if b != null: b.grab_focus()
+
 func _bolso() -> void:
 	var e := casa.m.e
 	var hv := HBoxContainer.new(); hv.add_theme_constant_override("separation", 8); corpo.add_child(hv)
-	hv.add_child(Painel.Moeda.new()); hv.add_child(Estilo.rotulo("%d vírgulas" % e.virgulas if e.virgulas != 1 else "1 vírgula", 22, Estilo.TINTA, Estilo.texto(750)))
+	hv.add_child(Painel.Moeda.new()); hv.add_child(Estilo.rotulo(Estilo.virgulas(e.virgulas), 22, Estilo.TINTA if e.virgulas >= 0 else Color("#c02a1c"), Estilo.texto(750)))
 	# três gavetas: o que se gasta, o que se veste, o que é da história
 	var grupos := { "De comer e beber": [], "Para usar": [], "Da história": [] }
 	for id in e.itens:
@@ -149,6 +160,10 @@ func _bolso() -> void:
 					e.guardar_item(id, -1); Som.toque("respira")
 					for h in e.grupo: e.vida[h] = mini(e.vida_max(h), e.vida[h] + ceili(d.cura / float(e.grupo.size())))
 					_abrir(1); botoes[1].grab_focus())
+			if Vestir.e_adereco(id):
+				var com: String = e.vestidos.get(id, "")
+				b = Estilo.botao("No bolso" if com == "" else "Com você" if com == "voce" else "Com %s" % Gente.HEROIS[com].nome, 20); b.name = "de_" + id
+				b.pressed.connect(func(): _passar(id))
 			_linha(null, "%s%s" % [d.nome, " ×%d" % e.itens[id] if e.itens[id] > 1 else ""], d.sobre.replace("*", ""), b)
 	_sec("Vestígios")
 	if e.vestigios.is_empty(): _txt("Nenhum. Eles ficam para trás quando alguém opera ou quando você iguala um inimigo.", 20, Estilo.TINTA_FRACA)
@@ -205,5 +220,9 @@ func _ajustes() -> void:
 	var d := Estilo.botao("Desviar dos golpes: %s" % ("você, na mão" if casa.ajustes.esquiva else "automático"), 22); l1.add_child(d); d.pressed.connect(func(): casa.ajustes.esquiva = not casa.ajustes.esquiva; casa.aplicar_ajustes(); _abrir(5); _entrar())
 	var s := Estilo.botao("Salvar agora", 22); l2.add_child(s); s.pressed.connect(func(): casa.salvar(); s.text = "Salvo"; Som.toque("confirma"))
 	var t := Estilo.botao("Salvar e voltar ao começo", 22); l2.add_child(t); t.pressed.connect(func(): casa.salvar(); fechou.emit(); casa.mostrar_titulo())
+	for par in [["una", "corre"], ["vibra"]]:
+		var l := HBoxContainer.new(); l.add_theme_constant_override("separation", 14); corpo.add_child(l)
+		for q in par:
+			var b := Estilo.botao(Pausa.rotulo(casa, q), 22); l.add_child(b); b.pressed.connect(func(): Pausa.girar(casa, q); b.text = Pausa.rotulo(casa, q))
 	_txt("O jogo salva sozinho toda vez que você troca de lugar ou descansa.", 19, Color("#3d4a85"))
-	_txt("Teclas: setas ou WASD andam, Z ou Enter confirma, X volta, C abre o caderno, Shift corre. Na luta, setas desviam e Z atravessa; aperte Z quando o anel fechar no inimigo. Mouse e controle também funcionam.", 19, Color("#3d4a85"))
+	_txt("Teclas: setas ou WASD andam, Z ou Enter confirma, X volta, C abre o caderno, Shift corre. Na luta, setas desviam e Z atravessa; aperte Z quando o anel fechar no inimigo e Esc para pausar. Segurar X passa depressa as conversas e a vez dos outros. Mouse e controle também funcionam.", 19, Color("#3d4a85"))
