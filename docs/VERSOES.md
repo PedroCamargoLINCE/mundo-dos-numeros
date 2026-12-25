@@ -1,5 +1,17 @@
 # Versões
 
+## 0.5.0
+**Abaixo de Zero.** A história desce pelo buraco do Pátio e vai até o fim do quarto ato. Quem parou no fim do terceiro continua do mesmo jogo salvo: é só voltar ao buraco.
+- **Doze lugares novos**, do Lago Zero à Vila do Avesso, passando por Vermelho, a cidade onde ninguém pergunta o que você tem, e sim quanto você deve.
+- **O Menos Quatro entra no grupo.** Cobrador aposentado, de carnê no bolso. Na luta ele dá baixa: inimigo que chega a quatro ou menos do zero é perdoado e vai embora inteiro. Com ele o grupo passa de quatro, e um fica na reserva (troca-se no caderno).
+- **Lá embaixo o sinal é trocado.** Tirar de quem é negativo engorda, e somar é que machuca. As lutas cobram juros: quem demora vê a dívida do outro lado crescer.
+- **Gelo e nevasca.** No gelo, quem pisa só para quando bate em alguma coisa. Na nevasca, a lanterna escurece em vez de clarear, e é só no escuro que dá para ver.
+- **Duas cenas de ação novas:** a queda, que vira de cabeça para baixo ao passar do zero, e uma fuga de carrinho de sorvete num lago que vem quebrando atrás.
+- **Três cobranças, um leilão e dois chefes.** Em cada cobrança você decide se cobra ou perdoa. Um dos chefes é do tamanho de tudo o que você zerou até hoje. No outro ninguém encosta.
+- **A Una fala diferente abaixo de zero.** Ninguém explica.
+- Quatro histórias fora do caminho, três memórias novas da Una, três pistas novas no prólogo, e música própria para o ato.
+- Consertado: uma dívida quebrada em pedaços podia sobrar valendo zero, e a luta do cofre ficava sem saída.
+
 ## 0.4.3
 A noite em que dez frentes trabalharam ao mesmo tempo. A história vai até o fim do terceiro ato, como antes, e o caminho até lá ficou bem mais cheio. O programa cresceu de 60 para uns 400 MB, quase tudo música.
 - **Música nova inteira, com instrumentos gravados.** São 67 músicas em camadas que reagem ao jogo: o ritmo recua quando você para, o perigo sobe com a vigilância, e cada companheiro de pé toca o seu instrumento na luta. Os lugares têm som próprio, e alguns só se ouvem de perto.

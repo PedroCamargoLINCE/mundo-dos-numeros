@@ -78,6 +78,7 @@ cena quatroMargem
 
 cena lagoVista
   musica silencio
+  Menos Quatro: Daqui dá para ver.
   camera 0 7 1.8
   quadro lagoZero
   > O lago.

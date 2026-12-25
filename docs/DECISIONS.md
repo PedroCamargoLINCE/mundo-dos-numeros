@@ -95,3 +95,9 @@
 | 2026-12-25 | A Derivada, o irmão do Prefeito e a rua do Crivo se juntando têm música própria. O instante em que alguém vira zero continua em silêncio | A mesma música da máquina nos três atos avisa antes da frase. O silêncio depois é o que dói |
 - Arte: quadros ganham `luzes` (brilho chapado que respira ou treme, nunca degradê) e gente que dança. A luz é desenhada pelo jogo por cima da pintura, para a pintura continuar sem animação embutida.
 - Arte: a tira com o nome do chefe é filha do fundo da luta, não da tela: passa atrás dos pés de todo mundo e não cobre etiqueta nenhuma. Espera 0,45 s para a tela acabar de abrir.
+| 2026-12-25 | Abaixo de zero a Una diz tudo ao contrário, e ninguém no jogo explica (`unaMente`) | A regra do lugar, o avesso, vira voz de personagem. Quem repara usa as falas dela como aviso, e o “não” do leilão só dói depois |
+| 2026-12-25 | O gelo aguenta quatro: com o Menos Quatro, um companheiro vai pela margem, e as cenas falam com quem estiver (`nogrupo.x`) | A reserva entra pela história, num lugar seguro, e não por um aviso de menu |
+| 2026-12-25 | Em cada uma das três cobranças você escolhe cobrar ou perdoar, e nenhuma resposta é a certa | A pergunta do ato é o que se faz com uma dívida que não é sua. A Menos Cem elogia qualquer resposta, e é isso que incomoda |
+| 2026-12-25 | A Conta vale mais para quem zerou mais gente | O jogo se lembra de quantos foram, e agora cobra |
+| 2026-12-25 | A queda tem tela própria, de cima para baixo, e vira no zero. A fuga do lago usa a tela da cama, com gelo que escorrega | Cada cena de ação nova muda uma coisa só do que a mão já sabe |
+| 2026-12-25 | “Deu nove” fica sem explicação | De menos nove até nove dava dezoito. Quem faz a conta entende sozinho, e o texto fica curto na hora que dói |

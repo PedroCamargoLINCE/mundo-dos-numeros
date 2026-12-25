@@ -58,7 +58,9 @@ Um número pode ser de mais de uma facção. O 2 é par e é primo, o único ass
 - **Cinco (5).** Violeiro de Desparelha. Toca em compasso de cinco, ninguém consegue dançar.
 - **Meia (½).** Contrabandista de Entremeio. Odeia quando a confundem com o seis.
 - **Treze (13).** Desertor dos primos. Enorme, gentil, dizem que dá azar.
-- **Menos Quatro (−4).** Cobrador aposentado de Abaixo de Zero.
+- **Menos Quatro (−4).** Cobrador aposentado de Abaixo de Zero. É o marido da Dona Quatro, o que desceu no poço da Vila há onze anos para conferir se tinha fundo. Pai do Três e do Fiscal Oito. Se voltar para casa e der um abraço, somem os dois.
+- **Menos Nove (−9).** Codinome Menos, dos Sinais. A falta que a Vó fez na guerrilha. Mora embaixo do assoalho dela, do outro lado do zero, colando carta queimada. Guarda a peça do ato 4: a *diferença*.
+- **Menos Cem (−100).** Dona da Casa de Penhores de Vermelho. Sócia da Inspetora Cem, por carta. Ninguém nunca acabou de pagar o que deve a ela, e é assim que ela tem visita.
 - **Raiz (√2).** Navegadora. Jura que é parente do 2.
 - **Noventa e Um (91).** Braço direito da Madrinha. O segredo: 7 × 13. Nasceu na Baixa, e a mãe ainda escreve.
 - **Madrinha Noventa e Sete (97).** Chefe dos primos, faz crochê. Quebra a máquina da Derivada no fim do ato 3 e é zerada por isso.
