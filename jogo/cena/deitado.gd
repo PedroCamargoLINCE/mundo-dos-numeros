@@ -39,7 +39,7 @@ func levantar() -> void:
 func _draw() -> void:
 	var tinta := Color(palco.p.tinta); var k := 1.0 + 0.05 * sin(_t * 1.9)
 	if _sai: return
-	draw_style_box(Estilo.caixa(Color(palco.p.cor1), 7, 0, 4, 0, tinta), Rect2(-29, -34 * k, 58, 32 * k + 2)); draw_line(Vector2(-25, -26 * k), Vector2(25, -26 * k), Color.WHITE, 3)
+	draw_style_box(Estilo.caixa(Color(palco.p.cor1), 7, 0, 4, 0, tinta), Rect2(-29, -39 * k, 58, 37 * k + 2)); draw_line(Vector2(-25, -31 * k), Vector2(25, -31 * k), Color.WHITE, 3)
 	var f: Font = Estilo.titulo()
 	for i in 3:
 		var q := fmod(_t * 0.4 + i / 3.0, 1.0); var o := Vector2(20 + 26 * q + 5 * sin(q * 9), -52 - 54 * q)
