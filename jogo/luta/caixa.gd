@@ -10,6 +10,7 @@ var no_vidro := {} ## quem aparece do outro lado do espelho
 var robo := false
 var piloto := Callable() ## quem desvia nos testes: recebe os Golpes, devolve [direção, pular]
 var ensina := false
+var estreia := false ## tem golpe aqui que esta pessoa ainda não aprendeu a ler (nucleo/novidade.gd)
 var ajuda := 0 ## quantas vezes a Una segura o tempo nesta rodada
 var una_cara := {} ## a aparência dela, quando ela pode falar e segurar o tempo
 var casa: Principal
@@ -43,6 +44,9 @@ func _ready() -> void:
 	create_tween().tween_property(self, "_abre", 1.0, 0.28).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	Som.toque("encontro")
 
+## Quanto o tempo corre aqui dentro: o que a pessoa escolheu nos ajustes, e mais calmo diante de um golpe novo.
+func passo_da_caixa() -> float: return 1.0 if robo or casa == null else Pausa.RITMO[casa.ajustes.get("ritmo", 1)] * (Novidade.CALMA if estreia else 1.0)
+
 func _process(d: float) -> void:
 	scale = Vector2(_abre, 0.25 + 0.75 * _abre)
 	if not _parando:
@@ -62,7 +66,7 @@ func _process(d: float) -> void:
 		if pula and not robo and g.recarga > 0 and g.recarga < 0.14: _apertou = true # apertou um tiquinho antes: vale assim que der
 		_mostrar_tempo(d)
 		if anda > 0: dentro.ouvir(minf(d, 0.04) * anda, mexe)
-		for ev in g.passo(minf(d, 0.04) * anda, mexe, pula, solta) if anda > 0 else []:
+		for ev in g.passo(minf(d, 0.04) * anda * passo_da_caixa(), mexe, pula, solta) if anda > 0 else []:
 			match ev[0]:
 				"acerto": Som.toque("dano"); Controle.vibrar(0.4, 0.9, 0.22); _tranco(); _sacode(); _estoura(g.eu, Estilo.CORAL, 14)
 				"gota": Som.toque("pega"); _estoura(g.eu, Color("#2456c9"), 10)
@@ -112,6 +116,7 @@ func _fechar() -> void:
 
 func _tranco() -> void: if casa != null and not robo: casa.golpe_seco(0.07)
 func _sacode() -> void:
+	if casa != null and not casa.treme(): return
 	var o := position; var t := create_tween()
 	for i in 5: t.tween_property(self, "position", o + Vector2(randf_range(-12, 12), randf_range(-9, 9)), 0.03)
 	t.tween_property(self, "position", o, 0.03)

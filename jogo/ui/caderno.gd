@@ -43,6 +43,7 @@ func _ready() -> void:
 
 func _input(ev: InputEvent) -> void:
 	if _cartao: return
+	if _pede != "": _ouvir_tecla(ev); return
 	if ev.is_action_pressed("voltar") or ev.is_action_pressed("caderno"): get_viewport().set_input_as_handled(); Som.toque("pagina"); fechou.emit()
 
 class Folha extends Control:
@@ -69,7 +70,7 @@ func _tit(t: String) -> void: _txt(t, 32, Estilo.TINTA, Estilo.titulo())
 func _sec(t: String) -> void: _txt(t, 23, Estilo.TINTA, Estilo.titulo())
 
 func _abrir(i: int) -> void:
-	aba = i
+	aba = i; _pede = ""
 	for k in botoes.size(): botoes[k].add_theme_stylebox_override("normal", Estilo.caixa(Estilo.FOCO if k == i else Estilo.PAPEL, 11, 4, 4, 11))
 	for x in corpo.get_children(): corpo.remove_child(x); x.queue_free()
 	rolagem.scroll_vertical = 0
@@ -216,6 +217,44 @@ func _encontros() -> void:
 	_txt("Igualados: %d · zerados: %d · contas feitas: %d" % [e.igualados, e.zerados, e.contas], 20, Estilo.TINTA_FRACA)
 	for t in e.codice: if Bichos.TODOS.has(t): _linha(Bichos.TODOS[t], Bichos.TODOS[t].nome, Bichos.TODOS[t].get("sobre", ""))
 
+func _fila() -> HBoxContainer:
+	var l := HBoxContainer.new(); l.add_theme_constant_override("separation", 14); corpo.add_child(l); return l
+
+## Trocar as teclas: escolhe o que quer mudar e aperta a tecla (ou o botão do controle) nova.
+const FAZ := [["cima", "Andar para cima"], ["baixo", "Andar para baixo"], ["esquerda", "Andar para a esquerda"], ["direita", "Andar para a direita"], ["confirmar", "Falar, escolher, atravessar"], ["voltar", "Voltar"], ["correr", "Correr"], ["caderno", "Abrir o caderno"]]
+var _pede := "" ## a ação que está esperando a tecla nova
+var _apertar := {} ## ação → botão da lista
+var _aviso_tecla: Label
+func _teclas() -> void:
+	for x in corpo.get_children(): corpo.remove_child(x); x.queue_free()
+	rolagem.scroll_vertical = 0; _apertar = {}; _tit("Teclas")
+	_aviso_tecla = _txt("Escolha uma linha e aperte a tecla nova, ou o botão do controle.", 20, Estilo.TINTA_FRACA)
+	for q in FAZ:
+		var l := _fila(); var r := Estilo.rotulo(q[1], 22); r.custom_minimum_size.x = 380; l.add_child(r)
+		var b := Estilo.botao("", 22); b.custom_minimum_size.x = 300; l.add_child(b); _apertar[q[0]] = b
+		b.pressed.connect(func(): _pedir_tecla(q[0]))
+	var f := _fila()
+	var v := Estilo.botao("Voltar", 22); f.add_child(v); v.pressed.connect(func(): _abrir(aba); _entrar())
+	var o := Estilo.botao("Como veio de fábrica", 22); f.add_child(o); o.pressed.connect(func(): casa.ajustes.teclas = {}; casa.aplicar_ajustes(); _rotular())
+	_rotular(); _entrar()
+func _rotular() -> void:
+	for a in _apertar:
+		var c := Teclas.principal(a, true)
+		_apertar[a].text = "aperte a tecla nova" if _pede == a else Teclas.nome(Teclas.principal(a)) + ("  ·  controle %s" % Teclas.nome(c) if c >= 0 and not a in Teclas.DIRECOES else "")
+func _pedir_tecla(a: String) -> void:
+	await get_tree().process_frame # a tecla que escolheu a linha não vale como resposta
+	_pede = a; _aviso_tecla.text = "Esc desiste."; _rotular()
+func _ouvir_tecla(ev: InputEvent) -> void:
+	if not (ev is InputEventKey or ev is InputEventJoypadButton): return
+	get_viewport().set_input_as_handled()
+	if not ev.pressed or ev.is_echo(): return
+	var a := _pede; var k := Teclas.codigo(ev); _pede = ""
+	if k == KEY_ESCAPE: _rotular(); return
+	var de := Teclas.acao_de(k)
+	if not Teclas.trocar(a, k): Som.toque("nao"); _aviso_tecla.text = "Essa já tem dono fixo. Escolha outra."; _rotular(); return
+	casa.ajustes.teclas = Teclas.trocas(); casa.aplicar_ajustes(); Som.toque("confirma"); _rotular()
+	if de != "" and de != a: _aviso_tecla.text = "“%s” agora fica em %s." % [FAZ.filter(func(q): return q[0] == de)[0][1], Teclas.nome(Teclas.principal(de, Teclas.do_controle(k)))]
+
 func _ajustes() -> void:
 	for q in [["Música", "musica", 0.0, 1.0], ["Efeitos", "efeitos", 0.0, 1.0], ["Velocidade do texto", "texto", 0.5, 3.0]]:
 		var h := HBoxContainer.new(); h.add_theme_constant_override("separation", 20); corpo.add_child(h)
@@ -223,15 +262,13 @@ func _ajustes() -> void:
 		var s := HSlider.new(); s.min_value = q[2]; s.max_value = q[3]; s.step = 0.1; s.value = casa.ajustes[q[1]]; s.custom_minimum_size = Vector2(340, 40); h.add_child(s)
 		var trilho := Estilo.caixa(Color.WHITE, 8, 0, 4, 6); s.add_theme_stylebox_override("slider", trilho); s.add_theme_stylebox_override("grabber_area", Estilo.caixa(Estilo.SOL, 8, 0, 4, 6)); s.add_theme_stylebox_override("grabber_area_highlight", Estilo.caixa(Estilo.CORAL, 8, 0, 4, 6))
 		s.value_changed.connect(func(v): casa.ajustes[q[1]] = v; casa.aplicar_ajustes(); Som.toque("foco"))
-	var l1 := HBoxContainer.new(); var l2 := HBoxContainer.new()
-	for l in [l1, l2]: l.add_theme_constant_override("separation", 14); corpo.add_child(l)
-	var c := Estilo.botao("Tela cheia: %s (F11)" % ("sim" if casa.ajustes.cheia else "não"), 22); l1.add_child(c); c.pressed.connect(func(): casa.ajustes.cheia = not casa.ajustes.cheia; casa.aplicar_ajustes(); _abrir(5); _entrar())
-	var d := Estilo.botao("Desviar dos golpes: %s" % ("você, na mão" if casa.ajustes.esquiva else "automático"), 22); l1.add_child(d); d.pressed.connect(func(): casa.ajustes.esquiva = not casa.ajustes.esquiva; casa.aplicar_ajustes(); _abrir(5); _entrar())
+	for par in [["cheia", "treme"], ["esquiva"], ["ritmo", "una"], ["corre", "vibra"], ["painel", ""]]:
+		var l := _fila()
+		for q in par:
+			if q == "": var tc := Estilo.botao("Trocar as teclas", 22); l.add_child(tc); tc.pressed.connect(_teclas); continue
+			var b := Estilo.botao(Pausa.rotulo(casa, q), 22); l.add_child(b); b.pressed.connect(func(): Pausa.girar(casa, q); b.text = Pausa.rotulo(casa, q))
+	var l2 := _fila()
 	var s := Estilo.botao("Salvar agora", 22); l2.add_child(s); s.pressed.connect(func(): casa.salvar(); s.text = "Salvo"; Som.toque("confirma"))
 	var t := Estilo.botao("Salvar e voltar ao começo", 22); l2.add_child(t); t.pressed.connect(func(): casa.salvar(); fechou.emit(); casa.mostrar_titulo())
-	for par in [["una", "corre"], ["vibra", "painel"]]:
-		var l := HBoxContainer.new(); l.add_theme_constant_override("separation", 14); corpo.add_child(l)
-		for q in par:
-			var b := Estilo.botao(Pausa.rotulo(casa, q), 22); l.add_child(b); b.pressed.connect(func(): Pausa.girar(casa, q); b.text = Pausa.rotulo(casa, q))
 	_txt("O jogo salva sozinho toda vez que você troca de lugar ou descansa.", 19, Color("#3d4a85"))
-	_txt("Teclas: setas ou WASD andam, Z ou Enter confirma, X volta, C abre o caderno, Shift corre. Na luta, setas desviam e Z atravessa; aperte Z quando o anel fechar no inimigo e Esc para pausar. Segurar X passa depressa as conversas e a vez dos outros. Mouse e controle também funcionam.", 19, Color("#3d4a85"))
+	_txt("Na luta, %s atravessa os golpes e Esc para tudo. Segurar %s passa depressa as conversas e a vez dos outros." % [Controle.nome("confirmar"), Controle.nome("voltar")], 19, Color("#3d4a85"))

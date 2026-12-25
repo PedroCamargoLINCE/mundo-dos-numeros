@@ -2,10 +2,6 @@ class_name Principal
 extends Node
 ## Junta tudo: mapa, falas, lutas, efeitos, caderno. É a interface de verdade do Mundo (veja nucleo/mundo.gd).
 
-const ACOES := {
-	"cima": [KEY_UP, KEY_W, JOY_BUTTON_DPAD_UP], "baixo": [KEY_DOWN, KEY_S, JOY_BUTTON_DPAD_DOWN], "esquerda": [KEY_LEFT, KEY_A, JOY_BUTTON_DPAD_LEFT], "direita": [KEY_RIGHT, KEY_D, JOY_BUTTON_DPAD_RIGHT],
-	"confirmar": [KEY_Z, KEY_ENTER, KEY_SPACE, KEY_E, JOY_BUTTON_A], "voltar": [KEY_X, KEY_ESCAPE, KEY_BACKSPACE, JOY_BUTTON_B], "caderno": [KEY_C, KEY_TAB, KEY_ESCAPE, JOY_BUTTON_START, JOY_BUTTON_Y], "correr": [KEY_SHIFT, JOY_BUTTON_X],
-}
 var m: Mundo
 var vaga := 1
 var palco := Palco.new()
@@ -23,12 +19,11 @@ var luta: Luta
 var aberto: Control ## caderno, mesa ou loja na tela
 var titulo_: Titulo
 var placa := PlacaCrivo.new() ## no Pátio, o primo da vez
-var ajustes := { "musica": 0.6, "efeitos": 0.8, "texto": 1.0, "cheia": false, "esquiva": true, "una": 1, "corre": false, "vibra": true, "painel": false }
+var ajustes := { "musica": 0.6, "efeitos": 0.8, "texto": 1.0, "cheia": false, "esquiva": true, "una": 1, "corre": false, "vibra": true, "painel": false, "treme": true, "ritmo": 1, "teclas": {} }
 var carreira: Carreira
 var pausa: Pausa
 
 func _ready() -> void:
-	_teclas()
 	if Roteiro.cenas.is_empty(): Roteiro.carregar()
 	if Mapas.todos.is_empty(): Mapas.carregar()
 	_caber_na_tela()
@@ -50,23 +45,6 @@ func _ready() -> void:
 	var papel := ColorRect.new(); papel.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT); papel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	papel.material = ShaderMaterial.new(); papel.material.shader = preload("res://cena/papel.gdshader"); topo.add_child(papel)
 	mostrar_titulo()
-
-func _teclas() -> void:
-	for a in ACOES:
-		if InputMap.has_action(a): continue
-		InputMap.add_action(a, 0.4)
-		for k in ACOES[a]:
-			var ev: InputEvent
-			if k is int and k < 128 and k in [JOY_BUTTON_A, JOY_BUTTON_B, JOY_BUTTON_X, JOY_BUTTON_Y, JOY_BUTTON_START, JOY_BUTTON_DPAD_UP, JOY_BUTTON_DPAD_DOWN, JOY_BUTTON_DPAD_LEFT, JOY_BUTTON_DPAD_RIGHT] and k < 32:
-				ev = InputEventJoypadButton.new(); ev.button_index = k
-			else: ev = InputEventKey.new(); ev.physical_keycode = k
-			InputMap.action_add_event(a, ev)
-	for q in [["cima", JOY_AXIS_LEFT_Y, -1.0], ["baixo", JOY_AXIS_LEFT_Y, 1.0], ["esquerda", JOY_AXIS_LEFT_X, -1.0], ["direita", JOY_AXIS_LEFT_X, 1.0]]:
-		var ev := InputEventJoypadMotion.new(); ev.axis = q[1]; ev.axis_value = q[2]; InputMap.action_add_event(q[0], ev)
-	for k in [KEY_Z, KEY_E]:
-		var ev := InputEventKey.new(); ev.physical_keycode = k; InputMap.action_add_event("ui_accept", ev)
-	for q in [["ui_up", KEY_W], ["ui_down", KEY_S], ["ui_left", KEY_A], ["ui_right", KEY_D]]:
-		var ev := InputEventKey.new(); ev.physical_keycode = q[1]; InputMap.action_add_event(q[0], ev)
 
 # ---------- começo e fim ----------
 func mostrar_titulo() -> void:
@@ -114,6 +92,7 @@ func _ler_ajustes() -> void:
 	aplicar_ajustes(false)
 func aplicar_ajustes(gravar := true) -> void:
 	Som.volume_musica = ajustes.musica; Som.volume_efeitos = ajustes.efeitos; Som.ajustar()
+	Teclas.aplicar(ajustes.get("teclas", {}))
 	fala_.velocidade = ajustes.texto; Controle.vibra = ajustes.vibra; palco.corre_sempre = ajustes.corre; painel.sempre = ajustes.painel
 	if DisplayServer.get_name() != "headless": # a tela cheia comum deixa uma linha preta na borda no Windows
 		var quer := DisplayServer.WINDOW_MODE_EXCLUSIVE_FULLSCREEN if ajustes.cheia else DisplayServer.WINDOW_MODE_WINDOWED
@@ -251,7 +230,8 @@ var robo := false ## os testes jogam sozinhos
 func _piscar() -> void:
 	var c := ColorRect.new(); c.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT); c.color = Color(Color.WHITE, 0); frente.add_child(c)
 	var t := create_tween()
-	for i in 2: t.tween_property(c, "color:a", 0.9, 0.07); t.tween_property(c, "color:a", 0.0, 0.1)
+	if not treme(): t.tween_interval(0.34)
+	else: for i in 2: t.tween_property(c, "color:a", 0.9, 0.07); t.tween_property(c, "color:a", 0.0, 0.1)
 	await t.finished
 	await _iris(0.0, 0.3)
 	c.queue_free()
@@ -273,7 +253,10 @@ func _iris(ate: float, tempo := 0.35) -> void:
 	if ate > 1.0: t.tween_callback(func(): if vez == _iris_vez: iris.material.set_shader_parameter("raio", 3000.0))
 	await t.finished
 
+## Quem se incomoda com tela que treme e pisca desliga isto nos ajustes. O golpe continua com som, tranco e cor.
+func treme() -> bool: return ajustes.get("treme", true)
 func tremer(forca := 9.0) -> void:
+	if not treme(): return
 	for i in 16:
 		var o := Vector2(randf_range(-forca, forca), randf_range(-forca, forca) * 0.8)
 		palco.camera.offset = o; camada_luta.offset = o; await espera(0.03)

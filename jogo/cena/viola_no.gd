@@ -98,7 +98,7 @@ func _draw() -> void:
 	draw_circle(o, 19, tinta, true, -1, true); draw_circle(o, 15.5, Color("#fff6da"), true, -1, true)
 	estalo(self, o + Vector2(-2, 3), tinta, 0.5)
 	var q := o + Vector2(15, 13)
-	draw_circle(q, 10.5, tinta, true, -1, true); draw_string(f, q + Vector2(-5.5, 6), Controle.nome("voltar"), HORIZONTAL_ALIGNMENT_LEFT, -1, 15, Color.WHITE)
+	draw_circle(q, 10.5, tinta, true, -1, true); draw_string(f, q + Vector2(-5.5, 6), Controle.curto("voltar"), HORIZONTAL_ALIGNMENT_LEFT, -1, 15, Color.WHITE)
 
 ## A luva estalando os dedos: o punho, o polegar no dedo do meio e três risquinhos de barulho.
 static func estalo(n: CanvasItem, o: Vector2, tinta: Color, e := 1.0) -> void:
