@@ -324,6 +324,8 @@ func _animar(ev: Array) -> void:
 				Som.toque("crise"); await inim[e.uid].trocar(e.depois)
 			"arredondou":
 				var l: Lugar = inim[e.uid]; Som.toque("foco"); l.avisar("ARREDONDOU!", Color.WHITE); await l.trocar(e.depois)
+			"estalou":
+				var l: Lugar = inim[e.uid]; Som.toque("rasga"); l.tremer(); l.avisar("crec", Color.WHITE); await casa.espera(0.7); await l.dizer("*" + e.texto + "*", robo)
 			"quebrou":
 				var l: Lugar = inim[e.uid]; Som.toque("rasga"); casa.tremer(14); l.avisar("CRÁC!", Color.WHITE)
 				_manchas(l.position + Vector2(0, -90), Color("#d5f1fb")); l.gente.visible = false; await casa.espera(0.9); _arrumar()

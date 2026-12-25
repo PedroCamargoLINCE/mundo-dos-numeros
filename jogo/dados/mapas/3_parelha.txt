@@ -402,12 +402,12 @@ base _
 grade
 !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 !_h_h_h_________g______!_____gP_!
-!________b________N____!___gg_Kg!
+!________b________N____!_N_gg_Kg!
 !___________D__________!________!
 !_________a___c_____t__!________!
-!______________________E________!
-!_>_f__________________!__(_____!
-!______________________!________!
+!______________________EU_______!
+!_>_f__________________!__(___t_!
+!____________________u_!________!
 !______________________!________!
 !!!!!!!!!!!!!!!!C!!!!!!!!!!!!!!!!
 !_______________________________!
@@ -421,10 +421,12 @@ grade
 coisas
 s porta avulsos1 n:b saida
 C portao >100 cena=portaoGrande
-E portao <5 cena=portaoPouco
+E portao <2 cena=portaoPouco
+U gatilho cena=umDeNovo se="!umDeNovo"
 M mesa
 N mesa
 t goteira 3
+u goteira 2
 h objeto beliche
 g objeto grade
 f objeto fogueira

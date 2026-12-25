@@ -18,7 +18,7 @@ var quadros := 0
 var pedidos: Array = []
 var m_conta := false ## no meio de uma conta de mesa
 
-func _init(p: Principal) -> void: pr = p; pr.palco.mexer.connect(func(c): _mexeu = c)
+func _init(p: Principal) -> void: pr = p; pr.robo = true; pr.palco.mexer.connect(func(c): _mexeu = c)
 
 func comecar() -> void:
 	pr.jogar(3)
@@ -114,9 +114,22 @@ func ate(id: String) -> void:
 		if alvo.tipo == "bicho" and not m.ativa(alvo): return
 	falhas.append("não consegui chegar em %s (%s), parei em %s" % [id, mapa0, m.aqui()])
 
+func espelho() -> void:
+	await sossegar()
+	var passos = m.resolver_espelho()
+	if passos == null: falhas.append("espelho sem solução em " + m.e.mapa); return
+	for d in passos:
+		var para := m.aqui() + (d as Vector2i); pr.palco.clicar(Palco.pe(para.x, para.y))
+		for i in 90: if m.aqui() != para or pr.palco.rota.size(): await um()
+		if m.aqui() != para: falhas.append("não pisei em %s em %s" % [para, m.e.mapa]); return
+		if m.v("chapas:" + m.e.mapa): break
+	await sossegar()
+	if not m.v("chapas:" + m.e.mapa): falhas.append("as chapas não acenderam em " + m.e.mapa)
+
 func ir(ids: String) -> void:
 	for id in ids.split(" ", false):
 		if falhas.size() > 3: return
+		if id == "=": await espelho(); continue
 		if id.contains("["): pedidos = Array(id.get_slice("[", 1).trim_suffix("]").split(","))
 		for i in (int(id.substr(2)) if id.length() > 2 and id[1] == "*" else 1): await ate(id[0])
 		if pedidos.size(): falhas.append("em %s, %s não abriu mesa nem loja" % [m.e.mapa, id]); pedidos = []

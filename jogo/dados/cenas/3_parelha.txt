@@ -112,6 +112,12 @@ cena mesaLona
 cena entrarParelha
   se noiteParelha
     fim
+  se entrouParelha e divida > 0
+    se cobrancaEspera
+      marca cobrancaEspera 0
+      cena cobranca
+    senao
+      marca cobrancaEspera
   se !entrouParelha
     marca entrouParelha
     > Parelha tem dois de cada coisa, e um é igual ao outro. Duas padarias, dois barbeiros, dois cachorros que latem ao mesmo tempo. Ninguém anda sozinho.
@@ -377,7 +383,7 @@ cena vezesBalcao
     eu: Dona Vinte e Cinco mandou a gente.
     > O leque para no ar.
     Vezes: Mais. Aquela mulher me deve um casamento e uma escada. Sobe, vai. Não aqui.
-    vai suite p:b
+    vai suite p:c
     fim
   se missao.una = "cartorio"
     Vezes: O cartório é em cima, à esquerda. Os dois. O que funciona é o da esquerda. Se alguém perguntar, eu não pedi nada.
@@ -707,7 +713,20 @@ cena portaoGrande
     Meia: Dá para ser cem. É só multiplicar com vontade. Depois a gente se vira para passar na porta.
 
 cena portaoPouco
-  > “Saída de serviço: só *abaixo de 5*.” Para sair daqui é preciso ser pouca coisa. Alguém pensou nisso com carinho.
+  > “Saída de serviço: só *abaixo de 2*.” Para sair daqui é preciso ser quase nada. Alguém pensou nisso com carinho.
+  se sinal.dividir
+    Cinco: Você era quanto mesmo, antes de tudo isso?
+
+cena umDeNovo
+  marca umDeNovo
+  > Você passa. Do outro lado da grade, demora um pouco para reconhecer o próprio tamanho. *Um*. Fazia tempo.
+  eu: Una?
+  > Ninguém responde. O rádio do fundo toca uma música de casal.
+  eu: Una!
+  Una: Calma. Estou aqui. Eu estava vendo se cabia.
+  eu: Eu achei que dividir…
+  Una: Eu também achei. O bigodudo tem razão. Ele não tirou nada de ninguém. A gente só está repartindo o mesmo casaco.
+  Meia: Que bonito. Tem uma mesa ali. Vocês vão bater no Carcereiro *desse tamanho*?
 
 cena dividido
   se sinal.dividir

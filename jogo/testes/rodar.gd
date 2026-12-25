@@ -130,7 +130,13 @@ func _cena(bloco: Array, nome: String) -> void:
 			"luta": for i in x.a: e(Bichos.TODOS.has(i.get_slice("@", 0)), "%s: bicho %s" % [x.n, i])
 			"musica": e(x.a[0] == "silencio" or ResourceLoader.exists("res://som/m_%s.ogg" % x.a[0]), "%s: música %s" % [x.n, x.a])
 			"som": e(ResourceLoader.exists("res://som/e_%s.wav" % x.a[0]), "%s: som %s" % [x.n, x.a])
-			"vai": e(Mapas.todos.has(x.a[0]), "%s: mapa %s" % [x.n, x.a])
+			"vai": e(Mapas.todos.has(x.a[0]), "%s: mapa %s" % [x.n, x.a]); _pouso(x.a[0], x.a[1], x.n)
+## Quem chega num mapa tem de cair num lugar onde dá para pisar.
+func _pouso(mapa: String, marca: String, n) -> void:
+	if not Mapas.todos.has(mapa): return
+	var m: Mundo = Robo.new().m; m.e.mapa = mapa; m.por(marca); m.montar()
+	var c = m.coisa_em(m.aqui())
+	e(m.livre(m.aqui()) or c != null and c.tipo == "portao", "%s: %s %s cai num lugar fechado (%s)" % [n, mapa, marca, c.linha if c != null else m.chao(m.aqui())])
 func _pessoa(q: String, n: String) -> void:
 	e(q == "eu" or Gente.PESSOAS.has(q) or Gente.HEROIS.values().any(func(x): return x.nome == q), "%s: quem é “%s”?" % [n, q])
 
@@ -150,7 +156,7 @@ func mapas() -> void:
 			var x: Dictionary = m.coisas[s]
 			e(tudo.contains(s), "%s não aparece na grade" % x.linha)
 			for k in ["cena", "trancada"]: if x.has(k): e(Roteiro.cenas.has(x[k]), "%s: cena %s não existe" % [x.linha, x[k]])
-			if x.tipo == "porta": e(Mapas.todos.has(x.para[0]) and "".join(Mapas.todos[x.para[0]].grade).contains(x.para[1][0]), "%s: leva a %s" % [x.linha, x.para])
+			if x.tipo == "porta": e(Mapas.todos.has(x.para[0]) and "".join(Mapas.todos[x.para[0]].grade).contains(x.para[1][0]), "%s: leva a %s" % [x.linha, x.para]); _pouso(x.para[0], x.para[1], x.linha)
 			if x.tipo == "bicho": for i in x.luta: e(Bichos.TODOS.has(i.get_slice("@", 0)), "%s: bicho %s" % [x.linha, i])
 			if x.tipo == "portao": Mundo.regra(x.regra)
 			if x.tipo == "loja": for i in x.vende.split(","): e(Itens.TODOS.has(i) or i[0] == "v" and N.de(i.substr(1)) != N.de(0), "%s: item %s" % [x.linha, i])
@@ -207,6 +213,13 @@ func historia() -> void:
 		for f in r.falhas: e(false, f)
 		ig(r.m.e.mapa, "estradaPares", "saiu pelo sul"); e(bool(r.m.v("derivou")) and "cinco" in r.m.e.grupo, "ato completo"); ig(r.m.e.memorias.size(), 6, "memórias")
 		for q in ["quarenta", "meia", "racha"]: ig(r.m.e.missoes.get(q), "feita", "missão " + q)
+		for l in r.lutas: e(l.fim == "vitoria", str(l))
+		teste("Parelha, semente %d" % semente)
+		r.lutas = []
+		for t in ["parelha", "avulsos", "palacio"]: await Percurso.trecho(r, t)
+		for f in r.falhas: e(false, f)
+		ig(r.m.e.mapa, "crivoEstrada", "saiu para o Crivo"); ig(r.m.e.grupo, ["voce", "cinco", "meia"], "grupo"); ig([r.m.e.itens.get("limiteBaixo"), r.m.e.itens.get("limiteCima")], [1, 1], "os dois limites"); ig(r.m.e.memorias.size(), 9, "memórias")
+		for q in ["alma", "porta", "naoachado"]: ig(r.m.e.missoes.get(q), "feita", "missão " + q)
 		for l in r.lutas: e(l.fim == "vitoria", str(l))
 		print("  nível %d, %d vírgulas, lutas: %s" % [r.m.e.nivel, r.m.e.virgulas, " | ".join(r.lutas.map(func(l): return "%s %dr %s" % [l.nome, l.rodadas, l.vida]))])
 		if semente == 1 and "diario" in OS.get_cmdline_user_args(): print("\n".join(r.diario))

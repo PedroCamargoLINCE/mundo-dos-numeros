@@ -93,6 +93,9 @@ func _ir() -> void:
 			pr.luta.linha_sinal.get_child(1).grab_focus(); await seg(0.5); await foto("luta2")
 			pr.luta.escolheu.emit({ "t": "operar", "sinal": "−" }); await seg(0.3); pr.luta.escolheu.emit({ "t": "alvo", "uid": 1 }); await seg(0.55); await foto("luta3"); await seg(0.5); await foto("luta4"); await seg(1.2)
 			await foto("luta5")
+		"fundo": # fundo <mapa> <bicho,bicho…>: a luta naquele lugar
+			await jogar(estado(a[1], a[2], { "valor": "8", "sinais": ["+", "−", "×", "÷"], "pode_igualar": true, "grupo": ["voce", "cinco", "meia"], "bandeiras": { "acordou": 1 } }))
+			pr.m.batalhar(a[3].split(","), {}); await seg(2.4); await foto("fundo_" + a[1])
 		"cartoes":
 			await jogar(estado("vila", "8:b", { "valor": "2" }))
 			Cartoes.aprendeu(pr, "="); await seg(1.1); await foto("aprendeu"); await tecla("confirmar"); await seg(0.3)

@@ -34,7 +34,7 @@ func _ready() -> void:
 	add_child(chao); add_child(pilha); add_child(camera); add_child(balao)
 	pilha.y_sort_enabled = true
 	camera.position_smoothing_enabled = true; camera.position_smoothing_speed = 7.0
-	balao.z_index = 50
+	balao.z_index = 50; chao.z_index = -2 # tapetes de saída e chapas ficam em -1, entre o chão e os pés
 
 static func pe(x: int, y: int) -> Vector2: return Vector2(x, y) * T + PE
 
@@ -115,9 +115,12 @@ func _coisa(i: int, c: Dictionary) -> void:
 			if v == "lousa": op.v = c.x
 			if v == "goteira": n = Goteira.new(); n.valor = c.valor; n.cor = Color(p.cor3); n.tinta = Color(p.tinta); n.position = onde; pilha.add_child(n); nos[i] = n; return
 			n = _obj(v, onde + (Vector2(0, 6) if c.tipo == "portao" else Vector2.ZERO), op)
-			if c.tipo == "portao": n.add_child(_placa(Mundo.regra(c.regra)[0].trim_prefix("só ").to_upper(), Vector2(0, -80), 15, false))
+			if c.tipo == "portao":
+				var t: String = Mundo.regra(c.regra)[0].trim_prefix("só ").to_upper()
+				n.add_child(_placa(t, Vector2(0, -80), 15, t.length() > 7)) # regra comprida não cabe na tábua do portão: ganha placa própria
 		"chapa": n = Chapa.new(); n.palco = self; n.casa = Vector2i(c.x, c.y); n.cor = Color(p.cor2); n.tinta = Color(p.tinta); n.position = Vector2(c.x, c.y) * T + Vector2(32, 32); pilha.add_child(n); n.z_index = -1
-		"porta": if c.visual == "saida": n = Saida.new(); n.tinta = Color(p.tinta); n.cor = Color(p.cor1); n.position = Vector2(c.x, c.y) * T; pilha.add_child(n); n.z_index = -1
+		"porta": if c.has("trancada") and m.mapa().dentro and c.visual != "saida": n = _obj("vidraca", onde + Vector2(0, 8))
+		elif c.visual == "saida": n = Saida.new(); n.tinta = Color(p.tinta); n.cor = Color(p.cor1); n.position = Vector2(c.x, c.y) * T; pilha.add_child(n); n.z_index = -1
 	if n != null: nos[i] = n
 
 ## Chapa no chão: acende quando você ou o reflexo está em cima.
@@ -179,6 +182,7 @@ func conferir() -> void:
 		var c: Dictionary = m.coisas[i]; var n: Node2D = nos[i]
 		n.visible = m.ativa(c) or (c.tipo in ["casa"])
 		if c.tipo == "cartaz" and m.v("cartaz:%s:%s" % [m.e.mapa, c.id]): n.texture = Arte.objeto("cartazRasgado", p).tex
+		if c.tipo == "porta" and n is Sprite2D: n.visible = not m.v("aberta:%s:%s" % [m.e.mapa, c.id])
 		if c.tipo == "portao": n.texture = Arte.objeto("portao", p, { "aberto": m.portao_aberto(c) }).tex
 	chao.queue_redraw()
 

@@ -37,17 +37,18 @@ func _texto(t: String, o: Vector2, tam: int, cor: Color, fundo := Color.TRANSPAR
 
 func _draw() -> void:
 	if not dados.get("vivo", true): return
-	var alto := gente.altura
+	var alto := gente.altura + (72.0 if "cadeado" in String(dados.get("veste", "")).split(" ") else 0.0)
+	var letra := Estilo.TINTA if Color(luta.p.chao).get_luminance() > 0.5 else Color("#fffdf2") # chão escuro pede letra clara
 	if heroi:
 		var f: float = dados.vida / float(dados.vida_max)
 		draw_rect(Rect2(-58, 16, 116, 13), Color.WHITE); draw_rect(Rect2(-58, 16, 116 * f, 13), Estilo.VERDE if f > 0.35 else Estilo.CORAL); draw_rect(Rect2(-58, 16, 116, 13), Estilo.TINTA, false, 3.4)
-		_texto("%s  %d/%d" % [dados.nome, dados.vida, dados.vida_max], Vector2(0, 52), 19, Estilo.TINTA)
+		_texto("%s  %d/%d" % [dados.nome, dados.vida, dados.vida_max], Vector2(0, 52), 19, letra)
 		gente.modulate = Color(1, 1, 1, 0.55) if dados.agiu and luta.modo != "" else Color.WHITE
 		if da_vez and luta.modo != "":
 			var y := -alto - 34 + sin(Time.get_ticks_msec() / 170.0) * 5
 			draw_colored_polygon(PackedVector2Array([Vector2(-17, y - 6), Vector2(17, y - 6), Vector2(0, y + 18)]), Estilo.TINTA); draw_colored_polygon(PackedVector2Array([Vector2(-9, y - 2), Vector2(9, y - 2), Vector2(0, y + 10)]), Estilo.SOL)
 		return
-	_texto(dados.nome, Vector2(0, 40), 20, Estilo.TINTA)
+	_texto(dados.nome, Vector2(0, 40), 20, letra)
 	_texto(intencao(), Vector2(0, -alto - 30), 19, Estilo.TINTA, Color("#fff3c4") if not dados.perde_vez else Color("#e7d2ff"))
 	if previsao != "":
 		if previsao_ok: _texto(previsao, Vector2(0, -alto - 78), 30, Color.WHITE, Estilo.TINTA if not has_focus() else Estilo.CORAL, Estilo.titulo())

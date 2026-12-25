@@ -239,7 +239,9 @@ static func objeto(nome: String, p: Dictionary, op_ := {}) -> Dictionary:
 			c = Rect2(-50, -120, 100, 128)
 			s = el(0, -1, 16, 5, t).replace("/>", ' opacity="0.2"/>') + li("M0 0 V-70 M-40 -58 H40", t, 9) + li("M0 0 V-70 M-40 -58 H40", "#b8743a", 4) + li("M-40 -58 l-7 9 M-40 -58 l-9 1 M40 -58 l7 9 M40 -58 l9 1", "#ffd98a", 4) + fora("M-22 -66 H22 L17 -26 H-17 Z", p.cor1, t, 5, 0, 0) + ci(0, -80, 16, "#ffe9b8", t, 5) + li("M-7 -84 l5 5 M-2 -84 l-5 5 M4 -84 l5 5 M9 -84 l-5 5 M-6 -72 H6", t, 2.8) + el(0, -92, 28, 7, "#ffe08a", t, 4.5) + fo("M-14 -93 Q-13 -112 0 -112 Q13 -112 14 -93 Z", "#ffe08a", t, 4.5)
 		"palha": s = el(2, -1, 34, 7, t).replace("/>", ' opacity="0.2"/>') + fora("M-34 -2 Q-30 -34 -4 -40 Q28 -38 34 -2 Z", "#ffd98a", t, 5, 0, 0) + li("M-20 -8 l6 -14 M-8 -6 l2 -20 M6 -8 l-3 -16 M18 -8 l-7 -14 M-26 -4 l-8 -6 M27 -6 l9 -6", t, 3)
-		"quadro": s = li("M-14 -98 L0 -108 L14 -98", t, 3.4) + re(-27, -100, 54, 62, 2, p.cor2, t, 5) + re(-20, -93, 40, 48, 0, "#fffdf2", t, 3) + g("translate(-14 -88) scale(0.2)", li(GLIFOS["6"][0], t, 26) + g("translate(62 0)", li(GLIFOS["4"][0], t, 26))) + g("translate(-14 -66) scale(0.2)", li(GLIFOS["6"][0], p.cor1, 20) + g("translate(62 0)", li(GLIFOS["4"][0], p.cor1, 20)))
+		"quadro":
+			c = Rect2(-40, -116, 80, 124)
+			s = li("M-14 -98 L0 -108 L14 -98", t, 3.4) + re(-27, -100, 54, 62, 2, p.cor2, t, 5) + re(-20, -93, 40, 48, 0, "#fffdf2", t, 3) + g("translate(-14 -88) scale(0.2)", li(GLIFOS["6"][0], t, 26) + g("translate(62 0)", li(GLIFOS["4"][0], t, 26))) + g("translate(-14 -66) scale(0.2)", li(GLIFOS["6"][0], p.cor1, 20) + g("translate(62 0)", li(GLIFOS["4"][0], p.cor1, 20)))
 		"regua": s = g("rotate(24)", re(-7, -76, 16, 74, 1, "#ffcf57", t, 5) + "".join(range(7).map(func(i): return li("M-7 %d h%d" % [-68 + i * 10, 8 if i % 2 else 5], t, 2.6))))
 		"vidroTopo":
 			c = Rect2(-40, -130, 80, 140)
@@ -275,6 +277,9 @@ static func objeto(nome: String, p: Dictionary, op_ := {}) -> Dictionary:
 		"corda": s = li("M0 0 V-84", t, 9) + li("M0 0 V-84", "#e9b872", 4) + el(0, -6, 12, 6, "#e9b872", t, 4)
 		"forca": c = Rect2(-120, -40, 240, 50); s = re(-112, -30, 224, 30, 3, p.cor2, t, 5) + "".join(range(6).map(func(i): return li("M%d -30 V0" % (-76 + i * 38), t, 3.4)))
 		"cerca": s = li("M0 0 V-32", "#fff", 14) + li("M0 0 V-32", t, 9) + li("M0 -4 V-29", p.cor2, 4)
+		"vidraca":
+			c = Rect2(-44, -110, 88, 118)
+			s = re(-32, -102, 64, 104, 4, p.cor2, t, 5) + re(-23, -93, 46, 90, 2, "#e6f8ff", t, 3.6) + li("M-14 -52 L4 -82 M-14 -28 L14 -74", "#9ed9ef", 5) + li("M-9 -44 H9 M-9 -34 H9", t, 5)
 		"portao":
 			c = Rect2(-44, -96, 88, 104)
 			s = li("M-29 0 V-78 M29 0 V-78", t, 13) + li("M-29 -3 V-76 M29 -3 V-76", p.cor2, 6) + re(-34, -92, 68, 24, 5, "#fffdf2", t, 4.5)

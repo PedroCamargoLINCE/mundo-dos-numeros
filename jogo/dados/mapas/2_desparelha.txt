@@ -632,7 +632,7 @@ grade
 !___7__________(!
 !!!!!!!!s!!!!!!!!
 coisas
-s porta torre1 e:b saida
+s porta torre1 e:d saida
 H portao primo cena=portaoPonteiro
 G portao =13 cena=portaoTreze
 e porta torre3 s:c

@@ -93,10 +93,18 @@ func ate(id: String) -> void:
 		return
 	falhas.append("não cheguei em %s" % id)
 
-## "a b M[+3,-1] L[pao,v3]": vai até cada símbolo; entre colchetes, as contas da mesa ou as compras. "x*3" vai três vezes.
+## Resolve a sala do espelho: você e o reflexo nas chapas ao mesmo tempo.
+func espelho() -> void:
+	var passos = m.resolver_espelho()
+	if passos == null: falhas.append("espelho sem solução em " + m.e.mapa); return
+	for d in passos: m.e.dir = _lado(d); await m.pisar(m.aqui() + d)
+	if not m.v("chapas:" + m.e.mapa): falhas.append("as chapas não acenderam em " + m.e.mapa)
+
+## "=" resolve o espelho da sala. "a b M[+3,-1] L[pao,v3]": vai até cada símbolo; entre colchetes, as contas da mesa ou as compras. "x*3" vai três vezes.
 func ir(ids: String) -> void:
 	for id in ids.split(" ", false):
 		if falhas.size() > 5: return
+		if id == "=": await espelho(); continue
 		if id.contains("["): pedidos = Array(id.get_slice("[", 1).trim_suffix("]").split(","))
 		for i in (int(id.substr(2)) if id.length() > 2 and id[1] == "*" else 1): await ate(id[0])
 		if pedidos.size(): falhas.append("em %s, %s não abriu mesa nem loja" % [m.e.mapa, id]); pedidos = []
