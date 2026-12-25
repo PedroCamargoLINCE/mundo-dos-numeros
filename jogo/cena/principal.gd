@@ -83,7 +83,7 @@ func jogar(qual: int, e: Estado = null) -> void:
 	if e == null: m.por("i")
 	else: m.acertar()
 	m.montar(); mudou_mapa()
-	if e == null: m.marcar_descanso()
+	if e == null: m.marcar_descanso(); palco.deitar("C")
 	await efeito("entrar", {})
 	if e == null: await m.rodar(func(): await Roteiro.rodar(m.mapa().entrar, m))
 	salvar()
