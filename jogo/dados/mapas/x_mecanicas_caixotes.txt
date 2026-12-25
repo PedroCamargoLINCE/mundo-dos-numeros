@@ -1,0 +1,64 @@
+// Mapas das mecânicas: salas pequenas onde uma coisa nova se aprende sem perigo. Regras em docs/MECANICAS.md.
+// Os caixotes de empurrar (nucleo/caixote.gd). Entra-se pela tampa no assoalho da carroça do Vinte.
+mapa fundoFalso
+nome O segundo fundo
+regiao estrada
+musica taverna
+dentro
+base _
+grade
+!!!!!!!g!!!!!!!
+!___K_________!
+!_____________!
+!__a_____b____!
+!_____________!
+!__________P_r!
+!!s!!!!!!!!!!!!
+coisas
+s porta carroca T:c saida
+g porta fundoFalso2 s:c trancada=gradeFundo
+P cartaz texto="“CAIXOTE NÃO ENCOSTA EM CAIXOTE. O QUE ACONTECER DEPOIS É POR CONTA DO FREGUÊS.” Assinado: Vinte."
+r objeto vassouras arruma=1 cena=arrumaFundo
+a objeto caixote caixote=1
+b objeto caixote caixote=2
+K objeto balanca balanca="=3" abre=g atravessa=1 cena=balancaTres
+
+mapa fundoFalso2
+nome O segundo fundo, mais para dentro
+regiao estrada
+musica taverna
+dentro
+base _
+grade
+!!!!!!!h!!!!!!!
+!___L_______z_!
+!_____________!
+!__c___d___f__!
+!_____________!
+!____________r!
+!!!!!!!s!!!!!!!
+coisas
+s porta fundoFalso g:b saida
+h porta fundoFalso3 s:c trancada=gradeFundo
+r objeto vassouras arruma=1 cena=arrumaFundo
+c objeto caixote caixote=2
+d objeto caixote caixote=3
+f objeto caixote caixote=5
+L objeto balanca balanca="=10" abre=h atravessa=1 cena=balancaDez
+z item vestigio vestigio=7 texto="Um vestígio de *7* num vidro de conserva. A etiqueta diz “não vender”. Não diz nada sobre levar."
+
+mapa fundoFalso3
+nome O terceiro fundo
+regiao estrada
+musica taverna
+dentro
+base _
+grade
+!!!!!!!
+!_x_l_!
+!_____!
+!!!s!!!
+coisas
+s porta fundoFalso2 h:b saida
+x item vestigio virgulas=20 texto="Uma lata de biscoito com vinte vírgulas e um papel: “troco do troco”. O Vinte cobra em cima do que já cobrou."
+l objeto livrao cena=livroVinte

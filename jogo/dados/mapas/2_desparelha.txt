@@ -138,10 +138,11 @@ grade
 !@@_>_>_@@!
 !_1_____4_!
 !____X____!
-!>_______(!
+!>_____T_(!
 !!!!!s!!!!!
 coisas
 s porta portaoDesparelha v:b saida
+T objeto alcapao cena=fundoVinte
 X mesa cena=mesaCarroca
 1 goteira 1 cena=primeiraGoteira
 4 goteira 4

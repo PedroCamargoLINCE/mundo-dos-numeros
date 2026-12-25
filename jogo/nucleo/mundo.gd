@@ -105,6 +105,7 @@ func livre(p: Vector2i, bicho := false) -> bool:
 	if patio != null and patio.lista.is_empty() and Patio.derruba(patio.numero(p), Patio.TODOS): return false # o que caiu na última noite não voltou
 	var c = coisa_em(p)
 	if bicho and chao(p) == Gelo.CHAO: return false # bicho não entra no gelo
+	if Caixote.em(self, p) != null: return false # nem em cima de balança se passa por um caixote
 	if c == null: return true
 	if c.tipo in ["chapa", "marca", "reflexo"]: return true
 	if bicho: return false
@@ -218,6 +219,8 @@ func interagir(c = null) -> bool:
 		await encontrar(c); return true
 	if c.tipo == "porta":
 		await entrar_porta(c); return true
+	if c.has("caixote") or c.has("balanca") or c.has("arruma"): # caixotes de empurrar (nucleo/caixote.gd)
+		await rodar(func(): await Caixote.olhar(self, c)); return true
 	if c.has("jeito"): # fresta para a Meia, coisa bamba para o Treze (nucleo/jeito.gd)
 		await rodar(func(): await Jeito.usar(self, c)); return true
 	if c.tipo in ["npc", "loja"] and not c.has("parado"): c.dir = OPOSTA[e.dir]
@@ -238,6 +241,9 @@ func interagir(c = null) -> bool:
 			_: if c.has("cena"): await Roteiro.rodar(c.cena, self)
 	)
 	return true
+
+## Encostou num caixote e continuou andando: empurra (nucleo/caixote.gd).
+func empurrar(c: Dictionary) -> bool: return await Caixote.empurrao(self, c)
 
 ## A mão esquerda (nucleo/mao.gd): o que ela faria com o que está encostado em você, e fazer.
 func ao_lado():

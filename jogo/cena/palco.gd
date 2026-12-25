@@ -45,6 +45,8 @@ var _frente := Vector2.ZERO ## a câmera olha um pouco para onde você vai
 var _quer := 0.0
 var _livre_ha := 0.0 ## há quanto tempo você está solto
 var _arrasta := -1.0 ## botão do mouse seguro desde o chão: você segue a mão
+var _forca := 0.0 ## há quanto tempo você empurra um caixote
+var _tocou := 0
 var escorrega = null ## no gelo: a casa onde o escorregão acaba. Até lá ninguém muda de ideia
 var _tique := 0.0
 var _passada := 0.0
@@ -147,6 +149,8 @@ func _coisa(i: int, c: Dictionary) -> void:
 			if v == "lousa": op.v = c.x
 			if v == "goteira": n = Goteira.new(); n.valor = c.valor; n.cor = Color(p.cor3); n.tinta = Color(p.tinta); n.position = onde; pilha.add_child(n); nos[i] = n; return
 			n = _obj(v, onde + (Vector2(0, 6) if c.tipo == "portao" else Vector2.ZERO), op)
+			if c.has("caixote"): n.add_child(_placa(c.caixote, Vector2(0, -19), 23)) # o número numa etiqueta colada na tábua
+			if c.has("balanca"): n.z_index = -1; n.add_child(_placa(Mundo.regra(c.balanca)[0].trim_prefix("só o ").trim_prefix("só "), Vector2(0, -5), 17, false))
 			if c.has("numero"):
 				var l := _placa(str(c.numero), Vector2(0, -36), 20, false); n.add_child(l)
 				var r := Line2D.new(); r.width = 4.5; r.default_color = Color("#e8213a", 0.9); r.points = [Vector2(-21, 7), Vector2(21, -15)]; l.add_child(r)
@@ -404,8 +408,38 @@ func _deslizar(v: Vector2, passo: float) -> void:
 	else: eu.position.x = move_toward(eu.position.x, alvo_.x, passo)
 ## Encostou numa porta que fica na parede: entra.
 func _empurrar() -> void:
+	var cx = Caixote.em(m, m.aqui() + Mundo.DIRS[m.e.dir])
+	if cx != null: # caixote: precisa fazer um pouco de força, e um empurrão de cada vez
+		var agora := Engine.get_process_frames()
+		_forca = _forca + get_process_delta_time() if agora - _tocou <= 2 else 0.0
+		_tocou = agora
+		if _forca > 0.14: _forca = -0.12; m.empurrar(cx)
+		return
 	var c = m.na_frente()
 	if c != null and c.tipo == "porta" and not m.livre(Vector2i(c.x, c.y)): parar(); m.entrar_porta(c)
+
+## Um caixote andou (e talvez tenha virado um só com outro): o desenho vai atrás.
+func caixote(r: Dictionary) -> void:
+	var i: int = m.coisas.find(r.coisa); var n: Node2D = nos.get(i)
+	if n == null: return
+	Som.toque("passo", 0.7, 0.8)
+	var t := create_tween(); t.tween_property(n, "position", pe(r.coisa.x, r.coisa.y), 0.07 + 0.05 * r.casas)
+	await t.finished
+	if r.juntou == null: return
+	n.visible = false
+	var o: Node2D = nos.get(m.coisas.find(r.juntou))
+	if o == null: return
+	_numero(o, r.juntou.caixote); Som.toque("sinal", 1.3, 0.6); poeira.solta(o.position, Vector2.UP, 6)
+	var p := create_tween(); p.tween_property(o, "scale", o.scale * Vector2(1.25, 0.8), 0.07); p.tween_property(o, "scale", o.scale, 0.2).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	await p.finished
+## Tudo de volta no lugar, com o número de antes.
+func caixotes() -> void:
+	for i in nos:
+		var c: Dictionary = m.coisas[i]
+		if c.has("caixote"): nos[i].position = pe(c.x, c.y); _numero(nos[i], c.caixote)
+	conferir()
+func _numero(n: Node2D, texto: String) -> void:
+	for f in n.get_children(): if f is Placa: f.texto = texto; f.queue_redraw()
 
 func _chegou() -> void:
 	var c = alvo; parar()
@@ -441,7 +475,7 @@ func _dica() -> void:
 	if _quer > 0:
 		_quer -= get_process_delta_time()
 		if c != null: _quer = 0.0; mexe_com(c); return
-	if c == null or c.tipo in ["bicho", "porta"] or (c.tipo == "portao" and m.portao_aberto(c)): balao.visible = false; return
+	if c == null or c.tipo in ["bicho", "porta"] or (c.tipo == "portao" and m.portao_aberto(c)) or c.has("caixote"): balao.visible = false; return
 	balao.visible = true
 	balao.position = pe(c.x, c.y) + Vector2(0, -92 if c.tipo in ["npc", "loja", "portao"] else -76)
 	if m.e.y < c.y: balao.position = pe(c.x, c.y) + Vector2(-48, -38) # você está na casa de cima: o balão iria tapar a sua cara, então fica do lado (a mão esquerda fica do outro)
