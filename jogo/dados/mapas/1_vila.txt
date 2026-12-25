@@ -1,0 +1,239 @@
+// Prólogo: Vila da Unidade, pomar, escola e ponte.
+mapa quarto
+nome Sua casa
+regiao vila
+musica casa
+dentro
+base _
+entrar acordar
+tapete 3 3 5 2 cor3
+grade
+!!!!!!!!!!!!!
+!@_Cc__@@D_(!
+!___________!
+!_______m___!
+!____i______!
+!___________!
+!!!!!!s!!!!!!
+coisas
+i marca
+C cama cama cor=cor1
+c objeto cama cor=cor2 cena=camaUna
+D objeto escrivaninha cena=escrivaninha
+m objeto batente cena=batente
+s porta vila a:b saida
+
+mapa vila
+nome Vila da Unidade
+regiao vila
+musica vila
+base .
+grade
+^^^^^^^^^^^^^^^N^^^^^^^^^^^^^^^^^^
+^^^^..,.^^^^^^.:.^^^^^^..,..^^^^^^
+^^,............:............*.,^^^
+^...A......*...:.....B..........^^
+^..............:..........*......^
+^...........P./:.................^
+^.....a......,.:.......b..,......^
+^.....:::::::::::::::::::........^
+^,........:/;;;;;;;/:........,...^
+^.*.......:;;;;;;;;;:.....*......^
+^.....w...:;;7;;q;;;:............^
+^..C......:);;;M;;;):....D.......^
+^.........:;;;;;;;;;:............^
+^.........:;;4;f6;;;:............^
+^.....c...:/;;;;;;;/:......d..Q..^
+^.....:::::::::::::::::::::......^
+^..3.......,../:/.......,.....x..^
+^.""""""""|...R:....|"""""""""...^
+^.""""""""|....:.8..|"""""""""...^
+^.""""""""|....:....|"""""""""...^
+^.|||||||||....:....|||||||||||..^
+~~~~~~~~~~~~#..:..#~~~~~~~~~~~~~~~
+~~~~~~~~~~~~###G###~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~#S#~~~~~~~~~~~~~~~~~
+coisas
+N porta pomar S:c trilha trancada=pomarAinda chao=:
+S porta ponte N:b trilha chao==
+A casa 5x4 cor1 placa=1
+a porta quarto s:c
+B casa 5x4 cor2 placa=9
+b porta casaVo s:c
+C casa 6x4 cor2 placa=PÃO
+c porta padaria s:c
+D casa 6x4 cor1 placa=CORREIO
+d porta vila d:b trancada=correio
+M objeto mesaQuebrada cena=mesaPraca chao=;
+w objeto poco cena=poco
+P cartaz texto="“CADA NÚMERO NO SEU LUGAR.” Embaixo, o retrato do Infinito: um oito deitado, de olhos fechados."
+Q cartaz texto="“SOMOU, SUMIU. Viu alguém operando? Avise a Régua.” Alguém desenhou um bigode no retrato do Infinito."
+R cartaz texto="“DOIS VIRAM UM. UM VIRA NENHUM. Denuncie.” A conta do cartaz está errada, mas apontar isso também é crime."
+7 npc "Seu Sete" cena=seuSete chao=;
+q npc "Um do Correio" cena=umCorreio chao=;
+3 npc Três cena=tres
+4 npc "Dona Quatro" cena=donaQuatro chao=;
+6 npc Seis cena=seis chao=;
+f npc "Dona Cinco" cena=donaCinco chao=;
+8 npc "Fiscal Oito" cena=oitoContagem se="!somou"
+x item vestigio vestigio=1 cena=primeiroVestigio texto="Um borrão de tinta no formato de um 1, entre os canteiros."
+G portao par cena=portaoPonte chao==
+
+mapa casaVo
+nome Casa da Vó Nove
+regiao vila
+musica casa
+dentro
+base _
+tapete 2 3 5 2 cor1
+grade
+!!!!!!!!!!!!
+!@@__9__K@@!
+!__________!
+!___t______!
+!__________!
+!(________l!
+!__________!
+!!!!!s!!!!!!
+coisas
+s porta vila b:b saida
+K objeto fogao cena=fogaoVo
+t objeto mesa cena=mesaVo
+l cama poltrona
+9 npc "Vó Nove" cena=voNove
+
+mapa padaria
+nome Padaria
+regiao vila
+musica casa
+dentro
+base _
+grade
+!!!!!!!!!!!
+!@@__p__@@!
+!&&&&&&&&_!
+!_________!
+!_______z_!
+!(_______>!
+!!!!!s!!!!!
+coisas
+s porta vila c:b saida
+p loja "Um da Padaria" cena=padeiro vende=pao,cafe
+z npc Dois cena=doisFregues
+
+mapa pomar
+nome Pomar das Árvores de Fatores
+regiao pomar
+musica pomar
+base .
+grade
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+^^^^^^^^^^^.E.....^^^^^^^^^^^^
+^^^^^^^^^^^.......^^^^^^^^^^^^
+^^^^^^^^^^^.......^^^^^^^^^^^^
+^^^^^^^^^^^...e...^^^^^^^^^^^^
+^^^^^^^^^.....:.....^^^^^^^^^^
+^^^^^..,......:..,....^^^^^^^^
+^^^^....5.....:.....%...^^^^^^
+^^^^.........::.........^^^^^^
+^^^^^^^^^....:....6......^^^^^
+^^^^^^^^^^^..:.......^^..^^^^^
+^^^^^^^^^^^..::..........^^^^^
+^^..o...^^^...:....^^^^^^^^^^^
+^^......,.....:..^^^^^^^^^^^^^
+^^^....4......:.,......^^^^^^^
+^^^^^^........:.........^^^^^^
+^^^^^^^^^^^...::....3....^^^^^
+^^^^^^^^^^^....:......%m..^^^^
+^^%t....^^^^...:....^^^^^^^^^^
+^^.............:....^^^^^^^^^^
+^^^.....2...::::..^^^^^^^^^^^^
+^^^^^^^.....:...^^^^^^^^^^^^^^
+^^^^^^^^^^..:..^^^^^^^^^^^^^^^
+^^^^^^^^^^^.g.^^^^^^^^^^^^^^^^
+^^^^^^^^^^^.:.^^^^^^^^^^^^^^^^
+^^^^^^^^^^^^S^^^^^^^^^^^^^^^^^
+coisas
+S porta vila N:b trilha chao=:
+E casa 6x4 cor3 placa=ESCOLA velha=1
+e porta escola s:c trancada=escolaAinda
+g gatilho cena=achouUna se="!achouUna" chao=:
+2 bicho resto@2 valor=2 visual=resto
+3 bicho resto@2 resto@1 valor=2 visual=resto
+4 bicho resto@3 valor=3 visual=resto
+5 bicho resto@3 resto@2 valor=3 visual=resto
+6 bicho restao@5 valor=5 visual=resto manso=1
+t item tracinho se="procuraTracinho" item=tracinho cena=achouTracinho texto="Um tracinho deitado, muito digno, entre as pedras. É do Seu Sete."
+m item memoria memoria=pomar
+o item vestigio vestigio=2 texto="Um *vestígio* de 2, preso numa teia. Na luta, um vestígio serve no lugar do seu valor. Uma vez só."
+
+mapa escola
+nome Escola da Tabuada
+regiao pomar
+musica escola
+dentro
+base _
+grade
+!!!!!!!!!!!!!!!
+!@___LLLLL___@!
+!_____________!
+!_____________!
+!______X______!
+!_____________!
+!__c__c_c__c__!
+!_____________!
+!__c__k_c__c__!
+!_____________!
+!!!!!!!s!!!!!!!
+coisas
+s porta pomar e:b saida trancada=aindaNaoViu
+L objeto lousa cena=lousa
+c objeto carteira cena=carteira
+k objeto carteira cena=carteiraRecado
+X objeto mesaConta cena=mesaDaEscola
+
+mapa ponte
+nome Ponte da Primeira Casa
+regiao vila
+musica vila
+base =
+grade
+~~~~~~~~~~#N#~~~~~~~~~~
+~~~~~~~~~~|=|~~~~~~~~~~
+~~~~~~~~~~|=|~~~~~~~~~~
+~~~~~~~~~~|=|~~~~~~~~~~
+~~~~~~~~~|===|~~~~~~~~~
+~~~~~~~~~|=8=|~~~~~~~~~
+~~~~~~~~~|ggg|~~~~~~~~~
+~~~~~~~~~~|=|~~~~~~~~~~
+~~~~~~~~~~|=|~~~~~~~~~~
+~~~~~~~~~~|=|~~~~~~~~~~
+########..|=|..########
+^^^^^^^^...:...^^^^^^^^
+^^^^^^....F:....^^^^^^^
+^^^^^..,...:..,..^^^^^^
+^^^^^^.....S.....^^^^^^
+^^^^^^^^^^^^^^^^^^^^^^^
+coisas
+N porta vila S:c trilha
+8 npc "Fiscal Oito" cena=oitoPonte se="!venceuOito"
+g gatilho cena=oitoPonte se="!venceuOito"
+F placa placa cena=placaEstrada chao=.
+S porta fimEtapa i:c trilha chao=:
+
+mapa fimEtapa
+nome Estrada da Reta
+regiao vila
+musica escola
+base .
+entrar fimPrologo
+grade
+^^^^^^^^^^^^^
+^^^.......^^^
+^...,.i.....^
+^.....:..,..^
+^^^...:...^^^
+^^^^^^S^^^^^^
+coisas
+i marca chao=:
+S porta ponte S:c trilha chao=:

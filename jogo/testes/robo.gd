@@ -1,0 +1,89 @@
+class_name Robo
+extends RefCounted
+## Joga sem tela: serve de interface falsa para o Mundo e anda, conversa e luta sozinho.
+
+var m: Mundo
+var diario: Array[String] = []
+var lutas: Array[Dictionary] = []
+var falhas: Array[String] = []
+var respostas := {} ## trecho da pergunta -> índice
+var prefere_igual := true
+
+func _init(semente := 1, estado: Estado = null) -> void: m = Mundo.new(self, estado, semente)
+
+# ---------- interface falsa ----------
+func fala(q, t: String) -> void:
+	if t == "": falhas.append("fala vazia")
+	if q != null and not q.has("valor"): falhas.append("quem é “%s”? (%s)" % [q.nome, t])
+	diario.append("%s: %s" % [q.nome if q != null else "*", t])
+func escolha(q, t: String, ops: Array) -> int:
+	if q != null and not q.has("valor"): falhas.append("quem é “%s”? (%s)" % [q.nome, t])
+	var r := 0
+	for k in respostas: if t.contains(k): r = respostas[k]
+	diario.append("? %s -> %s" % [t, ops[r]])
+	return r
+func batalha(b: Batalha, _op: Dictionary) -> void:
+	var n := 0
+	while b.fim == "":
+		n += 1
+		if n > 500:
+			falhas.append("luta sem fim: %s" % [b.inimigos.map(func(i): return i.nome)]); b.fim = "vitoria"; break
+		var j := b.melhor_jogada(prefere_igual)
+		var r := { "ok": true }
+		match j.t:
+			"igualar": r = b.igualar(j.alvo)
+			"operar": r = b.agir(j.acao)
+			"respirar": r = b.respirar(j.heroi)
+			"passar": b.passar()
+		if not r.ok: falhas.append("jogada recusada: " + r.motivo); b.passar()
+	var l := { "nome": "+".join(b.inimigos.map(func(i): return "%s@%s" % [i.get("tipo", i.nome), N.chave(i.original)])), "rodadas": b.rodada, "fim": b.fim, "vida": b.herois.map(func(h): return "%d/%d" % [h.vida, h.vida_max]) }
+	lutas.append(l); diario.append("LUTA %s" % [l])
+func efeito(nome: String, dados: Dictionary) -> void:
+	if nome in ["sair", "entrar", "olha"]: return
+	var d := dados.duplicate(); d.erase("coisa")
+	diario.append("[%s] %s" % [nome, str(d).left(110)])
+func mesa() -> void: pass
+func loja(_c) -> void: pass
+func mudou_mapa() -> void: diario.append("— %s —" % m.mapa().nome)
+func salvar() -> void: pass
+
+func comecar() -> void:
+	m.por("i"); m.montar()
+	await m.rodar(func(): await Roteiro.rodar(m.mapa().entrar, m))
+
+# ---------- pernas ----------
+## Vai até a coisa de símbolo id no mapa atual e interage (ou entra, se for porta).
+func ate(id: String) -> void:
+	var mapa0 := m.e.mapa
+	for tentativa in 40:
+		var melhor = null; var alvo = null
+		for c in m.coisas:
+			if c.id != id or not m.ativa(c): continue
+			var k = m.caminho(Vector2i(c.x, c.y))
+			if k != null and (melhor == null or k.size() < melhor.size()): melhor = k; alvo = c
+		if melhor == null: falhas.append("sem caminho até %s em %s saindo de %s" % [id, m.e.mapa, m.aqui()]); return
+		var cortou := false
+		for p in melhor:
+			m.e.dir = _lado(p - m.aqui())
+			if not m.livre(p):
+				var c = m.coisa_em(p)
+				if c != null and c.tipo == "porta": await m.entrar_porta(c)
+				return
+			await m.pisar(p)
+			if m.e.mapa != mapa0: return
+			if m.aqui() != p: cortou = true; break
+		if cortou: continue
+		if alvo.tipo in ["porta", "gatilho"]: return
+		m.e.dir = _lado(Vector2i(alvo.x, alvo.y) - m.aqui())
+		await m.interagir(alvo)
+		return
+	falhas.append("não cheguei em %s" % id)
+
+func ir(ids: String) -> void:
+	for id in ids.split(" "):
+		if falhas.size() > 5: return
+		await ate(id)
+
+func _lado(d: Vector2i) -> String:
+	if absi(d.x) > absi(d.y): return "d" if d.x > 0 else "e"
+	return "c" if d.y < 0 else "b"

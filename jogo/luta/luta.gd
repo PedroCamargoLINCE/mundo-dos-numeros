@@ -1,0 +1,370 @@
+class_name Luta
+extends Control
+## A tela de luta. Inimigos à esquerda, grupo à direita: a cena se lê como uma conta, inimigo − herói = resultado.
+
+signal acabou
+signal escolheu(oque)
+var b: Batalha
+var op := {}
+var p: Dictionary
+var casa: Principal
+var inim := {} ## uid → Lugar
+var her := {} ## id → Lugar
+var fundo := Fundo.new()
+var arena := Control.new()
+var mesa := PanelContainer.new()
+var linha_op := HFlowContainer.new()
+var linha_sinal := HBoxContainer.new()
+var linha_mais := HBoxContainer.new()
+var quem := Estilo.rotulo("", 23, Estilo.TINTA, Estilo.titulo())
+var tinta := Tinteiro.new()
+var faixa := Estilo.rotulo("", 58, Color.WHITE, Estilo.titulo())
+var dica := PanelContainer.new()
+var dica_t := Estilo.rico("", 22)
+var atual := "" ## herói da vez
+var conta := {} ## operando escolhido
+var foco_sinal := ""
+var modo := "" ## "" animando, "acao" escolhendo sinal, "alvo" escolhendo inimigo
+var robo := false ## joga sozinha (testes de tela)
+
+func _ready() -> void:
+	set_anchors_and_offsets_preset(PRESET_FULL_RECT)
+	fundo.p = p; fundo.set_anchors_and_offsets_preset(PRESET_FULL_RECT); add_child(fundo)
+	arena.set_anchors_and_offsets_preset(PRESET_FULL_RECT); arena.mouse_filter = MOUSE_FILTER_IGNORE; add_child(arena)
+	_montar_mesa()
+	add_child(faixa); faixa.set_anchors_and_offsets_preset(PRESET_CENTER_TOP); faixa.grow_horizontal = GROW_DIRECTION_BOTH; faixa.offset_top = 34; faixa.modulate.a = 0; faixa.pivot_offset = Vector2(0, 40)
+	faixa.add_theme_constant_override("outline_size", 26); faixa.add_theme_color_override("font_outline_color", Color(p.tinta))
+	dica.add_theme_stylebox_override("panel", Estilo.caixa(Color("#fff3c4"), 12, 5, 4, 14)); dica.mouse_filter = MOUSE_FILTER_IGNORE; add_child(dica)
+	dica_t.custom_minimum_size.x = 510; dica.add_child(dica_t); dica.set_anchors_and_offsets_preset(PRESET_TOP_RIGHT); dica.grow_horizontal = GROW_DIRECTION_BEGIN; dica.offset_left = -26; dica.offset_right = -26; dica.offset_top = 20; dica.visible = false
+	for h in b.herois:
+		var g: Dictionary = Gente.HEROIS[h.id].merged({ "valor": h.valor }, true)
+		var l := Lugar.new(); l.dados = h; l.heroi = true; l.luta = self
+		l.gente = Pessoa.criar(g, p, 168); l.gente.olhar = Vector2(-1, 0); her[h.id] = l; arena.add_child(l)
+	for i in b.inimigos: _por_inimigo(i)
+	_arrumar(false)
+	resized.connect(func(): _arrumar(false))
+	if op.get("tutorial", "") == "menos": _dizer_dica("O número é a vida dele, a força dele e o nome dele. Escolha *−* para tirar o seu valor do valor dele. Se chegar a *0*, acabou.")
+	elif op.get("tutorial", "") == "igual": _dizer_dica("Você é *2*. Ele é *8*. Tire de dois em dois até ele ficar igual a você, e então mostre o *=*.")
+	_rodar.call_deferred()
+
+func _dizer_dica(t: String) -> void: dica_t.text = Estilo.realce(t); dica.visible = true
+
+# ---------- montagem ----------
+func _montar_mesa() -> void:
+	add_child(mesa); mesa.set_anchors_and_offsets_preset(PRESET_BOTTOM_WIDE); mesa.offset_left = 24; mesa.offset_right = -30; mesa.offset_top = -218; mesa.offset_bottom = -22; mesa.grow_vertical = GROW_DIRECTION_BEGIN
+	mesa.add_theme_stylebox_override("panel", Estilo.caixa(Estilo.PAPEL, 16, 7, 5, 16))
+	var v := VBoxContainer.new(); v.add_theme_constant_override("separation", 12); mesa.add_child(v)
+	var cima := HBoxContainer.new(); cima.add_theme_constant_override("separation", 18); v.add_child(cima)
+	cima.add_child(quem); quem.custom_minimum_size.x = 190; quem.clip_text = true
+	linha_op.add_theme_constant_override("h_separation", 10); linha_op.add_theme_constant_override("v_separation", 8); linha_op.size_flags_horizontal = SIZE_EXPAND_FILL; cima.add_child(linha_op)
+	cima.add_child(tinta); tinta.size_flags_vertical = SIZE_SHRINK_CENTER
+	var baixo := HBoxContainer.new(); baixo.add_theme_constant_override("separation", 26); v.add_child(baixo)
+	linha_sinal.add_theme_constant_override("separation", 12); baixo.add_child(linha_sinal); linha_sinal.size_flags_horizontal = SIZE_EXPAND_FILL
+	linha_mais.add_theme_constant_override("separation", 10); baixo.add_child(linha_mais); linha_mais.size_flags_vertical = SIZE_SHRINK_CENTER
+	mesa.modulate.a = 0
+
+func _por_inimigo(i: Dictionary) -> void:
+	var l := Lugar.new(); l.dados = i; l.luta = self
+	l.gente = Pessoa.criar(i, p, 200 if not op.has("chefe") or i.resto else 226); l.gente.olhar = Vector2(1, 0); l.gente.humor = "" if i.resto else "bravo"
+	inim[i.uid] = l; arena.add_child(l)
+	l.pressed.connect(func(): if modo == "alvo": escolheu.emit({ "t": "alvo", "uid": i.uid }))
+
+func _arrumar(anima := true) -> void:
+	var w := size.x if size.x > 0 else 1280.0
+	var base := (size.y if size.y > 0 else 720.0) - 320.0
+	var v := inim.values().filter(func(l): return l.dados.vivo)
+	var xs: Array = [[0.28], [0.18, 0.4], [0.12, 0.28, 0.44], [0.09, 0.21, 0.33, 0.45]][clampi(v.size() - 1, 0, 3)]
+	for k in v.size(): v[k].mover(Vector2(w * xs[k], base - (34 if k % 2 else 0)), anima)
+	var hs := her.values()
+	var hx: Array = [[0.76], [0.69, 0.86], [0.63, 0.77, 0.91]][hs.size() - 1]
+	for k in hs.size(): hs[k].mover(Vector2(w * hx[k], base - (28 if k % 2 else 0)), anima)
+
+# ---------- a vez do grupo ----------
+func _rodar() -> void:
+	await casa.espera(0.55)
+	while b.fim == "":
+		await _vez_do_grupo()
+		if b.fim != "": break
+		_mesa(false)
+		await casa.espera(0.2)
+		await _animar(b.passar())
+	_mesa(false); dica.visible = false
+	await casa.espera(0.55)
+	acabou.emit()
+
+func _mesa(sim: bool) -> void:
+	create_tween().tween_property(mesa, "modulate:a", 1.0 if sim else 0.35, 0.15)
+	if not sim:
+		modo = ""
+		for x in linha_op.get_children() + linha_sinal.get_children() + linha_mais.get_children(): if x is Button: x.disabled = true; x.release_focus()
+		_prever("")
+
+func _vez_do_grupo() -> void:
+	while b.fim == "" and not b.todos_agiram():
+		var h = b.heroi(atual)
+		if h == null or h.agiu or h.vida <= 0: atual = b.de_pe().filter(func(x): return not x.agiu)[0].id
+		conta = { "heroi": atual }
+		_encher(); _mesa(true); modo = "acao"
+		var r: Dictionary = await _pedir()
+		var res := {}
+		match r.t:
+			"operar":
+				var a := conta.duplicate(); a.sinal = r.sinal
+				var alvos := b.vivos().filter(func(i): return b.prever(a.merged({ "alvo": i.uid })).ok)
+				if alvos.is_empty(): Som.toque("nao"); continue
+				var uid: int = alvos[0].uid
+				if b.vivos().size() > 1:
+					uid = await _escolher_alvo(alvos)
+					if uid < 0: continue
+				a.alvo = uid; res = b.agir(a)
+			"igualar":
+				var u: Array = b.vivos().filter(func(i): return b.iguais(i.uid).size() > 0)
+				if u.is_empty(): continue
+				var uid: int = u[0].uid
+				if u.size() > 1:
+					uid = await _escolher_alvo(u)
+					if uid < 0: continue
+				res = b.igualar(uid)
+			"respirar": res = b.respirar(atual)
+			"item": res = b.usar(atual, r.id, Itens.TODOS[r.id])
+			"trocar":
+				var livres := b.de_pe().filter(func(x): return not x.agiu); var k := 0
+				for x in livres.size(): if livres[x].id == atual: k = x
+				atual = livres[(k + 1) % livres.size()].id; Som.toque("foco"); continue
+			"heroi": atual = r.id; Som.toque("foco"); continue
+			"passar":
+				for x in b.herois: x.agiu = true
+				continue
+			"fugir": res = b.fugir()
+		if res.is_empty() or not res.ok: Som.toque("nao"); continue
+		_mesa(false)
+		await _animar(res.eventos)
+
+func _pedir() -> Dictionary:
+	if robo: return await _pedir_robo()
+	return await escolheu
+func _pedir_robo() -> Dictionary:
+	await casa.espera(0.05)
+	var j := b.melhor_jogada()
+	if j.t == "operar":
+		conta = { "heroi": j.acao.heroi }
+		for k in ["vestigio", "parceiro", "interno"]: if j.acao.has(k): conta[k] = j.acao[k]
+		return { "t": "operar", "sinal": j.acao.sinal }
+	if j.t == "respirar": atual = j.heroi
+	return j
+
+func _escolher_alvo(lista: Array) -> int:
+	if robo: return lista[0].uid
+	modo = "alvo"
+	var bs := []
+	for i in lista: var l: Lugar = inim[i.uid]; l.focus_mode = FOCUS_ALL; l.disabled = false; bs.append(l)
+	for k in bs.size(): bs[k].focus_neighbor_left = bs[k - 1].get_path(); bs[k].focus_neighbor_right = bs[(k + 1) % bs.size()].get_path()
+	bs[0].grab_focus()
+	var r = await escolheu
+	for l in bs: l.focus_mode = FOCUS_NONE; l.release_focus()
+	modo = "acao"
+	return r.uid if r.t == "alvo" else -1
+
+func _unhandled_input(ev: InputEvent) -> void:
+	if modo == "": return
+	if ev.is_action_pressed("voltar"):
+		get_viewport().set_input_as_handled()
+		if modo == "alvo": escolheu.emit({ "t": "voltar" })
+	elif modo == "acao" and ev is InputEventKey and ev.pressed:
+		if ev.physical_keycode in [KEY_Q, KEY_TAB]: get_viewport().set_input_as_handled(); escolheu.emit({ "t": "trocar" })
+		else:
+			var n: int = ev.physical_keycode - KEY_1
+			if n >= 0 and n < b.sinais.size(): get_viewport().set_input_as_handled(); escolheu.emit({ "t": "operar", "sinal": b.sinais[n] })
+
+## Preenche a mesa para o herói da vez: com quanto, qual sinal, o resto.
+func _encher() -> void:
+	for x in linha_op.get_children() + linha_sinal.get_children() + linha_mais.get_children(): x.queue_free(); x.get_parent().remove_child(x)
+	var h = b.heroi(atual)
+	quem.text = h.nome
+	tinta.max_ = b.tinta_max; tinta.tem = b.tinta; tinta.gasta = 0
+	for id in her: her[id].da_vez = id == atual
+	for o in b.operandos(atual):
+		var k: Dictionary = { "heroi": atual }
+		for q in ["vestigio", "parceiro", "interno"]: if o.has(q): k[q] = o[q]
+		var bt := Estilo.botao("", 21)
+		bt.text = "%s = %s" % [o.rotulo, N.texto(o.valor)] if o.has("parceiro") else ("vestígio %s%s" % [N.texto(o.valor), " ×%d" % o.quantos if o.quantos > 1 else ""] if o.has("vestigio") else "com %s" % N.texto(o.valor))
+		bt.set_meta("conta", k)
+		bt.pressed.connect(func(): conta = k; Som.toque("confirma"); _marcar_conta(); _custos(); if linha_sinal.get_child_count(): linha_sinal.get_child(0).grab_focus())
+		bt.focus_entered.connect(func(): conta = k; _marcar_conta(); _custos(); _prever(foco_sinal if foco_sinal in b.sinais else b.sinais[0]))
+		linha_op.add_child(bt)
+	for s in b.sinais:
+		var bs := BotaoSinal.new(); bs.sinal = s; bs.p = p; linha_sinal.add_child(bs)
+		bs.pressed.connect(func(): escolheu.emit({ "t": "operar", "sinal": s }))
+		bs.focus_entered.connect(func(): foco_sinal = s; _prever(s))
+	if b.pode_igualar:
+		var bs := BotaoSinal.new(); bs.sinal = "="; bs.p = p; bs.aceso = b.vivos().any(func(i): return b.iguais(i.uid).size() > 0); linha_sinal.add_child(bs)
+		bs.disabled = not bs.aceso
+		bs.pressed.connect(func(): escolheu.emit({ "t": "igualar" })); bs.focus_entered.connect(func(): foco_sinal = "="; _prever("="))
+	_mais("Respirar", "+2 de tinta e metade do dano", { "t": "respirar" })
+	for id in b.itens: if b.itens[id] > 0 and not Itens.TODOS[id].has("chave"): _mais("%s ×%d" % [Itens.TODOS[id].nome, b.itens[id]], Itens.TODOS[id].sobre, { "t": "item", "id": id })
+	if b.de_pe().filter(func(x): return not x.agiu).size() > 1: _mais("Trocar (Q)", "Passa a vez para outro do grupo", { "t": "trocar" })
+	if b.pode_fugir: _mais("Fugir", "", { "t": "fugir" })
+	_marcar_conta(); _custos()
+	var aceso = null
+	for x in linha_sinal.get_children(): if x.sinal == "=" and x.aceso: aceso = x
+	if aceso == null: for x in linha_sinal.get_children(): if x.sinal == foco_sinal and not x.disabled: aceso = x
+	if aceso == null and linha_sinal.get_child_count(): aceso = linha_sinal.get_child(0)
+	if not robo and aceso != null: aceso.grab_focus()
+
+func _mais(t: String, sub: String, r: Dictionary) -> void:
+	var x := Estilo.botao(t, 20); x.tooltip_text = sub; x.pressed.connect(func(): escolheu.emit(r)); linha_mais.add_child(x)
+	x.focus_entered.connect(func(): foco_sinal = ""; _prever(""); tinta.gasta = -2 if r.t == "respirar" else 0)
+func _marcar_conta() -> void:
+	for x in linha_op.get_children():
+		x.add_theme_stylebox_override("normal", Estilo.caixa(Color("#bfe9fb") if x.get_meta("conta") == conta else Estilo.PAPEL, 11, 4, 4, 9))
+func _custos() -> void:
+	for x in linha_sinal.get_children():
+		if x.sinal == "=": continue
+		var o := b.operando(conta)
+		x.custo = b.custo(b.heroi(atual), x.sinal) + o.get("custo", 0)
+		x.serve = b.vivos().any(func(i): return b.prever(conta.merged({ "sinal": x.sinal, "alvo": i.uid })).ok)
+		x.queue_redraw()
+
+## Mostra, em cima de cada inimigo, no que ele viraria.
+func _prever(s: String) -> void:
+	tinta.gasta = 0
+	for uid in inim:
+		var l: Lugar = inim[uid]; l.previsao = ""; l.previsao_ok = false
+		if s == "" or not l.dados.vivo or modo == "" and not mesa.modulate.a > 0.5: continue
+		if s == "=":
+			l.previsao_ok = b.iguais(uid).size() > 0
+			l.previsao = "%s = %s" % [N.texto(l.dados.valor), N.texto(b.iguais(uid)[0].valor)] if l.previsao_ok else "%s não é igual a ninguém" % N.texto(l.dados.valor)
+			continue
+		var r := b.prever(conta.merged({ "sinal": s, "alvo": uid }))
+		l.previsao_ok = r.ok
+		if r.ok:
+			tinta.gasta = r.custo
+			l.previsao = "%s %s %s = %s" % [N.texto(l.dados.valor), s, par(r.operando), N.texto(r.valor)]
+			if r.resto != null: l.previsao += "  (resto %s)" % N.texto(r.resto)
+		else: l.previsao = r.motivo
+
+static func par(v) -> String: return "(%s)" % N.texto(v) if N.negativo(v) else N.texto(v)
+
+# ---------- animações ----------
+func _conta_na_faixa(t: String, tempo := 1.0) -> void:
+	dica.visible = false
+	faixa.text = t; faixa.reset_size(); faixa.pivot_offset = faixa.size / 2; faixa.scale = Vector2(0.6, 0.6)
+	var w := create_tween(); w.tween_property(faixa, "modulate:a", 1.0, 0.1); w.parallel().tween_property(faixa, "scale", Vector2.ONE, 0.35).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	w.tween_interval(tempo); w.tween_property(faixa, "modulate:a", 0.0, 0.25)
+
+func _animar(ev: Array) -> void:
+	for e in ev:
+		match e.t:
+			"operou": await _voar(her[e.heroi], inim[e.alvo], e)
+			"cresceu":
+				var l: Lugar = inim[e.uid]
+				_conta_na_faixa("%s %s %s = %s" % [N.texto(e.antes), e.sinal, par(e.com), N.texto(e.depois)])
+				Som.toque("cresce"); await l.trocar(e.depois)
+			"resto":
+				var i = b.inimigo(e.uid); _por_inimigo(i); inim[e.uid].position = inim[e.de].position; _arrumar()
+				Som.toque("resto"); inim[e.uid].avisar("Sobrou!", Estilo.CORAL); await casa.espera(0.5)
+			"crise":
+				var l: Lugar = inim[e.uid]; Som.toque("crise"); l.avisar("Crise de identidade: virou %s!" % e.para, Color("#8a2be2")); await l.girar()
+			"zerou":
+				var l: Lugar = inim[e.uid]; Som.toque("zerou"); l.avisar("Zerou", Estilo.TINTA); await l.zerar(); _arrumar()
+			"igualou":
+				Som.toque("igualou"); _conta_na_faixa("%s = %s" % [N.texto(b.inimigo(e.uid).valor), N.texto(b.heroi(e.heroi).valor)], 1.2)
+				await inim[e.uid].reconhecer(her[e.heroi]); _arrumar()
+			"atacou":
+				var l: Lugar = inim[e.uid]; await l.investir(her[e.alvos[0]].position)
+			"feriu":
+				var l: Lugar = her[e.heroi]; Som.toque("dano"); l.avisar(("%s: −%d" % [e.texto, e.dano]) if e.texto != "" else "−%d" % e.dano, Estilo.CORAL); l.tremer(); await casa.espera(0.4)
+			"caiu": her[e.heroi].gente.humor = "dorme"; Som.toque("caiu"); her[e.heroi].avisar("Sem forças", Estilo.TINTA); await casa.espera(0.5)
+			"sugou": tinta.tem = b.tinta; Som.toque("suga"); inim[e.uid].avisar("Bebeu %d de tinta" % e.tinta, Color("#2456c9")); await casa.espera(0.5)
+			"disse": await inim[e.uid].dizer(e.texto, robo)
+			"perdeu_vez": inim[e.uid].avisar("Ainda não sabe quem é", Color("#8a2be2")); await casa.espera(0.7)
+			"respirou": Som.toque("respira"); her[e.heroi].avisar("+2 de tinta", Color("#2456c9")); tinta.tem = b.tinta; await casa.espera(0.35)
+			"usou": Som.toque("pega"); her[e.heroi].avisar("+%d" % e.cura if e.cura else "+%d de tinta" % e.tinta, Estilo.VERDE); tinta.tem = b.tinta; await casa.espera(0.4)
+			"chamou": _por_inimigo(b.inimigo(e.novo)); inim[e.novo].position = Vector2(-200, 300); _arrumar(); Som.toque("resto"); await casa.espera(0.5)
+			"esperou": await casa.espera(0.25)
+			"rodada": tinta.tem = b.tinta; Som.toque("rodada")
+			"fugiu": Som.toque("foge"); for l in her.values(): l.mover(l.position + Vector2(700, 0)); await casa.espera(0.4)
+		for l in inim.values() + her.values(): l.queue_redraw()
+
+func _voar(de: Lugar, para: Lugar, e: Dictionary) -> void:
+	_conta_na_faixa("%s %s %s = %s" % [N.texto(e.antes), e.sinal, par(e.operando), N.texto(e.depois)])
+	tinta.tem = b.tinta
+	var com := [de]
+	if e.parceiro != "": com.append(her[e.parceiro])
+	for l in com: l.passo_a_frente()
+	Som.toque("lanca")
+	var n := Node2D.new(); arena.add_child(n); n.position = de.position + Vector2(-60, -100)
+	var s := Sprite2D.new(); s.texture = Arte.sinal(e.sinal, p.cor2, p.tinta); s.scale = Vector2.ONE * 0.3; s.position.x = -70; n.add_child(s)
+	var g := Pessoa.criar({ "valor": e.operando, "cor": de.gente.cor }, p, 86); g.sombra = false; g.position.y = 40; n.add_child(g)
+	n.scale = Vector2.ZERO
+	var t := create_tween(); t.tween_property(n, "scale", Vector2.ONE, 0.18).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	t.tween_property(n, "position", para.position + Vector2(20, -110), 0.32).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	await t.finished
+	n.queue_free(); Som.toque("acerta" if e.sinal in ["−", "÷", "√"] else "cresce")
+	_manchas(para.position + Vector2(0, -90), Color(de.gente.cor))
+	await para.trocar(e.depois)
+
+func _manchas(onde: Vector2, cor: Color) -> void:
+	var m := Manchas.new(); m.position = onde; m.cor = cor; m.tinta = Color(p.tinta); arena.add_child(m)
+class Manchas extends Node2D:
+	var g := []; var cor: Color; var tinta: Color; var t := 0.0
+	func _ready() -> void: for i in 16: g.append([Vector2.from_angle(randf() * TAU) * randf_range(90, 420), Vector2.ZERO, randf_range(4, 13), i % 3 == 0])
+	func _process(d: float) -> void:
+		t += d
+		for q in g: q[0] = q[0] * exp(-4.0 * d) + Vector2(0, 420 * d); q[1] += q[0] * d
+		modulate.a = 1.0 - smoothstep(0.35, 0.75, t); queue_redraw()
+		if t > 0.8: queue_free()
+	func _draw() -> void: for q in g: draw_circle(q[1], q[2], tinta if q[3] else cor, true, -1, true)
+
+# ---------- peças ----------
+class Fundo extends Control:
+	var p: Dictionary
+	func _process(_d: float) -> void: queue_redraw()
+	func _draw() -> void:
+		var c1 := Color(p.cor3); var h := size.y - 312
+		draw_rect(Rect2(Vector2.ZERO, size), c1)
+		var t := Time.get_ticks_msec() / 1000.0
+		# sinais apagados subindo devagar
+		for i in 26:
+			var x := fmod(i * 211.0, size.x); var y := fposmod(i * 137.0 - t * (9 + i % 5 * 3), h + 80) - 40
+			var k := 11.0 + i % 4 * 5; var c := c1.lightened(0.17); var o := Vector2(x, y)
+			match i % 4:
+				0: draw_line(o - Vector2(k, 0), o + Vector2(k, 0), c, k * 0.55); draw_line(o - Vector2(0, k), o + Vector2(0, k), c, k * 0.55)
+				1: draw_line(o - Vector2(k, 0), o + Vector2(k, 0), c, k * 0.55)
+				2: draw_line(o - Vector2(k, k) * 0.75, o + Vector2(k, k) * 0.75, c, k * 0.55); draw_line(o + Vector2(k, -k) * 0.75, o + Vector2(-k, k) * 0.75, c, k * 0.55)
+				3: draw_line(o + Vector2(-k, -k * 0.5), o + Vector2(k, -k * 0.5), c, k * 0.5); draw_line(o + Vector2(-k, k * 0.5), o + Vector2(k, k * 0.5), c, k * 0.5)
+		# chão: papel quadriculado em perspectiva
+		var y0 := h - 86
+		draw_rect(Rect2(0, y0, size.x, size.y - y0), Color(p.chao))
+		var g := Color(p.grade)
+		for i in range(-14, 15): draw_line(Vector2(size.x / 2 + i * 74, y0), Vector2(size.x / 2 + i * 210, size.y), g, 3)
+		for i in 7: var y := y0 + pow(i / 6.0, 1.7) * (size.y - y0); draw_line(Vector2(0, y), Vector2(size.x, y), g, 3)
+		draw_line(Vector2(0, y0), Vector2(size.x, y0), Color(p.tinta), 6)
+
+class Tinteiro extends Control:
+	var max_ := 8: set = _a
+	var tem := 5: set = _b
+	var gasta := 0: set = _c
+	func _a(v: int) -> void: max_ = v; custom_minimum_size = Vector2(66 + max_ * 21, 38); queue_redraw()
+	func _b(v: int) -> void: tem = v; queue_redraw()
+	func _c(v: int) -> void: gasta = v; queue_redraw()
+	func _draw() -> void:
+		draw_string(Estilo.texto(750), Vector2(0, 27), "tinta", HORIZONTAL_ALIGNMENT_LEFT, -1, 21, Estilo.TINTA)
+		for i in max_:
+			var o := Vector2(70 + i * 21, 23)
+			var cheia := i < tem; var vai := cheia and i >= tem - gasta; var vem := not cheia and gasta < 0 and i < tem - gasta
+			var c := Estilo.CORAL if vai else (Estilo.TINTA if cheia else (Color("#9fb4e8") if vem else Color("#dfe4f2")))
+			draw_colored_polygon(PackedVector2Array([o + Vector2(0, -15), o + Vector2(6.6, -2), o + Vector2(-6.6, -2)]), c); draw_circle(o, 7.4, c, true, -1, true)
+
+class BotaoSinal extends Button:
+	var sinal := "+"; var p: Dictionary; var custo := 0; var serve := true; var aceso := false
+	func _ready() -> void:
+		custom_minimum_size = Vector2(104, 92); Estilo.vestir_botao(self)
+	func _process(_d: float) -> void: if aceso: queue_redraw()
+	func _draw() -> void:
+		var vivo := serve and not disabled
+		var k := 1.0 + (0.08 * sin(Time.get_ticks_msec() / 130.0) if aceso else 0.0) + (0.1 if has_focus() else 0.0)
+		var t := Arte.sinal(sinal, p.cor1 if sinal != "=" else "#ffc21f", "#17246b"); var s := Vector2(84, 84) * k
+		draw_texture_rect(t, Rect2(size / 2 - s / 2 - Vector2(0, 6), s), false, Color(1, 1, 1, 1.0 if vivo else 0.3))
+		if custo:
+			for i in custo: var o := Vector2(size.x / 2 + (i - (custo - 1) / 2.0) * 13, size.y - 11); draw_circle(o, 4.6, Color(Estilo.TINTA, 1.0 if vivo else 0.35), true, -1, true)

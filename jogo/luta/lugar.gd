@@ -1,0 +1,123 @@
+class_name Lugar
+extends Button
+## Alguém na luta: a figura, o nome, a vida (heróis) ou a intenção e a previsão (inimigos). A origem fica entre os pés.
+
+var dados: Dictionary
+var heroi := false
+var luta: Luta
+var gente: Pessoa
+var da_vez := false
+var previsao := "": set = _prev
+var previsao_ok := false
+var balao: PanelContainer
+
+func _ready() -> void:
+	flat = true; focus_mode = FOCUS_NONE; mouse_filter = MOUSE_FILTER_PASS
+	for k in ["normal", "hover", "pressed", "focus", "disabled"]: add_theme_stylebox_override(k, StyleBoxEmpty.new())
+	add_child(gente)
+	mouse_entered.connect(func(): if focus_mode != FOCUS_NONE: grab_focus())
+	if heroi:
+		pressed.connect(func(): if luta.modo == "acao" and not dados.agiu and dados.vida > 0: luta.escolheu.emit({ "t": "heroi", "id": dados.id }))
+func _has_point(o: Vector2) -> bool: return Rect2(-90, -230, 180, 250).has_point(o)
+func _prev(v: String) -> void: previsao = v; queue_redraw()
+func _process(_d: float) -> void: queue_redraw()
+
+func mover(para: Vector2, anima := true) -> void:
+	if not anima: position = para; return
+	create_tween().tween_property(self, "position", para, 0.4).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+
+func _texto(t: String, o: Vector2, tam: int, cor: Color, fundo := Color.TRANSPARENT, fonte: Font = null, borda := Estilo.TINTA) -> void:
+	var f := fonte if fonte != null else Estilo.texto(720)
+	var w := f.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, tam).x
+	var x := clampf(o.x - w / 2, 16 - position.x, luta.size.x - 20 - w - position.x)
+	if fundo.a > 0:
+		var r := Rect2(x - 12, o.y - tam - 2, w + 24, tam + 16)
+		draw_style_box(Estilo.caixa(fundo, 10, 0, 4, 0, borda), r)
+	draw_string(f, Vector2(x, o.y), t, HORIZONTAL_ALIGNMENT_LEFT, -1, tam, cor)
+
+func _draw() -> void:
+	if not dados.get("vivo", true): return
+	var alto := gente.altura
+	if heroi:
+		var f: float = dados.vida / float(dados.vida_max)
+		draw_rect(Rect2(-58, 16, 116, 13), Color.WHITE); draw_rect(Rect2(-58, 16, 116 * f, 13), Estilo.VERDE if f > 0.35 else Estilo.CORAL); draw_rect(Rect2(-58, 16, 116, 13), Estilo.TINTA, false, 3.4)
+		_texto("%s  %d/%d" % [dados.nome, dados.vida, dados.vida_max], Vector2(0, 52), 19, Estilo.TINTA)
+		gente.modulate = Color(1, 1, 1, 0.55) if dados.agiu and luta.modo != "" else Color.WHITE
+		if da_vez and luta.modo != "":
+			var y := -alto - 34 + sin(Time.get_ticks_msec() / 170.0) * 5
+			draw_colored_polygon(PackedVector2Array([Vector2(-17, y - 6), Vector2(17, y - 6), Vector2(0, y + 18)]), Estilo.TINTA); draw_colored_polygon(PackedVector2Array([Vector2(-9, y - 2), Vector2(9, y - 2), Vector2(0, y + 10)]), Estilo.SOL)
+		return
+	_texto(dados.nome, Vector2(0, 40), 20, Estilo.TINTA)
+	_texto(intencao(), Vector2(0, -alto - 30), 19, Estilo.TINTA, Color("#fff3c4") if not dados.perde_vez else Color("#e7d2ff"))
+	if previsao != "":
+		if previsao_ok: _texto(previsao, Vector2(0, -alto - 78), 30, Color.WHITE, Estilo.TINTA if not has_focus() else Estilo.CORAL, Estilo.titulo())
+		else: _texto(previsao, Vector2(0, -alto - 78), 19, Color("#5a6390"), Color("#e4e8f4"), null, Color("#9aa5c8"))
+	if has_focus():
+		var y := 62 + sin(Time.get_ticks_msec() / 150.0) * 4
+		draw_colored_polygon(PackedVector2Array([Vector2(-18, y + 20), Vector2(18, y + 20), Vector2(0, y - 6)]), Estilo.CORAL)
+
+func intencao() -> String:
+	if dados.perde_vez: return "não sabe quem é: perde a vez"
+	var i: Dictionary = dados.intencao
+	match i.get("t", ""):
+		"atacar":
+			var quem = luta.b.heroi(i.get("alvo", ""))
+			return "vai bater em %s: %d" % ["todos" if i.get("todos", false) else (quem.nome if quem != null else "alguém"), luta.b.dano(dados)]
+		"operar": return "vai fazer %s %s" % [i.sinal, Luta.par(i.com)]
+		"fechar": return "fechado para %s" % dados.fechado
+		"sugar": return "vai beber sua tinta"
+		"chamar": return "vai chamar ajuda"
+	return i.get("aviso", "está pensando")
+
+func avisar(t: String, cor: Color) -> void:
+	var l := Estilo.rotulo(t, 30, cor, Estilo.titulo()); l.add_theme_constant_override("outline_size", 14); l.add_theme_color_override("font_outline_color", Color.WHITE)
+	luta.arena.add_child(l); l.reset_size()
+	l.position = Vector2(clampf(position.x - l.size.x / 2, 16, luta.size.x - l.size.x - 16), position.y - gente.altura - 20)
+	var t2 := l.create_tween(); t2.tween_property(l, "position:y", l.position.y - 62, 0.9).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT); t2.tween_property(l, "modulate:a", 0.0, 0.3); t2.tween_callback(l.queue_free)
+
+func trocar(v: Vector3i) -> void:
+	var t := create_tween()
+	t.tween_property(gente, "estica", Vector2(1.35, 0.6), 0.09); t.parallel().tween_property(gente, "brilho", 0.9, 0.09)
+	t.tween_callback(func(): gente.valor = v)
+	t.tween_property(gente, "estica", Vector2.ONE, 0.45).set_trans(Tween.TRANS_ELASTIC).set_ease(Tween.EASE_OUT); t.parallel().tween_property(gente, "brilho", 0.0, 0.2)
+	await t.finished
+func tremer() -> void:
+	var t := create_tween()
+	for i in 5: t.tween_property(gente, "position:x", randf_range(-13, 13), 0.035)
+	t.tween_property(gente, "position:x", 0.0, 0.04)
+	gente.brilho = 0.9; create_tween().tween_property(gente, "brilho", 0.0, 0.3)
+func girar() -> void:
+	gente.humor = "triste"
+	var t := create_tween(); t.tween_property(gente, "estica:x", -1.0, 0.13); t.tween_property(gente, "estica:x", 1.0, 0.13); t.tween_property(gente, "estica:x", -1.0, 0.13); t.tween_property(gente, "estica:x", 1.0, 0.13)
+	await t.finished; await luta.casa.espera(0.35)
+func passo_a_frente() -> void:
+	var t := create_tween(); t.tween_property(gente, "position", Vector2(-44, -14), 0.13); t.tween_property(gente, "position", Vector2.ZERO, 0.28)
+func investir(para: Vector2) -> void:
+	var t := create_tween(); t.tween_property(gente, "position", Vector2(-34, 0), 0.16)
+	t.tween_property(gente, "position", (para - position) * 0.78, 0.17).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	await t.finished
+	create_tween().tween_property(gente, "position", Vector2.ZERO, 0.35).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+func zerar() -> void:
+	gente.humor = "dorme"; gente.cor = "#c3cbdf"
+	var t := create_tween(); t.tween_interval(0.25); t.tween_property(gente, "estica", Vector2(1.2, 0.05), 0.35).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_IN); t.tween_property(gente, "modulate:a", 0.0, 0.25)
+	await t.finished; gente.visible = false
+func reconhecer(quem: Lugar) -> void:
+	gente.humor = ""; gente.brilho = 0.7; quem.gente.brilho = 0.7
+	var s := Sprite2D.new(); s.texture = Arte.sinal("=", "#ffc21f", "#17246b"); s.position = (position + quem.position) / 2 + Vector2(0, -90); s.scale = Vector2.ZERO; luta.arena.add_child(s)
+	var t := create_tween(); t.tween_property(s, "scale", Vector2.ONE * 0.75, 0.6).set_trans(Tween.TRANS_ELASTIC).set_ease(Tween.EASE_OUT); t.parallel().tween_property(gente, "brilho", 0.0, 0.6); t.parallel().tween_property(quem.gente, "brilho", 0.0, 0.6)
+	t.tween_interval(0.55); t.tween_property(s, "modulate:a", 0.0, 0.2)
+	await t.finished; s.queue_free()
+	gente.olhar = Vector2(-1, 0); gente.andando = true
+	t = create_tween(); t.tween_property(gente, "position:x", -position.x - 160, 0.75); await t.finished; gente.visible = false
+
+func dizer(texto: String, rapido := false) -> void:
+	var c := PanelContainer.new(); c.add_theme_stylebox_override("panel", Estilo.caixa(Color.WHITE, 14, 5, 4, 14))
+	var r := Estilo.rico(texto, 23); r.custom_minimum_size.x = clampf(texto.length() * 11.0, 160, 400); c.add_child(r)
+	luta.add_child(c); c.reset_size(); c.position = Vector2(clampf(position.x + 40, 20, luta.size.x - 460), position.y - gente.altura - 120)
+	Som.voz(int(absf(N.real(dados.valor))) + 1)
+	var espera := 0.05 if rapido else 0.9 + texto.length() * 0.042
+	var pulou := false
+	while espera > 0 and not pulou:
+		await luta.get_tree().process_frame
+		espera -= luta.get_process_delta_time(); pulou = espera < 0.8 and Input.is_action_just_pressed("confirmar")
+	c.queue_free()

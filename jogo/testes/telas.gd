@@ -1,0 +1,70 @@
+extends SceneTree
+## Abre o jogo de verdade e fotografa. Uso: tela telas -- roteiro   (veja os casos em _ir)
+var pr: Principal
+var n := 0
+func _init() -> void: _ir.call_deferred()
+func quadros(q: int) -> void: for i in q: await process_frame
+func foto(nome: String) -> void:
+	await process_frame; await process_frame
+	root.get_texture().get_image().save_png("/tmp/f_%s.png" % nome); print(">> foto ", nome)
+func tecla(a: String) -> void:
+	var ev := InputEventAction.new(); ev.action = a; ev.pressed = true; Input.parse_input_event(ev)
+	if a == "confirmar": var k := InputEventAction.new(); k.action = "ui_accept"; k.pressed = true; Input.parse_input_event(k)
+	await process_frame; await process_frame
+	ev = InputEventAction.new(); ev.action = a; ev.pressed = false; Input.parse_input_event(ev)
+	await process_frame
+func seg(s: float) -> void: await create_timer(s).timeout
+func estado(mapa: String, marca: String, op := {}) -> Estado:
+	var e := Estado.new(); e.mapa = mapa
+	for k in op: e.set(k, op[k])
+	for id in e.grupo: e.vida[id] = e.vida_max(id)
+	var m := Mundo.new(null, e); m.por(marca)
+	return e
+func jogar(e: Estado) -> void:
+	await pr.jogar(3, e); await seg(0.5)
+func _ir() -> void:
+	pr = load("res://cena/principal.tscn").instantiate(); root.add_child(pr)
+	await seg(0.6)
+	var a := OS.get_cmdline_user_args(); var caso: String = a[0] if a.size() else "titulo"
+	match caso:
+		"titulo": await foto("titulo")
+		"mapa":
+			await jogar(estado(a[1], a[2], { "vigilancia": 30, "missoes": { "una": "procurar" }, "ordem_missoes": ["una"], "bandeiras": { "acordou": 1, "falouVo": 1, "somou": 1 if a.size() > 3 else 0, "caderno": 1 } }))
+			await seg(0.8); await foto("mapa_" + a[1])
+		"tudo": # o mapa inteiro numa foto só
+			await jogar(estado(a[1], a[2], { "bandeiras": { "acordou": 1 } })); pr.palco.camera.set_process(false)
+			var g: Array = pr.m.mapa().grade; var tam := Vector2(g[0].length(), g.size()) * Palco.T; pr.palco.set_process(false); pr.painel.visible = false
+			var c := pr.palco.camera; c.limit_left = -9999; c.limit_top = -9999; c.limit_right = 99999; c.limit_bottom = 99999; c.position_smoothing_enabled = false
+			c.zoom = Vector2.ONE * minf(root.get_visible_rect().size.x / tam.x, root.get_visible_rect().size.y / tam.y); c.position = tam / 2; await seg(2.4); await foto("tudo_" + a[1])
+		"estados": # fotografa os estados guardados pelo jogada.gd
+			for arq in a.slice(1):
+				var d: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(arq))
+				if pr.titulo_ == null: pr.mostrar_titulo()
+				await jogar(Estado.de_dados(d.estado))
+				if d.has("luta"): pr.m.batalhar(d.luta, d.op); await seg(1.9)
+				else: await seg(0.3)
+				await foto("e_" + arq.get_file().get_basename())
+				if d.has("luta"): break
+		"fala":
+			await jogar(estado("casaVo", "9:b", { "bandeiras": { "acordou": 1 } })); pr.palco.eu.position += Vector2(0, 0); pr.m.e.dir = "c"
+			tecla("confirmar"); await seg(1.6); await foto("fala")
+			pr.fala_.escolher(pr.m.quem("Seu Sete"), "Você, que tem perna boa, não quer procurar no *pomar* para mim?", ["Procuro, sim", "Agora não"]); await seg(2.4); await foto("escolha")
+		"luta":
+			var e := estado("vila", "8:b", { "valor": "2", "sinais": ["+", "−", "×", "÷"], "pode_igualar": true, "pode_conluio": true, "grupo": ["voce", "cinco"], "vestigios": { "3": 2, "1": 1 }, "itens": { "pao": 2 } })
+			await jogar(e); pr.m.batalhar(["oito", "resto@3"], { "tutorial": "igual" }); await seg(2.2); await foto("luta1")
+			pr.luta.linha_sinal.get_child(1).grab_focus(); await seg(0.5); await foto("luta2")
+			pr.luta.escolheu.emit({ "t": "operar", "sinal": "−" }); await seg(0.3); pr.luta.escolheu.emit({ "t": "alvo", "uid": 1 }); await seg(0.55); await foto("luta3"); await seg(0.5); await foto("luta4"); await seg(1.2)
+			await foto("luta5")
+		"cartoes":
+			await jogar(estado("vila", "8:b", { "valor": "2" }))
+			Cartoes.aprendeu(pr, "="); await seg(1.1); await foto("aprendeu"); await tecla("confirmar"); await seg(0.3)
+			Cartoes.mudou(pr, { "antes": N.de(1), "depois": N.de(2), "entrou": ["primos", "pares"], "saiu": ["impares"] }); await seg(2.2); await foto("mudou"); await tecla("confirmar"); await seg(0.3)
+			Cartoes.memoria(pr, "recado"); await seg(0.9); await foto("memoria"); await tecla("confirmar"); await seg(0.3)
+			Cartoes.soma(pr); await seg(3.2); await foto("soma1"); await seg(3.9); await foto("soma2")
+		"menus":
+			var e := estado("vila", "8:b", { "valor": "2", "sinais": ["+", "−"], "pode_igualar": true, "grupo": ["voce", "cinco"], "vestigios": { "3": 2, "1": 1, "8": 1 }, "itens": { "pao": 2, "caderno": 1 }, "virgulas": 34, "codice": { "resto": 3, "oito": 1 }, "memorias": ["altura", "recado"], "valores": ["1", "2"] })
+			await jogar(e); pr.abrir_caderno(); await seg(0.5); await foto("cad0")
+			for i in [1, 4, 5]: pr.aberto.botoes[i].grab_focus(); await seg(0.3); await foto("cad%d" % i)
+			pr.aberto.fechou.emit(); await seg(0.2); pr.mesa(); await seg(0.5); await foto("mesa"); pr.aberto.fechou.emit(); await seg(0.2)
+			pr.loja({ "nome": "Um da Padaria", "vende": "pao,cafe" }); await seg(0.5); await foto("loja")
+	quit()

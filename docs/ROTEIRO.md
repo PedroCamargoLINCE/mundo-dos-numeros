@@ -1,0 +1,86 @@
+# Como escrever o jogo
+
+O conteúdo mora em `jogo/dados/`. Mapas e cenas são texto simples. Erros de escrita aparecem em `godot --headless --path . -s testes/rodar.gd` com arquivo e linha.
+
+## Cenas (`dados/cenas/*.txt`)
+```
+# comentário
+cena seuSete
+  Seu Sete: Bom dia, {valor}. Dormiu *torto*?
+  > Uma linha de narração começa com >.
+  se missao.fila e nao somou
+    Seu Sete: A fila andou.
+  senao se virgulas >= 10
+    Seu Sete: Pagou, passou.
+  senao
+    Seu Sete: Volta amanhã.
+  escolha Seu Sete: Quer ajudar?
+    - Quero
+      missao fila comeco
+    - [se vestigio.3 > 0] Já trouxe
+      vestigio 3 -1
+      missao fila feita
+  rodizio
+    - Seu Sete: Na primeira conversa.
+    - Seu Sete: Na segunda. Depois volta à primeira.
+```
+O recuo diz o que está dentro do quê. `*palavra*` sai colorida. `{valor}` vira o seu nome atual, e `{qualquer coisa}` das condições também funciona. `eu:` fala como o protagonista. Quem fala precisa existir em `dados/gente.gd`.
+
+### Condições
+`e`, `ou`, `nao`, `=`, `!=`, `<`, `>`, contas e parênteses. Palavras: `valor par impar primo quadrado negativo partido virgulas vigilancia nivel zerados igualados contas memorias venceu igualou`, `missao.x` (texto do passo), `item.x`, `vestigio.7`, `tem.cinco`, `memoria.x`, `sinal.mais/menos/vezes/dividir/potencia/raiz`, `visto.cena` (quantas vezes rodou) e qualquer marca criada com `marca`.
+
+### Comandos
+| Comando | Faz |
+|---|---|
+| `marca nome [n]` | guarda uma lembrança do jogo, 1 se não disser quanto |
+| `missao id passo` | põe a missão nesse passo; `feita` paga o prêmio |
+| `vestigio 7 [n]` · `item id [n]` · `virgulas n` · `xp n` | dá, ou tira se for negativo |
+| `aprende ×` · `podeigualar` · `podeconluio` | libera um sinal |
+| `entra id` · `sai id` | mexe no grupo |
+| `valor 5 [base]` | muda quem você é |
+| `luta bicho bicho@valor [chefe=1] [musica=x] [fuga=nao] [perder=pode]` | luta; depois use `venceu` e `igualou` |
+| `memoria id` | mostra uma memória da Una |
+| `vai mapa marca:lado` | leva a outro mapa |
+| `anda Nome dx dy` · `anda Nome some` · `olha Nome c/b/e/d` | mexe com quem está no mapa |
+| `abre mapa:símbolo` | abre porta trancada ou portão |
+| `musica x` · `som x` · `espera 0.5` · `efeito tremor` | clima |
+| `vigia n` · `cura` · `mesa` · `salva` · `cena outra` · `fim` | o que o nome diz |
+
+## Mapas (`dados/mapas/*.txt`)
+```
+mapa vila
+nome Vila da Unidade
+regiao vila          cores, em cena/paletas.gd
+musica vila
+dentro               só para interiores
+base .               chão debaixo das coisas
+entrar acordar       cena que roda sempre ao entrar
+tapete 3 3 5 2 cor1  x y largura altura cor, em casas
+grade
+^^^^^
+^.a.^
+^^s^^
+coisas
+a npc "Seu Sete" cena=seuSete se="!somou"
+s porta casa b:c trilha
+```
+### Chão
+`.` papel · `,` mato · `*` flor · `"` plantação · `:` trilha · `;` calçada · `=` tábuas · `_` piso · `^` árvore · `%` pedra · `#` muro · `~` água · `|` cerca · `!` parede · `@` armário · `&` balcão (dá para conversar por cima) · `/` poste · `)` banco · `(` vaso · `>` caixote · espaço é vazio. Letras e algarismos são as coisas, listadas embaixo.
+
+### Coisas
+| Tipo | Escreve assim |
+|---|---|
+| `casa 5x4 cor1 placa=PÃO [velha=1]` | o símbolo marca o canto de cima; ponha a porta na última linha |
+| `porta mapa marca:lado [trilha/saida] [trancada=cena]` | `s:c` quer dizer "uma casa acima do s de lá" |
+| `npc Nome cena=x [dir=e] [parado=1]` | |
+| `loja Nome vende=pao,cafe` · `mesa` · `cama [preco=5]` | |
+| `objeto desenho cena=x` · `placa cena=x` · `cartaz texto="…"` | desenhos em `cena/arte.gd` |
+| `item desenho vestigio=3` ou `item=pao` ou `virgulas=5` ou `memoria=x` | some depois de pego |
+| `portao par` | `impar primo quadrado inteiro negativo partido m3 =7 >5 <5` |
+| `gatilho cena=x` · `marca` | roda ao pisar · ponto de chegada |
+| `bicho resto@2 resto@1 [manso=1] [raio=3]` | passeia e persegue; todos os nomes entram na mesma luta |
+
+Qualquer coisa aceita `se="condição"` e `chao=:`.
+
+## O resto
+Gente e heróis em `gente.gd`, inimigos em `bichos.gd`, missões em `missoes.gd`, itens em `itens.gd`, memórias da Una em `memorias.gd`. Músicas em `ferramentas/musicas.py`; depois de mexer, `python3 ferramentas/som.py nome`.

@@ -1,0 +1,246 @@
+class_name Principal
+extends Node
+## Junta tudo: mapa, falas, lutas, efeitos, caderno. É a interface de verdade do Mundo (veja nucleo/mundo.gd).
+
+const ACOES := {
+	"cima": [KEY_UP, KEY_W, JOY_BUTTON_DPAD_UP], "baixo": [KEY_DOWN, KEY_S, JOY_BUTTON_DPAD_DOWN], "esquerda": [KEY_LEFT, KEY_A, JOY_BUTTON_DPAD_LEFT], "direita": [KEY_RIGHT, KEY_D, JOY_BUTTON_DPAD_RIGHT],
+	"confirmar": [KEY_Z, KEY_ENTER, KEY_SPACE, KEY_E, JOY_BUTTON_A], "voltar": [KEY_X, KEY_ESCAPE, KEY_BACKSPACE, JOY_BUTTON_B], "caderno": [KEY_C, KEY_TAB, KEY_ESCAPE, JOY_BUTTON_START, JOY_BUTTON_Y], "correr": [KEY_SHIFT, JOY_BUTTON_X],
+}
+var m: Mundo
+var vaga := 1
+var palco := Palco.new()
+var camada_luta := CanvasLayer.new()
+var tela := CanvasLayer.new()
+var frente := CanvasLayer.new()
+var topo := CanvasLayer.new()
+var fala_ := Dialogo.new()
+var painel := Painel.new()
+var avisos := VBoxContainer.new()
+var iris := ColorRect.new()
+var luta: Luta
+var aberto: Control ## caderno, mesa ou loja na tela
+var titulo_: Titulo
+var ajustes := { "musica": 0.6, "efeitos": 0.8, "texto": 1.0, "cheia": false }
+
+func _ready() -> void:
+	_teclas()
+	if Roteiro.cenas.is_empty(): Roteiro.carregar()
+	if Mapas.todos.is_empty(): Mapas.carregar()
+	_ler_ajustes()
+	Som.ligar(self)
+	add_child(palco); palco.mexer.connect(func(c): m.interagir(c))
+	camada_luta.layer = 5; tela.layer = 10; frente.layer = 20; topo.layer = 40
+	for c in [camada_luta, tela, frente, topo]: add_child(c)
+	tela.add_child(painel); painel.visible = false
+	tela.add_child(avisos)
+	avisos.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT); avisos.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	avisos.offset_right = -22; avisos.offset_left = -22; avisos.offset_top = 22; avisos.add_theme_constant_override("separation", 12); avisos.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	frente.add_child(fala_)
+	iris.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT); iris.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	iris.material = ShaderMaterial.new(); iris.material.shader = preload("res://cena/iris.gdshader"); topo.add_child(iris)
+	var papel := ColorRect.new(); papel.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT); papel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	papel.material = ShaderMaterial.new(); papel.material.shader = preload("res://cena/papel.gdshader"); topo.add_child(papel)
+	mostrar_titulo()
+
+func _teclas() -> void:
+	for a in ACOES:
+		if InputMap.has_action(a): continue
+		InputMap.add_action(a, 0.4)
+		for k in ACOES[a]:
+			var ev: InputEvent
+			if k is int and k < 128 and k in [JOY_BUTTON_A, JOY_BUTTON_B, JOY_BUTTON_X, JOY_BUTTON_Y, JOY_BUTTON_START, JOY_BUTTON_DPAD_UP, JOY_BUTTON_DPAD_DOWN, JOY_BUTTON_DPAD_LEFT, JOY_BUTTON_DPAD_RIGHT] and k < 32:
+				ev = InputEventJoypadButton.new(); ev.button_index = k
+			else: ev = InputEventKey.new(); ev.physical_keycode = k
+			InputMap.action_add_event(a, ev)
+	for q in [["cima", JOY_AXIS_LEFT_Y, -1.0], ["baixo", JOY_AXIS_LEFT_Y, 1.0], ["esquerda", JOY_AXIS_LEFT_X, -1.0], ["direita", JOY_AXIS_LEFT_X, 1.0]]:
+		var ev := InputEventJoypadMotion.new(); ev.axis = q[1]; ev.axis_value = q[2]; InputMap.action_add_event(q[0], ev)
+	for k in [KEY_Z, KEY_E]:
+		var ev := InputEventKey.new(); ev.physical_keycode = k; InputMap.action_add_event("ui_accept", ev)
+	for q in [["ui_up", KEY_W], ["ui_down", KEY_S], ["ui_left", KEY_A], ["ui_right", KEY_D]]:
+		var ev := InputEventKey.new(); ev.physical_keycode = q[1]; InputMap.action_add_event(q[0], ev)
+
+# ---------- começo e fim ----------
+func mostrar_titulo() -> void:
+	m = null; palco.visible = false; palco.m = null; painel.visible = false
+	if titulo_ != null: titulo_.queue_free()
+	titulo_ = Titulo.new(); titulo_.casa = self; tela.add_child(titulo_)
+	Som.musica("titulo")
+	_iris(1700.0)
+
+func jogar(qual: int, e: Estado = null) -> void:
+	vaga = qual
+	await efeito("sair", {})
+	titulo_.queue_free(); titulo_ = null
+	m = Mundo.new(self, e)
+	palco.visible = true; painel.visible = true
+	if e == null: m.por("i")
+	m.montar(); mudou_mapa()
+	if e == null: m.marcar_descanso()
+	await efeito("entrar", {})
+	if e == null: await m.rodar(func(): await Roteiro.rodar(m.mapa().entrar, m))
+	salvar()
+
+func salvar() -> void:
+	if m != null: m.e.salvar(vaga)
+func _ler_ajustes() -> void:
+	var c := ConfigFile.new()
+	if c.load("user://ajustes.cfg") == OK: for k in ajustes: ajustes[k] = c.get_value("jogo", k, ajustes[k])
+	aplicar_ajustes(false)
+func aplicar_ajustes(gravar := true) -> void:
+	Som.volume_musica = ajustes.musica; Som.volume_efeitos = ajustes.efeitos; Som.ajustar()
+	fala_.velocidade = ajustes.texto
+	if DisplayServer.get_name() != "headless":
+		var quer := DisplayServer.WINDOW_MODE_FULLSCREEN if ajustes.cheia else DisplayServer.WINDOW_MODE_WINDOWED
+		if DisplayServer.window_get_mode() != quer and (ajustes.cheia or DisplayServer.window_get_mode() == DisplayServer.WINDOW_MODE_FULLSCREEN): DisplayServer.window_set_mode(quer)
+	if gravar:
+		var c := ConfigFile.new()
+		for k in ajustes: c.set_value("jogo", k, ajustes[k])
+		c.save("user://ajustes.cfg")
+
+func _notification(q: int) -> void:
+	if q == NOTIFICATION_WM_CLOSE_REQUEST and m != null and not m.ocupado: salvar()
+
+func _process(d: float) -> void:
+	if m == null: return
+	m.e.tempo += d
+	painel.mostrar(m, not m.ocupado and aberto == null)
+
+func _unhandled_input(ev: InputEvent) -> void:
+	if ev is InputEventKey and ev.pressed and ev.physical_keycode == KEY_F11: ajustes.cheia = not ajustes.cheia; aplicar_ajustes(); return
+	if m == null or m.ocupado or aberto != null: return
+	if ev.is_action_pressed("confirmar"):
+		get_viewport().set_input_as_handled(); palco.parar(); m.interagir()
+	elif ev.is_action_pressed("caderno"):
+		get_viewport().set_input_as_handled(); abrir_caderno()
+	elif ev is InputEventMouseButton and ev.pressed and ev.button_index == MOUSE_BUTTON_LEFT: palco.clicar(palco.get_global_mouse_position())
+
+func abrir(c: Control) -> void:
+	aberto = c; palco.travado = true; palco.parar()
+	frente.add_child(c)
+	await c.fechou
+	c.queue_free(); aberto = null; palco.travado = false
+func abrir_caderno() -> void:
+	Som.toque("pagina")
+	var c := Caderno.new(); c.casa = self
+	await abrir(c)
+	if m != null: palco.grupo()
+
+# ---------- o que o Mundo pede ----------
+func fala(q, t: String) -> void:
+	fala_.paleta = palco.p
+	await fala_.dizer(q, t)
+func escolha(q, t: String, ops: Array) -> int:
+	fala_.paleta = palco.p
+	return await fala_.escolher(q, t, ops)
+func mesa() -> void: await abrir(Balcao.mesa(self))
+func loja(c: Dictionary) -> void: await abrir(Balcao.loja(self, c))
+func mudou_mapa() -> void:
+	palco.montar(m)
+	Som.musica(m.mapa().musica)
+	painel.lugar(m.mapa().nome)
+
+func batalha(b: Batalha, op: Dictionary) -> void:
+	var antes := Som.atual
+	Som.toque("encontro")
+	Som.musica(op.get("musica", "luta"), 0.25)
+	await _piscar()
+	luta = Luta.new(); luta.b = b; luta.op = op; luta.p = palco.p; luta.casa = self
+	camada_luta.add_child(luta); palco.visible = false; painel.visible = false
+	await luta.acabou
+	await _iris(0.0, 0.45)
+	luta.queue_free(); luta = null
+	palco.visible = true; painel.visible = true; palco.conferir(); palco.camera.reset_smoothing()
+	Som.musica(antes)
+	if b.fim != "derrota": await _iris(1700.0, 0.4)
+
+func _piscar() -> void:
+	var c := ColorRect.new(); c.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT); c.color = Color(Color.WHITE, 0); frente.add_child(c)
+	var t := create_tween()
+	for i in 2: t.tween_property(c, "color:a", 0.9, 0.07); t.tween_property(c, "color:a", 0.0, 0.1)
+	await t.finished
+	await _iris(0.0, 0.3)
+	c.queue_free()
+	_iris(1700.0, 0.35)
+
+func _iris(ate: float, tempo := 0.35) -> void:
+	var c := get_viewport().get_visible_rect().size / 2
+	if m != null and palco.visible and palco.eu != null: c = palco.eu.get_global_transform_with_canvas().origin - Vector2(0, 30)
+	iris.material.set_shader_parameter("centro", c)
+	if m != null and not palco.p.is_empty(): iris.material.set_shader_parameter("cor", Color(palco.p.tinta))
+	var de: float = iris.material.get_shader_parameter("raio") if iris.material.get_shader_parameter("raio") != null else 1700.0
+	var t := create_tween()
+	t.tween_method(func(v): iris.material.set_shader_parameter("raio", v), minf(de, 1000.0) if ate < 1.0 else de, minf(ate, 1000.0) if ate > 1.0 else -4.0, tempo).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN if ate < 1 else Tween.EASE_OUT)
+	if ate > 1.0: t.tween_callback(func(): iris.material.set_shader_parameter("raio", 3000.0))
+	await t.finished
+
+func espera(s: float) -> void: await get_tree().create_timer(s).timeout
+
+func efeito(nome: String, d: Dictionary) -> void:
+	match nome:
+		"sair": await _iris(0.0)
+		"entrar":
+			await get_tree().process_frame
+			await _iris(1700.0)
+		"espera": await espera(float(d.a[0]))
+		"musica": Som.musica(d.a[0])
+		"som": Som.toque(d.a[0])
+		"tremor":
+			Som.toque("tremor")
+			for i in 16:
+				palco.camera.offset = Vector2(randf_range(-9, 9), randf_range(-7, 7)); await espera(0.03)
+			palco.camera.offset = Vector2.ZERO
+		"pegou": Som.toque("pega"); palco.conferir()
+		"rasgou": Som.toque("rasga"); palco.conferir()
+		"grupo": palco.grupo()
+		"anda":
+			palco.conferir()
+			var n: Node2D = palco.nos[m.coisas.find(d.coisa)]
+			while is_instance_valid(n) and n.position.distance_to(Palco.pe(d.coisa.x, d.coisa.y)) > 3: await get_tree().process_frame
+		"some":
+			var n: Node2D = palco.nos[m.coisas.find(d.coisa)]
+			var t := create_tween(); t.tween_property(n, "modulate:a", 0.0, 0.5); await t.finished
+		"entrou":
+			palco.grupo(); Som.toque("grupo")
+			aviso("%s entrou no grupo" % Gente.HEROIS[d.id].nome, Estilo.SOL)
+		"missao":
+			var x: Dictionary = Missoes.TODAS[d.id]
+			if d.passo == "feita":
+				Som.toque("missao")
+				var g := []
+				if d.premio.has("virgulas"): g.append("+%d vírgulas" % d.premio.virgulas)
+				if d.premio.has("vestigio"): g.append("vestígio de %s" % d.premio.vestigio)
+				aviso("Missão feita: %s" % x.nome, Color("#a8e6b8"), ", ".join(g))
+			else:
+				Som.toque("nota" if not d.nova else "missao"); aviso(("Nova missão: %s" if d.nova else "%s") % x.nome, Estilo.PAPEL, x.passos[d.passo])
+		"vestigio": Som.toque("vestigio"); aviso("Vestígio de %s%s" % [N.texto(d.valor), " ×%d" % d.quantos if d.quantos > 1 else ""], Color("#bfe9fb"))
+		"item": Som.toque("pega"); aviso("%s%s" % [Itens.TODOS[d.id].nome, " ×%d" % d.quantos if d.quantos > 1 else ""], Estilo.PAPEL, Itens.TODOS[d.id].sobre)
+		"virgulas": Som.toque("moeda"); aviso("%+d vírgulas" % d.quantas, Estilo.SOL)
+		"premio":
+			var g := ["+%d de experiência" % d.xp]
+			if d.virgulas: g.append("+%d vírgulas" % d.virgulas)
+			for v in d.vestigios: g.append("vestígio de %s" % N.texto(v))
+			aviso("Subiu para o nível %d" % d.nivel if d.subiu else "Fim da luta", Estilo.SOL if d.subiu else Estilo.PAPEL, ", ".join(g))
+			if d.subiu: Som.toque("nivel")
+		"memoria": await Cartoes.memoria(self, d.id)
+		"aprendeu": await Cartoes.aprendeu(self, d.sinal)
+		"mudou": palco.eu.valor = d.depois; await Cartoes.mudou(self, d); palco.conferir()
+		"soma": await Cartoes.soma(self)
+		"dormir":
+			Som.toque("dorme"); await _iris(0.0, 0.8); await espera(0.9); _iris(1700.0, 0.8)
+		"caiu":
+			await espera(0.3); await Cartoes.caiu(self, d.perde)
+		"camera": pass
+		_: push_warning("efeito sem tela: " + nome)
+
+func aviso(t: String, cor := Estilo.PAPEL, sub := "") -> void:
+	var c := PanelContainer.new(); c.add_theme_stylebox_override("panel", Estilo.caixa(cor, 11, 5, 4, 12)); c.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	c.size_flags_horizontal = Control.SIZE_SHRINK_END
+	var v := VBoxContainer.new(); v.add_theme_constant_override("separation", 0); c.add_child(v)
+	v.add_child(Estilo.rotulo(t, 22, Estilo.TINTA, Estilo.texto(780)))
+	if sub != "":
+		var l := Estilo.rotulo(sub, 18, Color("#3d4a85")); l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; l.custom_minimum_size.x = 330; v.add_child(l)
+	avisos.add_child(c)
+	c.modulate.a = 0
+	var tw := c.create_tween()
+	tw.tween_property(c, "modulate:a", 1.0, 0.18); tw.tween_interval(3.2 + sub.length() * 0.035); tw.tween_property(c, "modulate:a", 0.0, 0.5); tw.tween_callback(c.queue_free)
+	while avisos.get_child_count() > 4: avisos.get_child(0).free()

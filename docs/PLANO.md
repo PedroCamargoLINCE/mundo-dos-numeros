@@ -1,12 +1,17 @@
 # Plano do jogo: O Crime de Somar
 
-RPG de navegador, em português, para celular primeiro. Sem servidor, sem bibliotecas externas, sem gastos.
+RPG para Windows, em português, feito na Godot 4.7.2. Não é de navegador, a pedido do Pedro. Sem servidor, sem internet, sem gastos.
 
 ## Como retomar sem conversa anterior
-1. Leia `docs/STATUS.md` (onde parou), este plano, `docs/MUNDO.md` (enredo) e `docs/DECISIONS.md`.
-2. Rode os testes: `node --test testes/*.test.mjs`.
-3. Abra: `python3 -m http.server -d app 8000`.
-4. Continue da primeira etapa que não esteja marcada como feita. Ao fim de cada uma: testes, jogar no navegador do começo ao fim do trecho novo, `docs/STATUS.md`, commit, push.
+1. Leia `docs/STATUS.md` (onde parou), este plano, `docs/MUNDO.md` (enredo), `docs/ROTEIRO.md` (formato dos dados) e `docs/DECISIONS.md`.
+2. Tenha a Godot 4.7.2 no caminho com o nome `godot`: https://github.com/godotengine/godot-builds/releases/tag/4.7.2-stable. Para exportar, os modelos (`export_templates`) vão em `~/.local/share/godot/export_templates/4.7.2.stable/`.
+3. Dentro de `jogo/`:
+   - `godot --headless --path . --import` depois de criar arquivos novos
+   - `godot --headless --path . -s testes/rodar.gd` confere regras, mapas, cenas e joga a história sem tela
+   - `godot --headless --fixed-fps 60 --path . -s testes/jogada.gd` joga a história pela tela de verdade
+   - `xvfb-run -a -s "-screen 0 1280x720x24" godot --path . --audio-driver Dummy -s testes/telas.gd -- mapa vila 8:b` fotografa (os casos estão no arquivo)
+4. `ferramentas/exportar.sh` gera o `.zip` de Windows em `exportado/`.
+5. Continue da primeira etapa que não esteja marcada como feita. Ao fim de cada uma: testes, jogada inteira pela tela, fotos de cada mapa e luta nova, `docs/STATUS.md`, commit, push, versão nova.
 
 ## Regras do combate
 - O inimigo é um número. O valor dele é a vida, a força e a identidade ao mesmo tempo.
@@ -24,7 +29,7 @@ RPG de navegador, em português, para celular primeiro. Sem servidor, sem biblio
 - Vigilância sobe com operações e desce com descanso, cartazes arrancados e inimigos igualados. Alta demais, vem blitz.
 
 ## Etapas
-- [ ] **1. Motor e prólogo.** Aritmética, combate, mapa, diálogo, som, salvar; Vila da Unidade até a fuga.
+- [x] **1. Motor e prólogo.** Aritmética, combate, mapa, diálogo, som, salvar; Vila da Unidade até a fuga.
 - [ ] **2. Desparelha (ímpares).** Cinco entra; mesas de conta; portões; missões; chefe.
 - [ ] **3. Parelha (pares).** Meia entra; × e ÷ em tudo; quebra-cabeças de simetria; chefe.
 - [ ] **4. O Crivo (primos).** Treze entra; labirinto do crivo; o impostor 91; chefe 97.
@@ -35,4 +40,4 @@ RPG de navegador, em português, para celular primeiro. Sem servidor, sem biblio
 - [ ] **9. Acabamento.** Equilíbrio, missões extras, códice, conquistas, chefe secreto, novo jogo mais.
 
 ## Fora do escopo
-Contas de usuário, multijogador, loja de aplicativos, dinheiro real.
+Navegador (talvez um porte, muito depois), contas de usuário, multijogador, dinheiro real.

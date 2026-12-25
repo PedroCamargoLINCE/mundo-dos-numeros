@@ -1,0 +1,232 @@
+class_name Arte
+## Fábrica de desenhos: monta SVG em texto, transforma em textura e guarda. Nada de imagem pronta.
+
+const ESC := 2.0 ## nitidez: pixels de textura por unidade
+static var _tex := {}
+
+static func svg(chave: String, corpo: String, caixa: Rect2, esc := ESC) -> Texture2D:
+	if _tex.has(chave): return _tex[chave]
+	var s := '<svg xmlns="http://www.w3.org/2000/svg" width="%f" height="%f" viewBox="%f %f %f %f"><g fill="none" stroke-linecap="round" stroke-linejoin="round">%s</g></svg>' % [caixa.size.x, caixa.size.y, caixa.position.x, caixa.position.y, caixa.size.x, caixa.size.y, corpo]
+	var im := Image.new()
+	if im.load_svg_from_string(s, esc) != OK: push_error("SVG ruim: " + chave)
+	var t := ImageTexture.create_from_image(im)
+	_tex[chave] = t
+	return t
+
+# ---------- pedaços de SVG ----------
+static func li(d: String, cor: String, w: float, extra := "") -> String: return '<path d="%s" stroke="%s" stroke-width="%s" %s/>' % [d, cor, w, extra]
+static func fo(d: String, cor: String, tinta := "", w := 4.0) -> String: return '<path d="%s" fill="%s"%s/>' % [d, cor, ' stroke="%s" stroke-width="%s"' % [tinta, w] if tinta != "" else ""]
+static func ci(x: float, y: float, r: float, cor: String, tinta := "", w := 4.0) -> String: return '<circle cx="%s" cy="%s" r="%s" fill="%s"%s/>' % [x, y, r, cor, ' stroke="%s" stroke-width="%s"' % [tinta, w] if tinta != "" else ""]
+static func el(x: float, y: float, a: float, b: float, cor: String, tinta := "", w := 4.0) -> String: return '<ellipse cx="%s" cy="%s" rx="%s" ry="%s" fill="%s"%s/>' % [x, y, a, b, cor, ' stroke="%s" stroke-width="%s"' % [tinta, w] if tinta != "" else ""]
+static func re(x: float, y: float, w: float, h: float, r: float, cor: String, tinta := "", tw := 4.0) -> String: return '<rect x="%s" y="%s" width="%s" height="%s" rx="%s" fill="%s"%s/>' % [x, y, w, h, r, cor, ' stroke="%s" stroke-width="%s"' % [tinta, tw] if tinta != "" else ""]
+static func g(t: String, corpo: String) -> String: return '<g transform="%s">%s</g>' % [t, corpo]
+static func op(o: float, corpo: String) -> String: return '<g opacity="%s">%s</g>' % [o, corpo]
+## Tinta fora de registro: a cor sai um pouco deslocada do contorno, como numa impressão barata.
+static func fora(d: String, cor: String, tinta: String, w := 4.0, dx := 3.0, dy := 3.0) -> String: return g("translate(%s %s)" % [dx, dy], fo(d, cor)) + li(d, tinta, w)
+
+# ---------- algarismos ----------
+## símbolo: [traço numa caixa de 100 de altura, largura, olho [x, y, afastamento]]
+const GLIFOS := {
+	"0": ["M30 8 C4 8 4 92 30 92 C56 92 56 8 30 8 Z", 60, [30, 14, 9]],
+	"1": ["M14 30 L32 10 L32 90", 46, [31, 22, 8]],
+	"2": ["M10 30 C10 4 50 2 50 30 C50 52 18 66 12 90 L52 90", 60, [31, 15, 9]],
+	"3": ["M10 16 C24 0 52 8 48 28 C46 42 32 47 26 47 C44 46 56 58 51 74 C46 95 18 96 8 80", 58, [31, 14, 9]],
+	"4": ["M42 92 L42 10 L8 64 L58 64", 62, [40, 24, 8]],
+	"5": ["M48 10 L18 10 L14 46 C30 34 54 42 52 66 C50 96 18 98 8 80", 60, [32, 13, 9]],
+	"6": ["M44 10 C18 22 8 48 10 68 C12 98 52 98 52 68 C52 42 18 42 11 64", 60, [31, 50, 10]],
+	"7": ["M8 10 L52 10 L26 92 M20 52 L46 52", 58, [31, 13, 10]],
+	"8": ["M31 47 C4 40 8 8 31 8 C54 8 58 40 31 47 C2 56 4 92 31 92 C58 92 60 56 31 47 Z", 62, [31, 15, 9]],
+	"9": ["M16 90 C42 78 52 52 50 32 C48 2 8 2 8 32 C8 58 42 58 49 36", 60, [30, 14, 10]],
+	"-": ["M8 52 L38 52", 46, []],
+	"√": ["M4 58 L14 52 L28 92 L44 4", 46, []],
+	"π": ["M8 26 C14 14 20 14 56 14 M22 16 L18 90 M42 16 C40 70 42 90 56 88", 64, [32, 16, 10]],
+	"e": ["M12 56 L50 56 C52 24 12 22 10 58 C10 94 40 96 50 80", 60, [30, 40, 9]],
+	"i": ["M30 40 L30 90 M30 12 L30 14", 44, [30, 48, 8]],
+	"∞": ["M62 50 C44 14 8 18 8 50 C8 82 44 86 62 50 C80 14 116 18 116 50 C116 82 80 86 62 50 Z", 124, [62, 46, 14]],
+	"?": ["M12 30 C12 4 52 4 50 30 C48 48 30 48 30 66 M30 88 L30 90", 60, [31, 16, 9]],
+}
+## Onde saem as pernas de cada algarismo: [centro, afastamento].
+const PES := { "0": [30, 11], "1": [32, 7], "2": [32, 13], "3": [28, 11], "4": [42, 7], "5": [30, 11], "6": [31, 11], "7": [27, 7], "8": [31, 11], "9": [22, 8], "π": [36, 18], "e": [32, 10], "i": [30, 7], "∞": [62, 34], "?": [30, 7] }
+static var _figs := {}
+
+## Monta o corpo de um valor: glifos com posição e escala, largura, olhos e topo da cabeça.
+static func figura(valor) -> Dictionary:
+	var k := N.chave(valor) if not valor is String or valor.is_valid_int() or valor.contains("/") else str(valor)
+	if _figs.has(k): return _figs[k]
+	var f: Dictionary
+	if k.contains("/"):
+		var cima := _linha(k.get_slice("/", 0).trim_prefix("-")); var baixo := _linha(k.get_slice("/", 1))
+		var es := 0.52; var larg: float = maxf(cima.larg, baixo.larg) * es
+		var off := 24.0 if k.begins_with("-") else 0.0
+		var gl := []
+		for x in cima.gl: gl.append({ "s": x.s, "x": off + (larg - cima.larg * es) / 2 + x.x * es, "y": -8.0, "e": es })
+		for x in baixo.gl: gl.append({ "s": x.s, "x": off + (larg - baixo.larg * es) / 2 + x.x * es, "y": 54.0, "e": es })
+		gl.append({ "s": "barra", "x": off - 4, "y": 48.0, "e": 1.0, "larg": larg + 8 })
+		if off > 0: gl.append({ "s": "-", "x": -6.0, "y": 22.0, "e": 0.52 })
+		f = { "gl": gl, "larg": larg + off, "olhos": [Vector2(off + larg / 2 - 8, 6), Vector2(off + larg / 2 + 8, 6)], "cabeca": Vector2(off + larg / 2, -6), "pequeno": true, "pes": [off + larg / 2 - 8, off + larg / 2 + 8] }
+	else: f = _linha(k)
+	f.chave = k
+	_figs[k] = f
+	return f
+
+static func _linha(t: String) -> Dictionary:
+	var x := 0.0; var gl := []; var com := []
+	for s in t:
+		var q: String = s if GLIFOS.has(s) else "?"
+		var d: Array = GLIFOS[q]
+		gl.append({ "s": q, "x": x, "y": 0.0, "e": 1.0 })
+		if d[2].size(): com.append([x, d[2]])
+		x += d[1]
+	var pes := []
+	for q in gl: if PES.has(q.s): pes.append([q.x + PES[q.s][0], PES[q.s][1]])
+	if pes.size() == 1: pes = [pes[0][0] - pes[0][1], pes[0][0] + pes[0][1]]
+	else: pes = [pes[0][0], pes[-1][0]]
+	var o: Array
+	if com.size() == 1:
+		var c: Array = com[0]; o = [Vector2(c[0] + c[1][0] - c[1][2], c[1][1]), Vector2(c[0] + c[1][0] + c[1][2], c[1][1])]
+	else:
+		var m := (com.size() - 1) / 2
+		o = [com[m], com[m + 1]].map(func(c): return Vector2(c[0] + c[1][0], c[1][1]))
+	return { "gl": gl, "larg": x, "olhos": o, "cabeca": Vector2((o[0].x + o[1].x) / 2, minf(o[0].y, o[1].y) - 14), "pequeno": false, "pes": pes }
+
+static func _passar(f: Dictionary, w: float, cor: String, extra := "") -> String:
+	var s := ""
+	for q in f.gl:
+		if q.s == "barra": s += li("M%s %s h%s" % [q.x, q.y, q.larg], cor, w * 0.6)
+		else: s += g("translate(%s %s) scale(%s)" % [q.x, q.y, q.e], li(GLIFOS[q.s][0], cor, w * (1.3 if q.e < 1 else 1.0), extra))
+	return s
+
+const MARGEM := Vector2(26, 34)
+## Textura do corpo. A caixa começa em -MARGEM e tem 100 de altura útil.
+static func corpo(valor, cor: String, tinta: String, resto := false) -> Texture2D:
+	var f := figura(valor)
+	var caixa := Rect2(-MARGEM, Vector2(f.larg, 100) + MARGEM * 2)
+	var s := _passar(f, 36, "#ffffff") + _passar(f, 28, tinta)
+	if resto: s += _passar(f, 16, cor, 'stroke-dasharray="17 24"')
+	else: s += _passar(f, 18, cor) + g("translate(-3.4 -3.4)", op(0.5, _passar(f, 3.6, "#ffffff")))
+	return svg("corpo %s %s %s %s" % [f.chave, cor, tinta, resto], s, caixa, 3.0)
+
+const SINAL := { "+": "M0 -30 V30 M-30 0 H30", "−": "M-30 0 H30", "×": "M-23 -23 L23 23 M23 -23 L-23 23", "÷": "M-30 0 H30 M0 -24 V-23.9 M0 23.9 V24", "=": "M-28 -17 H28 M-28 17 H28", "^": "M-22 14 L0 -20 L22 14", "√": "M-34 6 L-22 0 L-8 30 L10 -30 H36", "conluio": "M-14 -14 A20 20 0 1 0 -14 14 A20 20 0 1 0 -14 -14 M14 -14 A20 20 0 1 0 14 14 A20 20 0 1 0 14 -14" }
+static func sinal(s: String, cor: String, tinta: String) -> Texture2D:
+	var w: Array = { "conluio": [7.0, 16.0, 23.0], "=": [12.0, 22.0, 30.0] }.get(s, [15.0, 27.0, 35.0])
+	return svg("sinal %s %s %s" % [s, cor, tinta], li(SINAL[s], "#ffffff", w[2]) + li(SINAL[s], tinta, w[1]) + li(SINAL[s], cor, w[0]), Rect2(-54, -54, 108, 108), 3.0)
+
+# ---------- roupas ----------
+## Cada peça: [âncora, desenho]. A âncora é o topo da cabeça, o rosto (entre os olhos) ou o corpo.
+static func veste(nome: String, t: String) -> Array:
+	var v := "#e8213a"
+	match nome:
+		"laco": return ["cabeca", fo("M0 0 L-21 -13 L-19 12 Z M0 0 L21 -13 L19 12 Z", v, t) + ci(0, 0, 6, v, t)]
+		"quepe": return ["cabeca", fo("M-26 -16 Q0 -30 26 -16 L19 3 H-19 Z", "#263a7a", t) + el(0, 4, 26, 6, "#10142a", t) + ci(0, -9, 5, "#ffd23f")]
+		"chapeu": return ["cabeca", el(0, 2, 34, 8, "#f0c060", t) + fo("M-17 2 V-10 Q-15 -22 0 -21 Q15 -22 17 -10 V2 Z", "#f0c060", t) + re(-15, -7, 30, 6, 0, v)]
+		"coque": return ["cabeca", ci(0, -14, 11, "#e3e6f2", t) + fo("M-23 3 Q-22 -11 0 -11 Q22 -11 23 3 Z", "#e3e6f2", t)]
+		"bigode": return ["rosto", fo("M0 11 Q14 6 24 20 Q10 25 0 18 Q-10 25 -24 20 Q-14 6 0 11 Z", "#ffffff", t)]
+		"avental": return ["cabeca", ci(-10, -8, 10, "#fff", t) + ci(10, -8, 10, "#fff", t) + ci(0, -15, 12, "#fff", t) + re(-16, -8, 32, 11, 3, "#fff", t)]
+		"gravata": return ["rosto", fo("M-6 16 H6 L10 42 L0 51 L-10 42 Z", v, t)]
+		"coroa": return ["cabeca", fo("M-22 5 L-26 -20 L-12 -8 L0 -27 L12 -8 L26 -20 L22 5 Z", "#ffd23f", t)]
+		"capuz": return ["cabeca", fo("M-30 28 Q-34 -26 0 -30 Q34 -26 30 28 Q18 -2 0 -2 Q-18 -2 -30 28 Z", t, t)]
+		"cartola": return ["cabeca", el(0, 2, 28, 6, t, t) + fo("M-17 1 L-20 -32 H20 L17 1 Z", t, t) + re(-17, -10, 34, 7, 0, v)]
+		"flor": return ["cabeca", g("translate(14 -4)", "".join(range(5).map(func(i): return ci(cos(i * TAU / 5) * 9, sin(i * TAU / 5) * 9, 6.5, v, t, 3))) + ci(0, 0, 5, "#ffd23f", t, 3))]
+		"tapaolho": return ["rosto", li("M-22 -12 L22 8", t, 4) + el(9, 1, 11, 12, t)]
+		"barba": return ["rosto", fo("M-22 8 Q0 20 22 8 Q24 38 0 52 Q-24 38 -22 8 Z", "#e3e6f2", t)]
+		"bandana": return ["cabeca", fo("M-23 5 Q0 -20 23 5 Z", v, t) + fo("M20 2 L36 -6 L34 10 Z", v, t)]
+	return []
+static func veste_atras(nome: String, t: String) -> String:
+	match nome:
+		"mochila": return re(-34, 34, 68, 44, 10, "#b8743a", t) + li("M-20 50 H20", t, 4)
+		"violao": return g("translate(16 56) rotate(34)", re(-4, -74, 9, 62, 3, "#8a4a1e", t) + el(0, 2, 17, 15, "#d9772f", t) + el(0, 26, 24, 21, "#d9772f", t) + ci(0, 14, 6, t))
+		"capa": return fo("M-18 22 Q-46 60 -40 104 Q0 92 40 104 Q46 60 18 22 Z", "#263a7a", t)
+	return ""
+
+# ---------- chão, árvores e paredes (casas de 64) ----------
+static func _pts(q: int, r: float, raio: float, cor: String) -> String:
+	var s := ""
+	for y in range(-int(raio / q), int(raio / q) + 1):
+		for x in range(-int(raio / q), int(raio / q) + 1):
+			var a := Vector2(x + (0.5 if y % 2 else 0.0), y) * q
+			if a.length() < raio - r and a.x + a.y > raio * 0.15: s += ci(a.x, a.y, r * clampf((a.x + a.y) / raio, 0.4, 1.0), cor)
+	return s
+
+## Árvore de fatores: o tronco se divide como uma conta de fatoração. Pé em (0, 0).
+static func arvore(v: int, cor: String, t: String) -> Texture2D:
+	var copas: Array = [[[0, -66, 27], [-17, -46, 19], [18, -44, 20]], [[-9, -62, 24], [16, -54, 22], [-2, -40, 17]], [[0, -58, 30]], [[-14, -52, 22], [14, -66, 23], [18, -42, 17]]][v % 4]
+	var s := el(4, 0, 26, 7, t).replace("/>", ' opacity="0.16"/>') + li("M0 -2 V-26 M0 -22 L-15 -42 M0 -26 L16 -44", "#fff", 13) + li("M0 -2 V-26 M0 -22 L-15 -42 M0 -26 L16 -44", t, 7.5)
+	for c in copas: s += ci(c[0], c[1], c[2] + 4.5, "#ffffff")
+	for c in copas: s += ci(c[0], c[1], c[2], t)
+	for c in copas: s += ci(c[0], c[1], c[2] - 4, cor)
+	for c in copas: s += g("translate(%s %s)" % [c[0], c[1]], op(0.32, _pts(7, 2.6, c[2] - 4, t))) + op(0.6, li("M%s %s q3 -9 11 -11" % [c[0] - c[2] * 0.6, c[1] - c[2] * 0.15], "#ffffff", 3.4))
+	return svg("arvore %d %s %s" % [v % 4, cor, t], s, Rect2(-46, -104, 92, 114))
+
+static func objeto(nome: String, p: Dictionary, op_ := {}) -> Dictionary:
+	## Devolve { tex, pe }: textura e o deslocamento do canto até o pé (meio de baixo da casa).
+	var t: String = p.tinta
+	var cor := Paletas.cor(op_.get("cor", "cor2"), p)
+	var s := ""; var c := Rect2(-40, -84, 80, 92)
+	match nome:
+		"pedra": s = el(4, -1, 28, 7, t).replace("/>", ' opacity="0.16"/>') + fora("M-26 0 Q-30 -22 -12 -32 Q6 -40 20 -26 Q32 -12 26 0 Z", p.mato, t, 4.5) + li("M-12 -20 q6 -6 13 -6 M2 -10 h12", t, 3)
+		"placa": s = li("M0 0 V-24", t, 9) + fora("M-27 -52 H27 L33 -40 L27 -26 H-27 Z", p.cor2, t) + li("M-17 -43 H15 M-17 -34 H6", t, 3.4)
+		"cartaz": s = re(-19, -62, 38, 48, 1, "#fffdf2", t, 3.6) + li("M-9 -44 C-16 -52 -16 -36 -9 -44 C-2 -52 9 -36 2 -44 M9 -44 C16 -52 16 -36 9 -44 C2 -52 -9 -36 -2 -44", "#e8213a", 3.6) + li("M-11 -28 H11 M-11 -22 H5", t, 2.8) + li("M0 -14 V0", t, 6)
+		"cartazRasgado": s = li("M0 -30 V0", t, 6) + fo("M-19 -62 h9 l-6 8 z M19 -62 v10 l-7 -7 z M-19 -16 v-9 l8 8 z M19 -16 h-9 l6 -7 z", "#fffdf2", t, 2.6)
+		"poco": s = el(0, -10, 31, 13, "#8b98b8", t) + re(-31, -26, 62, 17, 0, "#a9b6d6") + li("M-31 -26 V-10 M31 -26 V-10", t, 4.5) + el(0, -26, 31, 12, "#a9b6d6", t, 4.5) + el(0, -26, 21, 7.5, t) + li("M-27 -28 V-66 M27 -28 V-66", t, 6) + fora("M-36 -60 L0 -82 L36 -60 Z", p.cor1, t, 4.5)
+		"vestigio": s = op(0.35, ci(0, -22, 23, p.cor3)) + ci(0, -22, 14, "#ffffff", t) + li("M0 -30 V-14 M-8 -22 H8", p.cor1, 5)
+		"memoria": s = g("rotate(-8)", re(-20, -46, 40, 34, 3, "#fffdf2", t) + li("M-12 -36 q6 -7 12 0 t12 0 M-12 -25 h15", p.cor1, 3.6)) + li("M22 -52 v9 M17.5 -47.5 h9", t, 3)
+		"tracinho": s = li("M-11 -16 H11", "#fff", 18) + li("M-11 -16 H11", t, 13) + li("M-11 -16 H11", p.cor3, 6)
+		"cama": s = re(-27, -60, 54, 58, 7, "#ffffff", t, 4.5) + re(-20, -55, 40, 16, 6, "#fffdf2", t, 3) + fora("M-27 -34 H27 V-8 Q27 -2 21 -2 H-21 Q-27 -2 -27 -8 Z", cor, t, 4.5, 0, 0) + li("M-27 -26 H27", "#ffffff", 3)
+		"poltrona": s = fora("M-24 -8 V-52 Q-24 -64 0 -64 Q24 -64 24 -52 V-8 Z", p.cor1, t, 4.5, 0, 0) + re(-31, -36, 15, 34, 7, p.cor1, t, 4.5) + re(16, -36, 15, 34, 7, p.cor1, t, 4.5) + re(-17, -28, 34, 20, 5, "#ffffff", t)
+		"escrivaninha": s = re(-29, -40, 58, 14, 3, p.cor2, t, 4.5) + re(-25, -27, 20, 25, 1, p.cor2, t) + li("M22 -26 V-2", t, 7) + li("M-19 -15 h8", t, 3.4) + g("rotate(-9)", re(0, -53, 21, 13, 1, "#fff", t, 3))
+		"batente": s = re(-7, -66, 14, 64, 2, p.cor2, t, 4.5) + li("M-3 -50 h9 M-3 -46 h9 M-3 -36 h9 M-3 -32 h9 M-3 -22 h9 M-3 -18 h9", p.cor1, 2.6)
+		"mesa": s = li("M-20 -14 V0 M20 -14 V0", t, 7) + el(0, -26, 31, 17, "#ffffff", t, 4.5) + ci(-14, -28, 7, p.cor3, t, 3) + ci(2, -21, 7, p.cor1, t, 3) + ci(16, -29, 7, p.cor2, t, 3)
+		"fogao": s = re(-27, -48, 54, 46, 4, "#ffffff", t, 4.5) + re(-19, -28, 38, 19, 3, t) + re(-14, -24, 28, 11, 2, p.cor2) + fo("M-17 -48 V-62 H17 V-48 Z", p.cor1, t) + li("M-23 -60 H23 M-4 -70 q4 -5 0 -10 M6 -70 q4 -5 0 -10", t, 3.4)
+		"lousa": s = re(-32, -74, 64, 50, 0, "#1f5b53") + li("M-32 -74 H32 M-32 -24 H32", t, 5) + li(["M-20 -58 h10 M-15 -63 v10 M-2 -58 h12", "M-20 -62 l10 10 M-10 -62 l-10 10 M2 -60 h12 M2 -54 h12", "M-18 -50 q8 -12 16 0 t16 0"][op_.get("v", 0) % 3], "#e4f3ee", 3)
+		"carteira": s = li("M-18 -16 V0 M18 -16 V0", t, 6) + fora("M-25 -36 H25 L28 -18 H-28 Z", p.cor2, t, 4.5, 0, 0) + li("M-14 -28 h9 M2 -30 v7 M-1.5 -26.5 h7", t, 2.6)
+		"poste":
+			c = Rect2(-40, -124, 80, 132)
+			s = el(0, -1, 17, 5, t).replace("/>", ' opacity="0.2"/>') + op(0.35, ci(0, -97, 24, p.cor2)) + li("M0 -2 V-82", t, 10) + li("M0 -6 V-80", p.cor2, 3.6) + re(-9, -7, 18, 8, 3, t) + fora("M-13 -84 L-9 -108 H9 L13 -84 Z", "#fff3c4", t, 4.5, 1, 1) + li("M-13 -110 H13 M0 -110 V-117", t, 5)
+		"banco": s = el(0, -1, 30, 5, t).replace("/>", ' opacity="0.2"/>') + li("M-21 -14 V0 M21 -14 V0", t, 7) + re(-30, -40, 60, 10, 4, p.cor2, t, 4) + re(-31, -22, 62, 11, 4, p.cor2, t, 4)
+		"vaso": s = el(0, -1, 20, 5, t).replace("/>", ' opacity="0.2"/>') + fora("M0 -22 C-26 -26 -24 -50 -14 -46 C-14 -66 14 -66 14 -46 C24 -50 26 -26 0 -22 Z", p.arvores[0], t, 4.5) + fo("M-17 -25 H17 L12 0 H-12 Z", p.cor1, t, 4.5)
+		"caixote": s = el(0, -1, 27, 5, t).replace("/>", ' opacity="0.2"/>') + re(-25, -46, 50, 45, 3, p.cor2, t, 4.5) + li("M-25 -32 H25 M-25 -15 H25", t, 3.2) + li("M-10 -23.5 H10", t, 5)
+		"fonte":
+			c = Rect2(-100, -120, 200, 130)
+			s = el(0, -14, 92, 26, "#8fa0c6", t, 5) + el(0, -26, 92, 26, "#c6d2ea", t, 5) + el(0, -26, 78, 19, p.agua, t, 4) + li("M-50 -28 q8 -5 16 0 t16 0 M14 -20 q8 -5 16 0 t16 0", "#ffffff", 3.4) + li("M0 -30 V-76", t, 15) + li("M0 -32 V-74", "#c6d2ea", 7) + el(0, -78, 30, 9, "#c6d2ea", t, 4.5) + li("M-22 -80 Q-34 -84 -38 -40 M22 -80 Q34 -84 38 -40 M0 -84 V-100", p.agua, 6)
+		"mesaConta":
+			c = Rect2(-52, -72, 104, 80)
+			s = el(0, 0, 44, 9, t).replace("/>", ' opacity="0.2"/>') + re(-27, -26, 54, 25, 5, "#7c8bab", t, 4.5) + el(0, -35, 45, 21, "#c6d2ea", t, 5) + el(-24, -36, 11, 7, "#8fa0c6", t, 3) + el(24, -36, 11, 7, "#8fa0c6", t, 3) + li("M0 -44 V-28 M-9 -36 H9", t, 10) + li("M0 -44 V-28 M-9 -36 H9", p.cor1, 5)
+		"mesaQuebrada":
+			c = Rect2(-52, -72, 104, 80)
+			s = el(0, 0, 44, 9, t).replace("/>", ' opacity="0.2"/>') + fo("M-46 -24 Q-44 -46 -8 -48 L-14 -36 L-4 -30 L-12 -16 Q-40 -12 -46 -24 Z", "#c6d2ea", t, 4.5) + g("rotate(16 26 -20)", fo("M6 -46 Q42 -44 46 -26 Q42 -12 8 -14 L16 -26 L6 -34 Z", "#c6d2ea", t, 4.5)) + fo("M-34 -14 L-30 0 H-10 L-12 -13 Z M12 -10 L14 0 H34 L36 -6 Z", "#7c8bab", t, 4)
+		"armario": s = re(-30, -74, 60, 72, 3, p.cor2, t, 4.5) + li("M-30 -51 H30 M-30 -28 H30", t, 4) + re(-22, -66, 8, 14, 1, p.cor1, t, 3) + re(-13, -63, 8, 11, 1, p.cor3, t, 3) + ci(12, -58, 6, "#fff", t, 3) + re(-6, -44, 24, 15, 2, "#fff", t, 3) + ci(-18, -36, 6, p.cor3, t, 3)
+		"cerca": s = li("M0 0 V-32", "#fff", 14) + li("M0 0 V-32", t, 9) + li("M0 -4 V-29", p.cor2, 4)
+		"portao":
+			c = Rect2(-44, -96, 88, 104)
+			s = li("M-29 0 V-78 M29 0 V-78", t, 13) + li("M-29 -3 V-76 M29 -3 V-76", p.cor2, 6) + re(-34, -92, 68, 24, 5, "#fffdf2", t, 4.5)
+			if not op_.get("aberto", false): s += li("M-14 0 V-60 M0 0 V-60 M14 0 V-60 M-28 -46 H28 M-28 -16 H28", t, 7) + li("M-14 0 V-60 M0 0 V-60 M14 0 V-60", "#c6d2ea", 2.6)
+		_: s = re(-24, -48, 48, 48, 4, "#ff00ff", t)
+	return { "tex": svg("obj %s %s %s %s" % [nome, t, cor, op_], s, c), "pe": c.position }
+
+## Fachada com w × h casas; porta na coluna p (contada em casas). O pé é o canto de baixo à esquerda.
+static func casa(w: int, h: int, cor: String, p: Dictionary, porta: int, velha: bool) -> Dictionary:
+	var t: String = p.tinta; var L := w * 64.0; var A := h * 64.0
+	var pa := 100.0; var s := ""
+	s += re(8, -pa, L - 16, pa - 3, 3, "#ffffff", t, 5)
+	s += op(0.35, li("M12 -12 H%s M12 -%s H%s" % [L - 12, pa - 40, L - 12], cor, 5))
+	# telhado: faixas de telha com a cor fora de registro
+	var telha := "M-2 -%s L26 -%s H%s L%s -%s Z" % [pa - 8, A + 18, L - 26, L + 2, pa - 8]
+	s += fora(telha, cor, t, 5.5, 4, 4)
+	var n := int((A - pa + 26) / 24)
+	for i in n:
+		var y := -(pa - 8) - (i + 1) * (A - pa + 26) / (n + 1); var k := (i + 1.0) / (n + 1) * 28
+		s += op(0.55, li("M%s %s H%s" % [-2 + k + 5, y, L + 2 - k - 5], t, 3))
+		for x in range(int(24 + (i % 2) * 20), int(L - 20), 40): s += op(0.55, li("M%s %s v11" % [x, y], t, 3))
+	# chaminé, janelas e porta
+	if not velha: s += re(L * 0.72, -A - 34, 26, 34, 2, "#ffffff", t, 5) + re(L * 0.72 - 4, -A - 40, 34, 11, 3, cor, t, 5)
+	else: s += fo("M%s -%s l22 10 l-8 14 l20 8 l-36 6 z" % [L * 0.3, A - 14], t)
+	for x in w:
+		if x == porta: continue
+		var X := x * 64 + 17
+		if absf(x - porta) < 1 or X > L - 46 or X < 10: continue
+		s += re(X, -76, 31, 34, 2, "#ffe58a" if not velha else t, t, 4.5) + li("M%s -76 v34 M%s -59 h31" % [X + 15.5, X], t, 3.4)
+		if velha: s += li("M%s -80 l40 42 M%s -80 l-40 42" % [X - 5, X + 36], t, 7) + li("M%s -80 l40 42 M%s -80 l-40 42" % [X - 5, X + 36], "#b98a55", 3)
+	var px := porta * 64 + 8
+	s += fo("M%s -4 V-62 Q%s -84 %s -84 Q%s -84 %s -62 V-4 Z" % [px, px, px + 24, px + 48, px + 48], cor if not velha else "#8a6a4a", t, 5) + ci(px + 38, -36, 4, "#ffd23f", t, 2.4) + re(px - 7, -7, 62, 9, 3, "#c6d2ea", t, 4)
+	var c := Rect2(-10, -A - 50, L + 24, A + 62)
+	return { "tex": svg("casa %d %d %s %s %d %s" % [w, h, cor, t, porta, velha], s, c), "pe": c.position }

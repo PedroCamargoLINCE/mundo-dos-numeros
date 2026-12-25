@@ -1,0 +1,161 @@
+extends SceneTree
+## godot --headless --path jogo -s testes/rodar.gd [-- diario]
+
+var ok := 0
+var erros: Array[String] = []
+var atual := ""
+
+func teste(nome: String) -> void: atual = nome
+func e(cond: bool, texto: String) -> void:
+	if cond: ok += 1
+	else: erros.append("%s: %s" % [atual, texto])
+func ig(a, b, texto := "") -> void: e(a == b, "%s esperava %s, veio %s" % [texto, b, a])
+
+func _init() -> void: _tudo.call_deferred()
+
+func _tudo() -> void:
+	Roteiro.carregar(); Mapas.carregar()
+	numeros(); batalha(); roteiros(); mapas(); salvar()
+	await historia()
+	for x in erros: printerr("FALHOU  ", x)
+	print("%d conferências certas, %d erradas" % [ok, erros.size()])
+	quit(1 if erros.size() else 0)
+
+func c(a, s, b, exata := false) -> String:
+	var r := N.operar(a, s, b, exata)
+	return N.chave(r.valor) if r.ok else r.motivo
+
+func numeros() -> void:
+	teste("cânone")
+	for a in range(1, 40): for b in range(1, 40):
+		var soma: Vector3i = N.operar(a, "+", b).valor
+		var mult: Vector3i = N.operar(a, "×", b).valor
+		if a % 2 and b % 2: e(N.par(soma) and N.impar(mult), "ímpares %d e %d" % [a, b])
+		if a % 2 == 0 and b % 2 == 0: e(N.par(soma) and N.par(mult), "pares %d e %d" % [a, b])
+	teste("contas")
+	for t in [[1, "+", 1, "2"], ["1/2", "+", "1/3", "5/6"], [3, "−", 7, "-4"], [6, "×", "1/2", "3"], [2, "^", 5, "32"], [2, "^", -1, "1/2"], [-2, "^", -1, "-1/2"], [49, "√", 2, "7"],
+		[8, "÷", -2, "-4"], ["√2", "×", "√2", "2"], ["√2", "+", "√2", "2√2"], ["√2", "×", "√6", "2√3"], [2, "√", 2, "√2"], ["√8", "+", 0, "2√2"], [2, "÷", "√2", "√2"], ["√2", "^", 4, "4"], ["π", "+", "π", "2π"], ["π", "÷", "π", "1"], ["1/2", "√", 2, "√2/2"]]:
+		ig(c(t[0], t[1], t[2]), t[3], "%s %s %s" % [t[0], t[1], t[2]])
+	ig(c(17, "÷", 5, true), "17/5")
+	var d := N.operar(17, "÷", 5); ig([N.chave(d.valor), N.chave(d.resto)], ["3", "2"])
+	d = N.operar(-17, "÷", 5); ig(d.valor.x * 5 + d.resto.x, -17)
+	for t in [[1, "÷", 0], [9999, "+", 1], [-4, "√", 2], ["√2", "+", 1], ["π", "×", "π"], ["√2", "×", "π"]]: e(not N.operar(t[0], t[1], t[2]).ok, "%s devia ser recusada" % [t])
+	teste("facções")
+	ig(N.faccoes(2), ["primos", "pares", "inteiros"]); ig(N.faccoes(9), ["quadrados", "impares", "inteiros"]); ig(N.faccoes("1/2"), ["partidos"]); ig(N.faccoes("√2"), ["irracionais"])
+	ig(N.faccoes(0), ["zero"]); e(not N.primo(1) and not N.primo(91) and N.primo(97), "primos"); ig(N.fatores(91), [7, 13])
+	teste("nomes")
+	for t in [[1, "Um"], [21, "Vinte e Um"], [100, "Cem"], [101, "Cento e Um"], [1000, "Mil"], [1200, "Mil e Duzentos"], [1984, "Mil Novecentos e Oitenta e Quatro"], [-4, "Menos Quatro"], ["3/4", "Três Quartos"], ["2/13", "Dois Treze avos"], ["√2", "Raiz de Dois"], ["-√2", "Menos Raiz de Dois"], ["2√3", "Dois Raiz de Três"], ["π", "Pi"]]: ig(N.nome(t[0]), t[1])
+
+func h(id: String, valor, op := {}) -> Dictionary: return { "id": id, "nome": id, "valor": valor, "vida": 30, "vida_max": 30 }.merged(op)
+func luta(hs: Array, ins: Array, op := {}) -> Batalha:
+	return Batalha.new(hs, ins.map(func(i): return i if i is Dictionary else { "nome": "X", "valor": i }), { "sinais": ["+", "−", "×", "÷"], "semente": 5, "tinta": 20, "tinta_max": 20 }.merged(op, true))
+
+func batalha() -> void:
+	teste("zerar e igualar")
+	var b := luta([h("a", 3)], [3]); var u: int = b.vivos()[0].uid
+	b.agir({ "heroi": "a", "sinal": "−", "alvo": u }); ig([b.fim, b.conta.zerados, b.conta.virgulas], ["vitoria", 1, 3])
+	b = luta([h("a", 3)], [6]); u = b.vivos()[0].uid; e(not b.igualar(u).ok, "não eram iguais")
+	b.agir({ "heroi": "a", "sinal": "−", "alvo": u }); e(b.igualar(u).ok, "agora são iguais"); ig([b.fim, N.chave(b.conta.vestigios[0])], ["vitoria", "6"])
+	teste("divisão")
+	b = luta([h("a", 5), h("b", 5)], [16, 17]); u = b.vivos()[0].uid
+	b.agir({ "heroi": "a", "sinal": "÷", "alvo": u }); ig(b.vivos().map(func(i): return N.chave(i.valor)), ["3", "17", "1"])
+	ig(b.prever({ "heroi": "b", "sinal": "÷", "alvo": b.vivos()[1].uid }).motivo, "Primo não se divide.")
+	teste("crise de identidade")
+	b = luta([h("a", 1)], [6]); u = b.vivos()[0].uid
+	b.agir({ "heroi": "a", "sinal": "−", "alvo": u }); b.passar(); ig(b.herois[0].vida, 30, "perdeu a vez")
+	b.agir({ "heroi": "a", "sinal": "−", "alvo": u }); b.passar(); ig(b.herois[0].vida, 30 - Batalha.dano_de(4), "só na primeira vez")
+	teste("conluio e fechado")
+	b = luta([h("a", 3), h("b", 5)], [{ "nome": "E", "valor": 8, "padrao": [{ "t": "fechar", "sinal": "+" }] }], { "vestigios": { "8": 1 } }); u = b.vivos()[0].uid
+	e(not b.prever({ "heroi": "a", "sinal": "+", "alvo": u }).ok, "fechado para +")
+	var a := { "heroi": "a", "parceiro": "b", "interno": "+", "sinal": "−", "alvo": u }
+	ig([N.chave(b.prever(a).valor), b.prever(a).custo], ["0", 2]); ig(N.chave(b.prever({ "heroi": "a", "vestigio": "8", "sinal": "÷", "alvo": u }).valor), "1")
+	b.tinta = 1; e(b.prever(a).motivo.contains("tinta"), "falta tinta"); b.tinta = 9; b.agir(a); ig(b.fim, "vitoria")
+	teste("do avesso")
+	b = luta([h("a", 5)], [3]); b.agir({ "heroi": "a", "sinal": "−", "alvo": b.vivos()[0].uid }); ig([N.chave(b.vivos()[0].valor), b.fim], ["-2", ""])
+
+func roteiros() -> void:
+	teste("cenas")
+	for x in Roteiro.erros: e(false, x)
+	for nome in Roteiro.cenas: _cena(Roteiro.cenas[nome], nome)
+	Roteiro.ler("cena teste_x\n  se valor > 0 e !nada e (missao.nada = \"\" ou falso)\n    marca passou 3\n")
+	var m := Mundo.new(Robo.new()); Roteiro.rodar("teste_x", m); ig(m.v("passou"), 3, "condição")
+	Roteiro.cenas.erase("teste_x")
+
+func _cena(bloco: Array, nome: String) -> void:
+	for x in bloco:
+		match x.t:
+			"se": for r in x.ramos: _cena(r[1], nome)
+			"escolha", "rodizio":
+				for o in x.opcoes: _cena(o.bloco, nome)
+				if x.t == "escolha" and x.quem != "": _pessoa(x.quem, x.n)
+			"fala": if x.quem != "": _pessoa(x.quem, x.n)
+			"cena": e(Roteiro.cenas.has(x.a[0]), "%s chama a cena %s, que não existe" % [x.n, x.a[0]])
+			"missao": e(Missoes.TODAS.has(x.a[0]) and (x.a[1] == "feita" or Missoes.TODAS[x.a[0]].passos.has(x.a[1])), "%s: missão %s" % [x.n, x.a])
+			"item": e(Itens.TODOS.has(x.a[0]), "%s: item %s" % [x.n, x.a])
+			"memoria": e(Memorias.TODAS.has(x.a[0]), "%s: memória %s" % [x.n, x.a])
+			"entra", "sai": e(Gente.HEROIS.has(x.a[0]), "%s: herói %s" % [x.n, x.a])
+			"luta": for i in x.a: e(Bichos.TODOS.has(i.get_slice("@", 0)), "%s: bicho %s" % [x.n, i])
+			"musica": e(x.a[0] == "silencio" or ResourceLoader.exists("res://som/m_%s.ogg" % x.a[0]), "%s: música %s" % [x.n, x.a])
+			"som": e(ResourceLoader.exists("res://som/e_%s.wav" % x.a[0]), "%s: som %s" % [x.n, x.a])
+			"vai": e(Mapas.todos.has(x.a[0]), "%s: mapa %s" % [x.n, x.a])
+func _pessoa(q: String, n: String) -> void:
+	e(q == "eu" or Gente.PESSOAS.has(q) or Gente.HEROIS.values().any(func(x): return x.nome == q), "%s: quem é “%s”?" % [n, q])
+
+func mapas() -> void:
+	teste("mapas")
+	for x in Mapas.erros: e(false, x)
+	for id in Mapas.todos:
+		var m: Dictionary = Mapas.todos[id]
+		e(m.nome != "" and m.regiao != "" and m.musica != "", "%s sem nome, região ou música" % id)
+		e(ResourceLoader.exists("res://som/m_%s.ogg" % m.musica), "%s: música %s" % [id, m.musica])
+		if m.entrar != "": e(Roteiro.cenas.has(m.entrar), "%s: cena %s" % [id, m.entrar])
+		var tudo := "".join(m.grade)
+		var larg: int = m.grade[0].length()
+		for l in m.grade.size(): e(m.grade[l].length() == larg, "%s: linha %d da grade tem %d e a primeira %d" % [id, l + 1, m.grade[l].length(), larg])
+		for s in tudo: if s.is_valid_int() or s.to_upper() != s.to_lower(): e(m.coisas.has(s), "%s: símbolo %s sem definição" % [id, s])
+		for s in m.coisas:
+			var x: Dictionary = m.coisas[s]
+			e(tudo.contains(s), "%s não aparece na grade" % x.linha)
+			for k in ["cena", "trancada"]: if x.has(k): e(Roteiro.cenas.has(x[k]), "%s: cena %s não existe" % [x.linha, x[k]])
+			if x.tipo == "porta": e(Mapas.todos.has(x.para[0]) and "".join(Mapas.todos[x.para[0]].grade).contains(x.para[1][0]), "%s: leva a %s" % [x.linha, x.para])
+			if x.tipo == "bicho": for i in x.luta: e(Bichos.TODOS.has(i.get_slice("@", 0)), "%s: bicho %s" % [x.linha, i])
+			if x.tipo == "portao": Mundo.regra(x.regra)
+			if x.tipo == "loja": for i in x.vende.split(","): e(Itens.TODOS.has(i), "%s: item %s" % [x.linha, i])
+			if x.has("memoria"): e(Memorias.TODAS.has(x.memoria), x.linha)
+			if x.has("item"): e(Itens.TODOS.has(x.item), x.linha)
+		_alcance(id)
+
+## Com portões abertos e gente fora do caminho, tudo tem de ser alcançável a partir de alguma entrada.
+func _alcance(id: String) -> void:
+	var r := Robo.new(); var m := r.m
+	m.e.mapa = id; m.montar()
+	for x in m.coisas:
+		x.erase("se")
+		if x.tipo == "portao": m.e.bandeiras["portao:%s:%s" % [id, x.id]] = 1
+	var ini = null
+	for x in m.coisas: if ini == null and x.tipo in ["porta", "marca"] and x.get("visual", "-") != "": ini = x
+	if ini == null: e(false, id + " sem entrada"); return
+	for lado in ["", ":c", ":b", ":e", ":d"]:
+		m.por(ini.id + lado)
+		if m.livre(m.aqui()) and (lado != "" or ini.tipo == "marca"): break
+	for x in m.coisas:
+		if x.tipo in ["casa", "marca"]: continue
+		for o in m.coisas: o.sumiu = o != x and o.tipo in ["npc", "bicho"]
+		if m.aqui() != Vector2i(x.x, x.y): e(m.caminho(Vector2i(x.x, x.y)) != null, "%s: %s inalcançável" % [id, x.linha])
+
+func salvar() -> void:
+	teste("salvar")
+	var a := Estado.new(); a.guardar_vestigio(3, 2); a.missoes = { "una": "ponte" }; a.descanso = { "mapa": "vila", "x": 3 }; a.nivel = 4
+	var b := Estado.de_dados(JSON.parse_string(JSON.stringify(a.para_dados())))
+	ig(b.para_dados(), a.para_dados()); e(b.nivel is int and b.descanso.x is int, "inteiros voltam inteiros"); e(Estado.de_dados({ "a": 1 }) == null, "lixo recusado")
+
+func historia() -> void:
+	for semente in [1, 7, 42]:
+		teste("prólogo, semente %d" % semente)
+		var r := Robo.new(semente)
+		await Percurso.prologo(r)
+		for f in r.falhas: e(false, f)
+		ig(r.m.e.valor, "2"); e(bool(r.m.v("fimPrologo")), "chegou ao fim"); ig([r.m.e.missoes.get("fila"), r.m.e.missoes.get("cartazes")], ["feita", "feita"], "missões")
+		ig(r.m.e.memorias.size(), 3, "memórias")
+		for l in r.lutas: e(l.fim == "vitoria", str(l))
+		if semente == 1 and "diario" in OS.get_cmdline_user_args(): print("\n".join(r.diario))

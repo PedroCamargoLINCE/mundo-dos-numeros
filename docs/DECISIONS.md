@@ -6,5 +6,9 @@
 | 2026-12-25 | Nome provisório: O Crime de Somar | Junta a regra central do Pedro com a primeira cena. Fácil de trocar |
 | 2026-12-25 | Aritmética de verdade em tudo | As regras de facção do Pedro são propriedades reais dos números, então saem de graça e sem exceção |
 | 2026-12-25 | O valor do inimigo é vida, força e identidade ao mesmo tempo | Faz cada conta ser uma decisão, não um exercício |
-| 2026-12-25 | JavaScript puro em módulos, sem compilação | Abre em qualquer lugar e qualquer pessoa continua |
-| 2026-12-25 | Desenho todo por código, com cara de impressão em duas cores | Sem dependência de imagens, leve no celular |
+| 2026-12-25 | **Não é de navegador** (pedido do Pedro) | Palavras dele: "o mais importante". Um porte fica para muito depois, se um dia |
+| 2026-12-25 | Godot 4.7.2, programa de Windows | Motor livre, testável sem tela, exporta para Windows a partir de Linux. A primeira versão, em JavaScript, foi apagada |
+| 2026-12-25 | Desenho todo por código (SVG gerado na hora), com cara de impressão em poucas cores | Todo número, de 1 a √2, ganha corpo e rosto sem ninguém desenhar um por um |
+| 2026-12-25 | Mapas e cenas em texto simples | Pedro muda história e lugares sem programar |
+| 2026-12-25 | Música e efeitos sintetizados por `ferramentas/som.py` | Partituras são filas de números, combinam com o mundo, e nada depende de som de terceiros |
+| 2026-12-25 | Tema da Una: graus 1 1 2 3 5 8 | 1 + 1 e daí em diante. Cada região toca o tema do seu jeito |

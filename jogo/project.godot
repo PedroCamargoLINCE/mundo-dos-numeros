@@ -1,0 +1,35 @@
+config_version=5
+
+[application]
+config/name="O Crime de Somar"
+config/description="RPG num mundo habitado por números, onde toda operação é crime."
+config/version="0.1.0"
+run/main_scene="res://cena/principal.tscn"
+config/features=PackedStringArray("4.7", "GL Compatibility")
+config/icon="res://icone.svg"
+boot_splash/bg_color=Color(0.09, 0.14, 0.42, 1)
+boot_splash/show_image=false
+
+[debug]
+gdscript/warnings/untyped_declaration=0
+gdscript/warnings/integer_division=0
+gdscript/warnings/shadowed_variable=0
+gdscript/warnings/shadowed_variable_base_class=0
+gdscript/warnings/shadowed_global_identifier=0
+gdscript/warnings/static_called_on_instance=0
+
+[display]
+window/size/viewport_width=1280
+window/size/viewport_height=720
+window/size/window_width_override=1280
+window/size/window_height_override=720
+window/stretch/mode="canvas_items"
+window/stretch/aspect="expand"
+
+[gui]
+theme/default_font_multichannel_signed_distance_field=false
+
+[rendering]
+renderer/rendering_method="gl_compatibility"
+renderer/rendering_method.mobile="gl_compatibility"
+textures/canvas_textures/default_texture_filter=1

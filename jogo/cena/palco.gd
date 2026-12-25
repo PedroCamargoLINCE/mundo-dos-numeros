@@ -1,0 +1,288 @@
+class_name Palco
+extends Node2D
+## O mapa andável: chão, coisas em ordem de profundidade, você, quem vem atrás e a câmera.
+
+const T := 64.0
+const PE := Vector2(32, 52) ## onde ficam os pés dentro de uma casa
+const VEL := 235.0
+const CORRE := 1.6
+
+var m: Mundo
+var p: Dictionary
+var chao := Chao.new()
+var pilha := Node2D.new()
+var camera := Camera2D.new()
+var balao := Balao.new()
+var eu: Pessoa
+var atras: Array[Pessoa] = []
+var rastro: Array[Vector2] = []
+var nos := {} ## índice da coisa → nó
+var rota: Array[Vector2i] = []
+var alvo = null ## coisa para mexer ao fim da rota
+var travado := false
+var _tique := 0.0
+var _confere := 0.0
+var _passo := 0.0
+signal pisou
+signal mexer(c)
+
+func _ready() -> void:
+	add_child(chao); add_child(pilha); add_child(camera); add_child(balao)
+	pilha.y_sort_enabled = true
+	camera.position_smoothing_enabled = true; camera.position_smoothing_speed = 7.0
+	balao.z_index = 50
+
+static func pe(x: int, y: int) -> Vector2: return Vector2(x, y) * T + PE
+
+func montar(mundo: Mundo) -> void:
+	m = mundo; p = Paletas.de(m.mapa())
+	RenderingServer.set_default_clear_color(Color(p.fora))
+	for f in pilha.get_children(): f.queue_free()
+	nos = {}; rota = []; alvo = null
+	chao.preparar(m, p)
+	var g: Array = m.mapa().grade
+	for y in g.size(): for x in g[y].length():
+		match m.chao(Vector2i(x, y)):
+			"^":
+				var v := chao.acaso(x, y, 97)
+				_sprite(Arte.arvore(v, p.arvores[(v / 4) % p.arvores.size()], p.tinta), Vector2(-46, -104), pe(x, y) + Vector2(v % 13 - 6, v % 9 - 5))
+			"%": _obj("pedra", pe(x, y))
+			"@": _obj("armario", pe(x, y) + Vector2(0, 4))
+			"|": _cerca(x, y)
+			"/", ")", "(", ">": _obj(Chao.ENFEITES[m.chao(Vector2i(x, y))], pe(x, y))
+	for i in m.coisas.size(): _coisa(i, m.coisas[i])
+	eu = Pessoa.criar({ "valor": m.valor() }.merged(Gente.HEROIS.voce), p)
+	eu.position = pe(m.e.x, m.e.y); pilha.add_child(eu)
+	atras = []; rastro = []
+	grupo()
+	virar(m.e.dir)
+	var tam := Vector2(g[0].length(), g.size()) * T
+	# lugar pequeno aparece de perto, para não sobrar tela vazia em volta
+	var z := clampf(minf(get_viewport_rect().size.x / (tam.x + 96), get_viewport_rect().size.y / (tam.y + 40)), 1.0, 1.5)
+	camera.zoom = Vector2(z, z)
+	var tela := get_viewport_rect().size / z
+	camera.limit_left = 0 if tam.x > tela.x else int((tam.x - tela.x) / 2); camera.limit_right = int(tam.x) if tam.x > tela.x else int((tam.x + tela.x) / 2)
+	camera.limit_top = -30 if tam.y > tela.y else int((tam.y - tela.y) / 2) - 20; camera.limit_bottom = int(tam.y) if tam.y > tela.y else int((tam.y + tela.y) / 2) - 20
+	camera.position = eu.position; camera.reset_smoothing(); camera.make_current()
+	conferir()
+
+func _sprite(tex: Texture2D, canto: Vector2, onde: Vector2, esc := 1.0) -> Sprite2D:
+	var s := Sprite2D.new()
+	s.texture = tex; s.centered = false; s.scale = Vector2.ONE * esc / Arte.ESC; s.offset = canto * Arte.ESC; s.position = onde
+	pilha.add_child(s)
+	return s
+func _obj(nome: String, onde: Vector2, op := {}) -> Sprite2D:
+	var d := Arte.objeto(nome, p, op)
+	return _sprite(d.tex, d.pe, onde)
+
+func _cerca(x: int, y: int) -> void:
+	var c := Cerca.new(); c.tinta = Color(p.tinta); c.cor = Color(p.cor2)
+	for d in [[Vector2(T, 0), x + 1, y], [Vector2(0, T), x, y + 1]]: if m.chao(Vector2i(d[1], d[2])) == "|": c.lados.append(d[0])
+	c.position = pe(x, y) - Vector2(0, 8); pilha.add_child(c)
+class Cerca extends Node2D:
+	var lados := []; var tinta: Color; var cor: Color
+	func _draw() -> void:
+		for l in lados: for h in [-12, -25]: draw_line(Vector2(0, h), l + Vector2(0, h), tinta, 7); draw_line(Vector2(0, h), l + Vector2(0, h), Color.WHITE, 2.4)
+		draw_line(Vector2.ZERO, Vector2(0, -34), tinta, 13); draw_circle(Vector2(0, -34), 6.5, tinta, true, -1, true); draw_line(Vector2(0, -3), Vector2(0, -33), cor, 6)
+
+func _coisa(i: int, c: Dictionary) -> void:
+	var n: Node2D
+	var onde := pe(c.x, c.y)
+	match c.tipo:
+		"casa":
+			var porta := 2
+			for o in m.coisas: if o.tipo == "porta" and o.y == c.y + c.h - 1 and o.x >= c.x and o.x < c.x + c.w: porta = o.x - c.x
+			var d := Arte.casa(c.w, c.h, Paletas.cor(c.cor, p), p, porta, c.has("velha"))
+			n = _sprite(d.tex, d.pe, Vector2(c.x, c.y + c.h) * T + Vector2(0, -4))
+			if c.has("placa"): n.add_child(_placa(c.placa, Vector2(porta * T + 32, -114)))
+		"npc", "loja", "bicho":
+			var q := c.duplicate()
+			if c.tipo == "bicho" and not q.has("valor"): q.merge(Bichos.TODOS[c.luta[0].get_slice("@", 0)])
+			n = Pessoa.criar(q, p); n.position = onde; pilha.add_child(n)
+		"objeto", "placa", "item", "cama", "cartaz", "mesa", "portao":
+			var v: String = c.get("visual", c.tipo)
+			if c.tipo == "mesa": v = "mesaConta"
+			var op := {}
+			if c.has("cor"): op.cor = c.cor
+			if v == "lousa": op.v = c.x
+			n = _obj(v, onde + (Vector2(0, 6) if c.tipo == "portao" else Vector2.ZERO), op)
+			if c.tipo == "portao": n.add_child(_placa(Mundo.regra(c.regra)[0].trim_prefix("só ").to_upper(), Vector2(0, -80), 15, false))
+		"porta": if c.visual == "saida": n = Saida.new(); n.tinta = Color(p.tinta); n.cor = Color(p.cor1); n.position = Vector2(c.x, c.y) * T; pilha.add_child(n); n.z_index = -1
+	if n != null: nos[i] = n
+
+class Saida extends Node2D:
+	var tinta: Color; var cor: Color
+	func _draw() -> void:
+		draw_rect(Rect2(0, 0, 64, 64), Color("#fff6da")); draw_rect(Rect2(8, 8, 48, 30), cor); draw_rect(Rect2(8, 8, 48, 30), tinta, false, 4)
+		for i in 3: draw_line(Vector2(20 + i * 12, 14), Vector2(20 + i * 12, 32), Color.WHITE, 3.4)
+
+func _placa(texto: String, onde: Vector2, tam := 22, fundo := true) -> Node2D:
+	var n := Placa.new(); n.texto = texto; n.tam = tam; n.fundo = fundo; n.tinta = Color(p.tinta); n.position = onde * Arte.ESC; n.scale = Vector2.ONE * Arte.ESC
+	return n
+class Placa extends Node2D:
+	var texto := ""; var tam := 22; var tinta: Color; var fundo := true
+	func _draw() -> void:
+		var f: Font = Estilo.titulo(); var w := f.get_string_size(texto, HORIZONTAL_ALIGNMENT_LEFT, -1, tam).x
+		if fundo: draw_rect(Rect2(-w / 2 - 10, -tam + 1, w + 20, tam + 9), Color("#fffdf2")); draw_rect(Rect2(-w / 2 - 10, -tam + 1, w + 20, tam + 9), tinta, false, 4)
+		draw_string(f, Vector2(-w / 2, 4), texto, HORIZONTAL_ALIGNMENT_LEFT, -1, tam, tinta)
+
+func grupo() -> void:
+	## Refaz quem anda atrás de você.
+	for a in atras: a.queue_free()
+	atras = []
+	for id in m.e.grupo.slice(1):
+		var n := Pessoa.criar(Gente.HEROIS[id].merged({ "visual": id }), p)
+		n.position = eu.position + Vector2(-2, -1); pilha.add_child(n); atras.append(n)
+	eu.valor = m.valor()
+
+func virar(d: String) -> void: eu.olhar = Vector2(Mundo.DIRS[d]) + Vector2(0, 0.15)
+
+## Acerta quem aparece e quem some conforme o estado.
+func conferir() -> void:
+	for i in nos:
+		var c: Dictionary = m.coisas[i]; var n: Node2D = nos[i]
+		n.visible = m.ativa(c) or (c.tipo in ["casa"])
+		if c.tipo == "cartaz" and m.v("cartaz:%s:%s" % [m.e.mapa, c.id]): n.texture = Arte.objeto("cartazRasgado", p).tex
+		if c.tipo == "portao": n.texture = Arte.objeto("portao", p, { "aberto": m.portao_aberto(c) }).tex
+	chao.queue_redraw()
+
+func _process(d: float) -> void:
+	if m == null or eu == null: return
+	_confere += d
+	if _confere > 0.4 and not m.ocupado: _confere = 0.0; _portoes()
+	_bichos(d)
+	if not m.ocupado and not travado:
+		_tique += d
+		if _tique > 0.42: _tique = 0.0; m.tique()
+	_andar(d)
+	camera.position = eu.position + Vector2(0, -24)
+	_dica()
+
+func _portoes() -> void:
+	for i in nos: if m.coisas[i].tipo in ["portao", "npc", "item"]: conferir(); return
+
+func _bichos(d: float) -> void:
+	for i in nos:
+		var c: Dictionary = m.coisas[i]
+		if not c.tipo in ["npc", "loja", "bicho"]: continue
+		var n: Pessoa = nos[i]
+		var para := pe(c.x, c.y)
+		var dist := n.position.distance_to(para)
+		n.andando = dist > 2
+		n.position = n.position.move_toward(para, (170.0 if c.tipo == "bicho" else 130.0) * d)
+		if n.andando: n.olhar = (para - n.position).normalized()
+		elif c.tipo != "bicho" and n.position.distance_to(eu.position) < 150: n.olhar = (eu.position - n.position).normalized()
+		elif c.tipo == "bicho" and c.get("viu", false): n.olhar = (eu.position - n.position).normalized()
+		else: n.olhar = Vector2(Mundo.DIRS[c.dir])
+		if c.tipo == "bicho" and not m.ocupado and not travado and m.ativa(c) and c.pausa <= 0 and n.position.distance_to(eu.position) < 40: parar(); m.encontrar(c)
+
+func parar() -> void: rota = []; alvo = null
+
+func _andar(d: float) -> void:
+	var v := Vector2.ZERO
+	if not m.ocupado and not travado:
+		v = Input.get_vector("esquerda", "direita", "cima", "baixo", 0.3)
+		if v != Vector2.ZERO: parar()
+		elif rota.size():
+			var para := pe(rota[0].x, rota[0].y)
+			if eu.position.distance_to(para) < 7:
+				rota.pop_front()
+				if rota.is_empty() and alvo != null: _chegou()
+			if rota.size(): v = (pe(rota[0].x, rota[0].y) - eu.position).normalized()
+	eu.andando = v != Vector2.ZERO
+	if v == Vector2.ZERO: _seguir(d); return
+	var vel := VEL * (CORRE if Input.is_action_pressed("correr") or rota.size() > 7 else 1.0)
+	m.e.dir = ("d" if v.x > 0 else "e") if absf(v.x) > absf(v.y) else ("b" if v.y > 0 else "c")
+	eu.olhar = v
+	var q := v * vel * d
+	var antes := eu.position
+	if _cabe(eu.position + Vector2(q.x, 0)): eu.position.x += q.x
+	elif absf(q.y) < 0.5: _deslizar(Vector2(q.x, 0), vel * d)
+	if _cabe(eu.position + Vector2(0, q.y)): eu.position.y += q.y
+	elif absf(q.x) < 0.5: _deslizar(Vector2(0, q.y), vel * d)
+	if eu.position == antes and rota.is_empty(): _empurrar()
+	_passo += eu.position.distance_to(antes)
+	if _passo > 46: _passo = 0; Som.passo(m.mapa().dentro)
+	if eu.position != antes:
+		if rastro.is_empty() or rastro[0].distance_to(eu.position) > 6: rastro.push_front(eu.position)
+		if rastro.size() > 60: rastro.resize(60)
+	_seguir(d)
+	var casa := Vector2i(floori(eu.position.x / T), floori(eu.position.y / T))
+	if casa != m.aqui():
+		if rota.size() > 1 and m.coisa_em(casa) != null and m.coisa_em(casa).tipo in ["porta", "gatilho", "bicho"]: parar()
+		m.pisar(casa)
+
+func _seguir(d: float) -> void:
+	for i in atras.size():
+		var k := (i + 1) * 9
+		var n := atras[i]
+		var para: Vector2 = rastro[k] if rastro.size() > k else n.position
+		n.andando = n.position.distance_to(para) > 3
+		if n.andando: n.olhar = (para - n.position).normalized()
+		elif not eu.andando: n.olhar = (eu.position - n.position).normalized()
+		n.position = n.position.lerp(para, 1.0 - exp(-14.0 * d))
+
+const CORPO := [Vector2(-17, -12), Vector2(17, -12), Vector2(-17, 7), Vector2(17, 7)]
+func _cabe(o: Vector2) -> bool:
+	var meu := m.aqui()
+	for k in CORPO:
+		var c := Vector2i(floori((o.x + k.x) / T), floori((o.y + k.y) / T))
+		if c != meu and not m.livre(c): return false
+	return true
+## Se só a quina bateu, escorrega para o vão.
+func _deslizar(v: Vector2, passo: float) -> void:
+	var frente := Vector2i(floori((eu.position.x) / T), floori((eu.position.y) / T)) + Vector2i(int(signf(v.x)), int(signf(v.y)))
+	if not m.livre(frente): return
+	var alvo_ := pe(frente.x, frente.y)
+	if v.x != 0: eu.position.y = move_toward(eu.position.y, alvo_.y, passo)
+	else: eu.position.x = move_toward(eu.position.x, alvo_.x, passo)
+## Encostou numa porta que fica na parede: entra.
+func _empurrar() -> void:
+	var c = m.na_frente()
+	if c != null and c.tipo == "porta" and not m.livre(Vector2i(c.x, c.y)): parar(); m.entrar_porta(c)
+
+func _chegou() -> void:
+	var c = alvo; parar()
+	var v: Vector2i = Vector2i(c.x, c.y) - m.aqui()
+	m.e.dir = ("d" if v.x > 0 else "e") if absi(v.x) > absi(v.y) else ("b" if v.y > 0 else "c")
+	virar(m.e.dir)
+	if c.tipo == "porta": m.entrar_porta(c)
+	else: mexer.emit(c)
+
+## Clique do mouse: anda até lá e, se houver alguém, conversa.
+func clicar(onde: Vector2) -> void:
+	if m.ocupado or travado: return
+	var c := Vector2i(floori(onde.x / T), floori(onde.y / T))
+	var x = m.coisa_em(c)
+	if x == null and m.coisa_em(c + Vector2i(0, 1)) != null and m.coisa_em(c + Vector2i(0, 1)).tipo in ["npc", "loja", "portao", "placa", "cartaz", "objeto"]: c.y += 1; x = m.coisa_em(c)
+	if x == null and m.fixo.has(c):
+		var casa: Dictionary = m.fixo[c]
+		for o in m.coisas: if o.tipo == "porta" and m.fixo.get(Vector2i(o.x, o.y)) == casa: c = Vector2i(o.x, o.y); x = o
+	var r = m.caminho(c)
+	if r == null: return
+	parar(); rota = r
+	if x != null and not x.tipo in ["gatilho", "marca"]:
+		if x.tipo == "porta" and m.livre(c): return
+		if x.tipo == "porta" and rota.size(): rota.pop_back()
+		alvo = x
+		if rota.is_empty(): _chegou()
+
+func _dica() -> void:
+	var c = null if m.ocupado or travado else m.na_frente()
+	if c == null or c.tipo in ["bicho", "porta"] or (c.tipo == "portao" and m.portao_aberto(c)): balao.visible = false; return
+	balao.visible = true
+	balao.position = pe(c.x, c.y) + Vector2(0, -92 if c.tipo in ["npc", "loja", "portao"] else -76)
+	balao.tipo = "fala" if c.tipo in ["npc", "loja"] else "olho"
+	balao.tinta = Color(p.tinta)
+
+class Balao extends Node2D:
+	var tipo := "fala"; var tinta := Color.BLACK
+	func _process(_d: float) -> void: if visible: queue_redraw()
+	func _draw() -> void:
+		var y := sin(Time.get_ticks_msec() / 220.0) * 3.0
+		var o := Vector2(0, y - 14)
+		for k in [[21.0, tinta], [17.0, Color.WHITE]]:
+			draw_circle(o, k[0], k[1], true, -1, true)
+			draw_colored_polygon(PackedVector2Array([o + Vector2(-8, k[0] - 5), o + Vector2(8, k[0] - 5), o + Vector2(0, k[0] + 9 - (4 if k[1] == Color.WHITE else 0))]), k[1])
+		if tipo == "fala": for i in 3: draw_circle(o + Vector2(-8 + i * 8, 0), 2.8, tinta, true, -1, true)
+		else: draw_arc(o + Vector2(-2, -2), 6, 0, TAU, 20, tinta, 3, true); draw_line(o + Vector2(3, 3), o + Vector2(8, 8), tinta, 4, true)

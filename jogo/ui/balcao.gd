@@ -1,0 +1,94 @@
+class_name Balcao
+extends Control
+## Mesa de conta (muda o seu valor) e lojas.
+
+signal fechou
+var casa: Principal
+var tipo := ""
+var c := {}
+var corpo := VBoxContainer.new()
+var sinal := ""
+var vest := ""
+var figura: Pessoa
+
+static func mesa(x: Principal) -> Balcao:
+	var b := Balcao.new(); b.casa = x; b.tipo = "mesa"; return b
+static func loja(x: Principal, coisa: Dictionary) -> Balcao:
+	var b := Balcao.new(); b.casa = x; b.tipo = "loja"; b.c = coisa; return b
+
+func _ready() -> void:
+	set_anchors_and_offsets_preset(PRESET_FULL_RECT)
+	var f := ColorRect.new(); f.color = Color(Color(casa.palco.p.tinta), 0.72); f.set_anchors_and_offsets_preset(PRESET_FULL_RECT); add_child(f)
+	var q := PanelContainer.new(); q.add_theme_stylebox_override("panel", Estilo.caixa(Estilo.PAPEL, 18, 10, 6, 30)); add_child(q)
+	q.set_anchors_and_offsets_preset(PRESET_CENTER); q.grow_horizontal = GROW_DIRECTION_BOTH; q.grow_vertical = GROW_DIRECTION_BOTH; q.custom_minimum_size = Vector2(900, 0)
+	q.add_child(corpo); corpo.add_theme_constant_override("separation", 16)
+	if tipo == "mesa": _mesa()
+	else: _loja()
+
+func _input(ev: InputEvent) -> void:
+	if ev.is_action_pressed("voltar"): get_viewport().set_input_as_handled(); fechou.emit()
+func _limpar() -> void: for x in corpo.get_children(): corpo.remove_child(x); x.queue_free()
+func _focar(b: Control) -> void: await get_tree().process_frame; if is_instance_valid(b): b.grab_focus()
+
+func _mesa() -> void:
+	_limpar()
+	var m := casa.m; var e := m.e
+	corpo.add_child(Estilo.rotulo("Mesa de conta", 36, Estilo.TINTA, Estilo.titulo()))
+	var ks: Array = e.vestigios.keys(); ks.sort_custom(func(a, b): return N.real(a) < N.real(b))
+	if ks.is_empty() or e.sinais.is_empty():
+		corpo.add_child(Estilo.rotulo("Você precisa de um vestígio para fazer conta aqui.", 24)); _sair(); return
+	if not sinal in e.sinais: sinal = e.sinais[0]
+	if not vest in ks: vest = ks[0]
+	var conta := HBoxContainer.new(); conta.alignment = BoxContainer.ALIGNMENT_CENTER; conta.add_theme_constant_override("separation", 14); corpo.add_child(conta)
+	var r := m.prever_mesa(sinal, vest)
+	conta.add_child(_gente(e.valor, "voce")); conta.add_child(_sinal(sinal)); conta.add_child(_gente(vest)); conta.add_child(_sinal("="))
+	conta.add_child(_gente(N.chave(r.valor), "voce") if r.ok else _gente("?"))
+	var t := Estilo.rotulo("Você viraria *%s*: %s." % [N.nome(r.valor), Estilo.faccao(r.valor)] if r.ok else r.motivo, 23); t.text = t.text.replace("*", ""); t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; corpo.add_child(t)
+	var primeiro: Button
+	for linha in [["Sinal", e.sinais, "sinal"], ["Vestígio", ks, "vest"]]:
+		var h := HBoxContainer.new(); h.add_theme_constant_override("separation", 12); corpo.add_child(h)
+		var l := Estilo.rotulo(linha[0], 22); l.custom_minimum_size.x = 110; h.add_child(l)
+		var fl := HFlowContainer.new(); fl.size_flags_horizontal = SIZE_EXPAND_FILL; fl.add_theme_constant_override("h_separation", 10); fl.add_theme_constant_override("v_separation", 10); h.add_child(fl)
+		for k in linha[1]:
+			var b := Estilo.botao(N.texto(k) + ("" if linha[2] == "sinal" or e.vestigios[k] < 2 else " ×%d" % e.vestigios[k]) if linha[2] == "vest" else k, 25, Color("#bfe9fb") if get(linha[2]) == k else Estilo.PAPEL); b.custom_minimum_size = Vector2(66, 54); fl.add_child(b)
+			b.pressed.connect(func(): set(linha[2], k); Som.toque("confirma"); _mesa())
+			if get(linha[2]) == k and linha[2] == "vest": primeiro = b
+	var ok := Estilo.botao("Fazer a conta", 25, Estilo.SOL); ok.disabled = not r.ok; corpo.add_child(ok)
+	ok.pressed.connect(func():
+		visible = false
+		await m.usar_mesa(sinal, vest)
+		visible = true; _mesa())
+	_sair(); _focar(primeiro)
+
+func _sair() -> void:
+	var b := Estilo.botao("Sair", 23, Color("#ffd2c4")); b.pressed.connect(func(): fechou.emit()); corpo.add_child(b)
+	if corpo.get_child_count() < 4: _focar(b)
+func _gente(v, quem := "") -> Control:
+	var x := Control.new(); x.custom_minimum_size = Vector2(150, 160)
+	var q := { "valor": v, "cor": "cor3" }
+	if quem != "": q = Gente.HEROIS[quem].merged({ "valor": v }, true)
+	var g := Pessoa.criar(q, Paletas.TODAS.vila, 136); g.position = Vector2(75, 152); x.add_child(g)
+	if g._f.larg * g.escala() > 150: g.scale = Vector2.ONE * 150 / (g._f.larg * g.escala())
+	return x
+func _sinal(s: String) -> TextureRect:
+	var t := TextureRect.new(); t.texture = Arte.sinal(s, "#ff5a47", "#17246b"); t.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; t.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED; t.custom_minimum_size = Vector2(76, 160); return t
+
+func _loja() -> void:
+	_limpar()
+	var e := casa.m.e
+	var h := HBoxContainer.new(); corpo.add_child(h)
+	var a := Estilo.rotulo(c.nome, 34, Estilo.TINTA, Estilo.titulo()); a.size_flags_horizontal = SIZE_EXPAND_FILL; h.add_child(a)
+	h.add_child(Estilo.rotulo("%d vírgulas" % e.virgulas, 24, Color("#3d4a85"), Estilo.texto(750)))
+	var primeiro: Button
+	for id in c.vende.split(","):
+		var d: Dictionary = Itens.TODOS[id]
+		var preco: int = d.preco + (d.preco / 2 if e.vigilancia >= 60 else 0)
+		var l := HBoxContainer.new(); l.add_theme_constant_override("separation", 18); corpo.add_child(l)
+		var v := VBoxContainer.new(); v.size_flags_horizontal = SIZE_EXPAND_FILL; v.add_theme_constant_override("separation", 0); l.add_child(v)
+		v.add_child(Estilo.rotulo("%s  (você tem %d)" % [d.nome, e.itens.get(id, 0)], 24, Estilo.TINTA, Estilo.texto(780))); v.add_child(Estilo.rotulo(d.sobre, 20, Color("#3d4a85")))
+		var b := Estilo.botao("Comprar por %d" % preco, 22); b.disabled = e.virgulas < preco; l.add_child(b)
+		b.pressed.connect(func(): e.virgulas -= preco; e.guardar_item(id); Som.toque("moeda"); _loja())
+		if primeiro == null and not b.disabled: primeiro = b
+	if e.vigilancia >= 60: corpo.add_child(Estilo.rotulo("Com tanta vigilância em cima de você, tudo fica mais caro.", 20, Color("#c02a1c")))
+	var s := Estilo.botao("Sair", 23, Color("#ffd2c4")); s.pressed.connect(func(): fechou.emit()); corpo.add_child(s)
+	_focar(primeiro if primeiro != null else s)

@@ -1,0 +1,485 @@
+class_name Mundo
+extends RefCounted
+## O mundo em movimento, sem tela. A interface (a de verdade ou a de teste) entra em `ui` e responde a:
+##   fala(quem, texto) · escolha(quem, texto, opcoes) -> int · batalha(b, def) · efeito(nome, dados)
+##   mesa() · loja(coisa) · mudou_mapa() · salvar()
+
+const DIRS := { "c": Vector2i(0, -1), "b": Vector2i(0, 1), "e": Vector2i(-1, 0), "d": Vector2i(1, 0) }
+const OPOSTA := { "c": "b", "b": "c", "e": "d", "d": "e" }
+const SOLIDOS := "#^~%| !&@/)(>"
+const RESISTE := ["npc", "placa", "item", "mesa", "cama", "cartaz", "portao", "objeto", "loja"]
+
+var ui
+var e: Estado
+var coisas: Array[Dictionary] = []
+var fixo := {}
+var ocupado := false
+var abortou := false ## uma derrota no meio de uma cena interrompe a cena
+var ultima: Batalha
+var dado := RandomNumberGenerator.new()
+
+func _init(interface, estado: Estado = null, semente := 0) -> void:
+	ui = interface
+	e = estado if estado != null else Estado.new()
+	if semente: dado.seed = semente
+	else: dado.randomize()
+
+# ---------- mapa ----------
+func mapa() -> Dictionary: return Mapas.todos[e.mapa]
+func valor() -> Vector3i: return N.de(e.valor)
+func aqui() -> Vector2i: return Vector2i(e.x, e.y)
+
+## Prepara as coisas do mapa atual.
+func montar() -> void:
+	var m := mapa()
+	coisas = []; fixo = {}
+	for y in m.grade.size():
+		var l: String = m.grade[y]
+		for x in l.length():
+			var s := l[x]
+			if m.coisas.has(s):
+				var c: Dictionary = m.coisas[s].duplicate(true)
+				c.merge({ "id": s, "x": x, "y": y, "x0": x, "y0": y, "sumiu": false, "pausa": 0 }, true)
+				c.merge({ "dir": "b" })
+				coisas.append(c)
+				if c.tipo == "casa":
+					for j in int(c.h):
+						for i in int(c.w): fixo[Vector2i(x + i, y + j)] = c
+
+func ativa(c: Dictionary) -> bool:
+	if c.sumiu: return false
+	if c.tipo == "bicho" and e.vencidos.has("%s:%s" % [e.mapa, c.id]): return false
+	if c.tipo == "item" and v("pegou:%s:%s" % [e.mapa, c.id]): return false
+	return Roteiro.vale(c.get("se", ""), self)
+
+func coisa_em(p: Vector2i):
+	for c in coisas:
+		if c.x == p.x and c.y == p.y and c.tipo != "casa" and ativa(c): return c
+	return null
+
+func coisa(id: String):
+	for c in coisas: if c.id == id or c.get("nome", "") == id: return c
+	return null
+
+func chao(p: Vector2i) -> String:
+	var m := mapa()
+	if p.y < 0 or p.y >= m.grade.size() or p.x < 0 or p.x >= m.grade[p.y].length(): return " "
+	var s: String = m.grade[p.y][p.x]
+	return m.coisas[s].get("chao", m.base) if m.coisas.has(s) else s
+
+func livre(p: Vector2i, bicho := false) -> bool:
+	if SOLIDOS.contains(chao(p)) or fixo.has(p): return false
+	var c = coisa_em(p)
+	if c == null: return true
+	if bicho: return false
+	if c.tipo == "portao": return portao_aberto(c)
+	return not c.tipo in RESISTE or c.has("atravessa")
+
+func portao_aberto(c: Dictionary) -> bool:
+	return bool(v("portao:%s:%s" % [e.mapa, c.id])) or regra(c.regra)[1].call(valor())
+
+## Regras de portão: texto da placa e teste do valor.
+static func regra(r: String) -> Array:
+	match r:
+		"par": return ["só pares", N.par]
+		"impar": return ["só ímpares", N.impar]
+		"primo": return ["só primos", N.primo]
+		"quadrado": return ["só quadrados", N.quadrado]
+		"inteiro": return ["só inteiros", N.inteiro]
+		"negativo": return ["só negativos", N.negativo]
+		"partido": return ["só partidos", func(x): return N.racional(x) and not N.inteiro(x)]
+	var k := r.substr(1)
+	match r[0]:
+		"m": return ["só múltiplos de " + k, func(x): return N.inteiro(x) and N.de(x).x % int(k) == 0]
+		"=": return ["só o " + k, func(x): return N.de(x) == N.de(k)]
+		">": return ["só acima de " + k, func(x): return N.real(x) > float(k)]
+		"<": return ["só abaixo de " + k, func(x): return N.real(x) < float(k)]
+	push_error("regra desconhecida: " + r)
+	return ["?", func(_x): return false]
+
+func por(marca: String) -> void:
+	var id := marca.get_slice(":", 0)
+	var lado := marca.get_slice(":", 1) if marca.contains(":") else ""
+	var g: Array = mapa().grade
+	for y in g.size():
+		var x: int = g[y].find(id)
+		if x >= 0:
+			var d: Vector2i = DIRS.get(lado, Vector2i.ZERO)
+			e.x = x + d.x; e.y = y + d.y
+			if lado != "": e.dir = lado
+			return
+	push_error("marca %s não existe em %s" % [marca, e.mapa])
+
+## Chamado quando você entra numa casa nova do mapa.
+func pisar(p: Vector2i) -> void:
+	e.x = p.x; e.y = p.y; e.passos += 1
+	if ocupado: return
+	var c = coisa_em(p)
+	if c == null: return
+	match c.tipo:
+		"porta": await entrar_porta(c)
+		"gatilho": await rodar(func(): await Roteiro.rodar(c.cena, self))
+		"bicho": await encontrar(c)
+
+## Tenta passar por uma porta que fica dentro de uma casa ou parede.
+func entrar_porta(c: Dictionary) -> void:
+	if c.has("trancada") and not v("aberta:%s:%s" % [e.mapa, c.id]):
+		await rodar(func(): await Roteiro.rodar(c.trancada, self))
+		return
+	await rodar(func(): await ir(c.para[0], c.para[1]))
+
+## O que está na sua frente (ou do outro lado de um balcão).
+func na_frente():
+	var d: Vector2i = DIRS[e.dir]
+	var c = coisa_em(aqui() + d)
+	if c == null and chao(aqui() + d) == "&": c = coisa_em(aqui() + d * 2)
+	if c != null and c.tipo in ["marca", "gatilho"]: return null
+	return c
+
+func interagir(c = null) -> bool:
+	if ocupado: return false
+	if c == null: c = na_frente()
+	if c == null: return false
+	if c.tipo == "bicho":
+		await encontrar(c); return true
+	if c.tipo == "porta":
+		await entrar_porta(c); return true
+	if c.tipo in ["npc", "loja"] and not c.has("parado"): c.dir = OPOSTA[e.dir]
+	await rodar(func():
+		match c.tipo:
+			"item": await pegar(c)
+			"portao": await ler_portao(c)
+			"mesa":
+				if c.has("cena") and not v("visto." + c.cena): await Roteiro.rodar(c.cena, self)
+				await ui.mesa()
+			"cama": await descansar(c)
+			"loja":
+				if c.has("cena"): await Roteiro.rodar(c.cena, self)
+				await ui.loja(c)
+			"cartaz": await arrancar(c)
+			_: if c.has("cena"): await Roteiro.rodar(c.cena, self)
+	)
+	return true
+
+## Trava o mundo enquanto uma cena acontece.
+func rodar(f: Callable) -> void:
+	if ocupado:
+		await f.call(); return
+	ocupado = true; abortou = false
+	await f.call()
+	ocupado = false; abortou = false
+
+func ir(id: String, marca: String) -> void:
+	await ui.efeito("sair", {})
+	e.mapa = id; por(marca); montar()
+	ui.mudou_mapa()
+	await ui.efeito("entrar", {})
+	if mapa().entrar != "": await Roteiro.rodar(mapa().entrar, self)
+	ui.salvar()
+
+func encontrar(c: Dictionary) -> void:
+	await rodar(func():
+		if c.has("cena"): await Roteiro.rodar(c.cena, self)
+		var r: String = await batalhar(c.luta, c)
+		if r == "vitoria": e.vencidos["%s:%s" % [e.mapa, c.id]] = 1
+		elif r == "fuga":
+			c.x = c.x0; c.y = c.y0; c.pausa = 8
+	)
+
+## De tempos em tempos os bichos passeiam e, se virem você, perseguem.
+func tique() -> void:
+	if ocupado: return
+	for c in coisas:
+		if c.tipo != "bicho" or not ativa(c): continue
+		if c.pausa > 0:
+			c.pausa -= 1; continue
+		var d := aqui() - Vector2i(c.x, c.y)
+		var bravo := 0 if c.has("manso") else 4 + (3 if e.vigilancia >= 50 and c.has("fiscal") else 0)
+		var lado := ""
+		c.viu = absi(d.x) + absi(d.y) <= bravo
+		if c.viu: lado = ("d" if d.x > 0 else "e") if absi(d.x) > absi(d.y) else ("b" if d.y > 0 else "c")
+		elif dado.randf() < 0.4: lado = "cbed"[dado.randi() % 4]
+		if lado == "": continue
+		c.dir = lado
+		var p: Vector2i = Vector2i(c.x, c.y) + DIRS[lado]
+		if p == aqui():
+			await encontrar(c); return
+		if livre(p, true) and absi(p.x - c.x0) + absi(p.y - c.y0) <= int(c.get("raio", 5)):
+			c.x = p.x; c.y = p.y
+
+## Caminho mais curto até p. Se não dá para pisar lá, para ao lado. Devolve null se não há.
+func caminho(p: Vector2i):
+	var alvo = coisa_em(p)
+	var pisa: bool = livre(p) and (alvo == null or alvo.tipo != "bicho")
+	var porta: bool = alvo != null and alvo.tipo == "porta"
+	var veio := { aqui(): null }
+	var fila: Array[Vector2i] = [aqui()]
+	while fila.size():
+		var a: Vector2i = fila.pop_front()
+		var chegou := a == p if (pisa or porta) else (absi(a.x - p.x) + absi(a.y - p.y) == 1)
+		if not chegou and not pisa and not porta:
+			for d in DIRS.values(): if a + d * 2 == p and chao(a + d) == "&": chegou = true
+		if chegou:
+			var r: Array[Vector2i] = []
+			while veio[a] != null:
+				r.push_front(a); a = veio[a]
+			return r
+		for d in DIRS.values():
+			var b: Vector2i = a + d
+			if veio.has(b): continue
+			var c = coisa_em(b)
+			var ok: bool = livre(b) and (b == p or c == null or not c.tipo in ["porta", "bicho"])
+			if ok or (porta and b == p):
+				veio[b] = a; fila.append(b)
+	return null
+
+# ---------- palavras das condições (se …) ----------
+func v(nome: String):
+	match nome:
+		"valor": return N.real(e.valor)
+		"par": return N.par(e.valor)
+		"impar": return N.impar(e.valor)
+		"primo": return N.primo(e.valor)
+		"quadrado": return N.quadrado(e.valor)
+		"negativo": return N.negativo(e.valor)
+		"partido": return not N.inteiro(e.valor)
+		"virgulas", "vigilancia", "nivel", "zerados", "igualados", "contas": return e.get(nome)
+		"memorias": return e.memorias.size()
+		"venceu": return ultima != null and ultima.fim == "vitoria"
+		"igualou": return ultima != null and ultima.conta.igualados > 0
+	var k := nome.substr(nome.find(".") + 1)
+	if nome.begins_with("missao."): return str(e.missoes.get(k, ""))
+	if nome.begins_with("item."): return e.itens.get(k, 0)
+	if nome.begins_with("vestigio."): return e.vestigios.get(k, 0)
+	if nome.begins_with("tem."): return k in e.grupo or k in e.reserva
+	if nome.begins_with("sinal."): return { "mais": "+", "menos": "−", "vezes": "×", "dividir": "÷", "potencia": "^", "raiz": "√" }[k] in e.sinais
+	if nome.begins_with("memoria."): return k in e.memorias
+	return e.bandeiras.get(nome, 0)
+
+# ---------- o que as cenas mandam fazer ----------
+func quem(q: String):
+	if q == "": return null
+	if q == "eu": return { "nome": N.nome(e.valor), "valor": valor(), "visual": "voce" }.merged(Gente.HEROIS.voce)
+	for id in Gente.HEROIS: if Gente.HEROIS[id].nome == q: return Gente.HEROIS[id].merged({ "visual": id })
+	if Gente.PESSOAS.has(q): return Gente.PESSOAS[q].merged({ "nome": q })
+	return { "nome": q }
+
+func falar(q: String, texto: String) -> void: await ui.fala(quem(q), preencher(texto))
+func escolher(q: String, texto: String, ops: Array) -> int: return await ui.escolha(quem(q), preencher(texto), ops.map(preencher))
+func narrar(texto: String) -> void: await ui.fala(null, texto)
+
+## Troca {valor}, {virgulas}… pelo que valem agora.
+func preencher(t: String) -> String:
+	if not t.contains("{"): return t
+	t = t.replace("{valor}", N.nome(e.valor))
+	for m in RegEx.create_from_string("\\{([^}]+)\\}").search_all(t): t = t.replace(m.get_string(), str(v(m.get_string(1))))
+	return t
+
+func comando(c: String, a: Array, op: Dictionary) -> void:
+	match c:
+		"marca": e.bandeiras[a[0]] = int(a[1]) if a.size() > 1 else 1
+		"missao": await missao(a[0], a[1])
+		"vestigio":
+			e.guardar_vestigio(a[0], int(a[1]) if a.size() > 1 else 1)
+			await ui.efeito("vestigio", { "valor": N.de(a[0]), "quantos": int(a[1]) if a.size() > 1 else 1 })
+		"item":
+			var q := int(a[1]) if a.size() > 1 else 1
+			e.guardar_item(a[0], q)
+			if q > 0: await ui.efeito("item", { "id": a[0], "quantos": q })
+		"virgulas":
+			e.virgulas = maxi(0, e.virgulas + int(a[0]))
+			await ui.efeito("virgulas", { "quantas": int(a[0]) })
+		"aprende":
+			if not a[0] in e.sinais:
+				e.sinais.append(a[0])
+				await ui.efeito("aprendeu", { "sinal": a[0] })
+		"podeigualar":
+			e.pode_igualar = true
+			await ui.efeito("aprendeu", { "sinal": "=" })
+		"podeconluio":
+			e.pode_conluio = true
+			await ui.efeito("aprendeu", { "sinal": "conluio" })
+		"entra": await entrar_no_grupo(a[0])
+		"sai":
+			e.grupo.erase(a[0]); e.reserva.erase(a[0])
+			await ui.efeito("grupo", {})
+		"valor": await mudar_valor(N.de(a[0]), a.size() > 1)
+		"luta": await batalhar(a, op)
+		"efeito": await ui.efeito(a[0], op)
+		"memoria": await lembrar(a[0])
+		"vai": await ir(a[0], a[1])
+		"cena": await Roteiro.rodar(a[0], self)
+		"abre": e.bandeiras["aberta:" + a[0]] = 1; e.bandeiras["portao:" + a[0]] = 1
+		"vigia": e.vigiar(int(a[0]))
+		"cura": e.curar()
+		"xp": e.ganhar_xp(int(a[0]))
+		"salva": ui.salvar()
+		"mesa": await ui.mesa()
+		"olha":
+			var n = coisa(a[0])
+			if n != null: n.dir = a[1]
+			elif a[0] == "eu": e.dir = a[1]
+		"anda":
+			# anda Nome dx dy  (em casas, a partir de onde está) · anda Nome some
+			var n = coisa(a[0])
+			if n == null: return
+			if a[1] == "some":
+				await ui.efeito("some", { "coisa": n }); n.sumiu = true
+			else:
+				n.x += int(a[1]); n.y += int(a[2]) if a.size() > 2 else 0
+				await ui.efeito("anda", { "coisa": n })
+		_: await ui.efeito(c, { "a": a }.merged(op))
+
+func mudar_valor(novo: Vector3i, base := false) -> void:
+	var antes := valor()
+	e.valor = N.chave(novo)
+	if base: e.valor_base = e.valor
+	if not e.valor in e.valores: e.valores.append(e.valor)
+	var fa := N.faccoes(antes)
+	var fb := N.faccoes(novo)
+	await ui.efeito("mudou", { "antes": antes, "depois": novo, "entrou": fb.filter(func(f): return not f in fa), "saiu": fa.filter(func(f): return not f in fb) })
+
+## Conta na mesa clandestina: seu valor, um sinal, um vestígio.
+func prever_mesa(sinal: String, vest: String) -> Dictionary:
+	if not sinal in e.sinais: return { "ok": false, "motivo": "Você não conhece esse sinal." }
+	if e.vestigios.get(vest, 0) <= 0: return { "ok": false, "motivo": "Você não tem esse vestígio." }
+	var r := N.operar(valor(), sinal, vest, true)
+	if not r.ok: return r
+	var nao := ""
+	if N.zero(r.valor): nao = "Isso zeraria você. A mesa se recusa."
+	elif r.valor == valor(): nao = "Não muda nada."
+	elif r.valor.z != 1 and not v("sabeIrracional"): nao = "Você não terminaria nunca. Ainda não sabe viver assim."
+	elif r.valor.y != 1 and not v("sabePartido"): nao = "Não fecha. Você ficaria em pedaços, e ainda não sabe viver assim."
+	elif r.valor.x < 0 and not v("sabeNegativo"): nao = "Abaixo de zero? Você ainda não sabe viver lá embaixo."
+	return r if nao == "" else { "ok": false, "motivo": nao }
+
+func usar_mesa(sinal: String, vest: String) -> Dictionary:
+	var r := prever_mesa(sinal, vest)
+	if not r.ok: return r
+	e.guardar_vestigio(vest, -1)
+	e.contas += 1; e.vigiar(6)
+	await mudar_valor(r.valor)
+	return r
+
+## lista: ["resto@2", "oito", …]; op: fuga=nao, chefe=1, musica=…, tutorial=…, perder=pode
+func batalhar(lista: Array, op := {}) -> String:
+	var ins := []
+	for i in lista:
+		var t: String = i.get_slice("@", 0)
+		var d: Dictionary = Bichos.TODOS[t].duplicate(true)
+		d.tipo = t
+		if i.contains("@"): d.valor = i.get_slice("@", 1)
+		if Bichos.LOGICA.has(t): d.merge(Bichos.LOGICA[t], true)
+		ins.append(d)
+		e.codice[t] = e.codice.get(t, 0) + 1
+	var hs := []
+	for id in e.grupo:
+		var g: Dictionary = Gente.HEROIS[id]
+		hs.append({ "id": id, "nome": N.nome(e.valor) if id == "voce" else g.nome, "valor": e.valor_de(id), "vida": maxi(1, e.vida.get(id, e.vida_max(id))), "vida_max": e.vida_max(id), "vocacao": g.get("vocacao", "") })
+	var b := Batalha.new(hs, ins, {
+		"sinais": e.sinais, "pode_igualar": e.pode_igualar, "pode_conluio": e.pode_conluio, "tinta_max": e.tinta_max(), "ganho": e.ganho_tinta(),
+		"vestigios": e.vestigios, "itens": e.itens, "semente": dado.randi(), "pode_fugir": op.get("fuga", "") != "nao" and not op.has("chefe"),
+	})
+	ultima = b
+	await ui.batalha(b, op)
+	for h in b.herois: e.vida[h.id] = maxi(1, h.vida)
+	e.vestigios = _positivos(b.vestigios); e.itens = _positivos(b.itens)
+	e.contas += b.conta.operacoes
+	if b.fim == "vitoria":
+		e.zerados += b.conta.zerados; e.igualados += b.conta.igualados
+		e.vigiar(b.conta.operacoes / 2 + 4 * b.conta.zerados - 5 * b.conta.igualados)
+		e.virgulas += b.conta.virgulas
+		for x in b.conta.vestigios: e.guardar_vestigio(x)
+		var subiu := e.ganhar_xp(b.conta.xp)
+		await ui.efeito("premio", b.conta.merged({ "subiu": subiu, "nivel": e.nivel }))
+	elif b.fim == "derrota" and op.get("perder", "") != "pode": await cair()
+	return b.fim
+
+func _positivos(d: Dictionary) -> Dictionary:
+	var r := {}
+	for k in d: if d[k] > 0: r[k] = d[k]
+	return r
+
+func cair() -> void:
+	var perde := e.virgulas / 4
+	e.virgulas -= perde; e.curar(); e.vigiar(-30)
+	await ui.efeito("caiu", { "perde": perde })
+	if e.descanso.has("mapa"):
+		for k in e.descanso: e.set(k, e.descanso[k])
+	montar(); ui.mudou_mapa()
+	await ui.efeito("entrar", {})
+	abortou = true
+
+func descansar(c: Dictionary) -> void:
+	var preco := int(c.get("preco", 0))
+	if c.has("cena"): await Roteiro.rodar(c.cena, self)
+	if preco:
+		if e.virgulas < preco: await narrar("A diária custa %d vírgulas e você tem %d." % [preco, e.virgulas]); return
+		if await escolher("", "Dormir aqui custa %d vírgulas." % preco, ["Dormir", "Agora não"]) != 0: return
+		e.virgulas -= preco
+	await ui.efeito("dormir", {})
+	e.curar(); e.vigiar(-25); e.vencidos = {}
+	marcar_descanso()
+	ui.salvar()
+	await narrar("%s. A vigilância baixou, e os Restos voltaram a circular." % ("Vocês descansaram" if e.grupo.size() > 1 else "Você descansou"))
+func marcar_descanso() -> void: e.descanso = { "mapa": e.mapa, "x": e.x, "y": e.y, "dir": e.dir }
+
+func pegar(c: Dictionary) -> void:
+	e.bandeiras["pegou:%s:%s" % [e.mapa, c.id]] = 1
+	await ui.efeito("pegou", {})
+	if c.has("vestigio"):
+		await narrar(c.get("texto", "Um vestígio. Ainda morno."))
+		await comando("vestigio", [c.vestigio], {})
+	if c.has("virgulas"):
+		await narrar(c.get("texto", "Vírgulas no chão. Alguém errou a casa decimal."))
+		await comando("virgulas", [c.virgulas], {})
+	if c.has("item"):
+		if c.has("texto"): await narrar(c.texto)
+		await comando("item", [c.item], {})
+	if c.has("memoria"): await lembrar(c.memoria)
+	if c.has("cena"): await Roteiro.rodar(c.cena, self)
+
+func lembrar(id: String) -> void:
+	if id in e.memorias: return
+	e.memorias.append(id)
+	await ui.efeito("memoria", { "id": id })
+
+func arrancar(c: Dictionary) -> void:
+	var k := "cartaz:%s:%s" % [e.mapa, c.id]
+	if v(k): await narrar("Só sobraram os quatro cantos colados."); return
+	await narrar(c.texto)
+	if await escolher("", "O cartaz está mal colado.", ["Arrancar", "Deixar"]) == 0:
+		e.bandeiras[k] = 1; e.bandeiras.cartazes = v("cartazes") + 1
+		e.vigiar(-8)
+		await ui.efeito("rasgou", { "coisa": c })
+		await narrar("Menos um. A vigilância baixou um pouco.")
+
+func ler_portao(c: Dictionary) -> void:
+	if portao_aberto(c): return
+	if c.has("cena"): await Roteiro.rodar(c.cena, self)
+	else: await narrar("Na placa do portão: “%s”. Ele lê você, *%s*, e não abre." % [regra(c.regra)[0], N.nome(e.valor)])
+
+func entrar_no_grupo(id: String) -> void:
+	if id in e.grupo or id in e.reserva: return
+	e.vida[id] = e.vida_max(id)
+	(e.grupo if e.grupo.size() < 3 else e.reserva).append(id)
+	await ui.efeito("entrou", { "id": id })
+
+func missao(id: String, passo: String) -> void:
+	if e.missoes.get(id, "") in [passo, "feita"]: return
+	var nova: bool = not e.missoes.has(id)
+	e.missoes[id] = passo
+	e.ordem_missoes.erase(id); e.ordem_missoes.push_front(id)
+	var m: Dictionary = Missoes.TODAS[id]
+	var premio: Dictionary = m.get("premio", {}) if passo == "feita" else {}
+	e.virgulas += premio.get("virgulas", 0)
+	if premio.has("vestigio"): e.guardar_vestigio(premio.vestigio)
+	if premio.has("xp"): e.ganhar_xp(premio.xp)
+	await ui.efeito("missao", { "id": id, "passo": passo, "nova": nova, "premio": premio })
+
+## Missão principal atual, para o alto da tela.
+func objetivo() -> String:
+	for id in e.ordem_missoes:
+		var m: Dictionary = Missoes.TODAS[id]
+		if m.get("principal", false) and e.missoes[id] != "feita": return m.passos[e.missoes[id]]
+	return ""

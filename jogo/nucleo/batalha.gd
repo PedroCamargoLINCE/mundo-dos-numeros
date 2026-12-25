@@ -1,0 +1,333 @@
+class_name Batalha
+extends RefCounted
+## Regras do combate, sem tela. Cada ação devolve uma lista de eventos (dicionários com "t") para quem for animar.
+
+const CUSTO := { "+": 1, "−": 1, "×": 2, "÷": 2, "^": 4, "√": 3 }
+const MAX_INIMIGOS := 4
+
+var herois: Array[Dictionary] = []
+var inimigos: Array[Dictionary] = []
+var sinais: Array = ["+", "−"]
+var pode_igualar := true
+var pode_conluio := true
+var pode_fugir := true
+var tinta := 5
+var tinta_max := 8
+var ganho := 3
+var vestigios := {}
+var itens := {}
+var rodada := 1
+var fim := ""
+var dado := RandomNumberGenerator.new()
+var conta := { "operacoes": 0, "zerados": 0, "igualados": 0, "xp": 0, "virgulas": 0, "vestigios": [] }
+var serie := 0
+
+static func dano_de(v, forca := 1.0) -> int:
+	return maxi(1, roundi(1.5 * sqrt(absf(N.real(v))) * forca))
+
+## hs: [{ id, nome, valor, vida, vida_max, vocacao }]; ins: [{ nome, valor, padrao, forca, regras… }]
+func _init(hs: Array, ins: Array, op := {}) -> void:
+	if op.has("semente"): dado.seed = op.semente
+	else: dado.randomize()
+	for k in ["sinais", "pode_igualar", "pode_conluio", "pode_fugir", "tinta_max", "ganho"]:
+		if op.has(k): set(k, op[k])
+	tinta = op.get("tinta", mini(tinta_max, ganho + 2))
+	vestigios = op.get("vestigios", {}).duplicate()
+	itens = op.get("itens", {}).duplicate()
+	for h in hs:
+		var c: Dictionary = h.duplicate()
+		c.valor = N.de(h.valor)
+		c.merge({ "agiu": false, "respira": false, "vocacao": "" })
+		herois.append(c)
+	for i in ins: entrar(i)
+	for i in vivos(): planejar(i)
+
+func vivos() -> Array: return inimigos.filter(func(i): return i.vivo)
+func de_pe() -> Array: return herois.filter(func(h): return h.vida > 0)
+func heroi(id):
+	for h in herois: if h.id == id: return h
+	return null
+func inimigo(uid):
+	for i in inimigos: if i.uid == uid: return i
+	return null
+func todos_agiram() -> bool: return de_pe().all(func(h): return h.agiu)
+
+func entrar(def: Dictionary) -> Dictionary:
+	serie += 1
+	var i := { "forca": 1.0, "regras": {}, "padrao": ["atacar"], "resto": false }
+	i.merge(def.duplicate(true), true)
+	i.valor = N.de(def.valor)
+	i.merge({ "uid": serie, "original": i.valor, "vivo": true, "passo": 0, "crise": false, "perde_vez": false, "fechado": "", "intencao": {}, "saida": "", "novato": false, "memoria": {} }, true)
+	if not i.has("nome"): i.nome = N.nome(i.valor)
+	inimigos.append(i)
+	return i
+
+## Escolhe e mostra o que o inimigo vai fazer na próxima vez dele.
+func planejar(i: Dictionary) -> void:
+	var p = i.padrao[i.passo % i.padrao.size()]
+	if i.has("pensar") and i.pensar is Callable:
+		var q = i.pensar.call(self, i)
+		if q != null: p = q
+	p = { "t": p } if p is String else p.duplicate()
+	i.passo += 1
+	i.fechado = ""
+	if p.t == "atacar" and not p.get("todos", false):
+		var alvos := de_pe()
+		p.alvo = alvos[dado.randi() % alvos.size()].id if alvos.size() else ""
+	if p.t == "fechar": i.fechado = p.get("sinal", sinais[dado.randi() % maxi(1, sinais.size())] if sinais.size() else "")
+	i.intencao = p
+
+func dano(i: Dictionary) -> int: return dano_de(i.valor, i.forca * i.intencao.get("vezes", 1.0))
+func custo(h: Dictionary, sinal: String) -> int: return maxi(1, CUSTO[sinal] - (1 if h.vocacao == sinal else 0))
+
+func _nao(m: String, base := {}) -> Dictionary:
+	var r := { "ok": false, "motivo": m, "eventos": [] }
+	r.merge(base)
+	return r
+
+## O número com que o herói opera: o próprio valor, um vestígio do bolso ou o resultado de um conluio.
+func operando(a: Dictionary) -> Dictionary:
+	var h = heroi(a.heroi)
+	if h == null or h.vida <= 0: return _nao("Esse herói não pode agir.")
+	if h.agiu: return _nao("%s já agiu nesta rodada." % h.nome)
+	if a.has("vestigio"):
+		if vestigios.get(a.vestigio, 0) <= 0: return _nao("Você não tem esse vestígio.")
+		return { "ok": true, "valor": N.de(a.vestigio), "custo": 0, "parceiro": null }
+	if a.has("parceiro"):
+		var p = heroi(a.parceiro)
+		if not pode_conluio: return _nao("Vocês ainda não sabem fazer conluio.")
+		if p == null or p.id == h.id or p.vida <= 0: return _nao("Escolha outro parceiro.")
+		if p.agiu: return _nao("%s já agiu nesta rodada." % p.nome)
+		if not a.interno in sinais: return _nao("Escolha o sinal do conluio.")
+		var r := N.operar(h.valor, a.interno, p.valor, true)
+		if not r.ok: return _nao(r.motivo)
+		if N.zero(r.valor): return _nao("Esse conluio não dá em nada.")
+		return { "ok": true, "valor": r.valor, "custo": custo(h, a.interno), "parceiro": p }
+	return { "ok": true, "valor": h.valor, "custo": 0, "parceiro": null }
+
+## Diz o que aconteceria, sem fazer. É o que a tela mostra em cima de cada inimigo.
+func prever(a: Dictionary) -> Dictionary:
+	var op := operando(a)
+	if not op.ok: return op
+	var h = heroi(a.heroi)
+	var i = inimigo(a.alvo)
+	if i == null or not i.vivo: return _nao("Esse inimigo já saiu.")
+	if not a.sinal in sinais: return _nao("Você não conhece esse sinal.")
+	var c: int = custo(h, a.sinal) + op.custo
+	var base := { "operando": op.valor, "custo": c, "parceiro": op.parceiro }
+	if c > tinta: return _nao("Falta tinta: custa %d." % c, base)
+	if i.fechado == a.sinal: return _nao("%s está fechado para %s." % [i.nome, a.sinal], base)
+	if a.sinal in i.regras.get("imune", []): return _nao(i.regras.get("motivo", "%s ignora %s." % [i.nome, a.sinal]), base)
+	if a.sinal == "÷" and N.primo(i.valor) and N.inteiro(op.valor) and op.valor != i.valor and op.valor != N.de(1):
+		return _nao("Primo não se divide.", base)
+	var r := N.operar(i.valor, a.sinal, op.valor)
+	if not r.ok: return _nao(r.motivo, base)
+	if r.valor == i.valor and r.resto == null: return _nao("Não muda nada.", base)
+	base.merge(r)
+	return base
+
+func agir(a: Dictionary) -> Dictionary:
+	if fim != "": return _nao("A luta acabou.")
+	var p := prever(a)
+	if not p.ok: return _nao(p.motivo)
+	var h = heroi(a.heroi)
+	var i = inimigo(a.alvo)
+	var ev := []
+	tinta -= p.custo
+	h.agiu = true
+	if p.parceiro != null: p.parceiro.agiu = true
+	if a.has("vestigio"): vestigios[a.vestigio] -= 1
+	conta.operacoes += 1
+	var antes: Vector3i = i.valor
+	i.valor = p.valor
+	ev.append({ "t": "operou", "heroi": h.id, "parceiro": p.parceiro.id if p.parceiro != null else "", "alvo": i.uid, "sinal": a.sinal, "operando": p.operando, "antes": antes, "depois": p.valor })
+	if p.resto != null: _soltar_resto(i, p.resto, h, ev)
+	_conferir(i, antes, ev)
+	_conferir_fim(ev)
+	return { "ok": true, "eventos": ev }
+
+func _soltar_resto(i: Dictionary, resto: Vector3i, h: Dictionary, ev: Array) -> void:
+	if vivos().size() < MAX_INIMIGOS and not i.regras.get("sem_resto", false):
+		var r := entrar({ "tipo": "resto", "nome": "Resto %s" % N.texto(resto), "valor": resto, "visual": "resto", "xp": 1, "virgulas": 0, "resto": true })
+		planejar(r)
+		ev.append({ "t": "resto", "uid": r.uid, "de": i.uid })
+	else:
+		ferir(h, clampi(absi(resto.x), 1, 6), ev, "O resto voltou em você")
+
+## Consequências de um inimigo mudar de valor.
+func _conferir(i: Dictionary, antes: Vector3i, ev: Array) -> void:
+	if N.zero(i.valor) and not i.regras.get("nao_zera", false):
+		i.vivo = false; i.saida = "zerado"
+		if not i.resto: conta.zerados += 1
+		conta.xp += i.get("xp", 3)
+		conta.virgulas += i.get("virgulas", ceili(absf(N.real(i.original))))
+		ev.append({ "t": "zerou", "uid": i.uid })
+		return
+	if not i.crise and not i.resto and N.inteiro(antes) and N.inteiro(i.valor) and N.par(antes) != N.par(i.valor):
+		i.crise = true
+		if not i.regras.get("sem_crise", false):
+			i.perde_vez = true
+			ev.append({ "t": "crise", "uid": i.uid, "para": "par" if N.par(i.valor) else "ímpar" })
+	if i.has("ao_mudar"): i.ao_mudar.call(self, i, antes, ev)
+
+## Heróis que podem usar o = neste inimigo agora.
+func iguais(uid: int) -> Array:
+	var i = inimigo(uid)
+	if not pode_igualar or i == null or not i.vivo or i.resto or i.regras.get("sem_igual", false): return []
+	return de_pe().filter(func(h): return h.valor == i.valor)
+
+func igualar(uid: int) -> Dictionary:
+	var hs := iguais(uid)
+	if hs.is_empty() or fim != "": return _nao("Vocês ainda não são iguais.")
+	var i = inimigo(uid)
+	var ev := []
+	i.vivo = false; i.saida = "igualado"
+	conta.igualados += 1
+	conta.xp += i.get("xp", 3)
+	var guarda: bool = not i.regras.get("sem_vestigio", false)
+	if guarda: conta.vestigios.append(i.original)
+	ev.append({ "t": "igualou", "uid": uid, "heroi": hs[0].id, "vestigio": i.original if guarda else null })
+	_conferir_fim(ev)
+	return { "ok": true, "eventos": ev }
+
+func respirar(id: String) -> Dictionary:
+	var h = heroi(id)
+	if h == null or h.vida <= 0 or h.agiu or fim != "": return _nao("Agora não.")
+	h.agiu = true; h.respira = true
+	tinta = mini(tinta_max, tinta + 2)
+	return { "ok": true, "eventos": [{ "t": "respirou", "heroi": id }] }
+
+## Usa um item do bolso: { cura } ou { tinta }. Gasta a vez do herói.
+func usar(id: String, item: String, def: Dictionary) -> Dictionary:
+	var h = heroi(id)
+	if h == null or h.vida <= 0 or h.agiu or fim != "" or itens.get(item, 0) <= 0: return _nao("Agora não.")
+	itens[item] -= 1; h.agiu = true
+	h.vida = mini(h.vida_max, h.vida + def.get("cura", 0))
+	tinta = mini(tinta_max, tinta + def.get("tinta", 0))
+	return { "ok": true, "eventos": [{ "t": "usou", "heroi": id, "item": item, "cura": def.get("cura", 0), "tinta": def.get("tinta", 0) }] }
+
+func ferir(h: Dictionary, d: int, ev: Array, motivo := "") -> void:
+	if h.respira: d = ceili(d / 2.0)
+	h.vida = maxi(0, h.vida - d)
+	ev.append({ "t": "feriu", "heroi": h.id, "dano": d, "texto": motivo })
+	if h.vida == 0: ev.append({ "t": "caiu", "heroi": h.id })
+
+## Fim da vez do grupo: os inimigos fazem o que mostraram e começa outra rodada.
+func passar() -> Array:
+	if fim != "": return []
+	var ev := []
+	for i in vivos():
+		if fim != "" or not i.vivo: continue
+		if i.perde_vez:
+			i.perde_vez = false
+			ev.append({ "t": "perdeu_vez", "uid": i.uid }); continue
+		var p: Dictionary = i.intencao
+		if p.get("fala", "") != "": ev.append({ "t": "disse", "uid": i.uid, "texto": p.fala })
+		match p.t:
+			"atacar":
+				var alvos := []
+				if p.get("todos", false): alvos = de_pe()
+				else:
+					var h = heroi(p.alvo)
+					alvos = [h if h != null and h.vida > 0 else de_pe()[0]]
+				ev.append({ "t": "atacou", "uid": i.uid, "alvos": alvos.map(func(a): return a.id) })
+				for a in alvos: ferir(a, dano(i), ev)
+				if N.negativo(i.valor) and tinta > 0:
+					tinta -= 1
+					ev.append({ "t": "sugou", "uid": i.uid, "tinta": 1 })
+			"operar":
+				var r := N.operar(i.valor, p.sinal, p.com, true)
+				if r.ok and not N.zero(r.valor):
+					var antes: Vector3i = i.valor
+					i.valor = r.valor
+					ev.append({ "t": "cresceu", "uid": i.uid, "sinal": p.sinal, "com": N.de(p.com), "antes": antes, "depois": r.valor })
+			"sugar":
+				var q := mini(tinta, p.get("quanto", 2))
+				tinta -= q
+				ev.append({ "t": "sugou", "uid": i.uid, "tinta": q })
+			"chamar":
+				if vivos().size() < MAX_INIMIGOS:
+					var n := entrar(p.quem)
+					planejar(n); n.novato = true
+					ev.append({ "t": "chamou", "uid": i.uid, "novo": n.uid })
+			_: ev.append({ "t": "esperou", "uid": i.uid })
+		_conferir_fim(ev)
+	if fim != "": return ev
+	rodada += 1
+	for h in herois:
+		h.agiu = false; h.respira = false
+	tinta = mini(tinta_max, tinta + ganho)
+	for i in vivos():
+		if i.novato: i.novato = false
+		else: planejar(i)
+	ev.append({ "t": "rodada", "n": rodada })
+	return ev
+
+func fugir() -> Dictionary:
+	if not pode_fugir: return _nao("Desta não dá para fugir.")
+	fim = "fuga"
+	return { "ok": true, "eventos": [{ "t": "fugiu" }] }
+
+func _conferir_fim(ev: Array) -> void:
+	if fim != "": return
+	if de_pe().is_empty(): fim = "derrota"
+	elif vivos().is_empty(): fim = "vitoria"
+	if fim != "": ev.append({ "t": "fim", "como": fim })
+
+## Todas as contas que um herói pode tentar agora: valor próprio, conluios e vestígios.
+func operandos(id: String) -> Array:
+	var h = heroi(id)
+	var r := [{ "heroi": id, "rotulo": N.texto(h.valor), "valor": h.valor }]
+	if pode_conluio:
+		for p in de_pe():
+			if p.id == id or p.agiu: continue
+			for s in sinais:
+				if s in ["^", "√"]: continue
+				var c := N.operar(h.valor, s, p.valor, true)
+				if not c.ok or N.zero(c.valor) or r.any(func(x): return x.valor == c.valor): continue
+				r.append({ "heroi": id, "parceiro": p.id, "interno": s, "rotulo": "%s%s%s" % [N.texto(h.valor), s, N.texto(p.valor)], "valor": c.valor })
+	for k in vestigios:
+		if vestigios[k] > 0: r.append({ "heroi": id, "vestigio": k, "rotulo": "vestígio", "valor": N.de(k), "quantos": vestigios[k] })
+	return r
+
+## Jogador automático, usado nos testes de equilíbrio e na dica da tela. Devolve { t, … }.
+func melhor_jogada(prefere_igual := true) -> Dictionary:
+	if prefere_igual:
+		for i in vivos():
+			if iguais(i.uid).size(): return { "t": "igualar", "alvo": i.uid }
+	var livres := de_pe().filter(func(h): return not h.agiu)
+	if livres.is_empty(): return { "t": "passar" }
+	var valores := de_pe().map(func(h): return h.valor)
+	var melhor := {}
+	var nota := -INF
+	for h in livres:
+		for op in operandos(h.id):
+			for s in sinais:
+				for i in vivos():
+					var a: Dictionary = op.duplicate()
+					a.sinal = s; a.alvo = i.uid
+					var p := prever(a)
+					if not p.ok: continue
+					var n: float = _nota(p.valor, valores, prefere_igual, i) - p.custo
+					if a.has("vestigio"): n -= 6
+					if a.has("parceiro"): n -= 4
+					if p.resto != null: n -= 8
+					if i.regras.get("nao_zera", false) and N.zero(p.valor): n -= 90
+					if _nota(i.valor, valores, prefere_igual, i) >= 40: n -= 30
+					if n > nota:
+						nota = n; melhor = { "t": "operar", "acao": a, "prev": p }
+	var pior := INF
+	for i in vivos(): pior = minf(pior, absf(N.real(i.valor)))
+	if melhor.is_empty() or (nota < -pior - 1 and tinta < tinta_max): return { "t": "respirar", "heroi": livres[0].id }
+	return melhor
+
+func _nota(v: Vector3i, valores: Array, prefere: bool, i: Dictionary) -> float:
+	if N.zero(v): return 100
+	var igualavel: bool = pode_igualar and not i.resto and not i.regras.get("sem_igual", false)
+	if igualavel and v in valores: return 110 if prefere else 95
+	var m := -absf(N.real(v))
+	for h in valores:
+		for s in sinais:
+			var r := N.operar(v, s, h)
+			if r.ok and r.resto == null and (N.zero(r.valor) or (igualavel and r.valor in valores)): return maxf(m, 40)
+	return m
