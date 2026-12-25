@@ -210,6 +210,7 @@ cena ladoZerinho
       - Unzinho: Chamaram a Setinha e o Trezinho para dentro. Eu fico mais um pouco. Ele ficou.
     fim
   marca zerinho
+  quadro zerinho
   Unzinho: Zerinho ou um?
   se jogouZerinho
     > Da outra vez eram quatro mãos.

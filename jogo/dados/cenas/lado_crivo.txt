@@ -180,6 +180,7 @@ cena ladoNoventaNove
   escolha : No seu bolso tem um vestígio de 1. É exatamente o que ele diz que falta.
     - Oferecer o um
       marca ofereceuUm
+      quadro quaseCem
       > Ele pega o vestígio com as duas mãos. Olha para o portão. Depois olha para o varal, para a panela, para a fila de gente que ele conhece pelo risco.
       Noventa e Nove: Cem. Eu ia ser cem.
       Noventa e Nove: Cem entra pela frente. E depois? Cem não é primo de ninguém. Eu ia ficar do lado de lá, redondo, sem ter com quem reclamar.
