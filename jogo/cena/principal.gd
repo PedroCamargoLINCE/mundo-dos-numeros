@@ -358,7 +358,7 @@ func efeito(nome: String, d: Dictionary) -> void:
 		"volta": palco.eu.scale = Vector2.ONE; palco.eu.rotation = 0; palco.eu.position = Palco.pe(m.e.x, m.e.y); palco.eu.olhar = Vector2.ZERO; palco._espalhar(); palco.camera.position = palco.eu.position; palco.camera.reset_smoothing(); await _iris(1700.0, 0.25)
 		"derivar": await Cartoes.derivar(self)
 		"quadro":
-			if quadro_ != null: await quadro_.fechar(); quadro_ = null
+			if quadro_ != null: await quadro_.fechar(); quadro_ = null; await get_tree().process_frame # sai inteiro da memória antes do seguinte
 			if d.a[0] != "fim": quadro_ = Quadro.abrir(d.a[0], m); camada_quadro.add_child(quadro_); await espera(0.45)
 		"mao": await palco.mao.voar(palco.eu, palco.nos[m.coisas.find(d.coisa)], d.volta)
 		"maoVista": await palco.mao.flagrar(palco.nos[m.coisas.find(d.quem)])
