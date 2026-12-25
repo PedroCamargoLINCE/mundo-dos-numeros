@@ -2,11 +2,20 @@ class_name Noite
 ## O que acontece quando se dorme, e em que ordem. Tudo o que cresce neste jogo cresce de noite.
 
 static func passar(m: Mundo, onde := "") -> void:
-	if not await Receitas.noite(m) and not await Duplas.noite(m): await Botoes.noite(m) # uma conversa por noite
+	var teve := await _conversa(m)
+	# coisa nova entra sozinha: o primeiro retalho e os botões esperam uma noite sem outra estreia
+	if not teve or m.e.retalhos > 0: teve = await Colcha.noite(m) or teve
+	if not teve and (m.v("mediuJunto") or not "cinco" in m.e.grupo): await Botoes.noite(m)
 	await Reserva.noite(m)
-	await Colcha.noite(m)
 	await Fiado.noite(m)
 	await Batente.noite(m, onde)
+	if Receitas.tem(m.e, "cafe"): m.e.bandeiras.cafe = 1
+
+## Uma conversa comprida por noite: carta da Vó ou dupla. Quando as duas esperam, elas se revezam.
+static func _conversa(m: Mundo) -> bool:
+	if m.v("noiteDeCarta") and Duplas.vez(m.e) != "": m.e.bandeiras.erase("noiteDeCarta"); return await Duplas.noite(m)
+	if await Receitas.noite(m): m.e.bandeiras.noiteDeCarta = 1; return true
+	return await Duplas.noite(m)
 
 ## Tem alguma coisa boa esperando a próxima noite? A cama mostra (cena/sono.gd).
 static func espera(m: Mundo) -> bool:

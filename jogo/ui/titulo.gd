@@ -6,6 +6,7 @@ var casa: Principal
 var menu := VBoxContainer.new()
 var cena := Node2D.new()
 var gente: Array[Pessoa] = []
+var letreiro: Label
 var afasta := 0.0 ## os dois dão um passo para o lado quando a lista de cadernos precisa de espaço
 
 func _ready() -> void:
@@ -17,21 +18,24 @@ func _ready() -> void:
 		var g := Pessoa.criar({ "valor": q[0], "cor": q[1], "veste": q[2] }, p, q[5]); g.position = Vector2(q[3], q[4]); cena.add_child(g); gente.append(g)
 	gente[0].olhar = Vector2(1, 0.1); gente[1].olhar = Vector2(-1, 0.1)
 	var s := Sprite2D.new(); s.name = "Mais"; s.texture = Arte.sinal("+", "#ffc21f", p.tinta); s.position = Vector2(826, 505); s.scale = Vector2.ONE * 0.52; cena.add_child(s)
-	var t := Estilo.rotulo("O CRIME\nDE SOMAR", 82, Color.WHITE, Estilo.titulo()); t.position = Vector2(62, 44)
+	var t := Estilo.rotulo("O CRIME\nDE SOMAR", 82, Color.WHITE, Estilo.titulo()); t.position = Vector2(62, 44); letreiro = t
 	t.add_theme_constant_override("line_spacing", -26); t.add_theme_constant_override("outline_size", 30); t.add_theme_color_override("font_outline_color", Estilo.TINTA); add_child(t)
 	var v := Estilo.rotulo("versão %s · uma ideia de Pedro" % ProjectSettings.get_setting("application/config/version"), 17, Estilo.TINTA, Estilo.texto(650)); add_child(v)
 	v.set_anchors_and_offsets_preset(PRESET_BOTTOM_LEFT); v.offset_left = 66; v.offset_top = -44; v.offset_bottom = -20
-	add_child(menu); menu.position = Vector2(66, 300); menu.add_theme_constant_override("separation", 13)
+	add_child(menu); menu.position = Vector2(66, 288); menu.add_theme_constant_override("separation", 10)
 	inicio()
 
 func _process(_d: float) -> void:
 	var t := Time.get_ticks_msec() / 1000.0
 	cena.get_node("Mais").rotation = sin(t * 1.3) * 0.12
 	cena.position.x = maxf(0, (size.x - 1280) / 2) + afasta
+	# em tela mais alta que 16:9 (notebook 16:10 ou 3:2) os dois continuam com o pé no chão, e o letreiro e o menu descem um pouco para não sobrar um vazio embaixo
+	var sobra := maxf(0, size.y - 720)
+	cena.position.y = sobra; letreiro.position.y = 44 + sobra * 0.45; menu.position.y = 288 + sobra * 0.45
 
 func _limpar() -> void: for x in menu.get_children(): menu.remove_child(x); x.queue_free()
 func _item(t: String, f: Callable, cor := Estilo.PAPEL) -> Button:
-	var b := Estilo.botao(t, 25, cor); b.custom_minimum_size = Vector2(390, 56); b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	var b := Estilo.botao(t, 25, cor); b.custom_minimum_size = Vector2(390, 52); b.alignment = HORIZONTAL_ALIGNMENT_LEFT
 	b.pressed.connect(func(): Som.toque("confirma"); f.call()); menu.add_child(b); return b
 func _focar() -> void: await get_tree().process_frame; if menu.get_child_count(): menu.get_child(0).grab_focus()
 
@@ -49,7 +53,7 @@ func inicio() -> void:
 	_focar()
 
 func vagas(novo: bool) -> void:
-	_limpar(); create_tween().tween_property(self, "afasta", 200.0, 0.3).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	_limpar(); create_tween().tween_property(self, "afasta", 140.0, 0.3).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	for i in [1, 2, 3]:
 		var d := Estado.ler(i)
 		var t := "Caderno %d: vazio" % i

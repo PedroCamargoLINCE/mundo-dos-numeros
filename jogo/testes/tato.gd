@@ -4,12 +4,13 @@ extends SceneTree
 var pr: Principal
 var erros := 0
 var certas := 0
-const PARTES := ["cama_", "andar", "conversa", "escolha", "aula", "mira", "pausar", "refazer", "rastro", "cama", "sinais", "conluio", "mesa", "vidro", "ponteiros", "patio", "dicas", "pegadas"]
+const PARTES := ["cama_", "andar", "conversa", "escolha", "aula", "pressa", "mira", "pausar", "refazer", "rastro", "cama", "sinais", "conluio", "mesa", "vidro", "ponteiros", "patio", "dicas", "pegadas"]
 func _init() -> void: _ir.call_deferred()
 func e(cond: bool, t: String) -> void:
 	if cond: certas += 1
 	else: erros += 1; printerr("FALHOU  ", t)
 func q(n: int) -> void: for i in n: await process_frame
+func seg(t: float) -> void: await create_timer(t).timeout
 func foto(nome: String) -> void:
 	if not "fotos" in OS.get_cmdline_user_args(): return
 	await RenderingServer.frame_post_draw; root.get_texture().get_image().save_png("/tmp/t_%s.png" % nome)
@@ -72,9 +73,9 @@ func escolha() -> void:
 	await entrar("vila", "a:b"); var r := [-2]
 	(func(): r[0] = await pr.fala_.escolher(null, "Uma pergunta curta.", ["Primeira", "Segunda"])).call()
 	for i in 20: await toca("confirmar"); await q(5)
-	e(r[0] == -2 and pr.fala_.ops.get_child_count() == 2, "apertar sem parar não escolhe"); await q(24)
+	e(r[0] == -2 and pr.fala_.ops.get_child_count() == 2, "apertar sem parar não escolhe"); await seg(0.4)
 	await toca("baixo"); await toca("confirmar"); await q(4); e(r[0] == 1, "com a mão parada, escolhe o que quer (%d)" % r[0])
-	r[0] = -2; (func(): r[0] = await pr.fala_.escolher(null, "Outra.", ["Primeira", "Segunda"])).call(); await toca("confirmar"); await q(26)
+	r[0] = -2; (func(): r[0] = await pr.fala_.escolher(null, "Outra.", ["Primeira", "Segunda"])).call(); await toca("confirmar"); await seg(0.45)
 	await toca("confirmar"); await q(4); e(r[0] == 0, "e não espera quase nada"); await q(5)
 
 func na_caixa(op := {}) -> Caixa:
@@ -108,6 +109,15 @@ func aula() -> void:
 	while is_instance_valid(c) and c.dela.segurando <= 0 and n < 500: n += 1; await q(1)
 	await q(6); await foto("una"); e(n < 500, "e segura na hora do golpe")
 	while is_instance_valid(c): await q(1)
+
+## Apertar sem parar enquanto a mesa sobe não gasta a rodada.
+func pressa() -> void:
+	await entrar("vila", "a:b", LUTA); pr.m.batalhar(["resto@9"], {})
+	while pr.luta == null: await q(1)
+	while pr.luta.modo == "": await q(1)
+	for i in 6: await toca("confirmar")
+	e(pr.luta.modo == "acao", "apertar enquanto a mesa sobe não escolhe"); await seg(0.35); await toca("confirmar"); await seg(0.3)
+	e(pr.luta.b.herois.any(func(h): return h.agiu), "com a mesa de pé, vale na hora"); await q(140); await toca("confirmar"); await q(60)
 
 func mira() -> void:
 	await entrar("vila", "a:b", LUTA); pr.m.batalhar(["resto@9"], {})
