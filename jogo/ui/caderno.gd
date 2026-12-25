@@ -119,6 +119,8 @@ func _grupo() -> void:
 		var h := HBoxContainer.new(); h.add_theme_constant_override("separation", 12); v.add_child(h); v.move_child(h, 1)
 		var vida := Estilo.Barra.new(); vida.custom_minimum_size = Vector2(170, 26); vida.cheio = e.vida.get(id, 0) / float(e.vida_max(id)); vida.texto = "%d de %d" % [e.vida.get(id, 0), e.vida_max(id)]; vida.size_flags_vertical = SIZE_SHRINK_CENTER; h.add_child(vida)
 		h.add_child(Estilo.faccoes(q.valor))
+		var cresceu := Batente.resumo(e, id)
+		if cresceu != "": var r := Estilo.rotulo(cresceu, 19, Estilo.TINTA_FRACA); v.add_child(r); v.move_child(r, 2)
 func _trocar(id: String) -> void:
 	var e := casa.m.e
 	if id in e.grupo: e.grupo.erase(id); e.reserva.append(id)

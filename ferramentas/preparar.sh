@@ -5,13 +5,16 @@
 set -e
 V=4.7.2-stable; B=https://github.com/godotengine/godot-builds/releases/download/$V
 R=$(cd "$(dirname "$0")/.." && pwd); D=${GODOT_DIR:-$HOME/.godot-$V}; mkdir -p "$D" "$HOME/.local/bin"
+baixar() { # confere a soma oficial, porque estes arquivos viram o programa que as pessoas abrem
+	curl -fsSL --retry 4 -o "$D/$1" "$B/$1"; curl -fsSL --retry 4 "$B/SHA512-SUMS.txt" | grep -F "  $1" > "$D/soma"; (cd "$D" && sha512sum -c --quiet soma)
+}
 if ! command -v godot > /dev/null; then
-	[ -x "$D/Godot_v${V}_linux.x86_64" ] || { curl -fsSL -o "$D/g.zip" "$B/Godot_v${V}_linux.x86_64.zip"; unzip -qo "$D/g.zip" -d "$D"; rm "$D/g.zip"; }
+	[ -x "$D/Godot_v${V}_linux.x86_64" ] || { Z="Godot_v${V}_linux.x86_64.zip"; baixar $Z; unzip -qo "$D/$Z" -d "$D"; rm "$D/$Z"; }
 	ln -sf "$D/Godot_v${V}_linux.x86_64" "$HOME/.local/bin/godot"; export PATH="$HOME/.local/bin:$PATH"
 fi
 if [ "$1" = exportar ]; then
-	M="$HOME/.local/share/godot/export_templates/4.7.2.stable"
-	[ -d "$M" ] || { curl -fsSL -o "$D/m.tpz" "$B/Godot_v${V}_export_templates.tpz"; unzip -qo "$D/m.tpz" -d "$D"; mkdir -p "$M"; mv "$D"/templates/* "$M"/; rm "$D/m.tpz"; }
+	M="$HOME/.local/share/godot/export_templates/4.7.2.stable"; mkdir -p "$(dirname "$M")"
+	[ -d "$M" ] || { Z="Godot_v${V}_export_templates.tpz"; baixar $Z; unzip -qjo "$D/$Z" 'templates/windows_release_x86_64*' 'templates/linux_release.x86_64' templates/version.txt -d "$D/m"; mv "$D/m" "$M"; rm "$D/$Z"; }
 fi
 command -v xvfb-run > /dev/null || echo "Aviso: sem xvfb-run não dá para tirar fotos (apt install xvfb)."
 python3 -c "import numpy, PIL" 2> /dev/null || echo "Aviso: música precisa de numpy, e a folha de fotos precisa de pillow (pip install numpy pillow)."
