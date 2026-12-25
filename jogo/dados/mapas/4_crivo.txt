@@ -372,7 +372,7 @@ F npc "Capanga Quarenta e Três" parado=1 dir=c se="batida e !amanheceu"
 M mesa
 q item memoria memoria=blefe
 m item vestigio vestigio=2 texto="Um vestígio de *2*, no fundo de um copo."
-h npc "Trinta e Dois" cena=parTrintaDois parado=1 dir=e
+h npc "Cinquenta e Quatro" cena=parCinquentaQuatro parado=1 dir=e
 
 mapa bar51
 nome Bar 51
@@ -403,7 +403,7 @@ j objeto mesaJogo
 c objeto cadeira
 b objeto barril
 M mesa
-q npc "Quarenta e Quatro" cena=parQuarentaQuatro parado=1 dir=e
+q npc "Sessenta e Dois" cena=parSessentaDois parado=1 dir=e
 k porta camaraFria s:c
 
 mapa cela

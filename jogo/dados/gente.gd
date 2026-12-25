@@ -147,6 +147,6 @@ const PESSOAS := {
 	"Setenta e Um da Banca": { "valor": "71", "cor": "cor2", "veste": "feltro bigode" },
 	"Alto-falante": { "valor": "8", "cor": "regua", "veste": "quepe" },
 	"Trinta e Nove": { "valor": "39", "cor": "cor1", "veste": "boina bigode" },
-	"Quarenta e Quatro": { "valor": "44", "cor": "cor3", "veste": "feltro" },
-	"Trinta e Dois": { "valor": "32", "cor": "cor2", "veste": "gravata monoculo" },
+	"Sessenta e Dois": { "valor": "62", "cor": "cor3", "veste": "feltro" },
+	"Cinquenta e Quatro": { "valor": "54", "cor": "cor2", "veste": "gravata monoculo" },
 }

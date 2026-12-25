@@ -108,8 +108,8 @@ Nada novo no jogo salvo: mora em bandeiras `procurado:<número>`, `procurando`, 
 Cada um abre a mão com um a cinco dedos. Soma par, leva quem pediu par, e leva **a soma** em vírgulas. Por isso a mão cheia é aposta alta e um dedo é aposta baixa: dá para arriscar pouco enquanto se descobre o outro. Não há sorte: cada apostador tem um vício de mão, e ele mesmo conta sem querer.
 
 - **Trinta e Nove** (O Sobrante, Desparelha) pede ímpar e nunca mostra dedo par.
-- **Quarenta e Quatro** (Bar 51, Crivo) pede par e põe o que você pôs na rodada passada.
-- **Trinta e Dois** (Sete Vidas) pede par e põe os próprios algarismos: três, dois, três, dois.
+- **Sessenta e Dois** (Bar 51, Crivo) pede par e põe o que você pôs na rodada passada.
+- **Cinquenta e Quatro** (Sete Vidas) pede par e põe os próprios algarismos: cinco, quatro, cinco, quatro.
 
 Uma rodada por conversa, pelo menu de escolha de sempre (um, dois, quatro, a mão inteira, hoje não). Precisa de dez vírgulas na mesa. Cada um tem uma bolsa; quando ela acaba ele diz que está limpo e não joga mais (`limpou.<id>`).
 

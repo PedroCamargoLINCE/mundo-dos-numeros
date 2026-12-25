@@ -12,7 +12,7 @@ static func mundo(mapa: String, virgulas: int) -> Robo:
 static func conferir(t) -> void:
 	t.teste("par ou ímpar: a rodada")
 	var r := mundo("taverna", 50); var m := r.m
-	t.ig([ParImpar.ganha("trintaNove", 8), ParImpar.ganha("trintaNove", 7), ParImpar.ganha("trintaDois", 8), ParImpar.ganha("trintaDois", 7)], [true, false, false, true], "quem pede ímpar deixa o par para você, e o contrário")
+	t.ig([ParImpar.ganha("trintaNove", 8), ParImpar.ganha("trintaNove", 7), ParImpar.ganha("cinquentaQuatro", 8), ParImpar.ganha("cinquentaQuatro", 7)], [true, false, false, true], "quem pede ímpar deixa o par para você, e o contrário")
 	t.ig([0, 1, 2, 3].map(func(n): m.e.bandeiras["parimpar.trintaNove.rodadas"] = n; return ParImpar.mao(m, "trintaNove")), [3, 5, 1, 3], "o Trinta e Nove nunca mostra dedo par")
 	m.e.bandeiras.erase("parimpar.trintaNove.rodadas")
 	var j := ParImpar.rodada(m, "trintaNove", 5)

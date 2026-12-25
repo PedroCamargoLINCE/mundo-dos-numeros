@@ -11,15 +11,15 @@ cena parTrintaNove
   parouimpar trintaNove
 
 # O Bar 51, no Crivo. Ele põe o que você pôs na vez passada.
-cena parQuarentaQuatro
-  se !visto.parQuarentaQuatro
+cena parSessentaDois
+  se !visto.parSessentaDois
     > Ele joga sozinho, uma mão contra a outra. A esquerda abre dois dedos. A direita espera, olha, e abre dois também.
-    Quarenta e Quatro: Empate. Sempre dá empate. Senta, que eu preciso de alguém que comece.
-  parouimpar quarentaQuatro
+    Sessenta e Dois: Empate. Sempre dá empate. Senta, que eu preciso de alguém que comece.
+  parouimpar sessentaDois
 
 # O Sete Vidas. Ele põe os próprios algarismos, um por rodada.
-cena parTrintaDois
-  se !visto.parTrintaDois
-    > Ele treina sem adversário: abre três dedos, fecha, abre dois, fecha, abre três. Não erra a ordem nenhuma vez.
-    Trinta e Dois: Aquecimento. Um profissional não improvisa.
-  parouimpar trintaDois
+cena parCinquentaQuatro
+  se !visto.parCinquentaQuatro
+    > Ele treina sem adversário: abre cinco dedos, fecha, abre quatro, fecha, abre cinco. Não erra a ordem nenhuma vez.
+    Cinquenta e Quatro: Aquecimento. Um profissional não improvisa.
+  parouimpar cinquentaQuatro
