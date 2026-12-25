@@ -83,6 +83,10 @@ func _arrumar(anima := true) -> void:
 	var hs := her.values()
 	var hx: Array = [[0.76], [0.69, 0.86], [0.63, 0.77, 0.91], [0.56, 0.68, 0.8, 0.92]][hs.size() - 1]
 	for k in hs.size(): hs[k].mover(Vector2(w * hx[k], base - (28 if k % 2 else 0)), anima)
+	# tela cheia de gente: cada um encolhe até caber no seu pedaço de chão
+	for q in [[v, xs], [hs, hx]]:
+		var vao: float = w * (q[1][1] - q[1][0] if q[1].size() > 1 else 0.3) * 1.08
+		for l in q[0]: l.caber(minf(1.0, vao / maxf(1.0, l.gente._f.larg * l.gente.escala())), anima)
 
 # ---------- a vez do grupo ----------
 func _rodar() -> void:
@@ -215,7 +219,7 @@ func _encher() -> void:
 	var todos := b.operandos(atual)
 	var tantos := { "parceiro": todos.filter(func(o): return o.has("parceiro")).size(), "vestigio": todos.filter(func(o): return o.has("vestigio")).size() }
 	# quando há contas demais para caber, conluio e vestígios viram gavetas
-	var gavetas: bool = tantos.parceiro > 4 or tantos.parceiro + tantos.vestigio > 11
+	var gavetas: bool = tantos.parceiro + tantos.vestigio > 4
 	var viu := {}
 	for o in todos:
 		var g := "parceiro" if o.has("parceiro") else "vestigio" if o.has("vestigio") else ""
@@ -289,7 +293,7 @@ func _custos() -> void:
 func _prever(s: String) -> void:
 	tinta.gasta = 0
 	for uid in inim:
-		var l: Lugar = inim[uid]; l.previsao = ""; l.previsao_ok = false
+		var l: Lugar = inim[uid]; l.previsao = ""; l.curta = ""; l.previsao_ok = false
 		if s == "" or not l.dados.vivo or modo == "" and not mesa.modulate.a > 0.5: continue
 		if s == "=":
 			l.previsao_ok = b.iguais(uid).size() > 0
@@ -300,10 +304,13 @@ func _prever(s: String) -> void:
 		if r.ok:
 			tinta.gasta = r.custo
 			l.previsao = "%s %s %s = %s" % [N.texto(l.dados.valor), s, par(r.operando), N.texto(r.valor)] if not r.has("vidro") else "o vidro devolve, mas repara no %s" % N.texto(r.operando)
-			if r.resto != null: l.previsao += "  (resto %s)" % N.texto(r.resto)
+			l.curta = "= %s" % N.texto(r.valor) if not r.has("vidro") else "devolve"
+			if r.resto != null: l.previsao += "  (resto %s)" % N.texto(r.resto); l.curta += " r%s" % N.texto(r.resto)
 			if ks.size() and not r.has("vidro") and b.vai_ser_riscado(l.dados, r.valor, ks): l.previsao += "  e o crivo risca"
-		else: l.previsao = r.motivo
+		else: l.previsao = r.motivo; l.curta = "não dá"
 
+## Sozinho, o inimigo leva a frase inteira em cima. Com mais gente, cada um leva só o selo.
+func cabe_tudo() -> bool: return b.vivos().size() <= 1
 static func par(v) -> String: return "(%s)" % N.texto(v) if N.negativo(v) else N.texto(v)
 
 # ---------- animações ----------
