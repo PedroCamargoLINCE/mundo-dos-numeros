@@ -12,11 +12,13 @@ cena botao_2
   > Fica reto demais. Você desmancha.
 
 cena botao_3
+  som botao_rola
   > Os botões não cabem mais no bolso. Um cai, rola pelo chão e faz barulho por muito tempo. Todo mundo finge que dorme.
   > De manhã tem um vidro de geleia vazio do lado do seu sapato. Está lavado. Ninguém diz quem foi.
   item vidroBotoes
 
 cena botao_4
+  som vidro_sacode
   > Você acorda no meio da noite. Alguém está sacudindo o vidro, bem de leve, do lado do seu ouvido.
   > É você.
 
