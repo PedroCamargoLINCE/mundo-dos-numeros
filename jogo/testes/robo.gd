@@ -112,8 +112,9 @@ func passos(letras: String) -> void:
 		var p: Vector2i = m.aqui() + Mundo.DIRS[l]; m.e.dir = l
 		var cx = Caixote.em(m, p)
 		if cx != null and not await m.empurrar(cx): falhas.append("o caixote de %s não foi para %s em %s %s" % [cx.caixote, l, m.e.mapa, p]); return
-		if m.livre(p): await m.pisar(p)
-		else: falhas.append("passo %s em %s bateu em %s" % [l, m.e.mapa, p]); return
+		var casas := Gelo.passo(m, m.aqui(), Mundo.DIRS[l]) # no gelo um passo vai até onde o gelo deixar
+		if casas.is_empty(): falhas.append("passo %s em %s bateu em %s" % [l, m.e.mapa, p]); return
+		for q in casas: await m.pisar(q)
 ## [casa onde ficar, lado para olhar], ou null se de todo lado alguém vê.
 static func lugar_da_mao(m: Mundo, id: String):
 	for c in m.coisas:

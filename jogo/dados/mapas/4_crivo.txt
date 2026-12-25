@@ -336,7 +336,7 @@ grade
 !_______________________x__!
 !____r_____________________!
 !___bR______________c______!
-!___________o_______J______!
+!___________o_______Jh_____!
 !__G_____________________m_!
 !_G________________________!
 !&&&&___Jq_________________!
@@ -372,6 +372,7 @@ F npc "Capanga Quarenta e Três" parado=1 dir=c se="batida e !amanheceu"
 M mesa
 q item memoria memoria=blefe
 m item vestigio vestigio=2 texto="Um vestígio de *2*, no fundo de um copo."
+h npc "Cinquenta e Quatro" cena=parCinquentaQuatro parado=1 dir=e
 
 mapa bar51
 nome Bar 51
@@ -382,13 +383,13 @@ base =
 tapete 5 6 6 3 cor2
 grade
 !!!!!!!!!!!!!!!!
-!!!!!!!!!!!!!!!!
+!!!!!!!!!!!!!!k!
 !====G===G=G===!
 !=b====d=====M=!
 !===&&&&&&&=m==!
 !=======t======!
 !==============!
-!=cj========j==!
+!=cjq=======j==!
 !============c=!
 !==============!
 !!!!!!!s!!!!!!!!
@@ -402,6 +403,8 @@ j objeto mesaJogo
 c objeto cadeira
 b objeto barril
 M mesa
+q npc "Sessenta e Dois" cena=parSessentaDois parado=1 dir=e
+k porta camaraFria s:c
 
 mapa cela
 nome Cela, com cortina

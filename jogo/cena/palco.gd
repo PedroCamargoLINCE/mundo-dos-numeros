@@ -452,7 +452,26 @@ func _numero(n: Node2D, texto: String) -> void:
 func _etiquetas(n: Node2D, c: Dictionary) -> void:
 	if c.has("procurado"): n.add_child(_placa("", Vector2(0, -36), 22, false)); _procurado(n)
 	if c.has("caixote"): n.add_child(_placa(c.caixote, Vector2(0, -19), 23)) # numa etiqueta colada na tábua
-	if c.has("balanca"): n.z_index = -1; n.add_child(_placa(Mundo.regra(c.balanca)[0].trim_prefix("só o ").trim_prefix("só "), Vector2(0, -5), 17, false))
+	if c.has("balanca"):
+		var quer: String = Mundo.regra(c.balanca)[0].trim_prefix("só o ").trim_prefix("só ")
+		n.z_index = -1; n.add_child(_placa(quer, Vector2(0, -5 if quer.length() < 3 else -7), 17 if quer.length() < 3 else 9, false))
+## Par ou ímpar (nucleo/par_impar.gd): os dois punhos sobem fechados, e abrem ao mesmo tempo com o número de dedos em cima de cada um.
+func maos(nome: String, meus: int, dele: int) -> void:
+	var ele: Node2D = null
+	for i in nos: if m.coisas[i].get("nome", "") == nome and m.ativa(m.coisas[i]): ele = nos[i]
+	var rotulos := []
+	for q in [[eu, meus], [ele, dele]]:
+		if q[0] == null: continue
+		var l := Estilo.rotulo("?", 50, Color.WHITE, Estilo.titulo())
+		l.add_theme_constant_override("outline_size", 18); l.add_theme_color_override("font_outline_color", Estilo.TINTA); l.position = Vector2(-14, -150); l.z_index = 20; q[0].add_child(l); rotulos.append([l, q[1]])
+		var t := create_tween(); t.set_loops(3); t.tween_property(l, "position:y", -172.0, 0.13); t.tween_property(l, "position:y", -150.0, 0.13)
+	for k in 3: Som.toque("passo", 0.8 + k * 0.1, 0.7); await get_tree().create_timer(0.26).timeout
+	Som.toque("fichas")
+	for r in rotulos:
+		r[0].text = str(r[1]); r[0].add_theme_color_override("font_color", Estilo.SOL)
+		var t := create_tween(); t.tween_property(r[0], "scale", Vector2.ONE * 1.3, 0.08); t.tween_property(r[0], "scale", Vector2.ONE, 0.15); t.tween_interval(1.1); t.tween_property(r[0], "modulate:a", 0.0, 0.3); t.tween_callback(r[0].queue_free)
+	await get_tree().create_timer(0.7).timeout
+
 func _procurado(n: Node2D) -> void:
 	var texto := Procurado.no_cartaz(m)
 	for f in n.get_children(): if f is Placa and f.texto != texto: f.texto = texto; f.tam = 22 if texto.length() < 3 else 16 if texto.length() < 6 else 12; f.queue_redraw()

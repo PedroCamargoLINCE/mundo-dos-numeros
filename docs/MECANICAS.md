@@ -82,7 +82,7 @@ Como entram:
 2. *Segura.* `fundoFalso`: dois caixotes (1 e 2), uma balança que quer 3, nenhum bicho, nenhum relógio. A primeira soma tem uma cena curta (`caixoteSoma`), uma vez no jogo.
 3. *Sozinho.* `fundoFalso2`: 2, 3 e 5 para uma balança de 10. Ninguém fala até a porta abrir.
 4. *Paga.* `fundoFalso3`: a lata de vinte vírgulas, um vestígio de 7 no caminho e o livro-caixa do Vinte.
-5. *Misturada.* Fica para os atos seguintes: caixote no gelo, balança que quer primo, caixote que tapa a visão de ronda.
+5. *Misturada.* `camaraFria`, atrás do Bar 51, no Crivo: o chão é gelo, o caixote escorrega até bater, e a balança só aceita primo. São 4, 8 e 9: somar tudo dá 21 e não serve; é preciso tirar o 8 do caminho, fazer 13 e usar os barris de batente para parar o caixote em cima da balança. A placa diz que não adianta somar na hora, e alguém escreveu embaixo que adianta.
 
 Sala nova com balança precisa da solução escrita em `SAIDAS`, em `testes/caixote.gd` (passos contados desde a porta); o `tj` cobra, e joga cada uma. No percurso, `/ccd` dá passos contados empurrando o que estiver na frente.
 
@@ -104,5 +104,25 @@ Como entra:
 
 Nada novo no jogo salvo: mora em bandeiras `procurado:<número>`, `procurando`, `procurados`, `duvidas`. Numa cena, `{procurado}` vira “o *5*” ou “o *5* e o *12*”.
 
+## Par ou ímpar nos bares (`nucleo/par_impar.gd`, `dados/apostadores.gd`)
+Cada um abre a mão com um a cinco dedos. Soma par, leva quem pediu par, e leva **a soma** em vírgulas. Por isso a mão cheia é aposta alta e um dedo é aposta baixa: dá para arriscar pouco enquanto se descobre o outro. Não há sorte: cada apostador tem um vício de mão, e ele mesmo conta sem querer.
+
+- **Trinta e Nove** (O Sobrante, Desparelha) pede ímpar e nunca mostra dedo par.
+- **Sessenta e Dois** (Bar 51, Crivo) pede par e põe o que você pôs na rodada passada.
+- **Cinquenta e Quatro** (Sete Vidas) pede par e põe os próprios algarismos: cinco, quatro, cinco, quatro.
+
+Uma rodada por conversa, pelo menu de escolha de sempre (um, dois, quatro, a mão inteira, hoje não). Precisa de dez vírgulas na mesa. Cada um tem uma bolsa; quando ela acaba ele diz que está limpo e não joga mais (`limpou.<id>`).
+
+Como entra:
+1. *O mundo mostra antes.* Na primeira conversa você chega no fim de uma rodada dos outros: "Cinco seu, três meu: oito. Par. Leva." Dali se tira a regra, quanto se paga e o vício do Trinta e Nove.
+2. *Segura.* O primeiro é o mais fácil e está no bar da primeira cidade. Um dedo custa no máximo seis vírgulas.
+3. *Sozinho.* Os outros dois não têm rodada de mostra: um joga uma mão contra a outra, o outro treina sem adversário.
+4. *Sem palavra.* Os punhos sobem fechados três vezes e abrem com o número em cima de cada um.
+
+Apostador novo: uma linha em `dados/apostadores.gd`, uma em `dados/gente.gd`, uma cena com `parouimpar <id>` e a pessoa num mapa. O `tj` cobra as quatro coisas e confere que quem sabe o vício ganha todas.
+
+Marcas: `parimpar.<id>.saldo`, `parimpar.<id>.rodadas`, `paresOuImpares`, `limpou.<id>`, `limpos`.
+
 ## Na fila
-- **Par ou ímpar** nos bares.
+- Caixote que tapa a visão de ronda; balança de quadrado perfeito (ato 5).
+- O olho do painel com o número procurado na pupila (é da frente de design).

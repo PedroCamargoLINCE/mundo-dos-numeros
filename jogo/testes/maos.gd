@@ -204,8 +204,14 @@ func passos(letras: String) -> void:
 			Input.action_release(SETAS[l])
 			if [cx.x, cx.y, cx.sumiu] == antes: falhas.append("o caixote de %s não foi para %s em %s %s" % [cx.caixote, l, m.e.mapa, p]); return
 			await sossegar()
+			for i in 240: if pr.palco.escorrega != null: await um() # no gelo você vai atrás do caixote até onde der
+			await sossegar()
+			if m.aqui() != p - Mundo.DIRS[l]: continue # já escorregou atrás dele
+		var casas := Gelo.passo(m, m.aqui(), Mundo.DIRS[l]) # no gelo um passo vai até onde o gelo deixar
+		if casas.is_empty(): falhas.append("passo %s em %s bateu em %s" % [l, m.e.mapa, p]); return
+		p = casas[-1]
 		pr.palco.clicar(Palco.pe(p.x, p.y))
-		for i in 120: if m.aqui() != p or pr.palco.rota.size(): await um()
+		for i in 240: if m.aqui() != p or pr.palco.rota.size() or pr.palco.escorrega != null: await um()
 		if m.aqui() != p: falhas.append("passo %s em %s não chegou em %s (parei em %s)" % [l, m.e.mapa, p, m.aqui()]); return
 
 ## O estalo, pela tecla: espera a música acabar e o aplauso passar.

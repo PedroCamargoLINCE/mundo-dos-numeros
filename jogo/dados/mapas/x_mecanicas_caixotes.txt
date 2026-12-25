@@ -62,3 +62,47 @@ coisas
 s porta fundoFalso2 h:b saida
 x item vestigio virgulas=20 texto="Uma lata de biscoito com vinte vírgulas e um papel: “troco do troco”. O Vinte cobra em cima do que já cobrou."
 l objeto livrao cena=livroVinte
+
+// Misturado com o gelo (nucleo/gelo.gd): no gelo o caixote escorrega até bater. A câmara fria do Bar 51, no Crivo.
+mapa camaraFria
+nome Câmara fria do 51
+regiao crivo_dentro
+musica cassino
+dentro
+base _
+grade
+!!!!!!!!!!g!!
+!P__________!
+!_---------_!
+!_--a-b-c--_!
+!_--BK-----_!
+!_------B--_!
+!__________r!
+!!!!!!s!!!!!!
+coisas
+s porta bar51 k:b saida
+g porta camaraFria2 s:c trancada=gradeFria
+P cartaz texto="“ENTREGA: SÓ CAIXA PRIMA. NÃO ACEITAMOS COMPOSTO. NÃO ADIANTA SOMAR NA HORA.” Embaixo, a lápis: “adianta”."
+r objeto vassouras arruma=1 cena=arrumaFria
+B objeto barril
+a objeto caixote caixote=4 chao=-
+b objeto caixote caixote=8 chao=-
+c objeto caixote caixote=9 chao=-
+K objeto balanca balanca=primo abre=g atravessa=1 cena=balancaPrima chao=-
+
+mapa camaraFria2
+nome O fundo da câmara
+regiao crivo_dentro
+musica cassino
+dentro
+base _
+grade
+!!!!!!!
+!_x_G_!
+!_____!
+!!!s!!!
+coisas
+s porta camaraFria g:b saida
+x item vestigio virgulas=30 texto="Trinta vírgulas dentro de uma lata de azeitona, congeladas num bloco só. No caminho até o bolso elas se soltam."
+G objeto garrafas cena=garrafaUm
+

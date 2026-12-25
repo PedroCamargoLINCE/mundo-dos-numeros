@@ -29,6 +29,7 @@ K objeto balanca balanca="=7" abre=g marca=pesouSete atravessa=1
 const SAIDAS := {
 	"fundoFalso": ["s:c", "ddddddddcceeeeeebeecdbdcc", "g"],
 	"fundoFalso2": ["s:c", "dddddcceeeeeeeebeecdbdcc", "h"],
+	"camaraFria": ["s:c", "ccebddcdbbdbee", "g"],
 }
 
 static func conferir(t) -> void:
