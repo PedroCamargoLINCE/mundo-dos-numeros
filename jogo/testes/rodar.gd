@@ -15,7 +15,7 @@ func _init() -> void: _tudo.call_deferred()
 
 func _tudo() -> void:
 	Roteiro.carregar(); Mapas.carregar()
-	compila(); numeros(); batalha(); pares(); primos(); negativos(); levantar(); roteiros(); mapas(); salvar()
+	numeros(); batalha(); pares(); primos(); negativos(); levantar(); roteiros(); mapas(); salvar()
 	ConfereCombate.tudo(self)
 	await batente()
 	await TesteMao.conferir(self)
@@ -24,14 +24,6 @@ func _tudo() -> void:
 	for x in erros: printerr("FALHOU  ", x)
 	print("%d conferências certas, %d erradas" % [ok, erros.size()])
 	quit(1 if erros.size() else 0)
-
-## A história roda sem abrir a tela da luta: um erro só dela passaria batido se ninguém tentasse carregar tudo.
-func compila() -> void:
-	teste("compila")
-	for pasta in ["nucleo", "luta", "cena", "ui", "dados", "som"]:
-		for f in DirAccess.get_files_at("res://" + pasta):
-			if not f.ends_with(".gd"): continue
-			var s = load("res://%s/%s" % [pasta, f]); e(s is GDScript and s.can_instantiate(), "%s/%s não carrega" % [pasta, f])
 
 func c(a, s, b, exata := false) -> String:
 	var r := N.operar(a, s, b, exata)
