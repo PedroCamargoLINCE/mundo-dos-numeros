@@ -45,6 +45,26 @@ O Lote 1, a Madrinha, o 291 e a contagem da praça são da história. Aqui ningu
 | **A cortina amarela** (`cortina`) | depois do amanhecer, o Cento e Sessenta e Seis parado no lote ao lado do 83 | `cortinaDisse` | Ele é o filho que a Dona Oitenta e Três riscou (166 é duas vezes 83). Ela não pede desculpa e ele não bate: a janela abre, e só. Antes do amanhecer ele aparece na Baixa, olhando o portão |
 | Gente de volta aos lotes | depois do amanhecer | `sombraVista` | Cinquenta e Dois (o do açúcar), Quatro, Novinha, Oitenta e Um, Dezoito e Trinta e Oito. Só conversa, para a cidade não amanhecer vazia. Lote n começa em x = 4 + 5·coluna, y = 5 + 4·linha |
 
+## A Capela da Soma (`lado_capela.txt`, missão `capela`)
+O primeiro lugar opcional inteiro: quatro mapas, inimigos, um quebra-cabeça de portões, dois segredos para voltar depois e um prêmio de vestir. Fica fora da Estrada das Duas Mãos, a meio caminho entre Desparelha e Parelha, e usa o que `docs/MUNDO.md` diz do tempo da Tabuada: havia casamento por soma.
+
+**Como se acha.** Três punhados de arroz na beira da estrada, do caminho até uma falha entre as árvores (`+capela`, mapa `estradaPares`). Quem jogou o arroz foi a mãe da noiva, de nervoso. Ninguém manda ir.
+
+**O que acontece.** Atrás da capela interditada há um casamento escondido: a noiva (Quarenta e Cinco, de Desparelha), a mãe dela e a juíza, Dona Noventa e Três, que fez quatrocentos e doze casamentos ali e não entra desde o dia da Lei. Na porta da frente tem um fiscal sentado há quarenta e cinco minutos. É o noivo (Fiscal Quarenta e Quatro, de Parelha: vizinho dela na Reta, com um muro no meio), tomando coragem. O bolso dele, para a mão esquerda, conta isso antes de ele contar.
+
+| Passo | O que se faz | Marca |
+|---|---|---|
+| `ver` | a juíza aceita você de testemunha e pede para ver a mesa do altar e a corda do sino; a sacristia abre | |
+| `sino` | na nave, dois números estão de mãos dadas em cima da mesa desde o dia da Lei: a juíza disse “um instante” e fugiu. Entre os bancos andam Casais Grudentos, os que estavam na fila | `viuAltar` |
+| `tocar` | a torre tem duas escadas, uma só para ímpares e uma só para pares (cada cidade pagou a sua), e no meio o camarote dos quadrados, onde a corda está amarrada. Goteira de 3 embaixo, goteira de 4 no coro dos pares, uma mesa: 2 + 3 + 4 = 9 sobe pela escada dos ímpares e entra no camarote. Desfazer o nó solta o que morava no sino (`restao@24` e dois Restos) | `cordaSolta` |
+| `chamar` | puxar a corda na nave: os casais ouvem o sino, acham que é para eles e vão embora sem luta | `sinoTocou` |
+| `casar` | a juíza ouve o sino, escuta o que há em cima da mesa e entra. Termina primeiro o casamento de trinta anos atrás (Trinta e Dois e Cinquenta e Cinco viram Oitenta e Sete) | `juizaEntrou`, `altarFeito` |
+| feita | o casamento novo. A mãe descobre no altar quem é o noivo. Quarenta e Quatro e Quarenta e Cinco viram Oitenta e Nove, de quepe e de véu. A mão esquerda pega o buquê (adereço `buque`, na mão, +16 de vida) | `casouCapela` |
+
+**Para voltar depois.** No coro, uma fresta para a Meia (a caixa de esmolas) e uma pilha de bancos para o Treze (um presente “aos noivos” que nunca foi entregue). A mesa do pé da torre e as duas goteiras continuam servindo a quem passa pela estrada.
+
+**Cuidados.** Ninguém ali explica por que 89 serve: ela diz “eu fiz a conta, não digo qual”, e depois “primo, ninguém divide”. O que se diz sobre os dois continuarem dentro do resultado não passa do que a Dezesseis já conta no ato 1. O livro de assentos não tem nenhum “Um e Um”. Os Casais Grudentos da estrada ganham uma origem possível (“os da fila”), sem que ninguém afirme.
+
 ## Gente que atravessa os atos (`lado_caminho.txt`)
 | Quem | Onde | Marcas | Notas |
 |---|---|---|---|

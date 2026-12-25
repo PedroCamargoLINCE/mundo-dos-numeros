@@ -1,0 +1,146 @@
+// Conteúdo paralelo: a Capela da Soma, um lugar opcional inteiro fora da Estrada das Duas Mãos (docs/PARALELO.md).
+
+mapa capelaFora
+nome Capela da Soma
+regiao estrada
+musica estrada
+base .
+grade
+^^^^^^^^^^^^^N^^^^^^^^^^^^^
+^^^^^^^^^^^^^:^^^^^^^^^^^^^
+^^^..,.......:.....*....^^^
+^^.....*.....:......,....^^
+^^..,....m...:.n..)......^^
+^^..........j:...........^^
+^^...,...C...............^^
+^^..*....................^^
+^^.......................^^
+^^^...A..................^^
+^^..................,....^^
+^^.....l.....p...........^^
+^^............f.....T....^^
+^^..,...................*^^
+^^.....)..........)......^^
+^^^..........F...........^^
+^^....,..............2...^^
+^^..v...........,........^^
+^^^..^....^..^^...^..^..^^^
+^^^^^^^^^^^^^^^^^^^^^^^^^^^
+coisas
+N porta estradaPares v:e trilha chao=:
+C casa 9x6 cor2 placa="SOMA" velha=1
+p porta capelaNave s:c trancada=capelaPregada
+A casa 3x3 cor3 velha=1
+l porta capelaNave s:c trancada=capelaLado
+m npc "Dona Sessenta e Cinco" cena=maeNoiva parado=1 se="!juizaEntrou"
+n npc "Quarenta e Cinco" cena=noivaFora parado=1 se="!juizaEntrou"
+j npc "Dona Noventa e Três" cena=juizaFora parado=1 se="!juizaEntrou"
+f npc "Fiscal Quarenta e Quatro" cena=noivoPorta parado=1 dir=c se="!juizaEntrou"
+T placa cena=placaCapela
+F objeto fonte cena=fonteCapela
+2 bicho grude@12 grude@18 raio=3 manso=1
+v item vestigio virgulas=15 texto="Quinze vírgulas dentro de um envelope molhado. Por fora, a tinta escorreu até sobrar só “aos noi”."
+
+mapa capelaNave
+nome Capela da Soma, a nave
+regiao estrada
+musica somados
+dentro
+entrar capelaNaveEntra
+tapete 8 4 3 10 cor1
+base _
+grade
+!!!!!!!!!!!!!!!t!!!
+!@____q_____q____@!
+!________N_____c__!
+!_______xAy_______!
+!__L_____K________!
+!______G___B______!
+!__))))_____))))__!
+!____M_______o____!
+!__))))_____))))__!
+!________J________!
+!__))))_____))))__!
+!____g_______h____!
+!__))))_____))))__!
+!_________________!
+!!!s!!!!!!!!!!!!!!!
+coisas
+s porta capelaFora l:b saida
+t porta capelaTorre s:c
+A objeto mesaConta cena=altarCapela
+x npc "Trinta e Dois" cena=doAltar parado=1 dir=d se="!altarFeito"
+y npc "Cinquenta e Cinco" cena=doAltar parado=1 dir=e se="!altarFeito"
+L objeto livrao cena=livroAssentos
+q objeto retratoAntigo cena=retratosCapela
+c objeto corda cena=cordaNave se=cordaSolta
+g bicho grude@16 grude@9 raio=3 se="!sinoTocou"
+h bicho grude@22 grude@13 raio=3 se="!sinoTocou"
+J npc "Dona Noventa e Três" cena=juizaNave parado=1 dir=c se="juizaEntrou e !altarFeito"
+K npc "Dona Noventa e Três" cena=juizaNave parado=1 dir=c se=altarFeito
+G npc "Fiscal Quarenta e Quatro" cena=noivoNave parado=1 dir=d se="juizaEntrou e !casouCapela"
+B npc "Quarenta e Cinco" cena=noivaNave parado=1 dir=e se="juizaEntrou e !casouCapela"
+M npc "Dona Sessenta e Cinco" cena=maeNave parado=1 dir=c se=juizaEntrou
+o npc "Oitenta e Sete" cena=oitentaSete parado=1 dir=c se=altarFeito
+N npc "Oitenta e Nove" cena=oitentaNove parado=1 se=casouCapela
+
+mapa capelaTorre
+nome Capela da Soma, o pé da torre
+regiao torre
+musica torre
+dentro
+base _
+grade
+!!i!!!!!!!!!!!p!!
+!___!!!!!!!!!___!
+!___!!!!!!!!!___!
+!!I!!!!!!!!!!!P!!
+!_______________!
+!__3_____X______!
+!_______________!
+!_____________r_!
+!__>____________!
+!_______________!
+!!!!!!!!s!!!!!!!!
+coisas
+s porta capelaNave t:b saida
+i porta capelaSino i:c
+p porta capelaSino p:c
+I portao impar cena=portaoImparesCapela
+P portao par cena=portaoParesCapela
+X mesa cena=mesaTorreCapela
+3 goteira 3
+r bicho resto@8 resto@5 raio=3
+
+mapa capelaSino
+nome Capela da Soma, o coro
+regiao torre
+musica torre
+dentro
+base _
+grade
+!!f!!!!!!!!!!!!!!!!
+!___!_________!___!
+!___Q____S____R_4_!
+!___!____c____!___!
+!___!_________!___!
+!___!!!!!!!!!!!_u_!
+!___!!!!!!!!!!!___!
+!___!!!!!!!!!!!___!
+!!i!!!!!!!!!!!!!p!!
+coisas
+i porta capelaTorre i:b saida
+p porta capelaTorre p:b saida
+Q portao quadrado cena=portaoCamarote
+R portao quadrado cena=portaoCamarote
+S objeto sino cena=sinoCapela
+c objeto corda cena=cordaSino
+4 goteira 4
+f objeto fresta jeito=meia chao=! virgulas=30 texto="Do outro lado da parede ficou a caixa de esmolas. A Meia volta com ela debaixo do braço e com a cara de quem já contou."
+u objeto pilhaBamba jeito=treze vestigio=50 texto="Os bancos do coro, empilhados até o teto por alguém com pressa. Embaixo de tudo, um vestígio de *50* em papel de presente. O cartão diz “aos noivos” e não diz quais."
+
+em estradaPares
++arroz1 11 17 objeto arroz cena=arrozUm
++arroz2 8 19 objeto arroz cena=arrozDois
++arroz3 3 19 objeto arroz cena=arrozTres
++capela 2 20 porta capelaFora N:b trilha chao=,

@@ -180,6 +180,8 @@ static func veste(nome: String, t: String) -> Array:
 		"pele": return ["rosto", fo("M-56 20 Q-62 12 -52 10 Q-44 4 -36 12 Q-26 8 -18 16 Q-8 12 0 18 Q8 12 18 16 Q26 8 36 12 Q44 4 52 10 Q62 12 56 22 Q64 30 56 38 Q62 50 54 58 Q60 70 50 78 Q40 82 38 70 Q32 60 38 50 Q34 42 36 36 Q24 44 12 40 Q0 46 -12 40 Q-24 44 -36 38 Q-48 42 -56 34 Q-62 28 -56 20 Z", "#f2e6d0", t) + li("M-44 22 l6 5 M-24 26 l5 5 M-4 28 l4 6 M16 26 l5 5 M44 24 l-2 7 M48 46 l-4 6 M46 64 l-3 5", "#c9b48c", 2.8)]
 		"toucaSorvete": return ["cabeca", fo("M-25 5 L-21 -17 Q0 -25 21 -17 L25 5 Z", "#ffffff", t) + li("M-23 -5 H23", v, 4.5) + g("translate(0 -22)", fo("M-6 0 H6 L0 -4 Z", "#e9b872", t, 2.4) + ci(0, -9, 7.5, "#ff9db8", t, 3) + ci(-2, -11, 2, "#ffffff"))]
 		"veu": return ["cabeca", op(0.34, fo("M-24 0 H24 L27 22 Q14 17 7 25 Q0 17 -7 25 Q-14 17 -27 22 Z", t)) + li("M-24 0 L-27 22 Q-14 17 -7 25 Q0 17 7 25 Q14 17 27 22 L24 0", t, 2.4) + "".join(range(7).map(func(i): return ci(-18 + i * 6, 7 + (i % 2) * 7, 1.6, t))) + el(0, 1, 31, 7, "#2a2438", t) + fo("M-17 0 Q-18 -19 0 -19 Q18 -19 17 0 Z", "#2a2438", t) + ci(12, -9, 5, v, t, 2.6)]
+		"veuNoiva": return ["cabeca", op(0.6, fo("M-25 0 Q-35 26 -31 54 Q-21 44 -22 8 Z M25 0 Q35 26 31 54 Q21 44 22 8 Z", "#ffffff", t, 2.4)) + fo("M-24 3 Q-22 -13 0 -13 Q22 -13 24 3 Z", "#ffffff", t, 3) + "".join([-14, 0, 14].map(func(x): return ci(x, -7, 4.2, "#ffd23f" if x == 0 else "#ffffff", t, 2.4)))]
+		"buque": return ["rosto", g("translate(31 50)", li("M0 6 L3 24", t, 7) + li("M0 6 L3 24", "#7bb661", 3) + ci(-7, -2, 6.5, "#ffffff", t, 3) + ci(7, -2, 6.5, "#ffffff", t, 3) + ci(0, -9, 6.5, v, t, 3) + ci(0, 2, 5, "#ffd23f", t, 2.6))]
 		"martelinho": return ["rosto", g("translate(36 34) rotate(24)", li("M0 34 V-12", t, 8.5) + li("M0 32 V-10", "#c08a3a", 3.8) + re(-17, -29, 34, 18, 5, "#8a4a1e", t, 4) + li("M-9 -29 V-11 M9 -29 V-11", t, 2.6))]
 		"bandoleira": return ["rosto", fo("M-25 13 L-13 8 L29 60 L18 69 Z", "#6b4a2a", t) + "".join(range(4).map(func(i): return g("translate(%s %s) rotate(-40)" % [-12 + i * 10.6, 21 + i * 13.2], re(-3, -8, 6, 16, 1.5, "#fffdf2", t, 2.4))))]
 	return []
@@ -397,6 +399,7 @@ static func objeto(nome: String, p: Dictionary, op_ := {}) -> Dictionary:
 		"caixaSapato":
 			s = el(0, -1, 28, 6, t).replace("/>", ' opacity="0.2"/>') + re(-26, -24, 52, 22, 3, p.cor2, t, 4.5) + re(-20, -46, 40, 22, 2, "#b8743a", t, 4.5) + re(-23, -54, 46, 11, 2, "#d99a55", t, 4.5) + "".join([-14, -5, 5, 14].map(func(x): return ci(x, -48.5, 2, t)))
 			s += op(0.28, fo("M-27 -24 V-52 Q-27 -80 0 -80 Q27 -80 27 -52 V-24 Z", "#e6f8ff")) + li("M-27 -24 V-52 Q-27 -80 0 -80 Q27 -80 27 -52 V-24", t, 4) + li("M-18 -52 Q-17 -68 -6 -72", "#ffffff", 4)
+		"arroz": s = "".join([[-16, -6, 20], [-6, -13, -30], [5, -4, 50], [13, -11, 10], [-2, -1, -15], [19, -3, 70], [-12, -1, 40]].map(func(q): return g("translate(%s %s) rotate(%s)" % q, el(0, 0, 4.4, 2.1, "#ffffff", t, 1.8))))
 		"retratoAntigo": # alguém de coque, pequeno demais para se ler o número
 			s = re(-22, -70, 44, 54, 2, p.cor2, t, 4.5) + re(-16, -64, 32, 42, 1, "#efe6d2", t, 3) + ci(0, -54, 5, "#e3e6f2", t, 2.6) + fora("M-9 -24 V-40 Q-9 -50 0 -50 Q9 -50 9 -40 V-24 Z", "#cdb9a0", t, 2.6) + ci(-3.5, -41, 1.6, t) + ci(3.5, -41, 1.6, t) + li("M0 -78 V-70", t, 3)
 		"retrato91":
