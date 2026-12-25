@@ -95,6 +95,7 @@ func selo() -> String:
 		"fechar": s = "fechado: %s" % dados.fechado
 		"sugar": s = "bebe tinta"
 		"chamar": s = "chama ajuda"
+		"fugir": s = "quer ir embora"
 		"copiar": s = "vai copiar"
 		"casar": s = "junta dois"
 		"virar": s = "vira %s" % N.texto(i.para) if i.has("para") else "vai mudar"
@@ -117,6 +118,7 @@ func _faz(i: Dictionary) -> String:
 		"fechar": return "fechado para %s" % dados.fechado
 		"sugar": return "vai beber sua tinta"
 		"chamar": return "vai chamar ajuda"
+		"fugir": return "quer ir embora daqui: deixe, e ele vai"
 		"copiar": return "vai copiar o último número que vocês usarem"
 		"casar": return "vai juntar os outros dois num só"
 		"virar": return i.get("aviso", "vai virar %s" % N.texto(i.para))
