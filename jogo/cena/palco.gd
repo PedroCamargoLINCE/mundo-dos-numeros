@@ -117,9 +117,13 @@ func _coisa(i: int, c: Dictionary) -> void:
 			if c.tipo == "mesa": v = "mesaConta"
 			var op := {}
 			if c.has("cor"): op.cor = c.cor
+			if c.has("ligado"): op.acesa = Roteiro.vale(c.ligado, m)
 			if v == "lousa": op.v = c.x
 			if v == "goteira": n = Goteira.new(); n.valor = c.valor; n.cor = Color(p.cor3); n.tinta = Color(p.tinta); n.position = onde; pilha.add_child(n); nos[i] = n; return
 			n = _obj(v, onde + (Vector2(0, 6) if c.tipo == "portao" else Vector2.ZERO), op)
+			if c.has("numero"):
+				var l := Estilo.rotulo(str(c.numero), 22, Color(p.tinta, 0.75), Estilo.titulo()); l.position = Vector2(-26, -58); l.size = Vector2(52, 34); l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; n.add_child(l)
+				var r := Line2D.new(); r.width = 5; r.default_color = Color("#e8213a"); r.points = [Vector2(-20, -30), Vector2(20, -52)]; n.add_child(r)
 			if c.tipo == "portao":
 				var t: String = Mundo.regra(c.regra)[0].trim_prefix("só ").to_upper()
 				n.add_child(_placa(t, Vector2(0, -80), 15, t.length() > 7)) # regra comprida não cabe na tábua do portão: ganha placa própria
@@ -194,6 +198,7 @@ func conferir() -> void:
 		var c: Dictionary = m.coisas[i]; var n: Node2D = nos[i]
 		n.visible = m.ativa(c) or (c.tipo in ["casa"])
 		if c.tipo == "cartaz" and m.v("cartaz:%s:%s" % [m.e.mapa, c.id]): n.texture = Arte.objeto("cartazRasgado", p).tex
+		if c.has("ligado"): n.texture = Arte.objeto(c.visual, p, { "acesa": Roteiro.vale(c.ligado, m) }).tex
 		if c.tipo == "porta" and n is Sprite2D: n.visible = not m.v("aberta:%s:%s" % [m.e.mapa, c.id])
 		if c.tipo == "portao": n.texture = Arte.objeto("portao", p, { "aberto": m.portao_aberto(c) }).tex
 	chao.queue_redraw()

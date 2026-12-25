@@ -299,7 +299,7 @@ static func objeto(nome: String, p: Dictionary, op_ := {}) -> Dictionary:
 		"corda": s = li("M0 0 V-84", t, 9) + li("M0 0 V-84", "#e9b872", 4) + el(0, -6, 12, 6, "#e9b872", t, 4)
 		"forca": c = Rect2(-120, -40, 240, 50); s = re(-112, -30, 224, 30, 3, p.cor2, t, 5) + "".join(range(6).map(func(i): return li("M%d -30 V0" % (-76 + i * 38), t, 3.4)))
 		# ---------- o Crivo ----------
-		"lote": s = li("M-14 0 V-30 M14 0 V-30", t, 7) + re(-26, -56, 52, 30, 2, "#fffdf2", t, 4.5) + li("M-20 -30 L20 -52", "#e8213a", 6)
+		"lote": s = li("M-14 0 V-30 M14 0 V-30", t, 7) + re(-26, -56, 52, 30, 2, "#fffdf2", t, 4.5)
 		"loteUm":
 			c = Rect2(-150, -130, 300, 140)
 			s = li("M-128 -4 V-112 H128 V-4 H40 M-128 -4 H-40", t, 9) + li("M-128 -4 V-112 H128 V-4 H40 M-128 -4 H-40", "#a9b6d6", 4) + li("M-70 -4 V-60 H-128 M70 -112 V-52", t, 6, 'stroke-dasharray="3 12"') + li("M-108 -20 q6 -14 2 -24 M-100 -20 q8 -8 10 -18 M96 -18 q-6 -14 0 -26 M104 -18 q2 -12 10 -18", "#2f9c95", 5)

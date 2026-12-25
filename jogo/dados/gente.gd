@@ -88,8 +88,9 @@ const PESSOAS := {
 	"Quatrocentos e Quatro": { "valor": "404", "cor": "cor3", "veste": "gorro" },
 	# O Crivo
 	"Treze": { "valor": "13", "cor": "cor1", "veste": "cachecol" },
+	"Riscado": { "valor": "21", "cor": "#c9c3d6", "veste": "cicatriz" },
 	"Noventa e Um": { "valor": "91", "cor": "#fffaf0", "veste": "terno cravo" },
-	"Noventa e Um sem terno": { "valor": "91", "cor": "cor3", "veste": "" },
+	"Noventa e Um sem terno": { "chama": "Noventa e Um", "valor": "91", "cor": "cor3", "veste": "" },
 	"Madrinha Noventa e Sete": { "valor": "97", "cor": "cor1", "veste": "coque xale agulhas" },
 	"Madrinha zerada": { "valor": "0", "cor": "#c3cbdf", "veste": "coque xale", "humor": "dorme" },
 	"Sete Vidas": { "valor": "7", "cor": "cor1", "veste": "flor piteira cartas" },

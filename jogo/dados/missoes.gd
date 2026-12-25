@@ -27,6 +27,18 @@ const TODAS := {
 		"palacio": "O segundo limite está pendurado no gabinete do Prefeito, no Palácio dos Espelhos.",
 		"praca": "Tem uma sirene na praça.",
 		"crivo": "Siga para o sul, até o Crivo, a terra dos primos. Procure pelo Treze.",
+		"baixa": "O Treze deve ser alguém da Baixa, a vila ao pé do muro.",
+		"muro": "A peça está com a Sete, no cassino, do outro lado do muro. O portão fica no fim da rua.",
+		"registro": "Só primo passa pelo portão. Lá dentro, tire um registro no Arquivo, no lote 41.",
+		"cassino": "Com o registro no bolso, vá ao cassino, no lote 7, e fale com a Sete.",
+		"patio1": "O Pátio decide. Na primeira noite, acenda as três lanternas sem cair.",
+		"patio2": "Segunda noite. O chão não avisa mais. A saída fica do outro lado.",
+		"patio3": "Última noite. A Madrinha vai chamar todos os crivos juntos. Esteja em cima de um primo.",
+		"torre97": "A Madrinha pediu “por favor”. A torre fica no lote 97, no fim da cidade.",
+		"pracaCrivo": "É dia de peneirada.",
+		"amanhecer": "O Treze quer companhia para atravessar a rua até o lote 91.",
+		"dueto": "A Sete está esperando no cassino, de portas abertas.",
+		"menos": "O Menos mora abaixo de zero. Desça pelo que sobrou do Pátio.",
 	} },
 	"fila": { "nome": "O tracinho do Seu Sete", "passos": {
 		"achar": "Seu Sete perdeu o tracinho do meio no pomar, perto das pedras. Não pergunte o que ele fazia lá.",
@@ -58,4 +70,17 @@ const TODAS := {
 	"valsa": { "nome": "Uma valsa para a tia", "passos": {
 		"aprender": "A tia do Cinco quer ouvir uma valsa. Ele diz que não sabe.",
 	}, "premio": { "virgulas": 20, "vestigio": "5", "xp": 16 } },
+	"cartas": { "nome": "Uma por semana", "passos": {
+		"entregar": "O Duzentos e Noventa e Um escreve para a mãe toda semana. O endereço é a última casa da cidade, a mais alta.",
+		"entregue": "A carta está na caixa da torre. Agora é esperar, coisa em que ele é ótimo.",
+	}, "premio": { "virgulas": 29, "vestigio": "3", "xp": 40 } },
+	"boaIdeia": { "nome": "Uma boa ideia", "passos": {
+		"atestado": "O dono do Bar 51 precisa de um atestado de primo antes que o Testador chegue. Um sujeito de óculos escuros vende num lote vazio, perto do 61.",
+	}, "premio": { "virgulas": 51, "vestigio": "17", "xp": 30 } },
+	"tempo": { "nome": "O tempo do menino", "passos": {
+		"baqueta": "O baterista do cassino arremessou uma baqueta no segurança e acertou o lote 15.",
+	}, "premio": { "virgulas": 14, "vestigio": "7", "xp": 24 } },
+	"quinteto": { "nome": "O quinto do Quinteto", "passos": {
+		"onze": "O Quinteto Sexy precisa de um onze por uma noite. Tem uma mesa no cassino, e uma goteira.",
+	}, "premio": { "virgulas": 55, "vestigio": "11", "xp": 36 } },
 }

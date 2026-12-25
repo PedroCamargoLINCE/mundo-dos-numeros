@@ -53,6 +53,9 @@ func montar() -> void:
 				c.merge({ "dir": "b" })
 				coisas.append(c)
 				if c.tipo == "reflexo": reflexo = Vector2i(x, y)
+				if c.get("visual", "") == "lote" and m.lotes != "": # a cidade em grade: o lote sabe o próprio número
+					var q := Array(m.lotes.split(" ", false)).map(func(k): return int(k))
+					c.numero = (y - q[1]) / q[3] * 10 + (x - q[0]) / q[2] + 1
 				if c.tipo == "casa":
 					for j in int(c.h):
 						for i in int(c.w): fixo[Vector2i(x + i, y + j)] = c
@@ -86,6 +89,7 @@ func chao(p: Vector2i) -> String:
 
 func livre(p: Vector2i, bicho := false) -> bool:
 	if SOLIDOS.contains(chao(p)) or fixo.has(p): return false
+	if patio != null and patio.lista.is_empty() and Patio.derruba(patio.numero(p), Patio.TODOS): return false # o que caiu na última noite não voltou
 	var c = coisa_em(p)
 	if c == null: return true
 	if c.tipo in ["chapa", "marca", "reflexo"]: return true
@@ -94,7 +98,9 @@ func livre(p: Vector2i, bicho := false) -> bool:
 	return not c.tipo in RESISTE or c.has("atravessa")
 
 func portao_aberto(c: Dictionary) -> bool:
-	return bool(v("portao:%s:%s" % [e.mapa, c.id])) or regra(c.regra)[1].call(valor())
+	if v("portao:%s:%s" % [e.mapa, c.id]) or c.has("solto") and Roteiro.vale(c.solto, self): return true
+	if c.has("fechado") and Roteiro.vale(c.fechado, self): return false
+	return regra(c.regra)[1].call(valor())
 
 ## Regras de portão: texto da placa e teste do valor.
 static func regra(r: String) -> Array:
@@ -330,7 +336,7 @@ func caminho(p: Vector2i):
 # ---------- o Pátio ----------
 ## Um pedacinho de tempo do crivo. Devolve o que aconteceu, para a tela tocar e tremer.
 func passar_patio(d: float) -> String:
-	if patio == null or ocupado or v("patioParado"): return ""
+	if patio == null or patio.lista.is_empty() or ocupado or v("patioParado"): return ""
 	for c in coisas:
 		if c.has("volta_em"):
 			c.volta_em -= d
@@ -379,7 +385,7 @@ func quem(q: String):
 	if q == "": return null
 	if q == "eu": return { "nome": N.nome(e.valor), "valor": valor(), "visual": "voce" }.merged(Gente.HEROIS.voce)
 	for id in Gente.HEROIS: if Gente.HEROIS[id].nome == q: return Gente.HEROIS[id].merged({ "visual": id })
-	if Gente.PESSOAS.has(q): return Gente.PESSOAS[q].merged({ "nome": q })
+	if Gente.PESSOAS.has(q): return Gente.PESSOAS[q].merged({ "nome": Gente.PESSOAS[q].get("chama", q) })
 	return { "nome": q }
 
 func falar(q: String, texto: String) -> void:
@@ -542,6 +548,7 @@ func batalhar(lista: Array, op := {}) -> String:
 	e.vestigios = _positivos(b.vestigios); e.itens = _positivos(b.itens)
 	e.contas += b.conta.operacoes
 	if b.fim == "vitoria":
+		if b.conta.has("abriu"): e.bandeiras.abriu91 = 1
 		e.zerados += b.conta.zerados; e.igualados += b.conta.igualados
 		e.vigiar(b.conta.operacoes / 2 + 4 * b.conta.zerados - 5 * b.conta.igualados)
 		b.conta.estilo = b.estilo()

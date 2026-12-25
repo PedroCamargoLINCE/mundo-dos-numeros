@@ -1112,17 +1112,6 @@ cena camaFim
 cena luaDois
   > Uma lua só. Ela não parece incomodada.
 
-# ---------- fim provisório ----------
-cena fimEtapaTres
-  se fimEtapa3
-    fim
-  marca fimEtapa3
-  > Fim do segundo ato. O caminho para o Crivo ainda está sendo aberto a facão.
-  Una: Por quem?
-  eu: Não sei.
-  Una: Que trabalhe mais rápido.
-  > O jogo foi salvo. Quando a próxima parte sair, você continua deste ponto.
-
 cena suiteTrancada
   se conheceVezes
     vai suite p:c
@@ -1135,5 +1124,3 @@ cena portaVidro
 cena vendedorHonesto
   Vinte da Fila: Eu vendo aqui dentro as mesmas coisas, com *preço*. O pessoal estranha. Depois do primeiro susto com os juros, viram meus clientes.
 
-cena placaCrivo
-  > “CRIVO.” A placa foi riscada de dois em dois, depois de três em três, depois de cinco em cinco. Sobrou pouca placa.

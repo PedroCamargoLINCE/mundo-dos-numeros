@@ -27,7 +27,7 @@ static func ler(texto: String, origem := "texto") -> void:
 		var p := s.get_slice(" ", 0)
 		var resto := s.substr(p.length()).strip_edges()
 		if p == "mapa" and resto != "" and not (fase == "coisas" and resto.get_slice(" ", 0) in TIPOS):
-			m = { "id": resto, "nome": "", "regiao": "", "musica": "", "base": ".", "dentro": false, "entrar": "", "abrigo": false, "tapete": "", "chapas": "", "noite": "", "vidro": "", "patio": "", "crivo": "", "passo": "", "patioFim": "", "refugio": "s:c", "mudo": false, "grade": [], "coisas": {}, "origem": origem }
+			m = { "id": resto, "nome": "", "regiao": "", "musica": "", "base": ".", "dentro": false, "entrar": "", "abrigo": false, "tapete": "", "chapas": "", "noite": "", "vidro": "", "patio": "", "crivo": "", "passo": "", "patioFim": "", "refugio": "s:c", "segura": "", "mudo": false, "lotes": "", "grade": [], "coisas": {}, "origem": origem }
 			if todos.has(resto): erros.append("%s:%d: o mapa %s já existe" % [origem, n, resto])
 			todos[resto] = m; fase = "cabeca"
 		elif fase == "cabeca":

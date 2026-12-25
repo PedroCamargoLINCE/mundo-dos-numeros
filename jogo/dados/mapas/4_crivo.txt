@@ -1,0 +1,701 @@
+// Ato 3: O Crivo. A cidade é uma grade de 10 por 10 lotes; só tem casa onde mora um primo (e três que juram que são).
+
+mapa baixa
+nome A Baixa
+regiao baixa
+musica baixa
+entrar entrarBaixa
+abrigo
+base .
+grade
+^^^^^^^^^^^^^^^^^^^^^^^N^^^^^^^^^^^^^^^^^^^^^^^^
+^^^^^^^^^^^^^^^^^^^^^^^:^^^^^^^^^^^^^^^^^^^^^^^^
+^^^....^..^^..^^.^.^.^.:^....^^.^^...^...^^^.^^^
+^^^..,.................:............".,.......^^
+^^^....................:......................^^
+^^..................,..:...".........*...*..,.^^
+^^...A,................:,..".......".D.....,..^^
+^^............B.....,..:.....C................^^
+^^.....................:...................*.^^^
+^^.....................:..............*,......^^
+^^....,a,......b,...,..:..,...c........d......^^
+^^.....:....,..:...k...:...*..:........:.....^^^
+^^.....:.......:....2..:../...:........:......^^
+^^^....:::::::::::::::::::::::::::::::::....,.^^
+^^.........:,......./..:..,o........:......,.^^^
+^^......9..:.....6.....:.........7..:...i.....^^
+^^.........:.........v.:............:...*....^^^
+^^^........:.E...".....:..u..F......:.........^^
+^^.........:...........:...........,:.........^^
+^^.........:...........:XW......"...:......,.^^^
+^^.......y.:...e.......:.......f....:.x......^^^
+^^.........:...:.......:....z..:....:.........^^
+^^^........:...:..m....:.".w...:....:......"..^^
+^^.........:/..:*......:....*..:../.:........^^^
+^^^..q::::::::::::::::::8:::::::::::::::::l...^^
+^^^.................PPP:PPP............"...,..^^
+^^.".*.....,......".t.PPP.g.K........,........^^
+^^^,#............".Y..314..........,."........^^
+#######################G########################
+#######################:########################
+#######################S########################
+coisas
+N porta crivoEstrada S:c trilha chao=:
+S porta crivo N:b trilha chao=:
+G portao primo cena=portaoCrivo chao=: fechado="!passouPorteiro" solto=amanheceu
+A casa 5x5 cor1 velha=1
+a porta baixa a:b trancada=barracoFechado
+B casa 4x4 cor3 velha=1
+b porta baixa b:b trancada=barracoFechado
+C casa 4x4 cor2 velha=1
+c porta baixa c:b trancada=barracoFechado
+D casa 5x5 cor1 velha=1
+d porta baixa d:b trancada=barracoFechado
+E casa 5x4 cor3 placa=13 velha=1
+e porta casaTreze s:c
+F casa 5x4 cor2 placa=291 velha=1
+f porta baixa f:b trancada=casa291
+t npc Treze veste="cachecol vassoura" cena=trezeBaixa parado=1 se="!trezeCela"
+g npc "Dezenove da Porta" cena=porteiroCrivo parado=1
+9 npc "Noventa e Nove" cena=noventaNove se="!peneirando"
+7 npc "Setenta e Sete" cena=setentaSete se="!amanheceu"
+6 npc "Sessenta e Três" cena=sessentaTres
+2 loja "Vinte e Um da Baixa" cena=vinteUmBaixa vende=pao,rapadura,cafe,documento,cachecol parado=1
+k objeto barraca
+Y objeto vassouras cena=vassourasFora se=trezeCela
+z npc "Duzentos e Noventa e Um" cena=cartaMae se="!amanheceu"
+w objeto correio cena=correioBaixa
+o objeto varalMeias cena=varalBaixa
+v objeto poco cena=pocoBaixa
+u objeto fogueira
+i item vestigio vestigio=9 texto="Um vestígio de *9*, embrulhado em jornal. Alguém guardou a parte de si que achou mais bonita."
+y item memoria memoria=lugar
+x item vestigio virgulas=21 texto="Vinte e uma vírgulas dentro de uma meia, com um bilhete: “para o dia em que abrirem”."
+l cartaz texto="“PENEIRADA: DIA PRIMEIRO. TRAGA UM AGASALHO.” Alguém riscou “agasalho” e escreveu “advogado”."
+q objeto barraco
+m objeto banco
+W mesa
+X objeto pedra
+P gatilho cena=peneirada chao=. se="missao.una = 'muro' e !peneirada"
+1 npc "Noventa e Um" dir=c parado=1 se=peneirando
+3 npc "Capanga Dezessete" dir=c parado=1 se=peneirando
+4 npc "Capanga Quarenta e Três" dir=c parado=1 se=peneirando
+8 npc "Noventa e Nove" dir=b parado=1 se=peneirando
+K objeto caminhao se=peneirando
+
+mapa casaTreze
+nome Casa do Treze
+regiao baixa_dentro
+musica baixa
+dentro
+base _
+tapete 4 4 4 2 cor3
+grade
+!!!!!!!!!!!!
+!!!!!!!!!!!!
+!__________!
+!_c___jr_v_!
+!__________!
+!__________!
+!_tg_____M_!
+!__________!
+!!!!!s!!!!!!
+coisas
+s porta baixa e:b saida chao=_
+c cama
+v objeto vassouras cena=vassouras
+r objeto quadro cena=retratoTreze
+j objeto cadeira
+g goteira 1
+t objeto novelo cena=trico
+M mesa
+
+mapa crivo
+nome Crivo
+regiao crivo
+musica crivo
+entrar entrarCrivo
+noite !amanheceu
+lotes 4 5 5 4
+base .
+grade
+############################N#############################
+############################:#############################
+############################:#############################
+##;;;;;;;;;;E;;;;;;;;;;;;;l;;;l;;E;;;;;E;;;;;;;;;;;;;;;;##
+##;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;##
+##;;....;Α...;Β...;,..,;Γ...;....;Δ...;....;....;....;;;##
+##;;....;....;....;...,;....;....;....;....;..,.;.,..;;;##
+##;;..u.;.α..;.β..;.n..;.γ..;.n.*;....δ....;,n..;,n..;;;##
+##;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;##
+##;;Ε...;....;Ζ...;..,.;.,..;....;Η...;....;Θ...;....;;;##
+##;;....;*.,.;....;.,.x;....;...*;....;....;....;,.g.;;;##
+##;;.ε..;.n./;.ζ..;.n..;.b.*;.n.,;.η..;.n./;.θ..;,n,,;;;##
+##;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;##
+##;;..*,;,,..;Ι...;....;....;,.,,;....;.,,.;Κ...;,.*.;;;##
+##;;,.,.;,..,;....;...,;,.,.;,...;.,.q;,...;....;.,.,;;;##
+##;;.n..;.n,.;.ι..;.n.*;.n,.;.n..;.n..;.n*.;.κ..;.n,.;;;##
+##;;;;;;;;;;;;;;;;;;;;;;;;1;;;;;;;;;;;;;;;;;;;;;;;;;;;;;##
+##;;Λ...;*...;*..,;,,,.;,.,.;....;Μ...;....;....;*.,.;;;##
+##;;....;,,..;..g,;,,..;.,.w;*.*.;....;....;,.,.;,*..;;;##
+##;;.λ..;,n./;.n.,;,n,.;.n*.;.n.,;.μ..;.n..;.n./;.n,*;;;##
+##;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;2;;;;;;;;;;;;;;;;##
+##;;Ν...;..,.;Ξ...;Д...;....;....;Ο...;..,.;....;...,;;;##
+##;;....;,,..;....;....;....;....;....;....;,*v.;..*.;;;##
+##;;.ν..;,n..;.ξ..;....;....;....;.ο..;,n..;.n,,;.n..;;;##
+##;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;##
+##;;Б...;,.,.;Π...;....;....;....;В...;...,;Ρ...;...,;;;##
+##;;....;....;....;....;....;....;....;....;....;....;;;##
+##;;.б..;.n./;.π..;....;....;....;.в..;.n,.;.ρ..;.n,/;;;##
+##;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;e;;;;;;;;;4;;;;;;;;;##
+##;;Σ...;....;..*.;....;....;....;Τ...;....;....;..,,;;;##
+##;;....;..a*;.*.y;....;....;....;....;..g.;...,;..,.;;;##
+##;;.σ..;.n..;,n..;....;.д..;....;.τ..;.n.,;*n..;.n..;;;##
+##;;;;;;;;;;;;;;;;;;;;;;;;;;;p;;;;;;;;;;;;;;;;;;;;;;;;;;##
+##;;Υ...;.,.,;Φ...;,...;*,..;,...;.,..;,..,;Χ...;,.*,;;;##
+##;;....;,BJ.;....;...,;....;....;,.7.;,...;....;,.g,;;;##
+##;;.υ..;.n,/;.φ..;.n..;,n.,;.n..;.n..;.n*/;.χ..;.n,.;;;##
+##;;;;;;;;;;;;;;;;;;;;;;;;3;;;;;;;;;;;;;;;;;;;;;;;;;;;;;##
+##;;..*.;..,.;Ψ...;,.*.;...,;,.,,;А...;.,.,;Ω...;.,..;;;##
+##;;.*..;....;....;.*..;,...;..,.;....;.*.,;....;,..*;;;##
+##;;.n.,;.n..;.ψ..;,n..;,n..;.n.,;....;.n..;.ω..;.n..;;;##
+##;;;;;;;;;;;;;;d;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;##
+##;;Г...;....;.,..;.,.,;....;....;....;.,..;..z,;....;;;##
+##;;....;,,..;...,;,...;.,..;,.,*;....;.,..;.9..;....;;;##
+##;;.г..;,n./;.n,.;.n,.;.n./;.n..;..а.c.n..;.n.*;.n..;;;##
+##;;;;;;;;;;;;;;;;;;;5;;;;;;;;;;;;;;;M;;;;;;;;;;;;;;;;;;##
+##;;;;;;;;;;;;;;;;;;;;;;;;;;;;;V;S;;;;;C;Z;;;;;;;;;;;;;;##
+##;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;T;;;j;;;;K;;;;;;;;;;;;;;##
+##;;;;;;;;;;;;;;;;;;;;;;;;;;;;;U;R;I;;;;;;;k;;;;;;;;;;;;##
+##;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;O;6;8;0;;;;;;;;;;;;;;##
+##;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;##
+##;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;##
+##########################################################
+##########################################################
+##########################################################
+coisas
+Α casa 4x3 cor3 placa="2"
+α porta crivo α:b trancada=casaDois
+Β casa 4x3 cor1 placa="3"
+β porta crivo β:b trancada=casaTres
+Γ casa 4x3 cor3 placa="5"
+γ porta crivo γ:b trancada=casaCinco
+Δ casa 9x3 cor1 placa="CASSINO"
+δ porta crivo δ:b trancada=portaCassino
+Ε casa 4x3 cor3 placa="11"
+ε porta crivo ε:b trancada=casaOnze
+Ζ casa 4x3 cor2 placa="13" velha=1
+ζ porta crivo ζ:b trancada=casaTreze
+Η casa 4x3 cor3 placa="17"
+η porta crivo η:b trancada=casaQualquer
+Θ casa 4x3 cor2 placa="19"
+θ porta crivo θ:b trancada=casaQualquer
+Ι casa 4x3 cor3 placa="23"
+ι porta crivo ι:b trancada=casaQualquer
+Κ casa 4x3 cor3 placa="29"
+κ porta crivo κ:b trancada=casaQualquer
+Λ casa 4x3 cor2 placa="31"
+λ porta crivo λ:b trancada=casaQualquer
+Μ casa 4x3 cor2 placa="37"
+μ porta crivo μ:b trancada=casaQualquer
+Ν casa 4x3 cor2 placa="ARQUIVO"
+ν porta arquivo s:c
+Ξ casa 4x3 cor2 placa="43"
+ξ porta crivo ξ:b trancada=casaQualquer
+Ο casa 4x3 cor3 placa="47"
+ο porta crivo ο:b trancada=casaQualquer
+Π casa 4x3 cor3 placa="53"
+π porta crivo π:b trancada=casaQualquer
+Ρ casa 4x3 cor3 placa="59"
+ρ porta crivo ρ:b trancada=casaQualquer
+Σ casa 4x3 cor2 placa="61"
+σ porta crivo σ:b trancada=casaQualquer
+Τ casa 4x3 cor2 placa="67"
+τ porta crivo τ:b trancada=casaQualquer
+Υ casa 4x3 cor3 placa="71"
+υ porta crivo υ:b trancada=casaQualquer
+Φ casa 4x3 cor2 placa="73"
+φ porta crivo φ:b trancada=casaQualquer
+Χ casa 4x3 cor2 placa="79"
+χ porta crivo χ:b trancada=casaQualquer
+Ψ casa 4x3 cor3 placa="83"
+ψ porta crivo ψ:b trancada=casaQualquer
+Ω casa 4x3 cor3 placa="89"
+ω porta crivo ω:b trancada=casaQualquer
+А casa 4x7 cor3 placa="97"
+а porta crivo а:b trancada=casaTorre
+Б casa 4x3 cor2 placa="BAR 51"
+б porta bar51 s:c
+В casa 4x3 cor1 placa="57"
+в porta crivo в:b trancada=casa57
+Г casa 4x3 cor3 placa="91"
+г porta crivo г:b trancada=casa91
+Д casa 14x11 cor1 placa="PÁTIO"
+д porta crivo д:b trancada=portaPatio
+N porta baixa G:c trilha chao=:
+n objeto lote cena=loteVazio
+b objeto lote cena=acharBaqueta
+u objeto loteUm cena=loteUm
+g objeto balanco
+E objeto muroQuebrado chao=; se=amanheceu
+l objeto poste chao=;
+p marca chao=;
+j marca chao=;
+a npc "Quinhentos e Sessenta e Um" cena=vendedorAtestado parado=1
+d npc "Dona Oitenta e Três" cena=oitentaTres chao=; parado=1 se="!pracaCrivo"
+e npc "Cinquenta e Sete" cena=cinquentaSete chao=; se="!pracaCrivo"
+B loja "Setenta e Um da Banca" cena=bancaSetentaUm vende=pao,cafe,rapadura,colete parado=1
+J objeto barraca
+v item vestigio vestigio=7 texto="Um vestígio de *7*, jogado num lote vazio. No Crivo isto dá Pátio."
+y item vestigio vestigio=3 texto="Um vestígio de *3*, dentro de uma casinha de cachorro. O cachorro também foi riscado."
+w item vestigio vestigio=5 texto="Um vestígio de *5*, com perfume."
+x item vestigio virgulas=29 texto="Vinte e nove vírgulas num envelope: “pelo silêncio”."
+q item vestigio vestigio=13 texto="Um vestígio de *13*. O chão em volta está trincado."
+z item vestigio item=cafe
+1 bicho gemeo@29 gemeo@31 raio=5 chao=; se="!amanheceu"
+2 bicho testador@23 capanga@17 raio=5 chao=; se="!amanheceu"
+3 bicho falsoPrimo@49 falsoPrimo@77 raio=5 chao=; se="!amanheceu"
+4 bicho gemeo@41 gemeo@43 raio=4 chao=; se="!amanheceu"
+5 bicho capanga@19 testador@23 raio=4 chao=; se="!amanheceu e !pracaCrivo"
+7 npc "Setenta e Sete" cena=setentaSete se=amanheceu
+9 npc "Sessenta e Três" cena=sessentaTres se=amanheceu
+c objeto correio cena=correioTorre chao=;
+C npc "Inspetora Cem" parado=1 dir=e chao=; se=pracaCrivo
+K objeto caminhao chao=; se=pracaCrivo
+k objeto derivada chao=; se="pracaCrivo e !derivouMadrinha"
+M npc "Madrinha Noventa e Sete" parado=1 dir=d chao=; se="pracaCrivo e !derivouMadrinha"
+Z npc "Madrinha zerada" parado=1 dir=e chao=; se="pracaCrivo e derivouMadrinha"
+S npc "Noventa e Um" parado=1 dir=d chao=; se=pracaCrivo
+T npc "Dona Oitenta e Três" parado=1 dir=d chao=; se=pracaCrivo
+V npc "Dona Cinquenta e Três" parado=1 dir=d chao=; se=pracaCrivo
+U npc "Capanga Dezessete" parado=1 dir=d chao=; se=pracaCrivo
+R npc "Capanga Quarenta e Três" parado=1 dir=d chao=; se=pracaCrivo
+I npc "Cinquenta e Sete" parado=1 dir=d chao=; se=pracaCrivo
+O npc "Noventa e Nove" parado=1 dir=d chao=; se="pracaCrivo e baixaEntrou"
+6 npc "Setenta e Sete" parado=1 dir=c chao=; se="pracaCrivo e baixaEntrou"
+8 npc "Sessenta e Três" parado=1 dir=c chao=; se="pracaCrivo e baixaEntrou"
+0 npc "Duzentos e Noventa e Um" parado=1 dir=c chao=; se="pracaCrivo e baixaEntrou"
+
+mapa arquivo
+nome Arquivo
+regiao arquivo_dentro
+musica arquivo
+dentro
+entrar entrarArquivo
+base _
+tapete 6 6 5 6 cor3
+grade
+!!!!!!!!!!!!!!!!!!!!!!!!
+!!!!!!!!!!!!!!!!!!!!!!!!
+!_______________!______!
+!__v_l______h_g_!_d___d!
+!_______a_______!___S__!
+!_ffff_____fff__!______!
+!_______________!______!
+!_______________P______!
+!_ffff_____fff__!______!
+!_______M_______!___k__!
+!_______________!______!
+!_ffff_____fff__!_d___o!
+!____________j__!___d__!
+!_______________!______!
+!!!!!!!!s!!!!!!!!!!!!!!!
+coisas
+s porta crivo ν:b saida chao=_
+a npc "Quarenta e Um" cena=arquivista parado=1
+l objeto livrao cena=livroCrivo
+f objeto fichario cena=fichariosVelhos
+d objeto gaveteiro cena=salaSete
+v objeto pilhaPapel cena=fichariosVelhos
+g goteira 5
+M mesa
+h objeto escrivaninha
+j objeto cadeira
+P portao m7 chao=_
+S objeto gaveteiro cena=ficharioSete
+k objeto lanterna
+o item vestigio vestigio=14 texto="Um vestígio de *14*, prensado entre duas fichas em branco."
+
+mapa cassino
+nome Sete Vidas
+regiao cassino_dentro
+musica cassino
+dentro
+entrar entrarCassino
+base _
+tapete 9 7 9 7 cor1
+grade
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+!_______============_______!
+!_______=1=3=Tt=====_______!
+!_______==2======ip=_______!
+!(_____________________yV__!
+!_______________________x__!
+!____r_____________________!
+!___bR______________c______!
+!___________o_______J______!
+!__G_____________________m_!
+!_G________________________!
+!&&&&___Jq_________________!
+!__________________________!
+!_g_____________________M__!
+!__________________________!
+!(_____________S__________(!
+!!!!!!!!!!!!!s!!!!!!!!!!!!!!
+coisas
+s porta crivo δ:b saida chao=_
+o marca chao=_
+T objeto bateria chao==
+t npc "Trinta e Cinco" cena=trintaCincoBateria parado=1 chao== se="!batida"
+i npc "Trinta e Cinco" cena=trintaCincoManha parado=1 chao== se=amanheceu
+p npc "Setenta e Três" cena=apresentador parado=1 chao==
+1 npc "Dezessete do Baile" cena=quinteto parado=1 chao==
+2 objeto microfonePe cena=quinteto chao==
+3 npc "Vinte e Nove do Baile" cena=quinteto parado=1 chao==
+R objeto roleta cena=roleta
+r npc "Crupiê Trinta e Um" cena=crupie parado=1
+J objeto mesaJogo cena=cartasMesa
+c objeto cadeira
+V npc "Sete Vidas" cena=seteVidas parado=1
+x objeto mesaJogo cena=seteVidas
+y objeto cadeira
+b npc "Vinte e Três do Baile" cena=quinteto
+G objeto garrafas cena=garrafas
+g goteira 9
+S npc "Segurança Sessenta e Um" cena=seguranca parado=1
+M mesa
+q item memoria memoria=blefe
+m item vestigio vestigio=2 texto="Um vestígio de *2*, no fundo de um copo."
+
+mapa bar51
+nome Bar 51
+regiao crivo_dentro
+musica cassino
+dentro
+base =
+tapete 5 6 6 3 cor2
+grade
+!!!!!!!!!!!!!!!!
+!!!!!!!!!!!!!!!!
+!====G===G=G===!
+!=b====d=====M=!
+!===&&&&&&&=m==!
+!==============!
+!==============!
+!=cj========j==!
+!============c=!
+!==============!
+!!!!!!!s!!!!!!!!
+coisas
+s porta crivo б:b saida chao==
+d npc "Cinquenta e Um" cena=cinquentaUm parado=1
+m npc "Dona Cinquenta e Três" cena=cinquentaTres
+G objeto garrafas cena=garrafas
+j objeto mesaJogo
+c objeto cadeira
+b objeto barril
+M mesa
+
+mapa cela
+nome Cela, com cortina
+regiao patio_dentro
+musica cela
+dentro
+base _
+grade
+!!!!!!!!!!!!!!!
+!!!!!!!!!!!!!!!
+!_______q_____!
+!__k_k___t_c_v!
+!______b______!
+!___________x_!
+!___y_____r___!
+!_g_________M_!
+!_____________!
+!!!!!!!P!!!!!!!
+coisas
+P porta patio1 s:c trancada=celaPorta chao=_
+b marca chao=_
+k objeto beliche
+c cama
+g goteira 1
+M mesa
+x npc "Sete Vidas" cena=seteCela parado=1
+t npc "Trinta e Cinco" cena=trintaCincoCela
+y item memoria memoria=escuro
+v objeto grade cena=grampos
+r objeto vassouras cena=trezeCanta se=trezeCela
+q objeto lanterna
+
+mapa patio1
+nome Pátio, primeira noite
+regiao patio_dentro
+musica patio
+dentro
+patio 3 5
+crivo 2 3 2 5 3 2 7
+passo 3.6
+entrar entrarPatio1
+refugio s:c
+base _
+grade
+!!!!!!!!!!!!!!!!!
+!!!!!!!!!!!!!!!!!
+!_______________!
+!_l_m_________l_!
+!_______________!
+!_______________!
+!_______________!
+!__________a____!
+!_______________!
+!_______________!
+!____b__________!
+!_______________!
+!__c____________!
+!_______________!
+!_______________!
+!_______________!
+!_______________!
+!!!!!!!!s!!!!!!!!
+coisas
+s porta patio1 s:c saida trancada=celaTranca chao=_
+a objeto lanterna ligado=lanternaA cena=lanternaA
+b objeto lanterna ligado=lanternaB cena=lanternaB
+c objeto lanterna ligado=lanternaC cena=lanternaC
+m npc "Setenta e Três" parado=1 cena=apresentadorPatio
+l objeto grade
+
+mapa patio2
+nome Pátio, segunda noite
+regiao patio_dentro
+musica patio
+dentro
+patio 3 5
+crivo 2+3 5+7 3+7 2+5 2+3 3+5
+passo 3.3
+mudo
+entrar entrarPatio2
+refugio s:b
+base _
+grade
+!!!!!!!!!!!!!!!!!
+!!!!!!!!!!!!!!!!!
+!_____________s_!
+!___________m___!
+!_______________!
+!_______________!
+!_______________!
+!_______________!
+!________1______!
+!_______________!
+!_______________!
+!___2___________!
+!_______________!
+!______3________!
+!_______________!
+!n______________!
+!ggg||||||||||||!
+!!z!!!!!!!!!!!!!!
+coisas
+s porta patio2 s:b saida trancada=celaTranca chao=_
+z porta patio2 z:c saida trancada=celaTranca chao=_
+g gatilho cena=bossNoventaUm chao=_
+n npc "Noventa e Um" parado=1 dir=d
+m npc "Setenta e Três" parado=1 cena=apresentadorPatio
+1 bicho capanga@17 raio=4
+2 bicho capanga@43 raio=4
+3 bicho capanga@19 capanga@17 raio=4
+
+mapa patio3
+nome Pátio, última noite
+regiao patio_dentro
+musica patio
+dentro
+patio 3 5
+crivo 2 3 5 2+3 5 3+5 2+5 2+3+5 *
+passo 3.1
+patioFim fimPatio3
+segura 91
+entrar entrarPatio3
+refugio s:b
+base _
+grade
+!!!!!!!!!!!!!!!!!
+!!!!!!!!!!!!!!!!!
+!_____________s_!
+!_______m_______!
+!_______________!
+!_______________!
+!_______________!
+!_______________!
+!_______________!
+!_______________!
+!_______________!
+!_______________!
+!_______________!
+!_______________!
+!__n____________!
+!_______________!
+!_______________!
+!!!!!!!!!!!!!!!!!
+coisas
+s porta patio3 s:b saida trancada=celaTranca chao=_
+n npc "Noventa e Um" parado=1 dir=b
+m objeto microfonePe
+
+mapa patioVazio
+nome O Pátio, de dia
+regiao patio_dentro
+musica amanhecer
+dentro
+patio 3 5
+base _
+grade
+!!!!!!!!!!!!!!!!!
+!!!!!!!!!!!!!!!!!
+!_______________!
+!_____b_c_____l_!
+!_______________!
+!_______________!
+!_______________!
+!_______________!
+!_______________!
+!_______________!
+!_______________!
+!_______________!
+!_______________!
+!_______________!
+!_______________!
+!_______________!
+!_______________!
+!!!!!!!!s!!!!!!!!
+coisas
+s porta crivo д:b saida chao=_
+b marca chao=_
+c objeto corda cena=buracoPatio
+l objeto microfonePe
+
+mapa agulha1
+nome Torre, primeiro andar
+regiao croche_dentro
+musica torre97
+dentro
+entrar entrarAgulha
+base _
+tapete 6 8 5 3 cor1
+grade
+!!!!!!!!!!!!!!!!!
+!!!!!!!!!!!!!!!!!
+!_____________z_!
+!__n__n_________!
+!_________1_____!
+!_v___________(_!
+!!!!!!!!!!!!____!
+!_______________!
+!__j____________!
+!___c_______d___!
+!_____(_________!
+!_______________!
+!!!!!!!!s!!!!!!!!
+coisas
+s porta crivo а:b saida chao=_
+z porta agulha2 s:c
+n objeto novelo cena=novelos
+c npc "Capanga Dezessete" cena=capangaNovelo parado=1 se="!amanheceu"
+d npc "Capanga Quarenta e Três" cena=capangaEscada parado=1 se="!amanheceu"
+j objeto cadeira
+v item vestigio vestigio=11 texto="Um vestígio de *11*, usado de marcador de ponto."
+1 bicho gemeo@59 gemeo@61 raio=4 se="!amanheceu"
+
+mapa agulha2
+nome Torre, segundo andar
+regiao croche_dentro
+musica torre97
+dentro
+base _
+tapete 3 10 6 2 cor1
+grade
+!!!!!!!!!!!!!!!!!!!
+!!!!!!!!!!!!!!!!!!!
+!_q_q_q__!_q_q__z_!
+!________!________!
+!__1_____!__2_____!
+!________!________!
+!____n______n___x_!
+!_________________!
+!_________________!
+!!!!!!!!!!!!!P!!!!!
+!_________________!
+!______h_g______M_!
+!_________________!
+!!s!!!!!!!!!!!!!!!!
+coisas
+s porta agulha1 z:b saida chao=_
+z porta croche s:c
+q objeto quadro cena=retratos
+n objeto novelo cena=novelos
+M mesa
+g goteira 11
+h goteira 6
+P portao >10 chao=_
+x objeto caixaSapato cena=caixaSapato
+1 bicho capanga@19 testador@23 raio=4 se="!amanheceu"
+2 bicho gemeo@71 gemeo@73 raio=3 se="!amanheceu"
+
+mapa croche
+nome Quarto da Madrinha
+regiao croche_dentro
+musica torre97
+dentro
+base _
+tapete 4 4 7 4 cor1
+grade
+!!!!!!!!!!!!!!!
+!!!!!!!!!!!!!!!
+!_____________!
+!_c_a__o___g__!
+!_____im_k____!
+!_____________!
+!__n________p_!
+!____ttttt____!
+!_____________!
+!_____________!
+!!!!!!!s!!!!!!!
+coisas
+s porta agulha2 z:b saida chao=_
+m npc "Madrinha Noventa e Sete" cena=madrinha parado=1 se="!pracaCrivo e !amanheceu"
+o objeto poltrona
+t gatilho cena=madrinha chao=_ se="!venceuMadrinha"
+i npc "Madrinha zerada" cena=madrinhaZerada parado=1 se=amanheceu
+k npc "Duzentos e Noventa e Um" cena=gavetaCartas parado=1 dir=e se=amanheceu
+g objeto gaveteiro cena=comoda
+a objeto abajur
+n objeto novelo cena=novelos
+p objeto poltrona
+c cama
+
+mapa casaBranca
+nome Lote 91
+regiao branco_dentro
+musica amanhecer
+dentro
+base _
+grade
+!!!!!!!!!!!!!!!
+!!!!!!!!!!!!!!!
+!___e_____l___!
+!______n____c_!
+!_____________!
+!_____________!
+!_____________!
+!___________x_!
+!_____________!
+!!!!!!!s!!!!!!!
+coisas
+s porta crivo г:b saida chao=_
+n npc "Noventa e Um sem terno" cena=noventaUmManha parado=1
+e objeto espelhoCoberto cena=espelhoCoberto
+l objeto listaPrimos cena=listaParede
+x item vestigio virgulas=91 texto="Noventa e uma vírgulas, em envelopes. Cada envelope tem um nome escrito, e um endereço riscado."
+c cama

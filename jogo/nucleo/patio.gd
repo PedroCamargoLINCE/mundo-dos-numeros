@@ -13,6 +13,7 @@ var lista: Array = [] ## a ordem das chamadas: cada uma é uma lista de primos
 var passo := 3.3 ## segundos de uma chamada à outra
 var mudo := false ## não acende nada: só a voz
 var acaba := false ## a lista acaba, em vez de recomeçar
+var segura := 0 ## uma casa que não cai, aconteça o que acontecer (quem está nela é assunto da cena)
 var quedas := 0
 
 var i := 0
@@ -24,7 +25,7 @@ func _init(m: Dictionary) -> void:
 	canto = Vector2i(int(a[0]), int(a[1]))
 	for q in m.crivo.split(" ", false): lista.append(TODOS if q == "*" else Array(q.split("+")).map(func(x): return int(x)))
 	if m.passo != "": passo = float(m.passo)
-	mudo = m.mudo; acaba = m.patioFim != ""
+	mudo = m.mudo; acaba = m.patioFim != ""; segura = int(m.segura)
 
 func ks(quando := i) -> Array: return lista[quando % lista.size()]
 func numero(p: Vector2i) -> int:
@@ -33,8 +34,9 @@ func numero(p: Vector2i) -> int:
 func casa(n: int) -> Vector2i: return canto + Vector2i((n - 1) % LADO, (n - 1) / LADO)
 static func derruba(n: int, quais: Array) -> bool: return n > 0 and quais.any(func(k): return n % k == 0 and n != k)
 
-func caiu(p: Vector2i) -> bool: return fase == "caido" and derruba(numero(p), ks())
-func vai_cair(p: Vector2i) -> bool: return fase == "avisa" and derruba(numero(p), ks())
+func _cai(n: int, quais: Array) -> bool: return n != segura and derruba(n, quais)
+func caiu(p: Vector2i) -> bool: return fase == "caido" and _cai(numero(p), ks())
+func vai_cair(p: Vector2i) -> bool: return fase == "avisa" and _cai(numero(p), ks())
 
 func recomecar() -> void: i = 0; t = 0.0; fase = "calma"
 
@@ -62,7 +64,7 @@ func buraco_em(p: Vector2i, daqui: float) -> bool:
 	var a := t + daqui; var f := fase; var q := i
 	while true:
 		var dura: float = { "calma": passo - AVISO - BURACO, "avisa": AVISO, "caido": BURACO }[f]
-		if a < dura: return f == "caido" and derruba(n, ks(q))
+		if a < dura: return f == "caido" and _cai(n, ks(q))
 		a -= dura
 		match f:
 			"calma": f = "avisa"

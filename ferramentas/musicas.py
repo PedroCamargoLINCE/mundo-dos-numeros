@@ -349,5 +349,143 @@ def fogueira(): # o tema do motel com uma voz só
     return m
 
 
+# ---------- ato 3: O Crivo. Os primos são 2 3 5 7. A bateria do Pátio só bate nas casas primas do compasso: 2, 3, 5, 7, 11 e 13. ----------
+CRIVADO = ".xx.x.x...x.x..."
+
+
+def baixa(): # samba de quem não foi convidado
+    m = Musica(98, 57, "harmonica", "1 1 4 5 1 6 5 1 4 1 5 1 4 1 2/5 1", eco=(0.35, 0.18))
+    m.voz("clarinete", 0.4, "5 - . 5 6 5 3 . | 1 - - . . 1 2 3 | 4 - . 4 6 8 6 . | 5 - - - . . . . | 5 - . 5 8 7 5 . | 6 - - 4 3 . 1 . | 2 . 4 . 7 . 5 . | 1 - - - . . . .", oitava=1, pan=-0.1, curto=0.9, ate=8)
+    m.voz("viola", 0.5, "8 . 8 6 . 4 6 . | 8 - 5 - 3 - . . | 7 . 7 5 . 4 2 . | 3 - 5 - 8 - . . | 9 . 8 6 . 4 6 . | 8 . 5 3 . 1 3 . | 4 . 4 6 5 . 4 2 | 1 - - - . . . .", oitava=1, pan=0.1, de=8)
+    m.voz("corda", 0.4, "[1 5] . . [3 8] . . [1 5] . [3 8] . . [1 5] . [3 8] . . | [1 5] . . [3 8] . [1 5] . . [3 8] . . [1 5] . . [3 8] .", passos=4, rel=True, pan=0.35, curto=0.5)
+    m.voz("baixo", 0.75, "1 . . 1 5 . . 5", rel=True, oitava=-1).voz("surdo", 0.8, ". . x . . . x o".replace(" ", "")).voz("tamborim", 0.3, "x.x.xx.x.x.xx.x. | x.x.xx.x.xx.x.xx", passos=4, pan=0.45)
+    m.voz("pandeiro", 0.17, "xooxxooxxooxxoox", passos=4, pan=-0.45).voz("chocalho", 0.12, "xoxoxoxo", pan=-0.2).voz("mesa", 0.3, "..x...x. | ..x..xx.", pan=0.2)
+    return m
+
+
+def crivo(): # a cidade de noite: tango que anda encostado na parede
+    m = Musica(84, 50, "harmonica", "1 1 4 5 1 6 2/5 1 4 4 1 1 6 4 5 1", eco=(0.6, 0.3), alvo=0.115)
+    m.voz("sanfona", 0.36, "2 3 5 7 - - . . | 8 - - 7 5 - - . | 6 - 4 . 2 - 4 . | 5 - - - - - . . | 2 3 5 7 - - . . | 10 - - 8 6 - - . | 4 . 6 . 7 . 5 . | 1 - - - - - . . |"
+          "4 6 8 11 - - . . | 10 - - 8 6 - - . | 3 5 8 10 - - . . | 9 - - 8 5 - - . | 6 8 10 13 - - . . | 11 - 10 - 8 - 6 - | 7 - 5 - 4 - 2 - | 1 - - - . . . .", oitava=1, pan=-0.1)
+    m.voz("piano", 0.4, "1 . . [5 8 10] . . [5 8 10] .", rel=True, oitava=0, pan=0.3, curto=0.6).voz("baixo", 0.7, "1 - . 1 . . 5 .", rel=True, oitava=-1)
+    m.voz("vassourinha", 0.22, "..x...x. | ..x...xo", pan=0.2).voz("tique", 0.14, CRIVADO, passos=4, pan=-0.45).voz("bumbo", 0.4, "x..o..x.")
+    m.voz("cama", 0.1, "[1 5 10] - - - - - - -", rel=True, oitava=0, de=8)
+    return m
+
+
+def arquivo(): # quase nada, em ordem
+    m = Musica(62, 60, "dorica", "1 4 1 5 6 4 5 1 1 4 6 5 4 5 1 1", eco=(0.7, 0.34), alvo=0.085)
+    m.voz("piano", 0.42, "2 - 3 - 5 - 7 - | . . . . . . . . | 7 - 5 - 3 - 2 - | . . . . . . . . | 2 - 3 - 5 - 7 - | 11 - - - . . 13 - | 12 - 9 - 7 - 5 - | 8 - - - . . . .", oitava=0, pan=-0.15)
+    m.voz("caixinha", 0.16, ". . . . . . . . | . . 12 . . . 10 . | . . . . . . . . | . . 9 . . . 7 .", oitava=0, pan=0.4)
+    m.voz("cama", 0.16, "[1 5 9] - - - - - - -", rel=True, oitava=-1).voz("baixo", 0.36, "1 - - - . . . .", rel=True, oitava=-1).voz("tique", 0.12, "x...o...", pan=0.5).voz("lapis", 0.1, "........ | .....oo. | ........ | ...oooo.", pan=-0.5)
+    return m
+
+
+def cassino(): # quem toca bateria aqui toca em sete
+    m = Musica(168, 53, "dorica", "1 1 4 1 6 5 1 5 4 4 1 1 2 5 1 1", tempos=7, eco=(0.3, 0.16), alvo=0.12, balanco=0.26)
+    m.voz("trompete", 0.42, "2 - 3 - 5 - 7 - - - . . . . | 8 - 7 5 . 5 3 - - - . . . . | 4 - 6 - 8 - 11 - - - 10 - 8 - | 7 - 5 - - - . . . . . . . . | 6 - 8 - 10 - 8 - 6 - 5 - 3 - | 4 . 4 . 5 - 7 - - - . . . . | 8 - 5 . 3 - 1 - - - . . . . | . . . . . . . . 2 3 5 7 9 11 |"
+          "13 - 11 - 8 - 6 - - - . . . . | 11 - 8 - 6 - 4 - - - . . . . | 10 - 8 - 5 - 3 - - - . . . . | . . 1 2 3 5 8 - - - 7 - 5 - | 6 - 4 - 2 - 4 - 6 - 8 - 9 - | 7 . 7 . 9 - 11 - - - 9 - 7 - | 8 - - - - - - - . . . . . . | . . . . . . . . . . . . . .", oitava=1, pan=-0.15, curto=0.9)
+    m.voz("piano", 0.38, ". . [3 7 9] . . . [3 7 9] . . [3 7 9] . . [3 7 9] . | [3 7 9] . . . [3 7 9] . . . . [3 7 9] . . . .", rel=True, oitava=0, pan=0.35, curto=0.5)
+    m.voz("baixo", 0.8, "1 3 5 6 8 6 5 | 1 5 3 1 -1 0 2", passos=1, rel=True, oitava=-1, curto=0.9)
+    m.voz("vassourinha", 0.26, "x.x.xox.x.x.xo", pan=0.15).voz("bumbo", 0.5, "x.....x...x...").voz("caixa", 0.26, "....x.......x. | ....x...o...x.", pan=-0.1).voz("triabafado", 0.2, "..x...x...x..x", pan=0.45)
+    return m
+
+
+def cela(): # três por quatro, de costas para a porta
+    m = Musica(70, 55, "menor", "1 6 4 5 1 3 7 5 6 4 1 5 6 5 1 1", tempos=3, eco=(0.7, 0.34), alvo=0.09)
+    m.voz("viola", 0.42, "5 - - - 3 - | 1 - - - . . | 6 - - 5 4 - | 2 - - - . . | 5 - - - 8 - | 7 - 5 - 3 - | 4 - - - 2 - | 5 - - - . . |"
+          "8 - - - 6 - | 6 - 4 - . . | 5 - - - 3 - | 2 - - - . . | 1 - 1 - 2 - | 3 - 5 - 4 - | 1 - - - - - | . . . . . .", oitava=1, pan=0.1)
+    m.voz("corda", 0.4, "1 . 5 8 10 8", rel=True, oitava=-1, pan=-0.25).voz("cama", 0.14, "[1 5 10] - - - - -", rel=True, oitava=-1).voz("mesa", 0.07, "x..... | ......", pan=0.5)
+    return m
+
+
+def patio(): # o chão que conta
+    m = Musica(126, 48, "frigia", "1 1 1 1 2 2 1 1 4 4 2 2 1 1 5 5", eco=(0.5, 0.24), alvo=0.125)
+    m.voz("pulso", 0.3, "1 . 1 . 1 . 1 1 | 1 . 1 . 3 . 2 .", rel=True, oitava=1, pan=-0.3, curto=0.5)
+    m.voz("regua", 0.34, ". 2 3 . 5 . 7 . . . 11 . 13 . . . | . . . . . . . . . . . . . . . . | . 2 3 . 5 . 7 . . . 6 . 5 . . . | . . . . . . . . . . . . . . . .", passos=4, oitava=1, pan=0.3)
+    m.voz("coro", 0.2, "8 - - - - - - - | 7 - - - - - - - | 6 - - - - - - - | 5 - - - 4 - 2 -", oitava=0, de=8)
+    m.voz("baixo", 0.9, "1 . . 1 . . 1 .", rel=True, oitava=0).voz("surdo", 0.9, "x..x..x. | x..x..xx").voz("caixa", 0.42, CRIVADO, passos=4, pan=0.1).voz("tamborim", 0.24, CRIVADO, passos=4, pan=-0.45)
+    m.voz("tique", 0.2, "xoxoxoxo", pan=0.45).voz("prato", 0.22, "x....... | ........ | ........ | ........")
+    return m
+
+
+def ninar(): # sete notas em treze tempos: nunca acerta, e por isso ninguém esquece
+    m = Musica(108, 60, "maior", "1 4 6 5 1 4 5 1", tempos=13, eco=(0.6, 0.32), alvo=0.08)
+    m.voz("caixinha", 0.4, "5 - 3 - 5 6 - 5 - 3 - 1 - | 4 - 6 - 8 6 - 5 - 4 - 2 - | 3 - 5 - 8 7 - 6 - 5 - 3 - | 4 - 2 - 5 4 - 2 - 0 - 2 - |"
+          "5 - 3 - 5 6 - 5 - 3 - 1 - | 4 - 6 - 8 10 - 9 - 8 - 6 - | 5 - 7 - 9 8 - 7 - 5 - 4 - | 3 - 2 - 1 1 - - - - - - -", passos=1, oitava=0, pan=0.1)
+    m.voz("coro", 0.12, "3 - - - - - - 5 - - - - - | 4 - - - - - - 6 - - - - - | 3 - - - - - - 1 - - - - - | 2 - - - - - - 0 - - - - -", passos=1, oitava=0, pan=-0.2)
+    m.voz("corda", 0.32, "1 . . 5 . . 8 . . 5 . . .", passos=1, rel=True, oitava=-1, pan=-0.3)
+    return m
+
+
+def familia(): # os capangas: dois, três, cinco, sete, e a faca
+    m = Musica(148, 52, "harmonica", "1 1 4 1 5 5 1 5 1 6 4 1 2 5 1 1", eco=(0.35, 0.16), alvo=0.145)
+    m.voz("sanfona", 0.46, "2 3 5 7 . 7 8 . | 5 . 3 . 1 - . . | 4 6 8 11 . 11 10 . | 8 . 5 . 3 - . . | 9 . 7 . 5 7 9 . | 11 . 9 . 7 - . . | 2 3 5 7 . 7 8 . | 8 8 7 7 5 5 4 2 |"
+          "10 - - 8 5 - 8 . | 10 - - 8 6 - 8 . | 11 - - 10 8 - 6 . | 8 - 5 - 3 - . . | 4 6 9 8 6 4 2 . | 5 7 9 11 9 7 5 . | 1 1 2 3 5 . 8 . | 8 . 5 . 1 . . .", oitava=1, pan=-0.15, curto=0.85)
+    m.voz("piano", 0.42, "[1 3 5] . [1 3 5] . [1 3 5] . [1 3 5] [1 3 5]", rel=True, oitava=0, pan=0.3, curto=0.35).voz("baixo", 0.95, "1 . 1 . 5 . 5 7", rel=True, oitava=-1)
+    m.voz("bumbo", 0.75, "x.x.x.x.").voz("caixa", 0.42, "..x...xo | ..x..xx.", pan=0.1).voz("mesa", 0.35, "...x..x.", pan=-0.4).voz("tique", 0.16, CRIVADO, passos=4, pan=0.45).voz("prato", 0.25, "x....... | ........ | ........ | ........")
+    return m
+
+
+def noventaum(): # o mais puro dos puros. A cantiga da caixa de sapato está escondida no meio, e ele não reparou
+    m = Musica(156, 50, "harmonica", "1 1 5 1 4 4 5 5 1 6 4 5 1 4 5 1", eco=(0.4, 0.18), alvo=0.15)
+    a = "2 3 5 7 9 . 7 . | 8 . 5 . 3 . 1 . | 2 4 5 7 9 . 11 . | 10 - 8 - 5 - . . | 4 6 8 11 13 . 11 . | 10 . 8 . 6 . 4 . | 7 9 11 9 7 5 4 2 | 5 . 5 . 5 5 . ."
+    m.voz("trompete", 0.4, a, oitava=1, pan=-0.2, curto=0.8, ate=8).voz("orgao", 0.26, a, oitava=0, pan=0.25, curto=0.7, ate=8)
+    m.voz("caixinha", 0.44, "5 - - 3 - - 5 - | 6 - - 5 - - 3 - | 1 - - - 4 - - 6 | - - 8 - 7 - 5 - | 5 - - 3 - - 5 - | 6 - - 8 - - 6 - | 5 - 4 - 2 - 0 - | 1 - - - . . . .", oitava=1, de=8)
+    m.voz("coro", 0.18, "[1 5] - - - - - - -", rel=True, oitava=0, de=8)
+    m.voz("pulso", 0.2, "1 1 5 1 1 5 1 5", rel=True, oitava=1, pan=0.4, curto=0.4).voz("baixo", 1.0, "1 1 . 1 . 1 5 7", rel=True, oitava=-1)
+    m.voz("surdo", 0.95, "x..x..x. | x..x.xxx").voz("caixa", 0.46, CRIVADO, passos=4, pan=0.1).voz("tamborim", 0.24, "x.xx.xx.", pan=-0.45).voz("prato", 0.32, "x....... | ........ | ....x... | ........")
+    return m
+
+
+def torre97(): # caixinha de música com a corda quase no fim
+    m = Musica(104, 58, "harmonica", "1 1 4 5 1 6 5 1 4 4 1 1 2 5 1 1", tempos=3, eco=(0.6, 0.3), alvo=0.09)
+    m.voz("caixinha", 0.42, "8 - 7 8 5 - | 3 - - - . . | 6 - 5 6 4 - | 2 - - - . . | 8 - 7 8 10 - | 9 - 8 - 6 - | 7 - 5 - 4 - | 3 - - - . . |"
+          "11 - 10 11 8 - | 6 - - - . . | 10 - 9 10 8 - | 5 - - - . . | 6 - 8 - 9 - | 7 - 9 - 11 - | 8 - - - - - | . . . . . .", oitava=1, pan=0.1)
+    m.voz("piano", 0.28, "1 . [5 8] . [5 8] .", rel=True, oitava=0, pan=-0.3, curto=0.6).voz("cama", 0.1, "[1 5] - - - - -", rel=True, oitava=0).voz("tique", 0.16, "x.o.o.", pan=0.5)
+    return m
+
+
+def madrinha(): # a mesma caixinha, com pressa e agulha
+    m = Musica(186, 58, "harmonica", "1 1 4 5 1 6 5 1 4 4 1 1 2 5 1 1 6 6 1 1 5 5 1 1 4 4 1 1 2 5 1 5", tempos=3, eco=(0.45, 0.2), alvo=0.145)
+    a = "8 . 7 8 5 . | 3 . 5 . 8 . | 6 . 5 6 4 . | 2 . 4 . 7 . | 8 . 7 8 10 . | 9 . 8 . 6 . | 7 9 7 5 4 2 | 3 . 1 . . . | 11 . 10 11 8 . | 6 . 8 . 11 . | 10 . 9 10 8 . | 5 . 8 . 10 . | 6 8 9 8 6 4 | 7 9 11 9 7 5 | 8 . 8 . 8 . | 8 . . . . ."
+    b = "13 - - 10 8 - | 13 - - - 12 - | 12 - - 10 8 - | 5 - - - . . | 11 - - 9 7 - | 11 - - - 12 - | 10 - - 8 5 - | 3 - - - . . | 4 6 8 11 8 6 | 4 6 8 11 13 11 | 3 5 8 10 8 5 | 3 5 8 10 12 10 | 2 4 6 9 6 4 | 5 7 9 11 9 7 | 8 - - - - - | 7 9 11 9 7 5"
+    m.voz("caixinha", 0.5, a, oitava=1, pan=0.1, ate=16).voz("sanfona", 0.4, b, oitava=0, pan=-0.15, de=16, curto=0.9).voz("caixinha", 0.24, "8 . 10 . 12 . | 12 . 10 . 8 .", rel=True, oitava=1, pan=0.4, de=16)
+    m.voz("orgao", 0.24, ". . [3 5 8] . [3 5 8] .", rel=True, oitava=0, pan=-0.35, curto=0.5).voz("baixo", 0.95, "1 . . . 5 . | 1 . 5 . 3 .", rel=True, oitava=-1).voz("coro", 0.15, "[1 5] - - - - -", rel=True, oitava=0, de=16)
+    m.voz("surdo", 0.85, "x..... | x...x.").voz("caixa", 0.34, "..x.x. | ..x.xo", pan=0.1).voz("tique", 0.3, "xoxoxo", pan=0.5).voz("tique", 0.22, "ox.xox", pan=-0.5).voz("prato", 0.26, "x..... | ...... | ...... | ......")
+    return m
+
+
+def quinteto(): # cinco homens de paetê, cada um a uma sexta do outro
+    m = Musica(76, 57, "maior", "1 6 4 5 1 6 2/5 1 4 5 3 6 2 5 1 1", eco=(0.55, 0.28), alvo=0.115, balanco=0.18)
+    a = "5 - 3 - 5 - 8 - | 8 - 6 - 3 - . . | 6 - 4 - 6 - 8 - | 7 - 5 - 2 - . . | 5 - 3 - 5 - 10 - | 10 - 8 - 6 - . . | 9 - 8 - 7 - 6 - | 5 - - - - - . . |"
+    a += "8 - 6 - 8 - 11 - | 9 - 7 - 9 - . . | 10 - 7 - 5 - 7 - | 8 - 6 - 3 - . . | 6 - 8 - 9 - 11 - | 9 - 7 - 5 - 7 - | 8 - - - - - - - | . . . . . . . ."
+    baixa6 = " | ".join(" ".join(str(int(x) - 5) if x not in "-." else x for x in c.split()) for c in a.split("|"))
+    m.voz("coro", 0.3, a, oitava=1, pan=0.2, curto=0.95).voz("coro", 0.28, baixa6, oitava=1, pan=-0.2, curto=0.95).voz("trompete", 0.2, ". . . . . . . . | . . . . 8 10 12 - | . . . . . . . . | . . . . 12 11 9 7", oitava=0, pan=0.4)
+    m.voz("piano", 0.36, "[1 3 5] . . [1 3 5] . [1 3 5] . .", rel=True, oitava=0, pan=-0.35, curto=0.6).voz("baixo", 0.7, "1 - . 5 8 - 5 .", rel=True, oitava=-1)
+    m.voz("bumbo", 0.5, "x..xx...").voz("vassourinha", 0.28, "..x...x.", pan=0.1).voz("palma", 0.16, "..x...x.", pan=0.3).voz("chocalho", 0.14, "xoxoxoxo", pan=-0.4)
+    return m
+
+
+def amanhecer(): # o muro ficando baixo
+    m = Musica(80, 60, "maior", "1 5 6 4 1 5 4 5 6 3 4 1 2 5 1 1", eco=(0.6, 0.3), alvo=0.11)
+    m.voz("viola", 0.55, "1 1 2 3 5 - - - | 7 - 5 - 2 - . . | 3 3 5 6 8 - - - | 6 - 5 - 4 - . . | 1 1 2 3 5 - 8 - | 9 - 7 - 5 - . . | 8 - 6 - 4 - 6 - | 5 - - - . . . . |"
+          "10 - 8 - 6 - 8 - | 7 - 5 - 3 - . . | 6 - 8 - 11 - 8 - | 10 - - - 8 - . . | 4 - 6 - 9 - 8 - | 7 - 9 - 11 - 9 - | 8 - - - - - - - | . . . . . . . .", oitava=1, pan=-0.1)
+    m.voz("sopro", 0.24, "5 - - - 3 - - - | 2 - - - . . . . | 1 - - - 3 - - - | 4 - - - . . . .", oitava=1, pan=0.3, de=8).voz("corda", 0.42, "1 . 5 8 10 8 5 .", rel=True, oitava=-1, pan=0.3)
+    m.voz("cama", 0.18, "[1 5 10] - - - - - - -", rel=True, oitava=-1).voz("baixo", 0.5, "1 - - - 5 - 1 .", rel=True, oitava=-1).voz("mesa", 0.1, "x...o... | x...o.o.", pan=0.4, de=4).voz("chocalho", 0.09, "o.o.o.oo", pan=-0.4, de=8)
+    return m
+
+
+def dueto(): # o pai conta cinco, o filho conta sete. De trinta e cinco em trinta e cinco, os dois caem juntos
+    m = Musica(172, 57, "mixolidia", "1 4 6 5", tempos=35, eco=(0.4, 0.2), alvo=0.13)
+    m.voz("viola", 0.62, " ".join(["1 3 5 9 7"] * 7), passos=1, rel=True, oitava=0, pan=-0.35).voz("viola", 0.4, " ".join(["8 . . 5 ."] * 7), passos=1, rel=True, oitava=0, pan=-0.35, de=2)
+    m.voz("marimba", 0.46, " ".join(["8 . 5 . 6 5 ."] * 5), passos=1, rel=True, oitava=1, pan=0.35).voz("caixa", 0.4, "x.o.xo." * 5, passos=1, pan=0.35).voz("bumbo", 0.7, "x...x.." * 5, passos=1, pan=0.15)
+    junto = "x" + "." * 34
+    m.voz("surdo", 1.0, junto, passos=1).voz("prato", 0.5, junto, passos=1).voz("palma", 0.5, junto, passos=1).voz("sino", 0.3, "[1 5 8 10] - - - " + ". " * 31, passos=1, rel=True, oitava=1)
+    m.voz("cama", 0.14, "[1 5 10] " + "- " * 34, passos=1, rel=True, oitava=0, de=1).voz("baixo", 0.6, " ".join(["1 . . 5 ."] * 7), passos=1, rel=True, oitava=-1)
+    return m
+
+
 TODAS = {f.__name__: f for f in (titulo, casa, vila, pomar, escola, perigo, luta, chefe, estrada, desparelha, taverna, porao, somados, torre, onze, valsa, fuga,
-                                 parelha, motel, cartorio, avulsos, palacio, carcereiro, prefeito, corrida, fogueira)}
+                                 parelha, motel, cartorio, avulsos, palacio, carcereiro, prefeito, corrida, fogueira,
+                                 baixa, crivo, arquivo, cassino, cela, patio, ninar, familia, noventaum, torre97, madrinha, quinteto, amanhecer, dueto)}

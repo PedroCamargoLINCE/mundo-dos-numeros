@@ -64,9 +64,9 @@ cena trezeBaixa
     eu: Perto de quê?
     > Ele olha para o alto do muro, e volta a varrer.
     Treze: De uma pessoa.
-    missao una portao
+    missao una muro
     fim
-  se missao.una = "portao"
+  se missao.una = "muro"
     se !vinteSeis e avulsosLivres
       marca vinteSeis
       Treze: Vocês vieram por Parelha, não foi? Por acaso conheceram um *Vinte e Seis*? De barba.
@@ -105,7 +105,7 @@ cena trico
 cena peneirada
   se peneirada
     fim
-  se missao.una != "portao"
+  se missao.una != "muro"
     fim
   marca peneirada
   marca peneirando
@@ -180,9 +180,6 @@ cena vinteUmBaixa
 cena cartaMae
   se missao.cartas = "feita"
     fim
-  se amanheceu
-    cena mae291
-    fim
   se missao.cartas = "entregue"
     Duzentos e Noventa e Um: Entregou? Entregou *mesmo*? Então agora é só esperar. Eu sou ótimo nisso.
     fim
@@ -248,7 +245,8 @@ cena porteiroCrivo
   > Ele abre o regulamento. Vira uma página. Vira outra. Está lá.
   Dezenove da Porta: …Boa noite, meia prima.
   marca passouPorteiro
-  abre baixa:G
+  som portao
+  efeito conferir
 
 # ---------- a cidade ----------
 cena entrarCrivo
@@ -311,7 +309,23 @@ cena casaTreze
   > Lote *13*. A casa está fechada com tábuas. O carteiro vai do onze para o dezessete e finge que não viu.
   se tem.treze
     Treze: Desculpa a bagunça.
+cena portaPatio
+  se amanheceu
+    vai patioVazio s:c
+    fim
+  se batida
+    > O Pátio está fechado. Dá para ouvir gente varrendo pedra.
+    fim
+  > O prédio do Pátio. Não tem janela. Na porta está escrito “O CHÃO NÃO MENTE”.
+  Meia: Só porque ninguém perguntou direito.
+
 cena casaQualquer
+  se amanheceu
+    rodizio
+      - > A porta está aberta. Lá dentro, duas pessoas que não se conhecem estão tentando fazer café.
+      - > Alguém pôs uma cadeira na calçada. Depois outra, do lado.
+      - > “Primo de quem?”, pergunta uma voz, por hábito. Depois: “Desculpa. Entra.”
+    fim
   rodizio
     - > Você bate. “Primo de quem?” Você responde. “Então não entra.”
     - > Ninguém atende. A luz apaga. Alguém tropeça num móvel e pede silêncio ao móvel.
@@ -321,7 +335,10 @@ cena casa57
   > Lote *57*. Uma placa de latão: “Primo, segundo a opinião de um gênio.”
 cena casa91
   se amanheceu
-    vai casaBranca s:c
+    se pazNoventaUm
+      vai casaBranca s:c
+    senao
+      cena casaNoventaUm
     fim
   > Lote *91*. Uma casa branca, sem uma folha no quintal. No tapete está escrito “PRIMO”.
   se !viu91
@@ -330,8 +347,8 @@ cena casa91
     eu: Que foi?
     Meia: Nada. Depois.
 cena casaTorre
-  se missao.una = "torre97"
-    vai torre1 s:c
+  se missao.una = "torre97" ou amanheceu
+    vai agulha1 s:c
     fim
   > Lote *97*. A última casa e a mais alta. Lá em cima, atrás da cortina, uma cadeira de balanço vai e volta.
   > Dois capangas dizem juntos: “Ela está fazendo crochê.” Pelo jeito, isso encerra o assunto.
@@ -513,3 +530,898 @@ cena fichariosVelhos
     - > Fichas em branco, em ordem alfabética.
     - > Uma gaveta emperrada. Dentro tem um sanduíche, também em ordem.
     - > “Dezenove. Feito de: ninguém. Observação: chorou.”
+
+# ---------- o cassino ----------
+cena portaCassino
+  se batida e !amanheceu
+    > Trancado por dentro. Alguém está tocando bateria bem baixinho, para ninguém ouvir.
+    fim
+  se item.registro > 0
+    vai cassino s:c
+    fim
+  Segurança Sessenta e Um: Registro.
+  eu: Não tenho.
+  Segurança Sessenta e Um: Então isto aqui é uma parede. Boa noite.
+
+cena entrarCassino
+  se amanheceu
+    musica amanhecer
+    fim
+  se viuCassino
+    fim
+  marca viuCassino
+  musica cassino
+  > Fumaça, luz vermelha, gelo no copo. Um lugar em que ninguém é o que diz a ficha, e todo mundo tem a ficha em dia.
+  > No palco, um menino bate bateria como quem está cobrando uma dívida.
+  Cinco: Ele está em *sete*. Que esquisito. Quem é que toca em sete?
+  > O pé do Cinco está acompanhando. Ele não percebeu.
+  Meia: A de cabelo curto, na mesa do fundo. É ela que manda.
+
+cena seguranca
+  rodizio
+    - Segurança Sessenta e Um: Sou gêmeo do Cinquenta e Nove. O que acontece com ele acontece comigo. Ele está de folga. Eu sinto cada mergulho.
+    - Segurança Sessenta e Um: Proibido correr, proibido chorar na roleta, proibido fazer conta na mesa. Embaixo da mesa eu não vejo.
+
+cena crupie
+  rodizio
+    - Crupiê Trinta e Um: Façam suas apostas. A casa só paga em primo, então a casa quase não paga.
+    - Crupiê Trinta e Um: Eu trabalho com a Sete há vinte anos. Ela já morreu cinco vezes neste salão. A gente troca a toalha e segue.
+
+cena roleta
+  > A roleta vai de 1 a 100. As casas dos outros foram pintadas de preto. Vinte e cinco são vermelhas.
+  se virgulas < 10
+    Crupiê Trinta e Um: Volte quando tiver dez vírgulas e nenhum juízo.
+    fim
+  escolha : Dez vírgulas no vermelho?
+    - Apostar
+      virgulas -10
+      som fichas
+      espera 0.8
+      rodizio
+        - > Preto. *Sessenta e quatro*. A bolinha parece feliz de ter parado em algum lugar.
+        - > Vermelho. *Sessenta e um*. Você ganha quarenta vírgulas, e o segurança finge que não ficou orgulhoso.
+          virgulas 40
+        - > Preto. *Um*. A Una pede para ir embora desta mesa.
+        - > Preto. *Noventa e um*. O crupiê vira a roleta com um dedo, muito rápido, até a casa do lado.
+          Crupiê Trinta e Um: Eu não vi. O senhor também não.
+    - Guardar o dinheiro
+
+cena apresentador
+  se amanheceu
+    Setenta e Três: O programa mudou de nome. Agora é “Quem Tem Dentro?”. A pessoa vem, a gente fala os nomes, a plateia aplaude. Ontem um cara chorou nove minutos. Audiência *enorme*.
+    fim
+  rodizio
+    - Setenta e Três: Eu sou o melhor número que existe, e não é opinião. Sou o vigésimo primeiro primo. De trás para a frente eu sou o trinta e sete, que é o décimo segundo. E doze de trás para a frente é o quê? *Vinte e um*. Pode chorar.
+    - Setenta e Três: Às vezes eu deito e penso: e se eu fosse o setenta e um? Aí eu levanto e acendo a luz.
+    - Setenta e Três: “Teste de Fatoração”! Toda noite, um convidado, uma alavanca. Em nove anos nunca deu nada. É um programa de suspense sem final. O povo adora.
+
+cena trintaCincoBateria
+  se missao.tempo = "feita"
+    rodizio
+      - Trinta e Cinco: Minha mãe diz que eu toco com raiva. Eu toco com *baqueta*. A raiva vem junto.
+      - Trinta e Cinco: O velho do violão fica batendo o pé. Errado. Mas errado *igual*, sempre no mesmo lugar. Quem ele é?
+    fim
+  se missao.tempo = "baqueta"
+    se item.baqueta > 0
+      item baqueta -1
+      Trinta e Cinco: Onde estava?
+      eu: No lote quinze. Enfiada na placa.
+      Trinta e Cinco: Foi um bom arremesso.
+      > Ele gira a baqueta entre os dedos. Olha para os lados antes de falar.
+      Trinta e Cinco: Valeu. Não conta para a minha mãe que eu disse “valeu”.
+      missao tempo feita
+      fim
+    Trinta e Cinco: Está para o lado do lote *quinze*. Três para baixo do cinco, contando torto.
+    fim
+  Trinta e Cinco: Não pode falar com o músico.
+  eu: Você parou de tocar.
+  Trinta e Cinco: Eu perdi uma baqueta. Joguei no segurança. Ele abaixou.
+  Trinta e Cinco: Atravessou a janela e foi parar lá no lote *quinze*. Eu não posso sair daqui. Minha mãe diz que lá fora fazem pergunta.
+  Cinco: E por que é que você toca em *sete*?
+  Trinta e Cinco: Porque é o que tem. Falta alguma coisa. Eu não sei o que é.
+  > O Cinco abre a boca, e não sai nada. É raro.
+  missao tempo baqueta
+
+cena acharBaqueta
+  se missao.tempo != "baqueta" ou item.baqueta > 0
+    cena loteVazio
+    fim
+  > A placa do lote quinze tem uma baqueta fincada bem no meio, até a metade. O menino tem braço.
+  item baqueta
+
+cena quinteto
+  se missao.quinteto = "feita"
+    rodizio
+      - Dezessete do Baile: Cinco vozes de novo. Eu tinha esquecido onde punha a mão enquanto o outro canta.
+      - Dezessete do Baile: O Onze de verdade mandou um cartão, uma vez. “Saudades.” Com o brasão do partido.
+    fim
+  se missao.quinteto = "onze"
+    se valor = 11
+      cena showQuinteto
+      fim
+    Dezessete do Baile: Precisamos de um *onze*. Um só. O figurino já está pronto, e ele marca na cintura.
+    fim
+  Dezessete do Baile: Já fomos cinco. O *Quinteto Sexy*. Todo mundo com seis de diferença do vizinho. Cinco, onze, dezessete, vinte e três, vinte e nove. É assim que se chama, está nos livros.
+  Meia: Está nos livros?
+  Vinte e Três do Baile: É latim. Quem pensar outra coisa que pense baixo.
+  Dezessete do Baile: Aí o Onze foi para a política. E o Cinco saiu para comprar uma corda de violão.
+  Vinte e Nove do Baile: Faz catorze anos.
+  > Os três se viram, bem devagar, para o Cinco. Ele está muito interessado no teto.
+  Dezessete do Baile: *Achou a corda?*
+  Cinco: Não tinha da minha.
+  > Ninguém ri. Aí o Vinte e Nove não aguenta, e os quatro estão se abraçando e batendo com força demais nas costas uns dos outros.
+  Vinte e Nove do Baile: Só falta um Onze. Uma noite, uma música. Se aparecesse um *onze* por aí, eu não perguntava de onde veio.
+  missao quinteto onze
+
+cena showQuinteto
+  Vinte e Nove do Baile: Um onze. Um onze *inteiro*. Vira. Serviu!
+  eu: Eu não sei cantar.
+  Dezessete do Baile: O Onze também não sabia. Ele mexia a boca e olhava para a mesa quatro.
+  musica quinteto
+  danca sim
+  espera 2.5
+  > A luz abaixa. Cinco ternos de paetê, um passo para a esquerda. Você vai para a direita. A plateia acha que é o charme.
+  Una: Mexe a boca. Olha para a mesa quatro.
+  espera 2
+  > Na mesa quatro, uma senhora de noventa anos desmaia. Quando acorda, pede de novo.
+  espera 2.5
+  danca nao
+  musica cassino
+  Vinte e Três do Baile: Catorze anos. O refrão está no mesmo lugar em que a gente deixou.
+  > O Cinco guarda o paetê dentro do chapéu. Ele acha que ninguém viu.
+  item compacto
+  missao quinteto feita
+
+cena seteVidas
+  se amanheceu
+    cena seteManha
+    fim
+  se !conheceSete
+    marca conheceSete
+    > A mulher da mesa do fundo joga paciência com um baralho em que faltam cartas. Ela não levanta os olhos.
+    Sete Vidas: Vocês sentam ou vocês fogem. Em pé, no meio, é que chama atenção.
+    eu: A Vezes mandou…
+    Sete Vidas: A Vezes manda muita gente e avisa pouca. Eu sou a *Sete*. Me chamam de Sete Vidas. Já gastei cinco.
+    Sete Vidas: Eu tenho a peça. Ela está nesta sala, e já foi revistada quatro vezes. Sabe por que ninguém acha? Porque aqui é o Crivo. Neste lugar ninguém procura *dentro*.
+    > Só então ela levanta os olhos. E eles param no chapéu do Cinco.
+    Sete Vidas: …
+    Cinco: Oi, Sete.
+    Sete Vidas: Quem disse que podia entrar violeiro?
+    Cinco: Você está igual.
+    Sete Vidas: Eu estou *duas vidas* mais velha, seu desgraçado.
+    > Ela embaralha as cartas. Embaralha de novo. O baralho não precisava.
+    Sete Vidas: Cinco. Depois a gente fala. Tem uma coisa que eu preciso… Depois.
+    Una: Ela olhou para o palco.
+    eu: Quando?
+    Una: Agora. E agora. E agora de novo.
+  Sete Vidas: Eu entrego a peça depois do programa, quando a casa esvaziar. Sentem e façam cara de público.
+  escolha Sete Vidas: Sentam?
+    - Sentar e esperar o programa
+      cena testeFatoracao
+    - “Vamos dar uma volta antes.”
+      Sete Vidas: Dez minutos. E ele que não suba no meu palco.
+
+cena testeFatoracao
+  musica silencio
+  > As luzes baixam. O Setenta e Três entra correndo por uma porta que não estava fechada, e tropeça mesmo assim.
+  camera 0 -3 1.2
+  musica cassino
+  Setenta e Três: BOA NOITE, CRIVO! Está no ar o único programa em que ninguém nunca perdeu! *Teste! De! FATORAÇÃO!*
+  Setenta e Três: Hoje a produção preparou uma surpresa. Vocês veem ele toda noite e ninguém nunca perguntou o nome! O nosso baterista!
+  > A Sete se levanta. A cadeira dela cai para trás.
+  Sete Vidas: Setenta e Três. Esse não está na lista.
+  Setenta e Três: É por isso que é surpresa! Vem cá, garoto! Quantos anos?
+  Trinta e Cinco: Catorze.
+  Sete Vidas: *Setenta e Três*. Tira a mão daí.
+  Setenta e Três: Mão na placa! Todo mundo comigo! Pelo *dois*!
+  > Nada. A plateia aplaude o nada.
+  Setenta e Três: Pelo *três*! Nada! Pelo *cinco*!
+  som sinal
+  > A lâmpada acende.
+  > Em nove anos de programa, nunca tinha acendido. Ninguém sabia que ela era azul.
+  musica silencio
+  Setenta e Três: É… Deve ser a fiação.
+  > A máquina cospe um papelzinho. Ele lê no microfone, porque foi treinado para ler no microfone.
+  Setenta e Três: “Trinta e cinco. *Cinco vezes sete*.”
+  > O salão inteiro olha para a Sete. Depois, uma cabeça de cada vez, para o homem de chapéu na mesa do fundo.
+  espera 1
+  Cinco: Sete… Catorze anos… A gente…
+  > Ele conta nos dedos. Uma mão basta. Ele olha para ela como se fosse a primeira vez que serviu para alguma coisa.
+  Cinco: *Puta que me somou.*
+  Trinta e Cinco: Quem é esse cara?
+  Sete Vidas: Filho, vem para cá. Devagar.
+  cena batida
+
+cena batida
+  marca showAcabou
+  marca batida
+  efeito conferir
+  som parede
+  efeito tremor
+  musica perigo
+  > A porta da frente se abre com educação. O terno branco entra primeiro. Trinta capangas entram depois.
+  Noventa e Um: Boa noite. Peço desculpas pela hora.
+  > Ele pega o papelzinho da mão do Setenta e Três, lê e dobra em quatro.
+  Noventa e Um: Cinco e sete. Dois primos. Dois *primos*. Com tanta gente no mundo para se misturar, vocês foram se misturar com alguém que eu respeitava.
+  Trinta e Cinco: Não encosta na minha mãe!
+  Noventa e Um: Quantos anos você tem, garoto?
+  Trinta e Cinco: Catorze, seu engomado.
+  Noventa e Um: Com catorze eu já sabia a lista inteira.
+  > Ele olha a baqueta apontada para o rosto dele. Alguma coisa quase muda.
+  Noventa e Um: Levem os três. E os amigos.
+  luta seguranca capanga@43 capanga@17 fuga=nao musica=familia
+  > Vocês derrubam três. Atrás deles vêm mais nove. Atrás dos nove, a rua.
+  Meia: Eu conto trinta. Eu paro de contar quando fica deprimente.
+  Noventa e Um: Quem põe uma pessoa dentro da outra cai. É a lei, e a lei não sou eu: é o chão. *O Pátio decide.*
+  efeito dormir
+  missao una patio1
+  vai cela c:b
+  cena celaUm
+
+cena cartasMesa
+  > Uma mesa de cartas. Alguém deixou um copo pela metade e uma mão boa demais para ter sido abandonada.
+
+# ---------- a cela ----------
+cena celaUm
+  se celaUm
+    fim
+  marca celaUm
+  cura
+  musica cela
+  > Uma cela limpa, com cortina de crochê na grade. Alguém achou que ficaria menos triste.
+  Trinta e Cinco: Ele não é meu pai.
+  Cinco: Sou. Parece. Fizeram a conta.
+  Trinta e Cinco: Você toca *violão*.
+  Cinco: Toco.
+  Trinta e Cinco: Violão não é instrumento. É uma desculpa para ficar sentado.
+  > O Cinco leva a mão ao peito. Depois, sem querer, sorri. É exatamente o que ele diria.
+  Cinco: Por que é que você não me contou, Sete?
+  Sete Vidas: Eu contei. Fiz uma música. Você disse que o refrão era bom.
+  Cinco: *“Vem aí mais uma voz”*?
+  Sete Vidas: Você pediu para subir meio tom.
+  > Ninguém fala por um tempo. A Meia divide um pão em seis pedaços iguais. É a especialidade dela.
+  Meia: O Pátio. Alguém explica, ou a gente descobre caindo?
+  Sete Vidas: Um chão de um a cem. A voz chama um primo. Quem for *feito* dele cai. As casas acendem antes. Dá tempo, se vocês não estiverem olhando para o lado.
+  Trinta e Cinco: E o próprio primo?
+  Sete Vidas: O próprio fica de pé. É para isso que serve. É uma máquina de dizer “eu não”.
+
+cena celaPorta
+  se missao.una = "patio1"
+    escolha : Um capanga abre a porta. “Está na hora. A plateia já sentou.”
+      - Ir para o Pátio
+        vai patio1 s:c
+      - Mais um minuto
+    fim
+  se missao.una = "patio2"
+    escolha : “Segunda noite. Hoje é sem as luzes.”
+      - Ir para o Pátio
+        vai patio2 s:b
+      - Mais um minuto
+    fim
+  se missao.una = "patio3"
+    escolha : Desta vez são quatro capangas, e nenhum olha para vocês. “A Madrinha mandou ligar tudo.”
+      - Ir para o Pátio
+        vai patio3 s:b
+      - Mais um minuto
+    fim
+  > A porta está aberta. Ninguém mais quer esta chave.
+
+cena seteCela
+  se missao.una = "patio1"
+    rodizio
+      - Sete Vidas: Os que ficam de pé viram exemplo. Os que caem viram a Baixa. Meu avô construiu a voz do Pátio. Ela tem o jeito dele de não ouvir.
+      - Sete Vidas: O menino toca em sete porque dorme no meu colo desde que nasceu. Eu tenho o coração assim. É torto, mas é pontual.
+    fim
+  se missao.una = "patio2"
+    Sete Vidas: Amanhã eu falo com você sobre a peça. Hoje eu só consigo não olhar para aquele canto da cela.
+    eu: Qual canto?
+    Sete Vidas: O que tem um homem de vassoura.
+    fim
+  Sete Vidas: Se der errado, a peça está *no bumbo*. Se der certo, eu nunca disse isso.
+
+cena trintaCincoCela
+  se missao.una = "patio1"
+    Trinta e Cinco: Ele ronca em cinco. O *cara*. Eu fiquei acordado contando.
+    fim
+  rodizio
+    - Trinta e Cinco: Perguntei para ele quantas músicas ele fez. Quarenta. Perguntei quantas prestam. Ele pensou um tempão. “*Uma*.” Pelo menos não mente.
+    - Trinta e Cinco: Quando eu cair no Pátio, eu caio no cinco ou no sete?
+      Cinco: Você não vai cair.
+      Trinta e Cinco: Eu perguntei em qual.
+      > Ninguém tem a resposta.
+
+cena grampos
+  > Riscos na parede, de cinco em cinco. Mais embaixo, outra pessoa contou de sete em sete. Num ponto os dois riscos caem no mesmo lugar, e alguém fez um círculo.
+
+# ---------- primeira noite ----------
+cena entrarPatio1
+  se viuPatio1
+    fim
+  marca viuPatio1
+  musica patio
+  Setenta e Três: BOA NOITE, CRIVO! Vocês me perdoem a voz, que ontem foi puxado. Está começando mais uma noite de *PÁTIO*!
+  > Um salão do tamanho de um quarteirão. No chão, cem casas numeradas. Embaixo delas, nada.
+  Setenta e Três: As regras! Tem *três lanternas* no chão. Quem acender as três volta para a cela com o mesmo nome! A voz chama, os múltiplos caem, e a produção não se responsabiliza!
+  Trinta e Cinco: Fica no primo que ela não pega.
+  Una: E o um?
+  > Ninguém ouviu a Una. Só você. A casa 1 está logo ali, com um risco velho. Ela não acende nunca.
+
+cena lanternaA
+  se lanternaA
+    fim
+  marca lanternaA
+  cena lanternaAcesa
+cena lanternaB
+  se lanternaB
+    fim
+  marca lanternaB
+  cena lanternaAcesa
+cena lanternaC
+  se lanternaC
+    fim
+  marca lanternaC
+  cena lanternaAcesa
+cena lanternaAcesa
+  som sinal
+  efeito conferir
+  se lanternaA e lanternaB e lanternaC
+    cena fimPatio1
+    fim
+  rodizio
+    - Setenta e Três: Uma! Na casa de um primo, para dar sorte! É simbólico! Não me perguntem do quê!
+    - Setenta e Três: Duas! Eu tinha apostado que não!
+
+cena queda1
+  > Você cai no escuro. E para.
+  > É uma rede. Muito bem feita. Alguém passou anos fazendo isto, ponto por ponto, e nunca contou para ninguém.
+  > Num canto tem uma etiqueta bordada: *97*.
+cena queda4
+  Una: Eu estou começando a gostar da rede.
+cena queda9
+  Setenta e Três: O nosso convidado já caiu nove vezes, senhoras e senhores! A gente está chamando de *estilo*!
+
+cena fimPatio1
+  marca patioParado
+  musica silencio
+  Setenta e Três: Três! Três lanternas! De pé! Eu… É… Isso nunca aconteceu na primeira noite. O que é que eu falo?
+  > No camarote, o terno branco se levanta e sai antes dos aplausos. Não há aplausos.
+  missao una patio2
+  marca patioParado 0
+  efeito dormir
+  vai cela c:b
+  cena celaDois
+
+cena celaDois
+  se celaDois
+    fim
+  marca celaDois
+  cura
+  musica cela
+  > De madrugada, alguém bate na parede. Três batidas leves.
+  > “*Com licença.*”
+  som parede
+  efeito tremor
+  > A parede cai inteira. Atrás dela, no meio do pó, tem um homem enorme com uma vassoura.
+  marca trezeCela
+  efeito conferir
+  Treze: Desculpa. Desculpa pela parede. Vim soltar vocês.
+  Cinco: Treze! Seu lindo!
+  > Todo mundo corre para o buraco. O teto acima do buraco pensa um pouco, e desce.
+  som parede
+  efeito tremor
+  > Onde era a parede, agora tem mais parede do que antes.
+  Treze: …Agora eu também estou preso.
+  Treze: Desculpa.
+  Meia: Dezenove anos sem entrar aqui, e você entra pela *parede*.
+  Treze: Eu tinha medo da porta.
+  > Ele vê quem está sentada no fundo da cela. A vassoura escapa da mão dele.
+  Treze: Boa noite, Sete.
+  Sete Vidas: Boa noite, Treze.
+  > O silêncio que vem depois tem mais ou menos a idade de um homem adulto.
+  Cinco: Vocês se conhecem?
+  Sete Vidas: Não.
+  Treze: Não.
+  Cinco: *Você também?!*
+  entra treze
+  Treze: Eu vou com vocês amanhã. Se eu cair, por favor, não fiquem embaixo.
+
+cena trezeCanta
+  > A vassoura do Treze. Ele está sentado ao lado dela, de costas para todo mundo, cantarolando sem perceber. Uma cantiga de sete notas que nunca acerta o compasso.
+  musica ninar
+  espera 3
+  > A Sete está de olhos fechados. Ela não está dormindo. Ela está mexendo a boca.
+  musica cela
+
+# ---------- segunda noite ----------
+cena entrarPatio2
+  se viuPatio2
+    fim
+  marca viuPatio2
+  musica patio
+  Setenta e Três: Boa noite. A direção pediu para eu avisar que hoje… hoje o chão *não avisa*. A voz chama e pronto.
+  Setenta e Três: Chama de dois em dois, também. E tem uns rapazes lá embaixo. Eu só leio o papel, gente.
+  Treze: Se a gente ficar perto do *um*… ele nunca cai. Eu reparei uma vez, da janela.
+  Una: Está vendo? *Alguém* reparou.
+  > A saída fica do outro lado. A porta está aberta, e na frente dela tem uma mancha branca que não se mexe.
+
+cena bossNoventaUm
+  se venceu91
+    fim
+  marca patioParado
+  musica silencio
+  > O Noventa e Um está ao lado da saída. Ele olha para a última casa da primeira coluna, a *91*, como quem olha a própria cadeira.
+  Noventa e Um: Eu treino aqui desde menino. A Madrinha me trazia de noite, com o chão desligado. Ela dizia “fica na sua casa, que ela não cai”.
+  Meia: Com o chão *desligado*.
+  Noventa e Um: Às vezes ela acende no sete. É a fiação. Já mandei trocar quatro vezes.
+  se item.luvas > 0
+    escolha : As luvas de tricô ainda estão no seu bolso.
+      - Entregar as luvas
+        item luvas -1
+        marca deuLuvas
+        eu: Isto é seu. Achei.
+        > Ele olha o *91* torto no punho. Calça uma, depois a outra, dedo por dedo.
+        Noventa e Um: Todo inverno ela deixa um par na minha porta. Nunca disse nada. Eu também nunca disse. É o jeito dela.
+        > Atrás de você, o Treze respira fundo e olha para o teto. Um pedaço do teto cai.
+        Treze: Desculpa.
+      - Ficar quieto
+        > O Treze repara que você não entregou. Ele não fala nada. Ele só ajeita o cachecol.
+  Noventa e Um: Chega de conversa. Vocês passaram duas noites de pé no lugar mais limpo do mundo. *Estão deixando marca.*
+  luta noventaUm chefe=1 musica=noventaum
+  marca venceu91
+  se abriu91
+    > Ele está de joelhos, com as duas mãos no peito, como quem segura uma porta.
+    Noventa e Um: Truque. Foi um truque. Um sete e um treze. Qualquer um… qualquer um parece isso, se apertar.
+    > O Treze dá um passo. A Sete, lá em cima, na grade da cela, segura o ferro com as duas mãos.
+    Noventa e Um: NÃO ENCOSTA!
+    Una: Ele sabe.
+    eu: Ele não quer saber.
+    Una: É a mesma coisa, só que dói mais.
+  senao
+    > Ele passa a mão no terno. Tem uma mancha, pequena, perto do bolso. Ele esfrega. Ela cresce.
+    Noventa e Um: Isto sai. Isto *sai*.
+  Noventa e Um: Amanhã ela liga tudo de uma vez. Dois, três, cinco e sete, ao mesmo tempo. Ninguém nunca ficou de pé.
+  eu: E você?
+  Noventa e Um: Eu vou estar na minha casa.
+  missao una patio3
+  marca patioParado 0
+  efeito dormir
+  vai cela c:b
+  cena celaTres
+
+cena celaTres
+  se celaTres
+    fim
+  marca celaTres
+  cura
+  musica cela
+  > Ninguém dorme. O Trinta e Cinco dorme.
+  Meia: Sete vezes treze. Alguém vai falar ou vai ficar esse elefante sentado no meu pão?
+  > O Treze olha para as próprias mãos. A Sete responde por ele.
+  Sete Vidas: Ele nasceu num inverno desgraçado. Iam riscar na mesma noite. Eu tinha dezoito anos e o meu nome na lista da formatura.
+  Treze: Eu pus numa caixa de sapato. Furei a tampa. Furei demais. Pus um cachecol.
+  Sete Vidas: A casa dela era a única com luz.
+  Treze: Ela abriu. Olhou para ele. Olhou para mim. Ela *sabe* contar, a Madrinha. Todo mundo acha que não.
+  Treze: Aí ela disse: “Noventa e um. Que lindo. Parece *primo*”. E fechou a porta.
+  > Ele enxuga os olhos com o cachecol. O cachecol é comprido demais para uma pessoa só. Sempre foi.
+  Cinco: E você ficou do lado de fora. Dezenove anos.
+  Treze: Eu dou azar. Fiquei longe para não pegar nele.
+  eu: E amanhã, quando chamarem o sete?
+  > Dá para ver, uma por uma, todas as pessoas da cela fazendo a mesma conta.
+  Treze: A casa dele vai cair.
+
+# ---------- última noite ----------
+cena entrarPatio3
+  se viuPatio3
+    fim
+  marca viuPatio3
+  musica patio
+  > Não tem apresentador. O microfone está sozinho no pedestal.
+  > Uma voz pequena sai dos alto-falantes. É preciso prestar atenção para ouvir.
+  Madrinha Noventa e Sete: Boa noite. Hoje o chão vai chamar todos. Um de cada vez, e no fim *todos juntos*. Quem estiver de pé vai para casa. É só isso. Agasalhem-se.
+  > Do outro lado do Pátio, o Noventa e Um anda até o canto, conta os passos e para na casa dele. Ele ajeita as lapelas. Ele fecha os olhos.
+  Noventa e Um: Dois. Três. Cinco. *Sete*. Onze.
+  Treze: Eu preciso chegar até lá.
+  Una: E a gente precisa estar em cima de um *primo* quando ela chamar tudo. Escolhe um bom.
+
+cena fimPatio3
+  marca patioParado
+  marca patioCaiu
+  musica silencio
+  > O chão inteiro caiu. No escuro sobraram vinte e seis casas, cada uma sozinha, e gente em cima de algumas. Vinte e cinco primos e o Um.
+  > O Noventa e Um está de olhos fechados. Ele está sorrindo.
+  Noventa e Um: Eu falei. A minha nunca…
+  som avisa
+  espera 0.8
+  > A casa 91 acende.
+  > Ele abre os olhos. Olha para baixo. Olha para os pés, para a luz, para o número. Ele não corre. Ele parece só muito confuso, como uma criança que acordou no carro.
+  Noventa e Um: Isto está errado.
+  som cai
+  marca caiu91
+  efeito tremor
+  > A casa cai.
+  espera 1
+  > O Treze já estava no ar. Um homem daquele tamanho não deveria conseguir pular assim. Ele bate o peito na beirada, quebra a beirada, e segura uma luva.
+  se deuLuvas
+    > A luva estica. A lã é boa. *Ela aguenta.*
+  senao
+    > É a mão fria de um homem sem luvas. Ele aperta com as duas.
+  Noventa e Um: Solta! Está errado, tem um erro na… a minha não cai! Eu sou *primo*!
+  Treze: Eu sei. Eu sei. Desculpa.
+  Noventa e Um: Por que é que você está pedindo desculpa?!
+  > O Treze não consegue responder. Então ele faz o que sabe. Ele cantarola. Sete notas, no compasso errado.
+  musica ninar
+  espera 3
+  > O Noventa e Um para de se debater.
+  Noventa e Um: De onde…
+  Noventa e Um: De onde é que eu conheço isso?
+  Treze: A tampa tinha furos.
+  > Devagar, como se fosse frágil, o homem mais azarado do mundo puxa o filho para cima. Nada quebra.
+  espera 1
+  > Nos alto-falantes, uma agulha de crochê cai no chão.
+  Madrinha Noventa e Sete: …
+  Madrinha Noventa e Sete: Subam aqui. Por favor.
+  marca patioParado 0
+  missao una torre97
+  vai crivo p:b
+  cena saidaPatio
+
+cena saidaPatio
+  musica crivo
+  > A cidade inteira ouviu. Nas janelas, vinte e oito cortinas se mexem. Três delas mais devagar.
+  Cinco: Sete, leva o menino para o cassino. Tranca a porta.
+  Trinta e Cinco: Eu vou junto.
+  Cinco: Não vai.
+  Trinta e Cinco: Você não manda em mim.
+  Cinco: Não mando. Estou *pedindo*. Eu te conheci faz três dias, e eu não quero que seja só isso.
+  > O menino pensa em várias respostas. Dá para ver. Ele não usa nenhuma.
+  Meia: A última casa, a mais alta. Ela pediu “por favor”. Isso me assustou mais que o chão.
+
+# ---------- a torre ----------
+cena entrarAgulha
+  se viuTorre
+    fim
+  marca viuTorre
+  > Os capangas estão sentados na escada, sem jaqueta. Um deles segura um novelo. Alguns ainda não decidiram de que lado estão.
+cena retratos
+  se !viuRetratos
+    marca viuRetratos
+    > Uma parede de retratos. O mesmo menino, um por ano, de terninho branco. Em todos ele está de luvas.
+    > No canto de cada moldura tem um pedaço de papel de embrulho dobrado. Você abre um. “*Para o menino. T.*”
+    Meia: Ela sabia de quem eram.
+    Treze: Ela… guardou o papel?
+    > São dezenove.
+    fim
+  > Dezenove retratos. No primeiro as luvas são maiores que ele.
+cena caixaSapato
+  > Uma caixa de sapato numa redoma de vidro, com a tampa cheia de furos. Está sem pó. O resto da casa também, mas aqui dá para ver que foi com outro pano.
+cena novelos
+  rodizio
+    - > Um cesto de novelos do tamanho de cabeças. Todos branco-gelo. A cor se chama “Primo”.
+    - > Uma manta que nunca acaba. A ponta desce pela escada, atravessa a parede e, pelo que parece, continua embaixo do Pátio.
+
+cena madrinha
+  musica silencio
+  > Um quarto pequeno e quente. Uma cadeira de balanço, um abajur, uma velhinha. Ela está contando pontos e levanta um dedo, pedindo um minuto. Vocês esperam o minuto.
+  Madrinha Noventa e Sete: Noventa e cinco. Noventa e seis. Noventa e sete. Pronto. Sentem. Tem bolo.
+  Cinco: Eu aceito um…
+  Meia: Não aceita.
+  Madrinha Noventa e Sete: Quantas pessoas estavam no Pátio esta noite?
+  eu: Todo mundo ouviu.
+  Madrinha Noventa e Sete: Ouvir não é ver. A gente conserta o que ouviram. Foi defeito no chão. Eu mando trocar a casa noventa e um. Eu troquei a de *cinquenta e sete* em mil novecentos e pouco, e ninguém notou.
+  Treze: Madrinha. Ele já sabe.
+  > Ela erra um ponto. Ela olha o ponto errado como quem olha um incêndio.
+  Madrinha Noventa e Sete: Ele não sabe. Ele *ouviu*. Eu ainda consigo.
+  Madrinha Noventa e Sete: Vocês vão me fazer uma gentileza. Vocês não viram nada. É só dizer.
+  escolha Madrinha Noventa e Sete: *Vocês não viram nada.*
+    - “A gente viu.”
+      Madrinha Noventa e Sete: Que pena. Vocês pareciam educados.
+    - “Ele vai perguntar para a senhora.”
+      > As agulhas param.
+      Madrinha Noventa e Sete: Vai. E eu vou dizer que não. Eu digo que não há dezenove anos. É só não ter ninguém dizendo o contrário.
+  luta madrinha chefe=1 musica=madrinha
+  marca venceuMadrinha
+  musica silencio
+  > Ela não caiu. Ela só parou de puxar a linha. O crochê inteiro escorrega do colo dela para o chão.
+  Madrinha Noventa e Sete: Eu tive um filho.
+  > Ela diz isso como quem diz as horas.
+  Madrinha Noventa e Sete: Duzentos e noventa e um. Um nome comprido para uma coisinha daquele tamanho. Eu tinha dezoito anos, e era a minha formatura. Todo mundo batendo palma. Eu passei o risco bem retinho. Sempre tive a mão boa.
+  Madrinha Noventa e Sete: Aí, uma vida depois, me aparece este aqui na porta, num inverno, com uma caixa de sapato.
+  Madrinha Noventa e Sete: Eu fiz a conta antes de levantar a tampa. *Sete vezes treze.* Faço conta desde menina.
+  Treze: A senhora disse que parecia primo.
+  Madrinha Noventa e Sete: E parece. Olhe bem para ele. Se eu pusesse ele *na frente* de todo mundo, no lugar mais alto, com o terno mais branco, quem é que ia ter coragem de testar?
+  > Ninguém responde. Embaixo da janela, um motor para. Depois outro.
+  Madrinha Noventa e Sete: Que dia é hoje?
+  Meia: Primeiro.
+  som sirene
+  Madrinha Noventa e Sete: Ah, meu Deus. É dia de *peneirada*.
+  missao una pracaCrivo
+  marca pracaCrivo
+  vai crivo j:c
+  cena pracaCrivo
+
+# ---------- a praça ----------
+cena pracaCrivo
+  musica silencio
+  camera 0 3 1.4
+  > A rua em frente à torre está cheia de gente de roupão. No meio, o caminhão da Régua. Em cima dele, o cano e as duas letras.
+  Inspetora Cem: Boa noite. Desculpem o horário. A Contagem foi antecipada, porque hoje cedo o Crivo inteiro fez um barulho de *cem por cento*.
+  Inspetora Cem: São cinco nomes por mês. É o nosso contrato. Eu trouxe a lista. Tomei a liberdade de acrescentar um.
+  > Ela vira a prancheta para todo mundo ver. Embaixo dos cinco nomes tem outro, escrito com tinta fresca. *91*.
+  Inspetora Cem: Pela lei de vocês, não pela minha. Caiu, está riscado. Eu gosto muito da lei de vocês. É *noventa e nove por cento* menos trabalho.
+  > O Noventa e Um está sentado no meio-fio. O terno está rasgado no joelho. Ele levanta sozinho e estende os pulsos.
+  Noventa e Um: Está certo. É a lei. Eu mesmo levei sessenta até aqui. Está certo.
+  Treze: Não.
+  Noventa e Um: Sai da frente. Eu não te conheço.
+  Treze: Eu sei. Não.
+  Madrinha Noventa e Sete: *Esse não.*
+  > Não foi alto. Mas a rua inteira se vira, porque a maioria nunca tinha ouvido a voz dela sem um alto-falante no meio.
+  > Ela desce os degraus da torre de lado, um por um, de pantufas. Leva duas agulhas de aço na mão.
+  Inspetora Cem: Dona Noventa e Sete. A senhora não precisa se incomodar.
+  Madrinha Noventa e Sete: Tire o nome dele e ponha o meu.
+  Inspetora Cem: A senhora é a *segunda* maior autoridade deste lugar. A primeira é o chão. Seria um desperdício de…
+  Madrinha Noventa e Sete: Minha filha. Escreve.
+  > A Cem escreve.
+  Noventa e Um: Madrinha, não. Fala para eles que é mentira. Fala que foi o chão. A senhora fala, e eu acredito. Eu juro que eu acredito.
+  > Ela arruma a gola dele. Tira um fiapo do ombro.
+  Madrinha Noventa e Sete: Você é *sete vezes treze*, meu bem. É a coisa mais bonita que já me puseram na porta.
+  Madrinha Noventa e Sete: E as luvas nunca foram minhas.
+  espera 1
+  > Ela sobe no caminhão sozinha. Ajeita o xale. Senta de frente para o cano, como quem senta para uma fotografia.
+  Madrinha Noventa e Sete: Pode ligar. Eu sou primo. Você não vai achar *nada* dentro de mim.
+  Inspetora Cem: Oito, o bo…
+  > Ela olha para o lado. Não tem ninguém ali. Faz tempo que não tem. Ela mesma estende a mão.
+  > A Madrinha levanta as agulhas.
+  som passa
+  efeito derivar
+  marca derivouMadrinha
+  efeito conferir
+  som agulha
+  efeito tremor
+  musica silencio
+  espera 1.2
+  > Alguma coisa range dentro do cano. Depois alguma coisa quebra. As duas letras entortam, uma para cada lado, e param.
+  > Duas agulhas de aço estão enfiadas nas engrenagens, até o cabo.
+  > A velhinha continua sentada, de mãos levantadas. As mãos estão fazendo um ponto, e outro ponto, com agulha nenhuma.
+  espera 1
+  Noventa e Um: …Madrinha?
+  > Ela sorri para ele como se sorri para qualquer pessoa na rua.
+  espera 1
+  Inspetora Cem: *Zero*. Muito bem. O equipamento sofreu uma perda de… É, quebrou. Não faz mal. O resto vai a pé. Peguem o noventa e um.
+  > Dois fiscais descem do caminhão.
+  Dona Oitenta e Três: Eu vi.
+  > É a senhora da janela. Está de camisola, no meio da rua. Parece surpresa de ter falado.
+  Dona Oitenta e Três: Eu fico na janela há quarenta anos para não ver nada. Mas *isto eu vi*, caralho.
+  > Ela para na frente do Noventa e Um e cruza os braços. Depois vem o Cinquenta e Três. Depois os capangas, um por um, de camiseta. Ombro encostando em ombro. No Crivo ninguém nunca encostou em ninguém.
+  Inspetora Cem: Que bonito. Vinte e cinco primos. *Vinte e cinco por cento*. Isso não é maioria nem em condomínio.
+  som portao
+  > Lá no fundo da rua, o portão se abre.
+  Dezenove da Porta: Alguém esqueceu destrancado. Que cabeça a minha.
+  marca baixaEntrou
+  efeito conferir
+  > Eles vêm com panela, com vassoura, com o varal ainda na mão. Param do lado dos primos. Tem um segundo em que ninguém sabe onde pôr as mãos. Aí uma mulher de cinquenta e dois anos arruma o cabelo da Setenta e Sete, atrás da orelha, e o risco vermelho aparece inteiro.
+  Inspetora Cem: Mais setenta e três. São noventa e oito por cento. Eu já trabalhei com margens piores.
+  Noventa e Nove: FALTA UM! Sempre falta *um*, minha senhora! Eu passei a vida dizendo!
+  > Ele olha para os lados. Todo mundo olha para os lados.
+  > Dentro de você, alguém limpa a garganta.
+  Una: *Presente.*
+  > Você dá um passo à frente.
+  eu: Um.
+  espera 1.2
+  > A Inspetora conta a rua. Conta de novo. Vira a prancheta de lado, para ver se muda.
+  Inspetora Cem: Noventa e nove.
+  Noventa e Nove: SOU EU! É O *MEU* NÚMERO!
+  Inspetora Cem: Noventa e nove por cento não é cem por cento. Ainda falta…
+  Dona Oitenta e Três: Falta a senhora.
+  espera 1
+  > Tem um lugar vago na fila, no fim, ao lado do Noventa e Nove. Ele chega um pouco para lá, por educação.
+  > A Inspetora olha para o lugar por mais tempo do que o regulamento permite.
+  Inspetora Cem: …Eu vou precisar de um formulário maior.
+  > O caminhão não pega. Vão embora empurrando.
+  marca pracaCrivo 0
+  marca cemFoi
+  marca baixaEntrou 0
+  efeito dormir
+  marca amanheceu
+  missao una amanhecer
+  vai crivo j:c
+  cena amanhecer
+
+# ---------- o amanhecer ----------
+cena amanhecer
+  musica amanhecer
+  > O sol nunca passou por cima do muro. Então, de madrugada, começaram a tirar pedra. Primeiro uma, depois todo mundo.
+  camera -6 -4 2.5
+  > Às seis e dez, uma faixa de luz entra na rua e para no meio dos lotes vazios. As pessoas saem para olhar. Uma criança pisa na luz e tira o pé depressa.
+  camera 0 0 1.5
+  Meia: A rede do Pátio, as cortinas da cela, a manta. Ela passou a vida fazendo coisa para ninguém se machucar *com ela*.
+  Cinco: Ela riscou o próprio filho.
+  Meia: É. As duas coisas.
+  > O Treze não está ouvindo. Ele está olhando para uma casa branca, lá embaixo, na primeira coluna.
+  Treze: Eu preciso de companhia para ir até ali. São nove passos. Eu já contei. Faz dezenove anos que eu contei.
+  marca trezeNaPorta
+
+cena noventaUmManha
+  se deuLuvas
+    > Ele está de luvas. Está fazendo calor.
+  rodizio
+    - Noventa e Um sem terno: O homem do lote cinquenta e dois veio pedir açúcar. Eu não tinha. Ele entrou mesmo assim.
+    - Noventa e Um sem terno: Comecei a lista. A outra. A dos nomes. Já achei quatro.
+
+cena casaNoventaUm
+  musica silencio
+  > A casa branca. O tapete “PRIMO” está virado do avesso. O Treze está parado na frente da porta, com a mão fechada no ar.
+  Treze: Eu não sei bater em porta. Elas caem.
+  > Ele encosta um dedo, com todo o cuidado do mundo.
+  som parede
+  efeito tremor
+  > A porta cai.
+  vai casaBranca s:c
+  Noventa e Um sem terno: …Estava aberta.
+  > Ele está sentado no chão, de camiseta, encostado na parede. A casa não tem mais nada. É a casa de alguém que tinha medo de sujar.
+  Noventa e Um sem terno: Eu recito a lista para dormir. Desde pequeno. Setenta e nove. Oitenta e três. Oitenta e nove. *Noventa e sete*.
+  Noventa e Um sem terno: Eu pulava. Toda noite, durante vinte anos, eu *pulava a mim mesmo*, e nunca reparei. Eu achava que era modéstia.
+  > O Treze dobra os joelhos até ficar da altura dele. Demora. É muito joelho.
+  se deuLuvas
+    Noventa e Um sem terno: As luvas eram suas.
+    Treze: Eram *suas*. Eu só fazia.
+  senao
+    > O Treze tira do bolso um tricô branco, com um polegar pela metade.
+    Treze: Esta é a deste ano. Não deu tempo.
+  Noventa e Um sem terno: Eu levei sessenta pessoas até aquele caminhão. Eu sei os nomes. Eu recitava os primos para não recitar os nomes.
+  > Ninguém diz que está tudo bem. Não está.
+  Treze: Eu ajudo a procurar. Um por um. Eu varro, eu carrego. Eu sou bom em carregar.
+  Noventa e Um sem terno: Não me chama de filho.
+  Treze: Não.
+  Noventa e Um sem terno: Nem de primo.
+  Treze: …De que é que eu chamo?
+  > Lá fora alguém derruba mais uma pedra do muro. A luz avança um palmo pelo chão da sala.
+  Noventa e Um sem terno: Me chama amanhã.
+  espera 1
+  > O Treze faz que sim. Faz que sim muitas vezes. Depois olha para a porta no chão e abaixa para pegar.
+  Treze: Eu conserto.
+  Noventa e Um sem terno: Deixa aí. Assim você não quebra quando voltar.
+  marca pazNoventaUm
+  xp 40
+  missao una dueto
+  musica amanhecer
+
+cena espelhoCoberto
+  > Um espelho coberto com um lençol. O lençol foi passado a ferro.
+cena listaParede
+  > A lista dos primos, bordada numa toalha e emoldurada. Entre o *89* e o *97* o bordado tem um espaço maior. Quem bordou não quis escrever, e não quis mentir.
+
+cena seteManha
+  se missao.una = "amanhecer"
+    Sete Vidas: Primeiro leva aquele homem até aquela porta. Eu vou depois. Eu ainda estou ensaiando o “oi”.
+    fim
+  se missao.una != "dueto"
+    rodizio
+      - Sete Vidas: Fui lá. Levei sopa. Ele disse “obrigado, dona Sete”. *Dona*. Eu chorei até na sopa. Mas ele tomou.
+      - Sete Vidas: Me restam duas vidas. Vou gastar uma com cada filho.
+    fim
+  > O cassino está de portas abertas. Dá para ver a poeira na luz do dia, e que o veludo era verde.
+  Sete Vidas: Filho. O bumbo.
+  Trinta e Cinco: Você disse que ninguém podia abrir o bumbo.
+  Sete Vidas: Ninguém podia. *Abre*.
+  > Ele solta a pele do bumbo. Lá dentro, embrulhado num babador, tem um pedaço de metal que não para de mudar de forma. Quando você olha, ele se parece com quem está mais perto.
+  item dentro
+  Sete Vidas: É *o que está dentro*. O esse abraça, os limites dizem de onde até onde, e isto é o que se abraça. Sem ele, a Integral é só um gesto.
+  Trinta e Cinco: Estava aí o tempo todo? Por isso é que o grave era abafado?!
+  Sete Vidas: Catorze anos ouvindo você reclamar desse grave. Quase entreguei para a Régua.
+  Sete Vidas: A próxima peça está com o *Menos*. Ele mora abaixo de zero. Cobra por tudo e não esquece nada. Vocês descem pelo buraco do Pátio. Agora ele serve para alguma coisa.
+  > O Trinta e Cinco remonta o bumbo sem olhar para ninguém. Sem olhar para uma pessoa em especial.
+  Trinta e Cinco: Você vai embora com eles.
+  Cinco: Vou. Eu… Vou.
+  Trinta e Cinco: Tanto faz.
+  > Ele senta. Conta sete. Começa a tocar.
+  > O Cinco tira o violão das costas. Conta cinco. Entra no lugar errado.
+  musica dueto
+  espera 3
+  > É horrível. Um termina quando o outro está no meio. A Meia faz uma careta. A Sete põe a mão no braço dela: *espera*.
+  espera 4
+  > Eles não param. Ninguém olha para ninguém. Cinco. Sete. Cinco. Sete. E então, sem ninguém combinar, os dois caem *no mesmo tempo*, juntos, como um pé no chão.
+  danca sim
+  espera 3
+  Trinta e Cinco: …O que foi isso?
+  Cinco: Isso foi o trinta e cinco.
+  Trinta e Cinco: Faz de novo.
+  Cinco: Demora.
+  Trinta e Cinco: Eu sei. *Faz de novo.*
+  espera 4
+  danca nao
+  > O menino não sorri. Mas no fim, quando o Cinco guarda o violão, ele joga uma baqueta. Desta vez é para pegar.
+  Trinta e Cinco: É emprestada. Tem de devolver.
+  marca duetoFeito
+  xp 40
+  missao una menos
+
+cena trintaCincoManha
+  se missao.una = "menos"
+    Trinta e Cinco: Estou ensaiando em cinco. É ridículo. Não conta para ele.
+    fim
+  Trinta e Cinco: Ele está vindo aí? Não que eu me importe. Está?
+
+cena gavetaCartas
+  se missao.cartas = "feita"
+    Duzentos e Noventa e Um: Estou no ano em que eu aprendi a fazer vírgula. Ela gostou muito das vírgulas.
+    fim
+  Duzentos e Noventa e Um: Me deixaram subir. Eu achava que ela *trabalhava* nesta casa.
+  > A cômoda da Madrinha tem uma gaveta que não range. Foi encerada para não fazer barulho.
+  > Dentro tem cartas. Centenas. Uma por semana, abertas com cuidado, passadas a ferro, amarradas por ano com linha branca. No verso de cada uma, a mesma letra miúda escreveu uma resposta. Nenhuma foi mandada.
+  Duzentos e Noventa e Um: Posso ver?
+  > Ele pega a primeira. Lê o verso. Fica muito tempo nela.
+  Duzentos e Noventa e Um: “*Filho. A sua letra melhorou. Agasalhe o pescoço.*”
+  Duzentos e Noventa e Um: Eu falei que a letra dela era linda.
+  > Ele puxa um banco para o lado da cadeira de balanço, onde a velhinha faz crochê com o ar, e começa a ler as cartas para ela. As dele e as dela. Na ordem.
+  se item.carta > 0
+    > Você devolve a carta que não chegou a entregar. Ele põe na pilha, no lugar certo.
+    item carta -1
+  > Na quarta carta, as mãos dela param para ouvir.
+  missao cartas feita
+
+cena madrinhaZerada
+  > Ela olha para você com a boa vontade de quem nunca te viu. As mãos fazem um ponto, e outro.
+  se item.novelo = 0 e missao.cartas = "feita"
+    > No bolso do xale tem um novelo branco. Ela tira e põe na sua mão, e fecha os seus dedos em volta. Talvez faça isso com todo mundo.
+    item novelo
+
+# ---------- para baixo ----------
+cena buracoPatio
+  se missao.una != "menos"
+    > O Pátio. Sobraram vinte e seis casas e muito escuro. A rede balança sozinha, lá embaixo. Vocês ainda têm o que fazer aqui em cima.
+    fim
+  escolha : O escuro no meio do Pátio desce até onde a luz não vai. Alguém já amarrou uma corda de crochê.
+    - Descer
+      cena fimEtapaQuatro
+    - Ainda não
+
+cena fimEtapaQuatro
+  se fimEtapa4
+    > Lá embaixo ainda estão cavando.
+    fim
+  marca fimEtapa4
+  Treze: A corda aguenta?
+  Meia: Foi ela que fez.
+  Treze: Então aguenta.
+  > Vocês descem. Os números na parede vão diminuindo. *Três. Dois. Um.* Ninguém falou nada, mas todo mundo parou de respirar no mesmo degrau.
+  Una: Depois do um tem o quê?
+  > Uma lanterna se acende lá embaixo, e ela é *escura*.
+  > Fim do terceiro ato. O resto da descida ainda está sendo cavado.
+  Una: Por quem?
+  eu: Pelo mesmo cara do facão.
+  Una: Ele trocou de ferramenta. Já é alguma coisa.
+  > O jogo foi salvo. Quando a próxima parte sair, você continua deste ponto.
+  vai patioVazio c:b
+
+# ---------- miudezas ----------
+cena barracoFechado
+  rodizio
+    - > Uma porta de lata. Alguém espia pela fresta, vê o seu número e espera você ir embora para respirar.
+    - > “Se é primo, não tem ninguém. Se não é, entra, mas está cheio.” Está cheio mesmo.
+    - > Pela janela: seis pessoas, uma cama, um baralho. Eles fazem turno para dormir e para perder.
+cena casa291
+  > A casa do Duzentos e Noventa e Um. Pela janela dá para ver uma mesa, um tinteiro e um segundo prato, limpo, virado para baixo.
+cena varalBaixa
+  > Um varal. Em todas as camisas alguém costurou um remendo por cima do risco. Nenhum remendo é da mesma cor.
+cena pocoBaixa
+  se tem.treze
+    Treze: Eu nunca chego perto de poço. Por favor. Pelo poço.
+    fim
+  > Um poço. As crianças jogam uma pedra e contam até ouvir. Aqui elas contam *todos*, sem pular nenhum.
+cena apresentadorPatio
+  rodizio
+    - Setenta e Três: Eu só apresento, tá? Eu nem moro no lote… moro. Moro no setenta e três. Boa sorte.
+    - Setenta e Três: Dica de quem entende de palco: não olhe para a plateia. Olhe para o chão. Principalmente para o chão.
+cena celaTranca
+  > A porta está trancada. Só abre quando a noite acaba.
+cena capangaNovelo
+  Capanga Dezessete: Ela mandou segurar isto e não falar com ninguém. Eu não sei ser capanga de outra coisa.
+  > Ele levanta um pouco os braços, para vocês passarem por baixo da linha.
+cena capangaEscada
+  rodizio
+    - Capanga Quarenta e Três: Eu risquei gente a vida toda porque era a lei. Aí a lei riscou *ele*. Podem subir. Eu não vi vocês. Eu não estou vendo muita coisa hoje.
+    - Capanga Quarenta e Três: No meu aniversário ela fez um cachecol. Para trinta capangas. *Trinta cachecóis*. Sobe lá, mas fala baixo com ela.
+cena comoda
+  > Uma cômoda que não range. Alguém encerou as gavetas para não fazerem barulho.
+cena vassourasFora
+  > Uma vassoura encostada no muro. Ela não cai mais. Ou ainda não percebeu que pode.

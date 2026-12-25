@@ -10,4 +10,7 @@ const TODAS := {
 	"escolha": { "titulo": "Quem corta não escolhe", "texto": "Sobrou um pedaço de bolo. A Una cortou e deixou você escolher. Você pegou o menor, para agradar. Ela passou dois dias sem falar com você: tinha cortado torto de propósito, para você ficar com o maior." },
 	"vidro": { "titulo": "Do outro lado", "texto": "No dia em que você teve febre, não deixaram a Una entrar. Ela ficou do lado de fora da janela até a noite. Bafejava no vidro e desenhava bigodes na altura do seu rosto. De manhã os bigodes ainda estavam lá." },
 	"meias": { "titulo": "Meias trocadas", "texto": "A Una usava uma meia de cada cor. Você achava que era distração. Era para você ter sempre a outra igual à dela." },
+	"lugar": { "titulo": "Nomes no cimento", "texto": "O cimento da calçada estava fresco e a Una quis pôr os nomes. Escreveu um só. Você disse que faltava o seu. Ela disse que não, que tinha escrito *para os dois* e que era para você prestar mais atenção." },
+	"blefe": { "titulo": "Blefe", "texto": "A Una era péssima no baralho: quando tinha carta boa, cantarolava. Você nunca contou para ela. Passou anos perdendo de propósito, por causa da música." },
+	"escuro": { "titulo": "Apagar a luz", "texto": "Ela dizia que não tinha medo do escuro. Dizia isso segurando o seu pulso, toda noite, até dormir. Agora está tudo escuro, e o seu próprio polegar está no seu pulso." },
 }

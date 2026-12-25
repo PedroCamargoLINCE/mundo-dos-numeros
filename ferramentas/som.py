@@ -95,6 +95,17 @@ def orgao(f, d):
     t = tempo(d + 0.1); return sum(g * seno(k * f, t) for k, g in ((0.5, 0.5), (1, 1), (2, 0.6), (3, 0.25), (4, 0.3), (6, 0.12)) if k * f < SR / 2.5) * envelope(len(t), 0.02, 0.1) * 0.5
 
 
+def piano(f, d): # de salão, um pouco desafinado
+    t = tempo(max(d, 0.25) + 0.25); x = sum(a * seno(f * k * (1 + 0.0004 * k * k), t) * np.exp(-(1.6 + 0.9 * k) * t) for k, a in ((1, 1), (2, 0.6), (3, 0.34), (4, 0.2), (5, 0.12), (7, 0.05)))
+    return (x + 0.45 * seno(f * 1.004, t) * np.exp(-3 * t)) * envelope(len(t), 0.002, 0.2) * 0.62
+
+
+def trompete(f, d): # com surdina
+    t = tempo(d + 0.06); v = 1 + 0.006 * seno(5.4, t) * np.clip((t - 0.18) * 5, 0, 1); fase = TAU * f * np.cumsum(v) / SR
+    x = sum(np.sin(fase * k) * a for k, a in ((1, 0.45), (2, 0.6), (3, 0.8), (4, 0.62), (5, 0.45), (6, 0.32), (8, 0.18)))
+    return filtro(x, 350, 5200) * envelope(len(t), 0.03, 0.07) * 0.4
+
+
 def cama(f, d): # notas longas de fundo
     t = tempo(d + 0.7); x = 0
     for des in (0.996, 1.0, 1.0045): x = x + sum(np.sin(TAU * k * f * des * t + k) / k ** 1.7 for k in range(1, 8) if k * f < SR / 2.5)
@@ -143,10 +154,11 @@ def palma(f, d):
 def pandeiro(f, d): t = tempo(0.16); return _ruido(0.16, 5500, 14000, 22, 8) + 0.35 * seno(7300, t) * np.exp(-24 * t)
 def tamborim(f, d): t = tempo(0.1); return seno(680, t) * np.exp(-42 * t) * 0.9 + _ruido(0.1, 1500, 7000, 60, 9)
 def prato(f, d): return _ruido(1.5, 3500, 15000, 3.1, 12) * 0.9
+def vassourinha(f, d): t = tempo(0.24); return _ruido(0.24, 2600, 9500, 11, 14) * np.sin(np.pi * np.clip(t / 0.24, 0, 1)) ** 0.5 * 1.2
 def tique(f, d): t = tempo(0.03); return seno(2500, t) * np.exp(-170 * t) + 0.5 * seno(5100, t) * np.exp(-260 * t)
 
 
-PERCUSSAO = {"bumbo", "surdo", "caixa", "lapis", "mesa", "chocalho", "triangulo", "triabafado", "palma", "pandeiro", "tamborim", "prato", "tique"}
+PERCUSSAO = {"bumbo", "surdo", "caixa", "lapis", "mesa", "chocalho", "triangulo", "triabafado", "palma", "pandeiro", "tamborim", "prato", "tique", "vassourinha"}
 
 
 # ---------- sala ----------
