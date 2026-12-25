@@ -1,0 +1,15 @@
+# Temporário, só neste ramo: mostra no registro o que o Godot disse nas duas quedas de 25/12.
+name: Olha as quedas
+on:
+  push:
+    branches: [claude/project-thread-npz77w]
+permissions: { contents: read, actions: read }
+jobs:
+  olha:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env: { GH_TOKEN: "${{ github.token }}" }
+    steps:
+      - run: |
+          for r in 51753735785 51756718374; do gh run download $r -R "$GITHUB_REPOSITORY" -D $r || true; done
+          for f in 51753735785/*/jg_prologo.log 51756718374/*/jg_torre.log; do echo "=== $f"; tail -80 "$f"; done
