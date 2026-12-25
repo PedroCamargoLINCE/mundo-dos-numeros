@@ -129,6 +129,9 @@ func _ir() -> void:
 			await jogar(estado("casaVo", "9:b", { "bandeiras": { "acordou": 1 } })); pr.palco.eu.position += Vector2(0, 0); pr.m.e.dir = "c"
 			tecla("confirmar"); await seg(1.6); await foto("fala")
 			pr.fala_.escolher(pr.m.quem("Seu Sete"), "Você, que tem perna boa, não quer procurar no *pomar* para mim?", ["Procuro, sim", "Agora não"]); await seg(2.4); await foto("escolha")
+		"chefe": # chefe [segundos]: a tira de papel com o nome, no começo de uma luta de chefe
+			await jogar(estado("vila", "8:b", { "valor": "2", "sinais": ["+", "−"], "pode_igualar": true, "grupo": ["voce"], "bandeiras": { "acordou": 1, "somou": 1 } }))
+			pr.m.batalhar(["oito"], { "chefe": 1 }); await seg(float(a[1]) if a.size() > 1 else 1.4); await foto("chefe")
 		"efeitos": # efeitos [segundos depois do começo]: cada efeito de golpe (luta/efeitos.gd) em cima de um inimigo, uma foto por efeito
 			await jogar(estado("vila", "8:b", { "valor": "2", "sinais": ["+", "−"], "grupo": ["voce"], "bandeiras": { "acordou": 1, "somou": 1 } }))
 			pr.m.batalhar(["grude@14", "grude@21"], {}); await seg(1.4)
@@ -181,6 +184,7 @@ func _ir() -> void:
 			var e := estado("vila", "8:b", { "valor": "8", "nivel": 9, "sinais": ["+", "−", "×", "÷"], "pode_igualar": true, "pode_conluio": true, "grupo": ["voce", "cinco", "meia", "treze"], "vestigios": { "3": 2, "1": 1, "7": 1, "11": 3, "2": 1, "34": 1 }, "itens": { "pao": 2, "cafe": 1, "rapadura": 3, "boaIdeia": 1 }, "bandeiras": { "acordou": 1, "somou": 1 } })
 			await jogar(e); pr.m.batalhar(Array((a[1] if a.size() > 1 else "oito,resto@3,resto@12,resto@27").split(",")), {}); await seg(2.2); await foto("cheia1")
 			pr.luta.linha_sinal.get_child(1).grab_focus(); await seg(0.4); await foto("cheia2")
+			pr.luta.gaveta = "parceiro"; pr.luta._encher(); pr.luta._focar_aba("meia"); await seg(0.4); await foto("cheia_conluio"); pr.luta.gaveta = ""; pr.luta._encher(); await seg(0.2) # a gaveta do conluio aberta, com três colegas
 			pr.luta.escolheu.emit({ "t": "operar", "sinal": "−" }); await seg(0.4); await foto("cheia3")
 		"fundo": # fundo <mapa> <marca> <bicho,bicho…> [grupo]: a luta naquele lugar
 			await jogar(estado(a[1], a[2], { "valor": "8", "sinais": ["+", "−", "×", "÷"], "pode_igualar": true, "grupo": Array(a[4].split(",")) if a.size() > 4 else ["voce", "cinco", "meia"], "bandeiras": { "acordou": 1 } }))

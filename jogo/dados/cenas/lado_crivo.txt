@@ -15,6 +15,7 @@ cena c166
       - Cento e Sessenta e Seis: Venho no mesmo horário. Ela gosta de horário. Qualquer dia eu erro por cinco minutos, só para ver se ela reclama lá de cima.
     fim
   se missao.cortina = "cor"
+    musica cortina
     eu: Ela quer saber de quem foi a ideia da cortina amarela.
     Cento e Sessenta e Seis: Minha. Eu tinha seis anos. Disseram que o sol era amarelo, e eu quis um em casa.
     > Ele olha para a faixa de luz no chão da rua, a primeira que esta cidade viu. Compara.
@@ -23,6 +24,7 @@ cena c166
     > Lá em cima a janela abre inteira. Ninguém acena. O vento leva a cortina para fora, para o lado dele.
     Cento e Sessenta e Seis: Amanhã eu passo de novo. No mesmo horário.
     missao cortina feita
+    musica lugar
     fim
   se missao.cortina = "janela"
     Cento e Sessenta e Seis: Ela está na janela? Não me diz. Diz.

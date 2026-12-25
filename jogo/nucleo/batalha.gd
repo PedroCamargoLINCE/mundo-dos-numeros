@@ -25,7 +25,12 @@ var fim := ""
 var dado := RandomNumberGenerator.new()
 var crivo: Array = [] ## na arena com crivo: que primo ele chama em cada rodada, em ciclo (0 = descansa)
 var azarado := false ## o azar desta rodada já foi sorteado
-var conta := { "operacoes": 0, "zerados": 0, "igualados": 0, "riscados": 0, "moscas": 0, "esquivas": 0, "ilesas": 0, "guardados": 0, "fugiram": 0, "xp": 0, "virgulas": 0, "vestigios": [] }
+var conta := { "operacoes": 0, "zerados": 0, "igualados": 0, "riscados": 0, "moscas": 0, "esquivas": 0, "ilesas": 0, "guardados": 0, "fugiram": 0, "xp": 0, "virgulas": 0, "vestigios": [], "sinais": {} }
+var empreitada := {} ## outro jeito de a luta acabar (dados/empreitadas.gd)
+var puxado := 0 ## quantos passos já arrastaram quem está preso
+var _vieram := 0
+var _turma := 0 ## com quantos inimigos a luta começou
+var boato := {} ## o que um deles já sabia de vocês (nucleo/boato.gd)
 var serie := 0
 var habitos := {} ## o que se repete, luta após luta (nucleo/manias.gd)
 var manias: Array = []
@@ -41,7 +46,7 @@ static func dano_de(v, forca := 1.0) -> int:
 func _init(hs: Array, ins: Array, op := {}) -> void:
 	if op.has("semente"): dado.seed = op.semente
 	else: dado.seed = randi()
-	for k in ["sinais", "pode_igualar", "pode_conluio", "pode_fugir", "pode_una", "tinta_max", "ganho", "crivo", "azar", "pode_mania", "una_fala", "juros", "baixa", "duplas"]:
+	for k in ["sinais", "pode_igualar", "pode_conluio", "pode_fugir", "pode_una", "tinta_max", "ganho", "crivo", "azar", "pode_mania", "una_fala", "juros", "baixa", "duplas", "empreitada"]:
 		if op.has(k): set(k, op[k])
 	tinta = op.get("tinta", mini(tinta_max, ganho + 2 + op.get("inicio", 0)))
 	vestigios = op.get("vestigios", {}).duplicate()
@@ -53,7 +58,9 @@ func _init(hs: Array, ins: Array, op := {}) -> void:
 		c.merge({ "agiu": false, "respira": false, "vocacao": "", "gratis": false, "disfarce": false, "abafa": false, "firme": false })
 		herois.append(c)
 	for i in ins: entrar(i)
+	_turma = ins.size()
 	for i in vivos(): planejar(i)
+	_puxar()
 
 func vivos() -> Array: return inimigos.filter(func(i): return i.vivo)
 func de_pe() -> Array: return herois.filter(func(h): return h.vida > 0)
@@ -170,7 +177,7 @@ func agir(a: Dictionary) -> Dictionary:
 	if a.has("vestigio"):
 		if "gole" in manias and not conta.has("gole"): conta.gole = 1
 		else: vestigios[a.vestigio] -= 1
-	conta.operacoes += 1
+	conta.operacoes += 1; conta.sinais[a.sinal] = conta.sinais.get(a.sinal, 0) + 1
 	var antes: Vector3i = i.valor
 	i.valor = p.valor; ultimo = p.operando
 	ev.append({ "t": "operou", "heroi": h.id, "parceiro": p.parceiro.id if p.parceiro != null else "", "una": a.has("una"), "alvo": i.uid, "sinal": a.sinal, "operando": p.operando, "antes": antes, "depois": p.valor })
@@ -184,6 +191,12 @@ func agir(a: Dictionary) -> Dictionary:
 	if p.resto != null: _soltar_resto(i, p.resto, h, ev)
 	_conferir(i, antes, ev)
 	_ligados(i, a.sinal, p.operando, ev)
+	if i.vivo and i.intencao.get("t", "") == "puxar": # com as mãos ocupadas ninguém se defende: larga e vem
+		i.intencao = { "t": "atacar", "alvo": h.id }
+		ev.append({ "t": "largou", "uid": i.uid, "texto": "" if conta.has("largou") else empreitada.larga }); conta.largou = 1
+	if i.vivo and i.memoria.has("sabe") and rodada == 1: # preparou-se para outra conta
+		i.memoria.erase("sabe"); i.memoria.animo = "duvida"; i.forca *= 0.5
+		ev.append({ "t": "viu", "uid": i.uid, "animo": "duvida", "texto": Testemunhas.BOATO[Testemunhas.bando(i)].engano })
 	_conferir_fim(ev)
 	return { "ok": true, "eventos": ev }
 
@@ -461,9 +474,9 @@ func dupla() -> Array:
 var correndo := {} ## uid -> o que ele ia fazer nesta rodada
 func corre(i: Dictionary) -> bool: return correndo.is_empty() or correndo.has(i.uid)
 func largar() -> bool:
-	if rodada != 1 or herois.size() < 2 or fim != "" or not correndo.is_empty() or de_pe().is_empty(): return false
+	if rodada != 1 or herois.size() < 2 or empreitada.size() or fim != "" or not correndo.is_empty() or de_pe().is_empty(): return false
 	for i in vivos():
-		if correndo.size() >= 2 or i.get("pressa", "") == "" or i.perde_vez or i.memoria.has("correu"): continue
+		if correndo.size() >= 2 or i.get("pressa", "") == "" or i.perde_vez or i.memoria.has("correu") or i.uid == boato.get("uid", 0): continue # quem ouviu falar de vocês não vem correndo
 		i.memoria.correu = true; correndo[i.uid] = i.intencao
 		i.intencao = { "t": "atacar", "alvo": de_pe()[dado.randi() % de_pe().size()].id, "vezes": 0.5 }
 	return not correndo.is_empty()
@@ -597,6 +610,9 @@ func passar(pancadas = null, pegos := {}) -> Array:
 					var n := entrar(p.quem)
 					planejar(n); n.novato = true
 					ev.append({ "t": "chamou", "uid": i.uid, "novo": n.uid })
+			"puxar":
+				puxado += 1; if puxado >= empreitada.passos: conta.levou = 1
+				ev.append({ "t": "puxou", "uid": i.uid, "passo": puxado, "texto": empreitada.falas[puxado] if puxado < empreitada.passos else empreitada.levou })
 			"fugir": i.vivo = false; i.saida = "fugiu"; conta.fugiram += 1; ev.append({ "t": "escapou", "uid": i.uid })
 			"fazer": p.f.call(self, i, ev) # coisa só dele: a função mora em dados/bichos.gd
 			_: ev.append({ "t": "esperou", "uid": i.uid })
@@ -610,6 +626,8 @@ func passar(pancadas = null, pegos := {}) -> Array:
 	if fim == "": _guardar(pegos, ev)
 	if fim == "": _passar_crivo(ks, ev)
 	if fim == "": _fechar_rodada(ev)
+	if fim == "" and empreitada.get("t", "") == "segura" and rodada >= empreitada.rodadas:
+		_acabar(ev); ev.append({ "t": "fim", "como": fim })
 	if fim != "": return ev
 	rodada += 1; azarado = false
 	for h in herois:
@@ -620,6 +638,10 @@ func passar(pancadas = null, pegos := {}) -> Array:
 		var era: Vector3i = i.valor
 		planejar(i)
 		if i.valor != era: ev.append({ "t": "virou", "uid": i.uid, "antes": era, "depois": i.valor })
+	_puxar()
+	if empreitada.get("t", "") == "segura":
+		while vivos().filter(func(i): return not i.resto).size() < _turma and vivos().size() < MAX_INIMIGOS: _reforcar(ev)
+		ev.append({ "t": "recado", "texto": empreitada.falas[rodada - 1] })
 	ev.append({ "t": "rodada", "n": rodada })
 	return ev
 
@@ -628,10 +650,28 @@ func fugir() -> Dictionary:
 	fim = "fuga"
 	return { "ok": true, "eventos": [{ "t": "fugiu" }] }
 
+# ---------- empreitadas ----------
+func _acabar(ev: Array) -> void:
+	fim = "vitoria"
+	if empreitada.has("fim"): ev.append({ "t": "recado", "texto": empreitada.fim })
+## Mais um entra pela porta, na ordem da lista, dando a volta.
+func _reforcar(ev: Array) -> void:
+	var n := entrar(empreitada.reforco[_vieram % empreitada.reforco.size()]); _vieram += 1
+	planejar(n); ev.append({ "t": "chamou", "uid": n.uid, "novo": n.uid })
+## Escolhe quem arrasta nesta rodada: nunca o mesmo duas vezes seguidas, se houver outro.
+func _puxar() -> void:
+	if empreitada.get("t", "") != "puxa" or puxado >= empreitada.passos: return
+	var podem := vivos().filter(func(i): return not i.resto and not i.perde_vez)
+	if podem.is_empty(): return
+	var i: Dictionary = podem[rodada % podem.size()]
+	i.fechado = ""; i.intencao = { "t": "puxar" }
+
 func _conferir_fim(ev: Array) -> void:
 	if fim != "": return
 	if de_pe().is_empty(): fim = "derrota"
-	elif vivos().is_empty(): fim = "vitoria"
+	elif vivos().is_empty():
+		if empreitada.get("t", "") == "segura" and rodada < empreitada.rodadas: _reforcar(ev)
+		else: _acabar(ev)
 	if fim != "": ev.append({ "t": "fim", "como": fim })
 
 ## Todas as contas que um herói pode tentar agora: valor próprio, conluios e vestígios.

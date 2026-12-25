@@ -26,7 +26,7 @@ Para os momentos fortes. A cena escreve `quadro nome`, e a ilustração fica atr
 
 - **Regras de uso:** um quadro por cena, no máximo. Sem botão e sem texto próprio: quem fala é a caixa de fala. Não substitui cena jogada: é para o instante em que o jogo para e olha.
 - **Composição:** a caixa de fala cobre a tela de y 520 para baixo. Chão em y 350 a 400, pés de gente até y 480, e nada que importe abaixo disso.
-- **Dados:** uma linha em `jogo/arte/quadros.gd` (camadas, gente, clima, câmera). O cabeçalho do arquivo explica cada campo.
+- **Dados:** uma linha em `jogo/arte/quadros.gd` (camadas, gente, clima, luzes, câmera). O cabeçalho do arquivo explica cada campo. `luzes` põe um brilho que respira em cima de lampião, abajur ou sol, e treme em cima de fogo. Gente com `"danca": true` balança no compasso.
 - **Pintura:** `ferramentas/quadros.py nome` roda a função `nome()` de `ferramentas/quadros/quadros_*.py` e grava as camadas em `jogo/arte/quadros/nome_N.png`, com 3840×2160. As peças que se repetem (casa, árvore, lousa, mesa de conta, piso, janela) moram em `ferramentas/quadros/pecas.py`. Precisa de `pip install resvg-py pillow`. `-p` junta as camadas numa prévia em `/tmp/q_nome.png`.
 - **Ver no jogo:** `tela telas quadro nome [valor] [segundos]` fotografa em `/tmp/f_quadro_nome.png`, com uma fala por cima.
 - **Não se ilustra:** o rosto do Infinito e o da Zero. Nos cartazes continua o oito deitado de olhos fechados.
@@ -57,3 +57,4 @@ Cada conta que acerta ganha um recorte de papel com a cara do sinal: `+` solta c
 - Tudo dura menos de um segundo, entra com mola e sai seco, e se mede por `lugar.alto_()`, para não subir até as etiquetas em cima dos inimigos.
 - Efeito novo é um caso a mais no `match` de `Recorte._draw`, feito com `_traco` (linha com contorno) e `_forma` (recorte com a cor fora de registro).
 - Para ver todos: `tela telas efeitos` fotografa um por um em `/tmp/f_efeito_N.png`.
+- Luta de chefe (`chefe=1`) abre com `Efeitos.chefe`: uma tira de papel rasgado com o nome de quem chegou atravessa o chão, atrás de quem luta, e some em menos de um segundo. `tela telas chefe` fotografa.

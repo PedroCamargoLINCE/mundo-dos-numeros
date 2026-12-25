@@ -236,7 +236,7 @@ func batalha(b: Batalha, op: Dictionary) -> void:
 func corrida(c: Corrida) -> void:
 	var antes := Som.atual
 	await _iris(0.0, 0.4)
-	Som.musica({ "queda": "queda", "lago": "gelo" }.get(c.tema, "corrida"), 0.2)
+	Som.musica(Som.CORRIDAS.get(c.tema, "corrida"), 0.2)
 	var t: Control = Queda.new() if c.tema == "queda" else Carreira.new()
 	t.casa = self; t.c = c; t.p = palco.p; t.robo = robo or not ajustes.esquiva
 	carreira = t; camada_luta.add_child(t); palco.visible = false; painel.visible = false

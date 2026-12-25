@@ -1,5 +1,18 @@
 # Versões
 
+## 0.4.3
+A noite em que dez frentes trabalharam ao mesmo tempo. A história vai até o fim do terceiro ato, como antes, e o caminho até lá ficou bem mais cheio. O programa cresceu de 60 para uns 400 MB, quase tudo música.
+- **Música nova inteira, com instrumentos gravados.** São 67 músicas em camadas que reagem ao jogo: o ritmo recua quando você para, o perigo sobe com a vigilância, e cada companheiro de pé toca o seu instrumento na luta. Os lugares têm som próprio, e alguns só se ouvem de perto.
+- **Quadros:** ilustrações de tela cheia, em movimento, em momentos da história do prólogo ao terceiro ato. As árvores balançam, as chaminés soltam fumaça, e cada sinal tem o seu efeito de golpe.
+- **Lutas:** cada herói acerta no tempo do seu jeito, o lugar também atrapalha, alguns inimigos chegam batendo e outros fazem conta entre si. A espera entre uma ação e outra diminuiu.
+- **O que você faz com os vencidos fica com você:** quem vai embora inteiro manda um retalho, e quem é zerado deixa um botão. Duplas que brigam juntas ganham nome.
+- **No mapa,** o Cinco toca viola e a ronda para para ouvir, a Meia passa por frestas, e perto do Treze o que está bambo cai.
+- **Correio com a Vó** em três cidades. Dinheiro para casa volta em receitas.
+- **Gente e histórias fora do caminho** na Vila, em Desparelha, em Parelha e no Crivo de manhã. Nenhuma tem marcador: ouça o que as pessoas dizem.
+- **Quem se perde** por um minuto e meio encontra pegadas da Una no chão.
+- O número nas barras de vida ficou legível, e há um ajuste para deixar o painel sempre na tela.
+- Jogos salvos em qualquer versão anterior continuam de onde pararam.
+
 ## 0.4.2
 - A janela cabe em notebook de tela pequena. Em 1366x768 a barra de título ficava para fora e não dava para alcançar o X com o mouse.
 - Tela cheia sem a linha preta na borda.

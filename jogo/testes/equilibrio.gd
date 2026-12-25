@@ -20,7 +20,7 @@ const TRECHOS := {
 	"3 motel": ["6", 7, ["cinco", "meia"], ["cupido grude@9 grude@6", "intimacao juros cupido@20", "duplaA duplaB intimacao@14", "duplaA duplaB juros@7 resto@9"]],
 	"3 avulsos": ["4", 8, ["cinco", "meia"], ["juros@8 juros@3 juros@5", "intimacao@24 cupido resto@11 resto@7", "duplaA@30 duplaB@42 intimacao@15", "carcereiro cadeado@24 cadeado@45"]],
 	"4 estrada": ["1", 9, ["cinco", "meia"], ["riscado", "riscado@21 riscado@33", "riscado@35", "capanga@17 capanga@19"]],
-	"4 cidade": ["2", 9, ["cinco", "meia"], ["gemeo@29 gemeo@31", "testador@23 capanga@17", "falsoPrimo@49 falsoPrimo@77", "gemeo@41 gemeo@43 capanga@17", "capanga@19 testador@23", "seguranca capanga@17"]],
+	"4 cidade": ["2", 9, ["cinco", "meia"], ["gemeo@29 gemeo@31", "testador@23 capanga@17", "falsoPrimo@49 falsoPrimo@77", "gemeo@41 gemeo@43 capanga@17", "capanga@19 testador@23", "seguranca capanga@17", "seguranca capanga@17 empreitada=salao", "capanga@17 capanga@19 empreitada=velho"]],
 	"4 pátio": ["2", 10, ["cinco", "meia", "treze"], ["capanga@17 capanga@19", "capanga@43 testador@23", "capanga@19 capanga@17 capanga@43", "noventaUm"]],
 	"4 torre": ["13", 10, ["cinco", "meia", "treze"], ["gemeo@59 gemeo@61 capanga@43", "capanga@19 testador@23 seguranca", "gemeo@71 gemeo@73 falsoPrimo@91", "madrinha"]],
 	"5 lago": ["-3", 11, ["cinco", "treze", "menosQuatro"], ["bolaNeve@-14 cobrador@-26 cobrador@-38", "cobrador@-26 cobrador@-38 bolaNeve@-14 frenteFria@-34"], 3],
@@ -60,7 +60,9 @@ func _medir(t: Array, l: String) -> void:
 		est.curar()
 		var r := Distraido.new(s, est)
 		r.dado.seed = s * 7919; r.desvia = mao
-		await r.m.batalhar(Array(l.split(" ")), { "perder": "pode", "juros": t[4] if t.size() > 4 else 0 })
+		var op := { "perder": "pode", "juros": t[4] if t.size() > 4 else 0 }
+		for x in l.split(" "): if "=" in x: op[x.get_slice("=", 0)] = x.get_slice("=", 1)
+		await r.m.batalhar(Array(l.split(" ")).filter(func(x): return not "=" in x), op)
 		var b: Batalha = r.m.ultima
 		if b.fim == "vitoria": vence += 1
 		rodadas.append(b.rodada); caixas += r.caixas

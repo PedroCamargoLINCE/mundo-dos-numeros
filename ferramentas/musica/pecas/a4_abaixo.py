@@ -21,11 +21,11 @@ def _luta(p):
     p.v("*", "fagote", -3, "1' . 8' . 5' . 3' . | 1' . . . 1' . . .", rel=True, oit=-1, cam="quatro", pan=.4).v("*", "timpano", -4, "1 . 1 1 . 1 1 .", rel=True, oit=-1, cam="aperto").v("*", "tremulo", -6, "[1 5 8] - - - - - - -", rel=True, oit=1, cam="aperto")
 
 
-def queda(): # cair, cair, e no meio começar a cair para cima
+def queda(): # cair, cair, e no meio começar a cair para cima. O vidro soa aos 18 segundos, quando a corrida passa do zero
     p = Peca("queda", 160, 52, "frigia", sala="igreja", alvo=-15.5, eco=.8)
-    p.sec("A", "1 1 2 2 1 1 2 2").sec("B", "6 6 4m 4m 2 2 5M 5M").sec("Z", "1M 1M", .5).sec("C", "1M 2 1M 2 6 7m 1M 1M"); p.forma("A B Z C C2", A=.9, C2=1.12)
+    p.sec("A", "1 1 2 2 1 1 2 2").sec("B", "6 6 5M 5M").sec("Z", "1M 1M", .5).sec("C", "1M 2 1M 2 6 7m 1M 1M"); p.forma("A B Z C C2", A=.9, C2=1.12)
     a = "15 - - 12 - - 10 - | 8 - - 5 - - 3 - | 13 - - 11 - - 9 - | 6 - - 4 - - 2 - | 15 - - 12 - - 10 - | 8 - - 5 - - 3 - | 11 9 6 4 9 6 4 2 | 6 4 2 -1 2 - . . "
-    b = "13 - 12 - 10 - 8 - | 6 - 8 - 10 - - . | 11 - b10 - 8 - 6 - | 4 - 6 - 8 - - . | 9 - 11 - 13 - 11 - | 9 - 6 - 4 - - . | 5 - #7 - 9 - 11 - | 12 - 11 - 9 - #7 -"
+    b = "13 - 12 - 10 - 8 - | 6 - 8 - 10 - - . | 5 - #7 - 9 - 11 - | 12 - 11 - 9 - #7 -"
     c = "1 - - #3 - - 5 - | 6 - - 9 - - 11 - | 8 - - #10 - - 12 - | 13 - - 11 - - 9 - | 10 - - 13 - - 15 - | 14 - - 11 - - 9 - | 8 #10 12 15 12 #10 8 12 | 15 - - - - - . ."
     p.v("A", "violino", 0, a, oit=1, cam="melodia").v("B", "metais", 0, b, oit=0, cam="melodia").v("C*", "violino", 0, c, oit=1, cam="melodia").v("C*", "trompa", -4, c, oit=0, cam="melodia", pan=.25).v("Z", "vidro", 0, "8 - - - - - - - | - - - - - - - -", oit=1, cam="melodia")
     p.v("A B", "harpa", -9, "15 12 10 8 12 10 8 5 10 8 5 3 8 5 3 1", 4, rel=True, oit=0, pan=.35).v("C*", "harpa", -9, "1 3 5 8 3 5 8 10 5 8 10 12 8 10 12 15", 4, rel=True, oit=0, pan=-.35).v("*", "cordasVivas", -8, "1' 1' 5' 1' 1' 5' 1' 5'", rel=True, oit=0) .v("* -Z", "contrabaixo", -5, "1' . 1' . 1' . 1' >", rel=True, oit=-1).v("*", "coro", -9, "[1 3 5] - - - - - - -", rel=True, oit=1)
@@ -185,3 +185,43 @@ def subida(): # entre o zero e o um tem uma cidade
     b = "13 - 12 - 10 - 8 - | 10 - 7 - 5 - . . | 12 - 10 - 8 - 5 - | 7 - 9 - 12 - . . | 11 - 9 - 6 - 9 - | 13 - 11 - 9 - . . | 12 - 9 - 7 - 9 - | 5 - - - - - . ."
     p.v("P", "vidro", 0, "5 - - - - - - - | 6 - - - - - - - | 8 - - - - - - - | 9 - - - - - . .", oit=1, cam="melodia").v("A", "flauta", 0, a, oit=1).v("B", "clarinete", 0, b, oit=0).v("A2", "violino", 0, a, oit=0, cam="melodia").v("A2", "flauta", -4, a, oit=1, pan=.3, cam="melodia")
     p.v("*", "harpa", -8, "1 5 8 10 12 10 8 5", rel=True, oit=0, pan=-.25).v("*", "cordas", -10, "[1 3 5] - - - - - - -", rel=True, oit=0).v("A* B", "baixo", -5, "1 - . 5 1 - . >", rel=True, oit=-1).v("A* B", "ganza", -16, "xogoxogoxogoxogo", 4, pan=.4).v("A2", "conga", -12, "x..om.x.x..om.xb", 4, pan=-.3).v("A2", "bumbo", -10, "x...x.o."); return p
+
+
+def menosQuatro(): # o cobrador aposentado: o relógio, o fagote, e quatro notas que descem sempre até o mesmo lugar
+    p = Peca("menosQuatro", 88, 50, "dorica", sala="quarto", alvo=-20.5)
+    p.sec("A", "1 4 1 5m 1 4 5m 1").sec("B", "3 4 1 5m 6d 4 5m 1"); p.forma("A B A2", A=.86)
+    a = "4 - 3 - 2 - 1 - | . . . . 1 2 3 4 | 5 - 4 - 3 - 1 - | 2 - - - . . . . | 4 - 3 - 2 - 1 - | . . . . 4 5 6 8 | 7 - 5 - 4 - 2 - | 1 - - - . . . ."
+    b = "7 - 5 - 3 - 5 - | 8 - - 6 4 - - . | 5 - 3 - 1 - 3 - | 2 - 5 - 7 - - . | 8 - 6 - 3 - 6 - | 6 - 4 - 1 - 4 - | 4 - 3 - 2 - 0 - | 1 - - - . . . ."
+    p.v("A*", "fagote", 0, a, oit=0, cam="melodia", pan=-.1).v("B", "violoncelo", 0, b, oit=0, cam="melodia", pan=.15).v("A2", "clarinete", -7, _reverso(a), oit=1, cam="melodia", pan=.35)
+    p.v("*", "pizz", -8, "1' . [3 5]' . 1' . [3 5]' .", rel=True, oit=0, pan=.25).v("*", "contrabaixo", -7, "1 - - . 5 - - .", rel=True, oit=-1).v("B", "cordas", -14, "[1 3 5] - - - - - - -", rel=True, oit=0, pan=-.3)
+    p.v("*", "tique", -13, "x.o.x.o.", pan=-.5).v("*", "lapis", -16, "........ | ....x.xx", pan=.4); return p
+
+
+def circo(): # domingo eu te levo: a marcha do Oito, solta. No meio, a vírgula sai de trás da orelha
+    p = Peca("circo", 126, 58, "maior", sala="quarto", alvo=-18.5)
+    p.sec("A", "1 1 2 5 1 1 5 1").sec("B", "4 5 4 5").sec("C", "4 1 2 5 4 1 5 1"); p.forma("A B C A2", A=.88, B=.7, C=.95, A2=1.08)
+    solta = OITO.replace("'", "")
+    c = "8 6 8 6 4 - 6 - | 5 3 5 3 1 - 3 - | 6 4 6 4 2 - 4 - | 5 - 7 - 9 - . . | 8 6 8 6 11 - 8 - | 10 8 10 8 5 - 3 - | 7 - 9 - 7 - 5 - | 8 - 8 - 8 . . ."
+    p.v("A", "acordeao", 0, solta, oit=1, cam="melodia").v("A2", "acordeao", 0, solta, oit=1, cam="melodia", pan=-.1).v("A2", "pife", -4, solta, oit=2, cam="melodia", pan=.3).v("C", "clarinete", 0, c, oit=0, cam="melodia", pan=.1)
+    p.v("B", "vibrafone", 0, "4t - - - - - - - | 5t - - - - - - - | 6t - - - - - - - | 7 - 9 - 11 - 14 .", oit=1, cam="melodia") # o truque
+    p.v("A* C", "tuba", -5, "1' . 5' . 1' . 5' .", rel=True, oit=-1, pan=-.2).v("A* C", "violao", -9, ". [3 5]' . [3 5]' . [3 5]' . [3 5]'", rel=True, oit=1, pan=.3).v("A* C", "marcha", -10, "x..gx.gg | x.ggx.xg", pan=.15)
+    p.v("B", "caixaClara", -13, "gggggggggggggggg | gggggggggggggggg | gggggggggggggggg | ggggggggggggx...", 4, pan=-.2).v("A2", "bumbao", -9, "x...x...").v("A2 C", "triangulo", -16, "x.x.x.x.", pan=.45); return p
+
+
+def tresCartas(): # três cartas, três frases. A terceira é quase toda buraco. O assobio só volta quando ela volta
+    p = Peca("tresCartas", 63, 57, "menor", sala="quarto", alvo=-21.5)
+    p.sec("A", "1 6 4 5").sec("B", "1 3 6 5").sec("C", "4 1 5 1").sec("D", "6 3 4 1"); p.forma("A B C D", A=.85, B=.92, C=.82, D=1.)
+    p.v("A", "violoncelo", 0, "5 - - 4 3 - 1 - | 3 - - - 1 - . . | 4 - - 3 4 - 6 - | 5 - - - - - . .", oit=0, cam="melodia", pan=-.1).v("B", "violoncelo", 0, "8 - - 7 5 - 3 - | 5 - - 7 5 - . . | 6 - - 5 3 - 1 - | 2 - - - - - . .", oit=0, cam="melodia", pan=-.1)
+    p.v("C", "violoncelo", 0, "6 - . . . . 4 . | . . . . 3 - . . | 5 - . . . . . . | . . . . 1 - - .", oit=0, cam="melodia", pan=-.1) # os buracos
+    p.v("D", "clarinete", 0, "8 - - 6 3 - 6 - | 7 - - 5 3 - - . | 6 - - 4 6 - 8 - | 5 - - - - - - .", oit=0, cam="melodia", pan=.1).v("*", "piano", -7, "1 5 8 10 8 5 8 5", rel=True, oit=-1, pan=.25).v("A B D", "contrabaixo", -11, "1 - - - - - - .", rel=True, oit=-1).v("D", "cordas", -13, "[1 5 10] - - - - - - -", rel=True, oit=-1)
+    p.v("*", "assobio", -2, ". . . . . . . . | . . . . . . . . | . . . . . . . . | 1 1 2 3 5 - - .", oit=2, cam="una", pan=.35); return p
+
+
+def sorvete(): # a musiquinha do carrinho do Menos Vinte. A caixinha escorrega no gelo, e no fim da corda ela cansa
+    p = Peca("sorvete", 108, 60, "maior", tempos=3, sala="gelo", alvo=-19.5)
+    p.sec("A", "1 1 4 1 1 2 5 1").sec("B", "4 1 2 5 4 1 5 1"); p.forma("A B A2 B2", A=.88)
+    a = "5 - 3 5 8 - | ^7 - 5 - 3 - | 4 - 6 8 11 - | ^10 - 8 - . . | 5 - 3 5 8 - | ^9 - 8 - 6 - | 7 - 5 4 2 - | 1 - - - . ."
+    b = "11 - 8 - 6 - | 10 - 8 - 5 - | 9 - 6 - 4 - | 7 - - - ^5 - | 8 - 11 - 8 - | ^10 - 8 - 5 - | 7 - 9 - ~7 - | 8 - - - . ."
+    p.v("A*", "caixinha", 0, a, oit=1, cam="melodia", pan=-.1).v("B", "ocarina", 0, b, oit=0, cam="melodia", pan=.1).v("B2", "caixinha", 0, b, oit=1, cam="melodia", pan=-.1).v("B2", "ocarina", -6, b, oit=0, cam="melodia", pan=.3)
+    p.v("*", "marimba", -8, "1 . [3 5] . [3 5] .", rel=True, oit=0, pan=.3).v("*", "contrabaixo", -8, "1 - . . 5 .", rel=True, oit=-1).v("A2 B2", "tuba", -11, "1' . . . . .", rel=True, oit=-1, pan=-.3)
+    p.v("*", "triangulo", -16, "x...x.", pan=.45).v("B* A2", "vassourinha", -15, "x.g.x.", pan=-.35); return p
