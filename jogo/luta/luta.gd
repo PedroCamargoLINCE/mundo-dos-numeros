@@ -437,7 +437,7 @@ func _animar(ev: Array) -> void:
 			"cresceu":
 				var l: Lugar = inim[e.uid]
 				_conta_na_faixa("%s %s %s = %s" % [N.texto(e.antes), e.sinal, par(e.com), N.texto(e.depois)])
-				Som.toque("cresce"); await l.trocar(e.depois)
+				Som.toque("cresce"); Efeitos.cresceu(arena, l, Color(l.gente.cor), Color(p.tinta)); await l.trocar(e.depois)
 			"guardou":
 				var l: Lugar = inim[e.uid]; l.tremer(); Som.toque("vestigio")
 				_conta_na_faixa("%s − %s = %s" % [N.texto(e.antes), par(e.com), N.texto(e.depois)]); await l.trocar(e.depois)
@@ -453,7 +453,7 @@ func _animar(ev: Array) -> void:
 			"crise":
 				var l: Lugar = inim[e.uid]; Som.toque("crise"); l.avisar("Crise de identidade: virou %s!" % e.para, Color("#8a2be2")); await l.girar()
 			"zerou":
-				var l: Lugar = inim[e.uid]; Som.toque("zerou"); l.avisar("Zerou", Estilo.TINTA); await l.zerar(); _arrumar()
+				var l: Lugar = inim[e.uid]; Som.toque("zerou"); l.avisar("Zerou", Estilo.TINTA); Efeitos.zerou(arena, l, Color(p.tinta)); await l.zerar(); _arrumar()
 			"igualou":
 				Som.toque("igualou"); _conta_na_faixa("%s = %s" % [N.texto(b.inimigo(e.uid).valor), N.texto(b.inimigo(e.uid).valor)], 1.2)
 				if e.gemeo: inim[e.gemeo].ir_embora(1.9); await inim[e.uid].reconhecer(inim[e.gemeo])
@@ -482,7 +482,7 @@ func _animar(ev: Array) -> void:
 				if not em_acao: await l.investir(her[e.alvos[0]].position)
 			"ileso": _conta_na_faixa(["NEM ENCOSTOU!", "LISO!", "ERROU, TROUXA!", "CADÊ? CADÊ?"].pick_random(), 0.7); tinta.tem = b.tinta; await casa.espera(0.5)
 			"feriu":
-				var l: Lugar = her[e.heroi]; Som.toque("dano"); l.avisar(("%s: −%d" % [e.texto, e.dano]) if e.texto != "" else "−%d" % e.dano, Estilo.CORAL); l.tremer(); await casa.espera(0.4)
+				var l: Lugar = her[e.heroi]; Som.toque("dano"); l.avisar(("%s: −%d" % [e.texto, e.dano]) if e.texto != "" else "−%d" % e.dano, Estilo.CORAL); Efeitos.dano(arena, l, Color(p.tinta)); l.tremer(); await casa.espera(0.4)
 			"caiu": her[e.heroi].gente.humor = "dorme"; Som.toque("caiu"); her[e.heroi].avisar("Sem forças", Estilo.TINTA); await casa.espera(0.5)
 			"sugou": tinta.tem = b.tinta; Som.toque("suga"); inim[e.uid].avisar("Bebeu %d de tinta" % e.tinta, Color("#2456c9")); await casa.espera(0.5)
 			"disse": if not (em_acao and e.get("golpe", false)): await inim[e.uid].dizer(e.texto, robo)
@@ -538,7 +538,7 @@ func _voar(de: Lugar, para: Lugar, e: Dictionary) -> void:
 	elif mira != null: await _mirar_de(mira, para)
 	else: await _mirar(para, 0.68)
 	n.queue_free(); Som.toque("acerta" if e.sinal in ["−", "÷", "√"] else "cresce")
-	_manchas(para.position + Vector2(0, -90), Color(de.gente.cor))
+	Efeitos.golpe(arena, para, e.sinal, Color(de.gente.cor), Color(p.tinta))
 	await para.trocar(e.depois)
 
 ## Quem não é você acerta no tempo do seu próprio jeito (luta/miras.gd). Na primeira vez diz como é antes de lançar, e o tempo passa pela metade.

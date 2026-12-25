@@ -1,0 +1,6 @@
+#!/bin/bash
+# grava trecho [segundos] : grava o SOM do jogo de verdade enquanto o robô joga um trecho, em /tmp/som_<trecho>.wav, e mede. Uns 100 segundos para 50 de jogo
+A=$(cd "$(dirname "$(readlink -f "$0")")" && pwd); cd "$A/../../jogo"; S=${2:-50}; F=/tmp/som_$1; G=/tmp/grava_$1.log
+"$A/_vigia" $G $((S * 3 + 40)) xvfb-run -a -s "-screen 0 320x180x24" godot --path . --resolution 320x180 --fixed-fps 30 --quit-after $((S * 30)) --write-movie $F.avi -s testes/jogada.gd -- "$1"
+ffmpeg -y -loglevel error -i $F.avi -vn $F.wav && rm -f $F.avi || { tail -5 $G; exit 1; }
+ffmpeg -i $F.wav -af ebur128=peak=true -f null - 2>&1 | grep -E "^ +(I|LRA|Peak):" ; echo "$F.wav"
