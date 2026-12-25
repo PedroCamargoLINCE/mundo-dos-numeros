@@ -23,6 +23,8 @@ const TRECHOS := {
 	"4 cidade": ["2", 9, ["cinco", "meia"], ["gemeo@29 gemeo@31", "testador@23 capanga@17", "falsoPrimo@49 falsoPrimo@77", "gemeo@41 gemeo@43 capanga@17", "capanga@19 testador@23", "seguranca capanga@17"]],
 	"4 pátio": ["2", 10, ["cinco", "meia", "treze"], ["capanga@17 capanga@19", "capanga@43 testador@23", "capanga@19 capanga@17 capanga@43", "noventaUm"]],
 	"4 torre": ["13", 10, ["cinco", "meia", "treze"], ["gemeo@59 gemeo@61 capanga@43", "capanga@19 testador@23 seguranca", "gemeo@71 gemeo@73 falsoPrimo@91", "madrinha"]],
+	"5 lago": ["-3", 11, ["cinco", "meia", "treze", "menosQuatro"], ["bolaNeve cobrador", "frenteFria bolaNeve", "avesso avesso"]],
+	"5 cobranças": ["-3", 12, ["cinco", "meia", "treze", "menosQuatro"], ["cobrador cobrador", "fiador devedor devedor", "boleto avaliador", "boleto frenteFria cobrador", "conta"]],
 	"3 palácio": ["8", 9, ["cinco", "meia"], ["reflexo@30 grude@15 grude@27", "reflexo@12 reflexo@20 intimacao@28", "duplaA@40 duplaB@27 cupido@49", "prefeito prefeitoVidro"]],
 }
 
