@@ -63,6 +63,8 @@ O primeiro lugar opcional inteiro: quatro mapas, inimigos, um quebra-cabeça de 
 
 **Para voltar depois.** No coro, uma fresta para a Meia (a caixa de esmolas) e uma pilha de bancos para o Treze (um presente “aos noivos” que nunca foi entregue). A mesa do pé da torre e as duas goteiras continuam servindo a quem passa pela estrada.
 
+**Depois.** O porteiro de Parelha dá pela falta do fiscal (`porteiroSoube44`, e segue a conversa normal dele). Quando você chega à beira do Crivo, o Oitenta e Nove já saiu da capela: de noite está no lote 90, olhando a janela acesa da casa 89, onde mora outro Oitenta e Nove (`oitentaNoveChegou`). De manhã a porta do 89 está aberta e a mesa posta para três (`casa89Aberta`). O caixote do correio traz um envelope com arroz (`postalCapela`).
+
 **Cuidados.** Ninguém ali explica por que 89 serve: ela diz “eu fiz a conta, não digo qual”, e depois “primo, ninguém divide”. O que se diz sobre os dois continuarem dentro do resultado não passa do que a Dezesseis já conta no ato 1. O livro de assentos não tem nenhum “Um e Um”. Os Casais Grudentos da estrada ganham uma origem possível (“os da fila”), sem que ninguém afirme.
 
 ## Gente que atravessa os atos (`lado_caminho.txt`)

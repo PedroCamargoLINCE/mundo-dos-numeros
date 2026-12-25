@@ -106,6 +106,11 @@ cena recados
     marca postalAmigos
     > Um guardanapo dobrado em quatro, com selo. De um lado, onze linhas contando um jantar. Do outro, uma só: “Estamos bem.”
     fim
+  se missao.capela = "feita" e !postalCapela
+    marca postalCapela
+    > Um envelope para “a testemunha”. Quando você abre, cai arroz.
+    > “O sino tocou mais duas vezes este mês. A juíza diz que perdeu a conta, e está mentindo. Oitenta e Sete.”
+    fim
   rodizio
     - > O caixote do correio. Vazio, por enquanto. Deixaram a tampa aberta de propósito, para ver se chega.
     - > No fundo do caixote, um bilhete com letra de criança: “carta para quem não recebeu nenhuma”. Não diz mais nada. Já serve.

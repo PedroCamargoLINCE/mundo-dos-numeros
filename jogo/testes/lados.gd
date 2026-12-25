@@ -228,6 +228,9 @@ func crivo_de_manha(r0: Robo) -> void:
 	for b in n.m.coisas: if b.tipo == "bicho": b.sumiu = true # a ronda fica com o caminho da história
 	await n.ir("+sonambulo +sonambulo +varal6 +poltrona12 +abajur22 +caixote21 +lousa32")
 	e(disse(n, "Vinte e cinco") and disse(n, "a gente também") and disse(n, "apagado com a manga"), "o que sobrou nos lotes, no caminho do Arquivo")
+	n.m.e.bandeiras["casouCapela"] = 1
+	await n.ir("+o89 +o89 ω")
+	e(disse(n, "faz a porta") and disse(n, "achando graça de novo") and disse(n, "não responder por ele"), "quem casou na capela chega ao Crivo e acha a casa 89 ocupada")
 	fecha(n)
 	teste("a cortina amarela")
 	r.m.e.bandeiras["amanheceu"] = 1
@@ -242,9 +245,14 @@ func crivo_de_manha(r0: Robo) -> void:
 	ig(r.m.e.missoes.get("cortina"), "feita", "a janela abre")
 	await r.ir("d d +c166")
 	e(bool(r.m.v("cortinaDisse")) and disse(r, "Eu disse que não lembrava"), "ela admite, sem pedir desculpa")
-	for k in ["duzia", "bolo", "amigos"]: r.m.e.missoes[k] = "feita"
-	await r.ir("+recados +recados +recados +recados +recados")
-	e(bool(r.m.v("postalSeis")) and bool(r.m.v("postalBolo")) and bool(r.m.v("postalAmigos")) and disse(r, "Estamos bem") and disse(r, "Já serve"), "o caixote traz notícia de cada história fechada, uma por vez")
+	for k in ["duzia", "bolo", "amigos", "capela"]: r.m.e.missoes[k] = "feita"
+	await r.ir("+recados +recados +recados +recados +recados +recados")
+	e(bool(r.m.v("postalSeis")) and bool(r.m.v("postalBolo")) and bool(r.m.v("postalAmigos")) and bool(r.m.v("postalCapela")) and disse(r, "Estamos bem") and disse(r, "cai arroz") and disse(r, "Já serve"), "o caixote traz notícia de cada história fechada, uma por vez")
+	await r.ir("ω")
+	e(disse(r, "“Primo de quem?”") or disse(r, "tentando fazer café") or disse(r, "cadeira na calçada"), "sem casamento, a casa 89 é uma casa qualquer")
+	r.m.e.bandeiras["casouCapela"] = 1
+	await r.ir("ω ω")
+	e(disse(r, "posta para três") and not r.m.coisas.any(func(x): return x.id == "+o89" and r.m.ativa(x)), "de manhã os dois Oitenta e Nove tomam café")
 	teste("gente de volta aos lotes")
 	await r.ir("+c52 +c4 +c9 +c81 +c81 +cadeira81 +c18 +c38 +lousa32")
 	e(disse(r, "Emagreceu") and disse(r, "presente") and (disse(r, "despensa") or disse(r, "açúcar")) and disse(r, "ouço diferente") and disse(r, "feijão") and disse(r, "oito, nove, dez"), "os seis falam, e a lousa ganhou lição nova")
@@ -304,6 +312,10 @@ func capela(r0: Robo) -> void:
 	e(r.m.e.itens.get("buque", 0) > 0 or str(r.m.e.para_dados()).contains("buque"), "o buquê ficou com alguém do grupo")
 	await r.ir("N N N o M K A c")
 	e(disse(r, "Ninguém divide"), "o número novo já tem planos")
+	var pp := await copia(r, "portaoParelha", "O:d")
+	await pp.ir("p")
+	e(disse(pp, "faltou à ronda") and disse(pp, "Boa tarde") , "o porteiro de Parelha deu pela falta do fiscal, e segue a conversa dele")
+	fecha(pp)
 	await vai(r, "estradaPares", "N:b")
 	for x in r.m.coisas: if x.tipo == "bicho": x.sumiu = true
 	await r.ir("+arroz1")

@@ -82,7 +82,7 @@ G npc "Fiscal Quarenta e Quatro" cena=noivoNave parado=1 dir=d se="juizaEntrou e
 B npc "Quarenta e Cinco" cena=noivaNave parado=1 dir=e se="juizaEntrou e !casouCapela"
 M npc "Dona Sessenta e Cinco" cena=maeNave parado=1 dir=c se=juizaEntrou
 o npc "Oitenta e Sete" cena=oitentaSete parado=1 dir=c se=altarFeito
-N npc "Oitenta e Nove" cena=oitentaNove parado=1 se=casouCapela
+N npc "Oitenta e Nove" cena=oitentaNove parado=1 se="casouCapela e !visto.primeiroRiscado"
 
 mapa capelaTorre
 nome Capela da Soma, o pé da torre
@@ -144,3 +144,10 @@ em estradaPares
 +arroz2 8 19 objeto arroz cena=arrozDois
 +arroz3 3 19 objeto arroz cena=arrozTres
 +capela 2 20 porta capelaFora N:b trilha chao=,
+
+em portaoParelha
+p cena=ladoPorteiroPar
+
+em crivo
+ω trancada=casa89
++o89 49 38 npc "Oitenta e Nove" cena=oitentaNoveCrivo parado=1 dir=e se="casouCapela e !amanheceu"

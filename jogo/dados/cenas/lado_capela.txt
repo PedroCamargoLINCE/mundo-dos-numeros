@@ -296,3 +296,39 @@ cena cordaSino
     > A corda terminou de cair. A ponta dela está lá embaixo, na nave.
   senao
     > Você refaz o nó como dá. O sino volta a pesar.
+
+# ---------- depois: notícias do Oitenta e Nove ----------
+cena ladoPorteiroPar
+  se casouCapela e !porteiroSoube44
+    marca porteiroSoube44
+    Porteiro Vinte e Dois: O Quarenta e Quatro faltou à ronda. Em onze anos, é a primeira vez.
+    Porteiro Vinte e Dois: Levou o quepe. Quem falta e leva o quepe não está doente.
+  cena porteiroPar
+
+cena oitentaNoveCrivo
+  se !oitentaNoveChegou
+    marca oitentaNoveChegou
+    Oitenta e Nove: O porteiro leu a gente, leu a lista e disse “você já entrou, primo”. A gente disse que não. Ele disse que não faz a lista, faz a porta.
+    > A casa ao lado tem 89 na placa e a janela acesa. Oitenta e Nove está no lote vazio do vizinho, olhando para ela.
+    Oitenta e Nove: Tem um de nós aí dentro. A gente ainda não decidiu se pede licença ou se pede desculpa.
+    fim
+  rodizio
+    - Oitenta e Nove: Metade de mim já passou quarenta e cinco minutos na frente de uma porta. A outra metade está achando graça de novo.
+    - Oitenta e Nove: Se ele perguntar “primo de quem”, a gente responde o quê? “De você”?
+
+cena casa89
+  se !casouCapela
+    cena casaQualquer
+    fim
+  se !amanheceu
+    > Você bate no 89. Lá dentro alguém para de mexer a colher. “Primo de quem?” Do lote ao lado, um Oitenta e Nove de quepe faz sinal para você não responder por ele.
+    fim
+  se !casa89Aberta
+    marca casa89Aberta
+    > A porta do 89 está aberta. Na cozinha, dois Oitenta e Nove tomam café: um de pijama, o outro de quepe e de véu.
+    Oitenta e Nove: Entra! Ele bateu na nossa janela de manhã. Disse que a casa sempre foi grande para um.
+    > A mesa está posta para três.
+    fim
+  rodizio
+    - > Da cozinha do 89 vem conversa de três vozes. Duas delas saem da mesma cadeira.
+    - Oitenta e Nove: O porteiro quer saber qual de nós é o da lista. A gente respondeu que sim.
