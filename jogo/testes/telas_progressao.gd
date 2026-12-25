@@ -1,5 +1,5 @@
 extends "res://testes/telas.gd"
-## Fotos da progressão: tela telas_progressao -- batente | mania | fiado | vestir | presente | padaria | caderno | dupla | correio | sono   (salvam em /tmp/f_*.png)
+## Fotos da progressão: tela telas_progressao -- batente | mania | fiado | vestir | presente | padaria | caderno | dupla | correio | sono | carta   (salvam em /tmp/f_*.png)
 func _ir() -> void:
 	pr = load("res://cena/principal.tscn").instantiate(); root.add_child(pr); await seg(0.6)
 	var caso: String = OS.get_cmdline_user_args()[0]
@@ -33,6 +33,10 @@ func _ir() -> void:
 			op.itens = { "cachecol": 1, "luvaAvulsa": 1, "paleto": 1, "colcha": 1 }; op.retalhos = 7; op.vestidos = { "colcha": "treze", "cachecol": "voce", "luvaAvulsa": "cinco", "paleto": "meia" }; await jogar(estado("alfaiate", "A:b", op)); pr.m.comando("item", ["gorro"], {}); await seg(2.0); await foto("presente1")
 			pr.fala_.ops.get_child(3).pressed.emit(); await seg(1.4); await foto("presente2"); await tecla("confirmar"); await seg(0.3); await tecla("confirmar"); await seg(0.6)
 			pr.abrir_caderno(); await seg(0.5); pr.aberto._abrir(1); await seg(0.3); await foto("presente3")
+		"carta":
+			op.bandeiras.vale = 1; await jogar(estado("pensao", "c:b", op)); pr.m.rodar(func(): await Receitas.noite(pr.m)); await seg(2.5); await tecla("confirmar"); await seg(0.2); await tecla("confirmar"); await seg(4.0); await foto("carta")
+			for i in 14: await tecla("confirmar"); await seg(0.25)
+			await seg(0.5); await foto("carta2")
 		"sono": await jogar(estado("pensao", "c:b", op)); await seg(2.6); await foto("sono")
 		"correio":
 			op.virgulas = 200; await jogar(estado("desparelha", "7:b", op)); pr.m.e.x = 16; pr.m.e.y = 24; pr.m.montar(); pr.mudou_mapa(); await seg(1.0); await foto("correio1")
