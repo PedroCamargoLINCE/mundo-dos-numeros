@@ -6,10 +6,12 @@ signal fim
 var g: Golpes
 var p: Dictionary
 var quem: Dictionary ## aparência de quem está desviando
+var no_vidro := {} ## quem aparece do outro lado do espelho
 var robo := false
 var piloto := Callable() ## quem desvia nos testes: recebe os Golpes, devolve [direção, pular]
 var ensina := false
 var _pessoa: Pessoa
+var _vidro: Pessoa ## o seu reflexo, quando a caixa tem espelho
 var _abre := 0.0
 var _parando := false
 var _reage := 0.0
@@ -19,6 +21,7 @@ var _faiscas: Array[Dictionary] = []
 func _ready() -> void:
 	custom_minimum_size = Golpes.TAM; size = Golpes.TAM; pivot_offset = size / 2; mouse_filter = MOUSE_FILTER_IGNORE
 	_pessoa = Pessoa.criar(quem, p, 58); _pessoa.sombra = false; add_child(_pessoa); _pessoa.z_index = 1
+	if g.espelhada: _vidro = Pessoa.criar(no_vidro if not no_vidro.is_empty() else quem, p, 58); _vidro.sombra = false; add_child(_vidro); _vidro.z_index = 1
 	create_tween().tween_property(self, "_abre", 1.0, 0.28).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	Som.toque("encontro")
 
@@ -44,6 +47,8 @@ func _process(d: float) -> void:
 	_faiscas = _faiscas.filter(func(q): return q.t < 0.45)
 	_pessoa.position = g.eu + Vector2(0, 27); _pessoa.olhar = g.olhar; _pessoa.andando = g.olhar != Vector2.ZERO
 	_pessoa.modulate.a = 0.35 if g.pulo > 0 or g.intocavel > 0 and fmod(g.tempo, 0.16) < 0.08 else 1.0
+	if _vidro != null:
+		_vidro.position = g.reflexo() + Vector2(0, 27); _vidro.olhar = g.olhar * Vector2(-1, 1); _vidro.andando = _pessoa.andando; _vidro.modulate.a = _pessoa.modulate.a * 0.8
 	queue_redraw()
 
 func _fechar() -> void:
@@ -65,6 +70,7 @@ func _draw() -> void:
 	draw_rect(q.grow(11).grow_individual(0, 0, 6, 6), Color(ink, 0.35)); draw_rect(q.grow(9), ink); draw_rect(q, Color("#fdfaf0"))
 	for x in range(32, int(size.x), 32): draw_line(Vector2(x, 0), Vector2(x, size.y), Color("#dfe6f7"), 2)
 	for y in range(30, int(size.y), 32): draw_line(Vector2(0, y), Vector2(size.x, y), Color("#dfe6f7"), 2)
+	if g.espelhada: draw_rect(Rect2(size.x / 2, 0, size.x / 2, size.y), Color("#bfe9fb", 0.45)); draw_line(Vector2(size.x / 2, 0), Vector2(size.x / 2, size.y), ink, 5); draw_line(Vector2(size.x / 2, 0), Vector2(size.x / 2, size.y), Color.WHITE, 2)
 	for l in g.linhas: _linha(l, ink)
 	for a in g.aneis:
 		draw_arc(a.p, a.r, a.buraco + a.abre, a.buraco + TAU - a.abre, 48, ink, 15, true); draw_arc(a.p, a.r, a.buraco + a.abre, a.buraco + TAU - a.abre, 48, Color(p.cor2), 7, true)
@@ -101,6 +107,20 @@ func _bala(b: Dictionary, ink: Color) -> void:
 			for o in [[], [[0, 0]], [[-1, -1], [1, 1]], [[-1, -1], [0, 0], [1, 1]], [[-1, -1], [1, 1], [-1, 1], [1, -1]], [[-1, -1], [1, 1], [-1, 1], [1, -1], [0, 0]], [[-1, -1], [1, 1], [-1, 1], [1, -1], [-1, 0], [1, 0]]][b.face]:
 				draw_circle(Vector2(o[0], o[1]) * 7.5, 3.2, Color("#e8213a"), true, -1, true)
 			draw_set_transform(Vector2.ZERO)
+		"bola":
+			draw_circle(b.p, b.r + 2, ink, true, -1, true); draw_circle(b.p, b.r - 2.5, Color(p.cor3), true, -1, true)
+			_escrito(N.texto(b.metade), b.p, int(clampf(b.r * 0.95, 13, 34)) if N.inteiro(b.metade) else 12, Color.WHITE, 7)
+		"caco":
+			draw_set_transform(b.p, b.idade * b.gira); var q := PackedVector2Array([Vector2(-8, -17), Vector2(9, -9), Vector2(4, 17), Vector2(-10, 6)])
+			draw_colored_polygon(q, Color("#d5f1fb")); q.append(q[0]); draw_polyline(q, ink, 4, true); draw_line(Vector2(-3, -8), Vector2(2, 4), Color.WHITE, 3, true); draw_set_transform(Vector2.ZERO)
+		"papel":
+			draw_set_transform(b.p, sin(b.idade * 2.6 + b.balanca) * 0.35); draw_rect(Rect2(-14, -18, 28, 36), ink); draw_rect(Rect2(-11, -15, 22, 30), Color.WHITE)
+			for i in 3: draw_line(Vector2(-7, -9 + i * 6), Vector2(7 - i * 3, -9 + i * 6), Color("#9aa5c8"), 2)
+			draw_circle(Vector2(5, 9), 4, Color("#e8213a"), true, -1, true); draw_set_transform(Vector2.ZERO)
+		"chaves":
+			draw_set_transform(b.p, b.idade * 5.0 * signf(b.v.x)); draw_arc(Vector2.ZERO, 11, 0, TAU, 24, ink, 9, true); draw_arc(Vector2.ZERO, 11, 0, TAU, 24, Color("#a9b6d6"), 4, true)
+			for i in 3: var d := Vector2.from_angle(TAU * i / 3.0); draw_line(d * 11, d * 27, ink, 9); draw_line(d * 12, d * 25, Color(p.cor2), 4); draw_line(d * 23, d * 23 + d.orthogonal() * 7, ink, 5)
+			draw_set_transform(Vector2.ZERO)
 		_: draw_circle(b.p, b.r, ink, true, -1, true)
 
 func _linha(l: Dictionary, ink: Color) -> void:
@@ -116,6 +136,14 @@ func _linha(l: Dictionary, ink: Color) -> void:
 				draw_colored_polygon(PackedVector2Array([l.a + n * 1.12, b + n * 1.12, b - n * 1.12, l.a - n * 1.12]), ink)
 				if k > 0.05: draw_colored_polygon(PackedVector2Array([l.a + n * 0.9, b + n * 0.9, b - n * 0.9, l.a - n * 0.9]), Color("#ffd97a"))
 				for i in range(10, int(tam * k), 16): draw_line(l.a + dir * i + n * 0.9, l.a + dir * i + n * (0.1 if i % 80 == 10 else 0.5), ink, 3)
+		"flecha":
+			var dir: Vector2 = (l.b - l.a).normalized(); var n := dir.orthogonal()
+			if avisa: draw_dashed_line(l.a, l.b, Color(Estilo.CORAL, 0.6 + 0.3 * sin(g.tempo * 22)), 4, 12)
+			else:
+				var o: Vector2 = l.a.lerp(l.b, clampf((0.22 - l.ativa) / 0.2, 0, 1)); var de := o - dir * 220
+				draw_line(de, o, ink, 11); draw_line(de, o, Color("#ff7aa8"), 5)
+				draw_colored_polygon(PackedVector2Array([o + dir * 26, o + n * 17, o - n * 17]), ink); draw_circle(o + n * 7 - dir * 3, 10, ink, true, -1, true); draw_circle(o - n * 7 - dir * 3, 10, ink, true, -1, true)
+				draw_colored_polygon(PackedVector2Array([o + dir * 19, o + n * 12, o - n * 12]), Color("#e8213a")); draw_circle(o + n * 6 - dir * 2, 7, Color("#e8213a"), true, -1, true); draw_circle(o - n * 6 - dir * 2, 7, Color("#e8213a"), true, -1, true)
 		"ponteiro":
 			if avisa: draw_dashed_line(l.a, l.b, Color(Estilo.CORAL, 0.6 + 0.3 * sin(g.tempo * 22)), 5, 14)
 			else: draw_line(l.a, l.b, ink, l.larg + 6, true); draw_line(l.a, l.b, Color(p.cor1), l.larg - 2, true)

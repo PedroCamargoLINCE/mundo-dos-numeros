@@ -666,35 +666,3 @@ coisas
 s porta torre2 e:b saida
 O npc "Presidente Onze" cena=onzeTorre se="!venceuOnze" parado=1
 g gatilho cena=onzeTorre se="!venceuOnze"
-
-mapa estradaPares
-nome Estrada das Duas Mãos
-regiao estrada
-musica estrada
-entrar fimEtapa
-base .
-grade
-^^^^^^^^^^^^N^^^^^^^^^^^^^
-^^^^^^^^^^^^:^^^^^^^^^^^^^
-^^^^^....^^^i^^^^^^^^.^^^^
-^^^^.*......:.^....^,..^^^
-^^^.......,.:.....*....^^^
-^^^...,..,..:..........^^^
-^^^.........:..*.......^^^
-^^...,....,.:T.........^^^
-^^^.........:.,........^^^
-^^^.........::::..,*...^^^
-^^^.......*....:........^^
-^^^^....,......:........^^
-^^^............:,.....,.^^
-^^^........*,..:........^^
-^^^........,...:.......^^^
-^^^............:.......^^^
-^^^..^.*.*...^.:,......^^^
-^^^.^^^^^...^^^:.^.^^.^^^^
-^^^^^^^^^^^^^^^:^^^^^^^^^^
-^^^^^^^^^^^^^^^^^^^^^^^^^^
-coisas
-N porta desparelha S:c trilha chao=:
-i marca chao=:
-T placa placa cena=placaPares

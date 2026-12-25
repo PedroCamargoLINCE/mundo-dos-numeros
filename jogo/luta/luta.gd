@@ -155,6 +155,7 @@ func _esquivar():
 	var alvo = b.heroi(at[0].alvo)
 	if alvo == null or alvo.vida <= 0: alvo = b.de_pe()[0]
 	c.quem = Gente.HEROIS[alvo.id].merged({ "valor": alvo.valor }, true)
+	if "voce" in casa.m.e.grupo and casa.m.v("somou"): c.no_vidro = Gente.HEROIS.una
 	c.ensina = not casa.m.v("sabeDesviar"); casa.m.e.bandeiras["sabeDesviar"] = 1
 	add_child(c); c.position = Vector2((size.x - c.size.x) / 2, size.y - c.size.y - 34)
 	await c.fim
@@ -208,11 +209,21 @@ func _encher() -> void:
 	quem.text = h.nome
 	tinta.max_ = b.tinta_max; tinta.tem = b.tinta; tinta.gasta = 0
 	for id in her: her[id].da_vez = id == atual
-	var bolso := false
-	for o in b.operandos(atual):
-		if o.has("vestigio") and not bolso:
-			bolso = true
-			var r := Label.new(); r.text = "vestígios"; r.add_theme_font_size_override("font_size", 19); r.add_theme_color_override("font_color", Color(Estilo.TINTA, 0.7)); r.custom_minimum_size.y = 34; r.vertical_alignment = VERTICAL_ALIGNMENT_CENTER; linha_op.add_child(r)
+	var todos := b.operandos(atual)
+	var tantos := { "parceiro": todos.filter(func(o): return o.has("parceiro")).size(), "vestigio": todos.filter(func(o): return o.has("vestigio")).size() }
+	# quando há contas demais para caber, conluio e vestígios viram gavetas
+	var gavetas: bool = tantos.parceiro > 4 or tantos.parceiro + tantos.vestigio > 11
+	var viu := {}
+	for o in todos:
+		var g := "parceiro" if o.has("parceiro") else "vestigio" if o.has("vestigio") else ""
+		if g != "" and not viu.has(g):
+			viu[g] = true
+			if gavetas:
+				var ab := Estilo.botao("%s (%d)" % ["conluio" if g == "parceiro" else "vestígios", tantos[g]], 21); ab.set_meta("gaveta", g); linha_op.add_child(ab)
+				ab.pressed.connect(func(): gaveta = "" if gaveta == g else g; Som.toque("foco"); _encher(); _focar_gaveta(g))
+			elif g == "vestigio":
+				var r := Label.new(); r.text = "vestígios"; r.add_theme_font_size_override("font_size", 19); r.add_theme_color_override("font_color", Color(Estilo.TINTA, 0.7)); r.custom_minimum_size.y = 34; r.vertical_alignment = VERTICAL_ALIGNMENT_CENTER; linha_op.add_child(r)
+		if g != "" and gavetas and gaveta != g: continue
 		var k: Dictionary = { "heroi": atual }
 		for q in ["vestigio", "parceiro", "interno", "una"]: if o.has(q): k[q] = o[q]
 		var bt := Estilo.botao("", 21)
@@ -242,11 +253,15 @@ func _encher() -> void:
 	if not robo and aceso != null: aceso.grab_focus()
 	_arrumar()
 
+var gaveta := "" ## "parceiro" ou "vestigio" quando há contas demais para mostrar juntas
+func _focar_gaveta(g: String) -> void:
+	for x in linha_op.get_children(): if x is Button and x.get_meta("gaveta", "") == g: x.grab_focus()
 func _mais(t: String, sub: String, r: Dictionary) -> void:
 	var x := Estilo.botao(t, 20); x.tooltip_text = sub; x.pressed.connect(func(): escolheu.emit(r)); linha_mais.add_child(x)
 	x.focus_entered.connect(func(): foco_sinal = ""; _prever(""); tinta.gasta = -2 if r.t == "respirar" else 0)
 func _marcar_conta() -> void:
 	for x in linha_op.get_children(): if x is Button:
+		if x.has_meta("gaveta"): x.add_theme_stylebox_override("normal", Estilo.caixa(Estilo.SOL if x.get_meta("gaveta") == gaveta else Color("#e4e8f4"), 11, 4, 4, 9)); continue
 		x.add_theme_stylebox_override("normal", Estilo.caixa(Color("#bfe9fb") if x.get_meta("conta") == conta else (Color("#fff0b8") if x.get_meta("conta").has("vestigio") else Estilo.PAPEL), 11, 4, 4, 9))
 func _custos() -> void:
 	for x in linha_sinal.get_children():
@@ -270,7 +285,7 @@ func _prever(s: String) -> void:
 		l.previsao_ok = r.ok
 		if r.ok:
 			tinta.gasta = r.custo
-			l.previsao = "%s %s %s = %s" % [N.texto(l.dados.valor), s, par(r.operando), N.texto(r.valor)]
+			l.previsao = "%s %s %s = %s" % [N.texto(l.dados.valor), s, par(r.operando), N.texto(r.valor)] if not r.has("vidro") else "o vidro devolve, mas repara no %s" % N.texto(r.operando)
 			if r.resto != null: l.previsao += "  (resto %s)" % N.texto(r.resto)
 		else: l.previsao = r.motivo
 
@@ -307,6 +322,15 @@ func _animar(ev: Array) -> void:
 				_arrumar()
 			"virou":
 				Som.toque("crise"); await inim[e.uid].trocar(e.depois)
+			"arredondou":
+				var l: Lugar = inim[e.uid]; Som.toque("foco"); l.avisar("ARREDONDOU!", Color.WHITE); await l.trocar(e.depois)
+			"quebrou":
+				var l: Lugar = inim[e.uid]; Som.toque("rasga"); casa.tremer(14); l.avisar("CRÁC!", Color.WHITE)
+				_manchas(l.position + Vector2(0, -90), Color("#d5f1fb")); l.gente.visible = false; await casa.espera(0.9); _arrumar()
+			"casou":
+				var l: Lugar = inim[e.uid]; var o: Lugar = inim[e.com]
+				_conta_na_faixa("%s + %s = %s" % [N.texto(e.antes), par(e.outro), N.texto(e.depois)])
+				Som.toque("soma1"); o.mover(l.position); await casa.espera(0.42); o.gente.visible = false; await l.trocar(e.depois); _arrumar()
 			"partiu":
 				Som.toque("rasga"); casa.tremer(); inim[e.uid].gente.visible = false
 				for k in e.novos.size():
@@ -332,7 +356,7 @@ func _animar(ev: Array) -> void:
 		for l in inim.values() + her.values(): l.queue_redraw()
 
 func _voar(de: Lugar, para: Lugar, e: Dictionary) -> void:
-	_conta_na_faixa("%s %s %s = %s" % [N.texto(e.antes), e.sinal, par(e.operando), N.texto(e.depois)])
+	_conta_na_faixa("%s %s %s = %s" % [N.texto(e.antes), e.sinal, par(e.operando), N.texto(e.depois)] if e.antes != e.depois else "PLIM!")
 	tinta.tem = b.tinta
 	var com := [de]
 	if e.parceiro != "": com.append(her[e.parceiro])

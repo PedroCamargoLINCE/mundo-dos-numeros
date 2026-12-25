@@ -154,6 +154,19 @@ func batalha(b: Batalha, op: Dictionary) -> void:
 	Som.musica(antes)
 	if b.fim != "derrota": await _iris(1700.0, 0.4)
 
+func corrida(c: Corrida) -> void:
+	var antes := Som.atual
+	await _iris(0.0, 0.4)
+	Som.musica("corrida", 0.2)
+	var t := Carreira.new(); t.casa = self; t.c = c; t.p = palco.p; t.robo = robo or not ajustes.esquiva
+	camada_luta.add_child(t); palco.visible = false; painel.visible = false
+	_iris(1700.0, 0.4)
+	await t.acabou
+	await _iris(0.0, 0.45)
+	t.queue_free(); palco.visible = true; painel.visible = true
+	Som.musica(antes); await _iris(1700.0, 0.4)
+
+var robo := false ## os testes jogam sozinhos
 func _piscar() -> void:
 	var c := ColorRect.new(); c.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT); c.color = Color(Color.WHITE, 0); frente.add_child(c)
 	var t := create_tween()
@@ -240,6 +253,7 @@ func efeito(nome: String, d: Dictionary) -> void:
 		"andaeu":
 			var t := create_tween(); palco.eu.andando = true; t.tween_property(palco.eu, "position", Palco.pe(m.e.x, m.e.y), 0.35); await t.finished; palco.eu.andando = false
 		"conferir": palco.conferir()
+		"espelho": if palco.vidro != null: palco.vidro.position = Palco.pe(m.reflexo.x, m.reflexo.y)
 		"derivar": await Cartoes.derivar(self)
 		_: push_warning("efeito sem tela: " + nome)
 

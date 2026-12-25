@@ -2,7 +2,7 @@ class_name Mapas
 extends RefCounted
 ## Lê os mapas de dados/mapas/*.txt. O formato está explicado em docs/ROTEIRO.md.
 
-const TIPOS := ["npc", "placa", "item", "mesa", "cama", "cartaz", "portao", "objeto", "loja", "porta", "gatilho", "bicho", "casa", "marca", "goteira"]
+const TIPOS := ["npc", "placa", "item", "mesa", "cama", "cartaz", "portao", "objeto", "loja", "porta", "gatilho", "bicho", "casa", "marca", "goteira", "reflexo", "chapa"]
 static var todos := {}
 static var erros: Array[String] = []
 
@@ -27,7 +27,7 @@ static func ler(texto: String, origem := "texto") -> void:
 		var p := s.get_slice(" ", 0)
 		var resto := s.substr(p.length()).strip_edges()
 		if p == "mapa" and resto != "" and not (fase == "coisas" and resto.get_slice(" ", 0) in TIPOS):
-			m = { "id": resto, "nome": "", "regiao": "", "musica": "", "base": ".", "dentro": false, "entrar": "", "abrigo": false, "tapete": "", "grade": [], "coisas": {}, "origem": origem }
+			m = { "id": resto, "nome": "", "regiao": "", "musica": "", "base": ".", "dentro": false, "entrar": "", "abrigo": false, "tapete": "", "chapas": "", "vidro": "", "grade": [], "coisas": {}, "origem": origem }
 			if todos.has(resto): erros.append("%s:%d: o mapa %s já existe" % [origem, n, resto])
 			todos[resto] = m; fase = "cabeca"
 		elif fase == "cabeca":

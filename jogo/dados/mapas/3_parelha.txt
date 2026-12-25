@@ -1,0 +1,649 @@
+// Ato 2: Parelha. A cidade é simétrica de propósito.
+
+mapa estradaPares
+nome Estrada das Duas Mãos
+regiao estrada
+musica estrada
+entrar estradaChega
+base .
+grade
+^^^^^^^^^^^^N^^^^^^^^^^^^^^^^^^^^^
+^^^^^^^^^^^^:^^^^^^^^^^^^^^^^^^^^^
+^^^^^.......:......^............^^
+^^..........:........*........,^^^
+^^....%.,...:....""""""""".....^^^
+^^......,...:...,"""""""""..,..^^^
+^^......,...:T......,e..........^^
+^^.....,....:...................^^
+^^^.,.1....*:....""""""""".3..,^^^
+^^.*....*...:,...""""""""".,...^^^
+^^^...*.....:.....*............^^^
+^^..,..,....:......*..,.l......^^^
+^^^.........:,............*..*,.^^
+^^^....,....:w........,..,..k...^^
+^^..........:.............*....^^^
+^^..........:::::::::::::::::::::E
+^^............,.................^^
+^^...........................,..^^
+^^......%.........,.2...........^^
+^^^..........,,.................^^
+^^^*.v...................,.....^^^
+^^....,......................y..^^
+^^..............%.....*........^^^
+^^^.........................,...^^
+^^^.^..^..^.^.....^^.^.....^..^.^^
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+coisas
+N porta desparelha S:c trilha chao=:
+E porta portaoParelha O:d trilha chao=:
+T placa placa cena=placaPares
+e objeto espantalho cena=espantalho chao="
+l objeto palha cena=monteDePalha
+w objeto pedra cena=marcoEstrada
+k objeto fogueira
+1 bicho grude@14 grude@21 raio=5
+2 bicho grude@10 grude@10 raio=4 manso=1
+3 bicho resto@14 resto@6 raio=4
+v item vestigio vestigio=12 texto="Um vestígio de *12*, dobrado ao meio com muito cuidado. Alguém queria dividir com alguém."
+y item vestigio virgulas=16 texto="Dezesseis vírgulas em duas pilhas de oito. O dono achou que assim era menos roubo."
+
+mapa portaoParelha
+nome Portão de Parelha
+regiao parelha
+musica estrada
+abrigo
+base .
+grade
+#################S#################
+#################:#################
+#################G#################
+^^^...*.,...(../.:./..(..........^^
+^^^........*.....:p.*...,,.......^^
+^^^.......*..P...:...........*..^^^
+^^^.....,........:...............^^
+^^^............,.:...,B.........^^^
+^^^......4c..*...:.........,.....^^
+^^^..............:.,.....,......^^^
+^^.....,......,..:,.....b......,.^^
+^^...............:......,*.......^^
+^^^..............:.,.......X....^^^
+^^^.........,....:...............^^
+O:::::::::::::::::.......*......^^^
+^^^........,......,...,.,......,^^^
+^^^..........................,,..^^
+^^....n.f.n...................*.^^^
+^^^.........K..,.*..........1...^^^
+^^^.........................,..,.^^
+^^...^.^..^^^...^^..^...^^....^..^^
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+coisas
+O porta estradaPares E:e trilha chao=:
+S porta parelha S:c trilha chao=:
+G portao par cena=portaoPares chao=:
+p npc "Porteiro Vinte e Dois" cena=porteiroPar
+4 npc "Quarenta e Seis" cena=quarentaSeis
+c objeto cadeira
+B casa 5x4 cor2 placa="TOLDO · TOLDO"
+b porta portaoParelha b:b trancada=casaPar
+X mesa cena=mesaLona
+f objeto fogueira
+n objeto banco
+K cama saco
+P cartaz texto="“QUEM TEM PAR NÃO TEM NADA A ESCONDER.” Embaixo, a lápis: “fale por você”. E, com outra letra: “fale por vocês”."
+1 bicho duplaA duplaB raio=5 fiscal=1
+
+mapa parelha
+nome Parelha
+regiao parelha
+musica parelha
+entrar entrarParelha
+abrigo
+base .
+grade
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+^^...............A.........................^^
+^^...,.......,.....,.....,.....,.......,...^^
+^^.,.C*..........................D....*..,.^^
+^^.,.,......*...................*......,.,.^^
+^^^......,.....*..*.......*..*.....,......^^^
+^^...,.....,.....................,.....,...^^
+^^.*..,.....,P.................Q,.....,..*.^^
+^^.,....c.,......*....N....*.Z....,.d....,.^^
+^^^....*,........,....:....,........,*....^^^
+^^^...*.:::::::::::::::::::::::::::::.*...^^^
+^^^z.....,:,/;;(;;;;;;;;;;;;;(;;/,:,.....y^^^
+^^....,..,:.;;;;;;;;;;;;;;;;;;;;;.:,..,....^^
+^^.E...,..:,;;;;;;;;;;O;;;;;;;;;;,:.F,.....^^
+^^^.......:.;;;;;;12;;;;;;;;3;;;;.:.......^^^
+^^...,...,:.;;;;g;;;;;;;V;;;;;;;;.:,...,...^^
+^^.,......:.;;;;;;;v;;;;;;;;m;;;;.:......,.^^
+^^...e.*..:.;;;n;l;;;0;;;;;;;;;;;.:..*.f...^^
+^^...:..,.:.;;;;;;;;;;;;;;;k;;;;;.:.,..:...^^
+^^^..:::::::;B;;(;;;;;;;;b;;;;;;;:::::::..^^^
+^^^......*:.;;6;Y;;;;;;;;;;;;;;;;.:*......^^^
+^^.M,*,...:.;;;;;o;;;;;;;;;;;;;;;.:...,*,..^^
+^^^.......:,;;;;;;;;;;;;;;;;;;;;;,:.....5.^^^
+^^^.......:*;;;;;;);9;;;8;);;q;;;*:.......^^^
+^^^H...,,.:./;;(;;;;;;;;;;;;;(;;/.:I,,....^^^
+^^^......,:,......,...J...,......,:,......^^^
+^^...,....:.....*.....:.....*.....:....,...^^
+^^^.,...,.:...,.......:.4...U.,...:.,...,.^^^
+^^...,.*..:..,W.......:........,..:..*.,...^^
+^^..,.h...:.,.....,...:...,.....,.:...j.,..^^
+^^.,..:...:.,.....,...r...,.....,.:...:..,.^^
+^^...:::::::::::::::::::::::::::::::::::...^^
+^^..,........,...,....:....,...,........,..^^
+^^..x*..........,...R.:.....,.X........*7..^^
+^^^...................:...................^^^
+######################G######################
+######################S######################
+coisas
+S porta portaoParelha S:b trilha chao=:
+G portao par cena=portaoPares chao=:
+A casa 11x8 cor3 placa="PALÁCIO"
+N porta palacio1 s:c trancada=palacioTrancado
+C casa 7x6 cor2 placa=CARTÓRIO
+c porta cartorio s:c
+D casa 7x6 cor2 placa=CARTÓRIO
+d porta parelha d:b trancada=filialCartorio
+E casa 6x5 cor1 placa=800
+e porta loja800 s:c
+F casa 6x5 cor1 placa=800
+f porta parelha f:b trancada=filialLoja
+H casa 7x6 cor1 placa="(    )"
+h porta motel s:c trancada=motelPorta
+I casa 7x6 cor1 placa=FAMÍLIA
+j porta parelha j:b trancada=casaPar
+O objeto estatuaDupla cena=estatuaPares chao=;
+b npc Basílio cena=basilioFonte chao=; parado=1 se="!noiteParelha"
+1 npc Quatorze cena=catorzes chao=; se="!noiteParelha"
+2 npc "Outra Quatorze" cena=catorzes chao=; se="!noiteParelha"
+3 npc "Vinte e Oito" cena=perfeito chao=; se="!noiteParelha"
+4 npc "Dona Oitenta e Oito" cena=oitentaOito se="!noiteParelha"
+5 npc "Avulsa Trinta e Quatro" cena=trintaQuatro se="!noiteParelha"
+6 npc "Cento e Setenta e Um" cena=golpista chao=; se="!noiteParelha"
+B objeto barraca cena=golpista chao=;
+7 npc "Quatrocentos e Quatro" cena=quatroZeroQuatro se="missao.naoachado = 'procurar'"
+q objeto banco cena=bancoParelha chao=;
+Y marca chao=;
+M objeto pedra cena=mendigoPar
+P cartaz texto="“LEI DOS PARES: NINGUÉM SOZINHO, NINGUÉM TRISTE.” O Prefeito e o irmão sorriem. O irmão sorri igual demais."
+Q cartaz texto="“LEI DOS PARES: NINGUÉM SOZINHO, NINGUÉM TRISTE.” É o mesmo cartaz, do outro lado da rua, virado ao contrário."
+R cartaz texto="“SEU VIZINHO JANTA SOZINHO? CONTE PARA NÓS.” Alguém contou. Está escrito embaixo: “janta. e daí?”"
+U cartaz texto="“PROCURA-SE: VEZES.” O desenho é ruim. Alguém melhorou o decote a caneta e deixou o telefone do motel."
+W bicho duplaA duplaB raio=7 fiscal=1 se="!noiteParelha"
+X bicho grude@16 grude@28 raio=6 se="!noiteParelha"
+Z bicho intimacao grude@10 raio=5 se="!noiteParelha"
+x item vestigio vestigio=6 texto="Um vestígio de *6*, embrulhado num cardápio para dois. Alguém comeu os dois pratos."
+y item vestigio virgulas=22 texto="Vinte e duas vírgulas num sapato, atrás da cerca. O outro sapato tem um bilhete: “no outro”."
+z item vestigio vestigio=2 texto="Um vestígio de *2*. Um Dois sozinho. Ele parece aliviado."
+V npc Vezes chao=; se="noiteParelha" cena=vezesSuite dir=b
+v npc Dividido chao=; se="noiteParelha e !derivouDividido" cena=dividoPraca
+0 npc "Dividido zerado" chao=; se="derivouDividido" cena=dividoPraca parado=1
+J objeto derivada chao=: se="derivadaPraca"
+8 npc "Fiscal Oito" chao=; se="derivadaPraca" cena=oitoTaverna dir=c
+9 npc "Inspetora Cem" chao=; se="derivadaPraca" cena=dividoPraca dir=c
+g npc Quatorze chao=; se="noiteParelha" cena=catorzes
+k npc "Avulsa Dois" chao=; se="noiteParelha" cena=avulsaDois
+l npc "Avulsa Quarenta" chao=; se="noiteParelha" cena=avulsaQuarenta
+m npc "Avulso Dez" chao=; se="noiteParelha" cena=avulsoDez
+n npc "Vinte e Oito" chao=; se="noiteParelha" cena=perfeito
+o npc "Avulsa Trinta e Quatro" chao=; se="noiteParelha" cena=trintaQuatro
+r npc Dividido chao=: se="missao.una = 'reencontro'" cena=dividoPraca
+
+mapa loja800
+nome Oitocentos: tudo grátis
+regiao parelha
+musica casa
+dentro
+tapete 5 5 5 3 cor1
+base _
+grade
+!!!!!!!!!!!!!!!
+!@@_@_____@_@@!
+!______L______!
+!__&&&&&&&&&__!
+!_____________!
+!_____________!
+!_(_>_____>_(_!
+!_____________!
+!___________V_!
+!!!!!!!s!!!!!!!
+coisas
+s porta parelha e:b saida
+L npc Oitocentos cena=oitocentos dir=b
+V loja "Vinte da Fila" vende=pao,cafe,rapadura,v3,v6 cena=vendedorHonesto
+
+mapa motel
+nome Motel Parênteses
+regiao motel
+musica motel
+dentro
+abrigo
+tapete 9 7 8 5 cor1
+base _
+grade
+!!!!!!!!!!!!!!!!!!!!!!!!!!!
+!__6__(____3_4_5____p____(!
+!____x____________________!
+!___1__2__(_______(_______!
+!_________________________!
+!!!!!!!!!!!!___!!!!!!!!!!!!
+!_________________________!
+!__________________V@_D_@_!
+!_(_b_t__________&&&&&&&__!
+!_________________________!
+!_______t_________________!
+!_u_____________0_______(_!
+!_________________________!
+!!!!!!!!!!!!!s!!!!!!!!!!!!!
+coisas
+s porta parelha h:b saida
+6 porta quartoSeis s:c
+p porta suite p:c trancada=suiteTrancada
+3 placa plaquinha cena=quarto403
+4 placa plaquinha cena=quarto404
+5 placa plaquinha cena=quarto405
+x placa plaquinha cena=plaquinhaPrego
+1 npc "Seis da Escada" cena=seisEscada
+2 npc "Nove da Escada" cena=noveEscada
+V npc Vezes cena=vezesBalcao dir=b se="!noiteParelha"
+D npc Dividido cena=dividoPraca se="missao.una = 'palacio'"
+b npc Basílio cena=basilioMotel parado=1
+t objeto poltrona
+u objeto abajur
+0 npc "Vinte e Quatro" cena=vinteQuatro
+
+mapa quartoSeis
+nome Quarto, talvez o seis
+regiao motel
+musica motel
+dentro
+base _
+grade
+!!!!!!!!!!!!!
+!@_c_c___v_@!
+!___________!
+!___________!
+!___________!
+!_q_______(_!
+!___________!
+!___________!
+!!!!!!s!!!!!!
+coisas
+s porta motel 6:b saida
+c cama preco=8 cor=cor1
+v objeto abajur
+q objeto mesa cena=quartoBeto
+
+mapa suite
+nome Suíte presidencial
+regiao motel
+musica motel
+dentro
+tapete 4 2 7 6 cor2
+entrar suiteChega
+base _
+grade
+!!!!!!!!!!!!!!!
+!_____________!
+!_e_________a_!
+!______K______!
+!_____________!
+!_____________!
+!____V_____P__!
+!_____________!
+!_a_________(_!
+!_____________!
+!!!!!!!p!!!!!!!
+coisas
+p porta motel p:b saida
+K objeto camaRedonda cena=camaRodas
+e objeto penteadeira cena=penteadeira
+a objeto abajur
+P objeto poltrona
+V npc Vezes cena=vezesSuite
+
+mapa cartorio
+nome Cartório de Pares
+regiao parelha
+musica cartorio
+dentro
+entrar entrarCartorio
+base _
+grade
+!!!!!!!!!!!!!!!!!!!!!!!
+!@@_@_u______u_@_@@@_@!
+!__________D__________!
+!______&&&&&&&&&______!
+!__u_______________u__!
+!_____________________!
+!!!!!!!!!!!G!!!!!!!!!!!
+!_____________________!
+!__)_)___1b__n___)_)__!
+!_____________________!
+!________2m___________!
+!___u_____________u___!
+!_(_________________(_!
+!_____________________!
+!!!!!!!!!!!s!!!!!!!!!!!
+coisas
+s porta parelha c:b saida
+G portao =1000 cena=portaoCartorio
+D npc "Doutor Meia-Meia-Meia" cena=doutor dir=b
+b npc Basílio cena=basilioCartorio parado=1
+1 npc "Dois da Fila" cena=filaDois
+2 npc "Vinte da Fila" cena=filaVinte
+m npc Meia cena=meiaFila se="!tem.meia"
+n objeto guiche cena=maquinaSenha
+u objeto pilhaPapel cena=pilhaPapel
+
+mapa avulsos1
+nome Depósito de Avulsos
+regiao avulsos
+musica avulsos
+dentro
+abrigo
+entrar entrarAvulsos
+base _
+grade
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+!__i________________!________n_____!
+!_____h_h_h_h_h_h___!_h____________!
+!___________________!___X________h_!
+!___________________!______________!
+!________2__________!____________>_!
+!___1_______________!______________!
+!_____________3_____!___h__________!
+!____f______________!______________!
+!_________________6_!!!!!!!!!B!!!!!!
+!__________4________!______________!
+!_______________M___!_____>________!
+!_(____b____________A____________t_!
+!___________________!___W__________!
+!_________________t_!_______N______!
+!___________k_______!______________!
+!________~~~~~~~~___!__________T___!
+!_h_h_h__~~~~~~~~0__!_e_>________>_!
+!___________________!______________!
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+coisas
+i marca
+A portao m12 cena=portaoDozes
+B portao quadrado cena=portaoQuadrados
+M mesa cena=mesaAvulsos
+N mesa
+6 goteira 6
+t goteira 3
+h objeto beliche
+k objeto cano cena=goteiraAvulsos
+f objeto fogueira
+1 npc "Avulso Dez" cena=avulsoDez se="!avulsosLivres"
+2 npc "Avulsa Quarenta" cena=avulsaQuarenta se="!avulsosLivres"
+3 npc "Avulso Vinte e Seis" cena=avulsoVinteSeis se="!avulsosLivres"
+4 npc "Avulsa Dois" cena=avulsaDois se="!avulsosLivres"
+b npc Basílio cena=basilioAvulsos parado=1
+0 npc "Quatrocentos e Quatro" cena=quatroZeroQuatro se="missao.naoachado = 'achou1'"
+W bicho juros@8 juros@5 raio=4
+T bicho intimacao@24 resto@9 raio=4
+X bicho duplaA@30 duplaB@42 raio=4
+e item vestigio vestigio=10 texto="Um vestígio de *10*, embaixo de um travesseiro, com um bilhete: “para quando a gente sair”."
+n porta avulsos2 s:c
+
+mapa avulsos2
+nome Depósito, alas de trás
+regiao avulsos
+musica avulsos
+dentro
+base _
+grade
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+!_h_h_h_________g______!_____gP_!
+!________b________N____!___gg_Kg!
+!___________D__________!________!
+!_________a___c_____t__!________!
+!______________________E________!
+!_>_f__________________!__(_____!
+!______________________!________!
+!______________________!________!
+!!!!!!!!!!!!!!!!C!!!!!!!!!!!!!!!!
+!_______________________________!
+!___________h________________h__!
+!____M______________Q___________!
+!__________________________W____!
+!_______t_______________________!
+!__>_________________________>__!
+!_____________________h_______y_!
+!!!!!!!!!!!!!!!!s!!!!!!!!!!!!!!!!
+coisas
+s porta avulsos1 n:b saida
+C portao >100 cena=portaoGrande
+E portao <5 cena=portaoPouco
+M mesa
+N mesa
+t goteira 3
+h objeto beliche
+g objeto grade
+f objeto fogueira
+P objeto poltrona
+D npc Dividido cena=dividido se="!avulsosLivres"
+a npc "Avulsa Dois" cena=avulsaDois se="!avulsosLivres"
+c npc "Avulso Dez" cena=avulsoDez se="!avulsosLivres"
+b npc "Avulsa Quarenta" cena=avulsaQuarenta se="!avulsosLivres"
+K npc "Carcereiro Cento e Vinte" cena=carcereiroSala se="!venceuCarcereiro"
+W bicho cupido grude@9 grude@15 raio=4
+Q bicho juros@8 juros@3 juros@5 raio=3
+y item memoria memoria=escolha texto="Riscado no beliche, com uma faca: “quem corta não escolhe”. É a regra do pão aqui embaixo. Você já ouviu isso, em outra cozinha."
+
+mapa palacio1
+nome Palácio dos Espelhos
+regiao palacio
+musica palacio
+dentro
+abrigo
+entrar entrarPalacio
+chapas chapas1
+base _
+grade
+!!!!!P!!!!!!!!!!!!!!!
+!_________$__(______!
+!_(___(___$_________!
+!_C(______$_________!
+!_________$______@@_!
+!__(______$______D__!
+!_________$(____(___!
+!_______q_$____R____!
+!!!!!s!!!!!!!!!!!!!!!
+coisas
+s porta parelha N:b saida
+P porta palacio2 s:c trancada=portaVidro
+R reflexo
+C chapa
+D chapa
+q objeto sino cena=sinoEspelho
+
+mapa palacio2
+nome Palácio, segunda sala
+regiao palacio
+musica palacio
+dentro
+chapas chapas2
+base _
+grade
+!!!P!!!!!!!!!!!!!!!!!
+!_(_______$_________!
+!_____(_C_$__(___(D_!
+!_________$(______@(!
+!______(__$_________!
+!__(______$_________!
+!_@__(__(_$_________!
+!__(______$__@______!
+!_________$_(_(_____!
+!_______q_$____R____!
+!!!!!s!!!!!!!!!!!!!!!
+coisas
+s porta palacio1 P:b saida
+P porta galeria s:c trancada=portaVidro
+R reflexo
+C chapa
+D chapa
+q objeto sino cena=sinoEspelho
+
+mapa galeria
+nome Galeria dos Dois
+regiao palacio
+musica palacio
+dentro
+abrigo
+tapete 2 3 23 3 cor1
+base _
+grade
+!!!!!!!!!!!!!!!!!!!!!!!P!!!
+!(__q____r____u__(________!
+!_________________________!
+!________________________(!
+!___(_____________________!
+!________1________________!
+!________________2________!
+!____________(_____t_b____!
+!_____M____6_____________0!
+!!!s!!!!!!!!!!!!!!!!!!!!!!!
+coisas
+s porta palacio2 P:b saida
+P porta palacio3 s:c
+q objeto quadro cena=quadroPalacio
+r objeto quadro cena=quadroPalacio
+u objeto quadro cena=quadroPalacio
+M mesa
+6 goteira 6
+1 bicho reflexo@30 grude@15 grude@27 raio=3
+2 bicho reflexo@12 reflexo@20 intimacao@28 raio=3
+b npc Basílio cena=basilioPalacio parado=1
+t objeto poltrona
+0 npc "Quatrocentos e Quatro" cena=quatroZeroQuatro se="missao.naoachado = 'achou2'"
+
+mapa palacio3
+nome Palácio, última sala
+regiao palacio
+musica palacio
+dentro
+chapas chapas3
+base _
+grade
+!!!!!P!!!!!!!!!!!!!!!
+!_________$(________!
+!_@_______$______@__!
+!_________$_________!
+!__@(_____$_________!
+!_______(($__(_(___(!
+!(____(@_C$D______(_!
+!__((@____$_________!
+!________@$_________!
+!_________$__R_____(!
+!(________$____(____!
+!_____(q__$_________!
+!!!!!s!!!!!!!!!!!!!!!
+coisas
+s porta galeria P:b saida
+P porta gabinete s:c trancada=portaVidro
+R reflexo
+C chapa
+D chapa
+q objeto sino cena=sinoEspelho
+
+mapa gabinete
+nome Gabinete dos Prefeitos
+regiao palacio
+musica palacio
+dentro
+base _
+grade
+!!!!!!!!!!!!!!!!!!!!!
+!@@__q_@__$__@_q__@@!
+!_________$_________!
+!__d______$______d__!
+!_________$_y_______!
+!_______X_$_x_______!
+!_________$_________!
+!_________$_________!
+!(________$________(!
+!_________$____R____!
+!_________$_________!
+!!!!!s!!!!!!!!!!!!!!!
+coisas
+s porta palacio3 P:b saida
+R reflexo
+X npc "Prefeito Sessenta e Quatro" cena=gabinete dir=d parado=1
+x npc "Prefeito do espelho" se="!venceuPrefeito" cena=gabinete dir=e parado=1
+y npc "Irmão do Prefeito" se="venceuPrefeito" cena=gabinete dir=e parado=1
+d objeto escrivaninha
+q objeto quadro cena=quadroPalacio
+
+mapa acampamento
+nome Longe de Parelha
+regiao noite
+musica fogueira
+abrigo
+entrar fogueiraDois
+base .
+grade
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+^^^..^..^..^..^^.^^.....^....^^
+^^^.............,...*,...,...^^
+^^.*.*........*..............^^
+^^^......K....,.........,...^^^
+^^^..,.r........,..*.........^^
+^^^..................,.......^^
+^^^.,.......V..f..b..*,.~~~~^^^
+^^^.....,..........*....~~~~.^^
+^^.............c......l.~~~~^^^
+^^.*.......,s..:....s...~~~~.^^
+^^.*..,........:.....*.......^^
+^^^...%.......,:....*.M....*.^^
+^^....,.%......:........,....^^
+^^.............:.............^^
+^^^.,......,...:...........,^^^
+^^..^.^^^..^^..:..^^^....^..^^^
+^^^^^^^^^^^^^^^:^^^^^^^^^^^^^^^
+^^^^^^^^^^^^^^^S^^^^^^^^^^^^^^^
+coisas
+S porta crivoEstrada N:b trilha chao=:
+c marca chao=.
+f objeto fogueira
+V npc Vezes cena=vezesFogueira parado=1 dir=d
+b npc Basílio cena=basilioFogueira parado=1
+K objeto camaRedonda cena=camaFim
+r objeto regua cena=reguaCabeceira
+s cama saco
+M mesa
+l placa placa cena=luaDois
+
+mapa crivoEstrada
+nome Beira do Crivo
+regiao noite
+musica fogueira
+entrar fimEtapaTres
+base .
+grade
+^^^^^^^^^^^^N^^^^^^^^^^^
+^^^^^^^^^^^^:^^^^^^^^^^^
+^^^.....^...:.^^.^^^^^^^
+^^^..,.....,:........^^^
+^^....,.....:....,....^^
+^^.,..%.....:.......,^^^
+^^.%.....,..:.T.%.....^^
+^^^.....,...:...,....^^^
+^^.........,:..%...,.^^^
+^^.....,,..%i........^^^
+^^...................^^^
+^^.^....^^...^.^.^^..^^^
+^^^^^^^^^^^^^^^^^^^^^^^^
+^^^^^^^^^^^^^^^^^^^^^^^^
+coisas
+N porta acampamento S:c trilha chao=:
+i marca chao=:
+T placa placa cena=placaCrivo

@@ -40,9 +40,57 @@ static var TODOS := {
 	"umUm": { "nome": "O Um que vale um", "valor": "1", "veste": "flor", "cor": "cor2", "xp": 0, "virgulas": 0, "regras": { "nao_zera": true, "gemeo": true, "sem_crise": true, "sem_vestigio": true },
 		"padrao": [{ "t": "operar", "sinal": "+", "com": "1", "fala": "Eu também sei crescer." }, { "t": "atacar", "vezes": 0.8 }],
 		"sobre": "O traço da direita. Vale um. Carrega o outro nas costas há trinta anos e está de saco cheio." },
+	# Parelha
+	"grude": { "nome": "Casal Grudento", "valor": "14", "veste": "flor", "cor": "cor1", "forca": 1.35, "xp": 12, "virgulas": 7, "regras": { "elo": "grude", "sem_crise": true },
+		"padrao": ["atacar", { "t": "esperar", "aviso": "“não, desliga você”" }],
+		"sobre": "Não se soltam para nada. O que você faz a um acontece ao outro, e os dois acham isso lindo." },
+	"duplaA": { "nome": "Fiscal Doze", "valor": "12", "veste": "quepe", "cor": "regua", "forca": 1.7, "xp": 14, "regras": { "elo": "dupla" }, "padrao": ["atacar", { "t": "fechar", "sinal": "−" }],
+		"sobre": "Metade de uma dupla. Assina o relatório em dois lugares." },
+	"duplaB": { "nome": "Fiscal Dezoito", "valor": "18", "veste": "quepe", "cor": "regua", "forca": 1.6, "xp": 14, "regras": { "elo": "dupla" }, "padrao": [{ "t": "fechar", "sinal": "÷" }, "atacar"],
+		"sobre": "A outra metade. Nunca teve uma ideia que o Doze não tivesse tido junto." },
+	"juros": { "nome": "Juros Compostos", "valor": "6", "veste": "gravata", "cor": "cor2", "forca": 1.5, "xp": 16, "virgulas": 14, "regras": { "sem_crise": true }, "padrao": [{ "t": "operar", "sinal": "×", "com": "2", "fala": "Só um minutinho da sua atenção." }, "atacar"],
+		"sobre": "Dobra a cada visita. Muito simpático. Sabe onde você mora." },
+	"intimacao": { "nome": "Intimação", "valor": "10", "veste": "papelada", "cor": "#fffdf2", "forca": 1.7, "xp": 13, "virgulas": 8, "regras": { "sem_crise": true }, "padrao": [{ "t": "fechar", "sinal": "×" }, "atacar", { "t": "fechar", "sinal": "÷" }, "atacar"],
+		"sobre": "Papel timbrado, em três vias. Uma via morde." },
+	"cupido": { "nome": "Cupido de Repartição", "valor": "36", "veste": "asas", "cor": "cor1", "forca": 1.35, "xp": 20, "virgulas": 12, "regras": { "sem_crise": true },
+		"sobre": "Funcionário público. Tem cota de casamentos para bater até o fim do mês." },
+	"reflexo": { "nome": "Reflexo", "valor": "8", "veste": "moldura", "cor": "cor3", "forca": 1.6, "xp": 18, "virgulas": 0, "regras": { "sem_crise": true, "nao_zera": true, "sem_vestigio": true, "vidro": true }, "padrao": [{ "t": "copiar" }, "atacar"],
+		"sobre": "Conta nenhuma passa pelo vidro. Ele copia o último número que vocês jogaram, e só sossega quando se vê em alguém." },
+	"carcereiro": { "nome": "Carcereiro Cento e Vinte", "valor": "120", "veste": "quepe chaveiro", "cor": "regua", "forca": 0.95, "xp": 48, "virgulas": 24, "regras": { "sem_crise": true, "atras": "cadeado", "motivo": "Ele está atrás das grades. Abram os cadeados." },
+		"padrao": [
+			{ "t": "atacar", "fala": "Eu me dou com todo mundo. Não me obrigue a provar." },
+			{ "t": "fechar", "sinal": "÷", "fala": "Hoje não tem visita." },
+			{ "t": "atacar", "todos": true, "vezes": 0.75, "fala": "RECOLHER! Cada um para a sua cela! Sozinho!" },
+			{ "t": "operar", "sinal": "+", "com": "12" },
+		],
+		"sobre": "Divide por quase tudo e por isso se acha compreensivo. Carrega trezentas chaves e a mágoa de não ter porta em casa." },
+	"cadeado": { "nome": "Cadeado", "valor": "24", "veste": "cadeado", "cor": "cor2", "forca": 0.8, "xp": 6, "virgulas": 2, "regras": { "sem_crise": true, "sem_vestigio": true, "sem_resto": true }, "padrao": ["atacar", { "t": "esperar", "aviso": "trancado" }],
+		"sobre": "Só abre zerado, ou para quem for igual a ele." },
+	"prefeito": { "nome": "Prefeito Sessenta e Quatro", "valor": "64", "veste": "cartola faixa", "cor": "cor1", "forca": 0.95, "xp": 60, "virgulas": 32, "regras": { "nao_zera": true, "sem_igual": true, "sem_crise": true, "sem_vestigio": true, "espelho": "palacio" },
+		"padrao": [
+			{ "t": "atacar", "fala": "Nós não gostamos de visita." },
+			{ "t": "fechar", "sinal": "÷", "fala": "Nós não nos dividimos." },
+			{ "t": "atacar", "todos": true, "vezes": 0.7, "fala": "Nós. NÓS. Está me ouvindo? NÓS!" },
+			{ "t": "fechar", "sinal": "−" },
+		],
+		"sobre": "Governa Parelha com o irmão gêmeo. O irmão concorda com tudo." },
+	"prefeitoVidro": { "nome": "O outro Prefeito", "valor": "64", "veste": "cartola faixa moldura", "cor": "cor3", "forca": 0.7, "xp": 0, "virgulas": 0, "regras": { "nao_zera": true, "sem_igual": true, "sem_crise": true, "sem_vestigio": true, "espelho": "palacio" },
+		"padrao": [{ "t": "esperar", "aviso": "concorda com tudo" }, "atacar"],
+		"sobre": "Sempre do lado de lá, com a mão erguida ao contrário." },
 }
 
+## Quem persegue a cama na fuga de Parelha, na ordem (nucleo/corrida.gd).
+const FUGA := [
+	{ "nome": "Fiscais Doze e Dezoito", "valor": "30", "quem": ["Fiscal Doze", "Fiscal Dezoito"] },
+	{ "nome": "Inspetora Cem", "valor": "100", "quem": ["Inspetora Cem"] },
+	{ "nome": "Fiscal Oito", "valor": "8", "quem": ["Fiscal Oito"], "tempo": 14.0 },
+]
+
 static var LOGICA := {
+	"cupido": { "pensar": _cupido },
+	"juros": { "pensar": func(_b, i): return "atacar" if N.real(i.valor) >= 48 else null },
+	"prefeito": { "ao_mudar": _prefeito },
+	"prefeitoVidro": { "ao_mudar": _prefeito },
 	"oito": { "ao_mudar": _oito },
 	"dado": { "pensar": _dado },
 	"relogio": { "pensar": _relogio },
@@ -50,6 +98,40 @@ static var LOGICA := {
 	"umDez": { "ao_igualar": _uns },
 	"umUm": { "ao_igualar": _uns },
 }
+
+static func _cupido(b: Batalha, i: Dictionary):
+	if b.vivos().size() >= 3: return { "t": "casar", "fala": "Vocês dois têm TUDO a ver. Assinem aqui." }
+	return "atacar" if i.passo % 2 else { "t": "operar", "sinal": "+", "com": "4" }
+
+## O Prefeito e o reflexo fazem as contas ao contrário um do outro. Quando ficam diferentes demais, o espelho racha e ele fica sozinho.
+static func _prefeito(b: Batalha, i: Dictionary, _antes: Vector3i, ev: Array) -> void:
+	var par := b.vivos().filter(func(o): return o.regras.get("espelho") == "palacio")
+	if par.size() < 2:
+		if N.real(i.valor) <= 0: _virar(i, 32, "Sem ele eu sou metade. Metade ainda manda.", ev)
+		return
+	if N.real(i.valor) <= 0: _virar(i, 1, "Nós não acabamos.", ev)
+	var p: Dictionary = par[0] if par[0].tipo == "prefeito" else par[1]
+	var v: Dictionary = par[1] if par[0].tipo == "prefeito" else par[0]
+	if i.uid == p.uid: p.memoria.contas = p.memoria.get("contas", 0) + 1
+	var longe := absf(N.real(p.valor) - N.real(v.valor))
+	# a conta chega primeiro em um e depois no outro: só olha a diferença quando os dois já sentiram
+	if i.uid != (v.uid if ev.any(func(x): return x.t == "operou" and x.alvo == p.uid) else p.uid): return
+	if p.memoria.get("contas", 0) < 4 or longe < 40 and p.memoria.contas < 7:
+		if not p.memoria.has("estalo") and p.memoria.get("contas", 0) >= 2: p.memoria.estalo = true; ev.append({ "t": "estalou", "uid": v.uid, "texto": "O vidro estala. O Prefeito do espelho levantou a mão um pouco depois." })
+		return
+	v.vivo = false; v.saida = "partiu"
+	ev.append({ "t": "disse", "uid": p.uid, "texto": "Levanta a mão. Levanta a mão quando eu levanto! Por que você não está LEVANTANDO?" })
+	ev.append({ "t": "quebrou", "uid": v.uid })
+	p.regras.erase("sem_igual"); p.regras.erase("espelho"); p.passo = 0; p.forca = 1.25
+	if not N.inteiro(p.valor) or N.real(p.valor) < 1 or N.real(p.valor) > 99:
+		_virar(p, clampi(roundi(N.real(p.valor)), 12, 64), "Endireita. Endireita essa faixa.", ev)
+	p.padrao = [{ "t": "atacar", "fala": "Ele só está cansado! Ele vai voltar!" }, { "t": "operar", "sinal": "+", "com": "4", "fala": "Nós. Eu disse nós." }, { "t": "atacar", "todos": true, "vezes": 0.7, "fala": "NÃO OLHEM PARA ELE!" }]
+	b.planejar(p); p.novato = true
+
+static func _virar(i: Dictionary, para: int, fala: String, ev: Array) -> void:
+	var antes: Vector3i = i.valor
+	i.valor = N.de(para)
+	ev.append({ "t": "disse", "uid": i.uid, "texto": fala }); ev.append({ "t": "virou", "uid": i.uid, "antes": antes, "depois": i.valor })
 
 static func _dado(b: Batalha, i: Dictionary):
 	if i.passo % 2 == 0: return "atacar"

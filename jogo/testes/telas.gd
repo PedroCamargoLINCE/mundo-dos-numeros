@@ -70,6 +70,10 @@ func _ir() -> void:
 			for i in 3:
 				var alvo: Vector2i = [Vector2i(14, 15), Vector2i(19, 9), Vector2i(31, 5)][i]; pr.palco.rota = pr.m.caminho(alvo) if pr.m.caminho(alvo) != null else []
 				await seg(1.5); await foto("fuga%d" % (i * 2 + 1)); await seg(1.1); await foto("fuga%d" % (i * 2 + 2))
+		"corrida":
+			await jogar(estado("vila", "8:b", { "grupo": ["voce", "cinco", "meia"], "valor": "8" })); pr.robo = true; pr.palco.p = Paletas.TODAS.parelha; pr.corrida(Corrida.new(Bichos.FUGA, 4))
+			await seg(5.0); await foto("corrida0")
+			for i in 5: await seg(float(a[1]) if a.size() > 1 else 3.0); await foto("corrida%d" % (i + 1))
 		"ajustes":
 			await jogar(estado("vila", "8:b", {})); pr.abrir_caderno(); await seg(0.6); pr.aberto._abrir(5); await seg(0.6); await foto("ajustes")
 		"longa": # a fala mais comprida do jogo tem de caber na caixa

@@ -76,6 +76,7 @@ func _draw() -> void:
 			"=": _tabuas(x, y, o, ink)
 			"!": _parede(x, y, o, ink)
 			"&": _balcao(x, y, o, ink)
+			"$": _vidro(x, y, o, ink)
 			"#": _pedra(x, y, o, ink)
 
 ## Enfeites sólidos ("/", ")", "(", ">") pisam no chão de quem está do lado.
@@ -163,6 +164,12 @@ func _na_parede(o: Vector2, qual: int, c: Color, ink: Color) -> void:
 		var r := Rect2(o - Vector2(25, 28), Vector2(50, 50)); draw_rect(r, Color(p.cor3).lightened(0.55)); draw_line(r.position + Vector2(8, 26), r.position + Vector2(26, 6), Color.WHITE, 5)
 		draw_rect(r, ink, false, 5); draw_line(o - Vector2(0, 28), o + Vector2(0, 22), ink, 4); draw_line(o - Vector2(25, 4), o + Vector2(25, -4), ink, 4)
 		draw_rect(Rect2(o + Vector2(-31, 22), Vector2(62, 8)), c.lightened(0.5)); draw_rect(Rect2(o + Vector2(-31, 22), Vector2(62, 8)), ink, false, 3.4)
+
+## O espelho do Palácio, visto de cima: uma lâmina que divide a sala.
+func _vidro(x: int, y: int, o: Vector2, ink: Color) -> void:
+	draw_rect(Rect2(o + Vector2(17, 0), Vector2(30, T)), ink); draw_rect(Rect2(o + Vector2(22, 0), Vector2(20, T)), Color("#c08a3a")); draw_rect(Rect2(o + Vector2(26, 0), Vector2(12, T)), Color("#e6f8ff"))
+	draw_line(o + Vector2(28, 50), o + Vector2(36, 24), Color("#9ed9ef"), 4)
+	if ch(x, y + 1) != "$": draw_rect(Rect2(o + Vector2(17, T - 5), Vector2(30, 5)), ink)
 
 func _balcao(x: int, y: int, o: Vector2, ink: Color) -> void:
 	draw_rect(Rect2(o + Vector2(0, 26), Vector2(T, 36)), Color(p.cor1)); draw_rect(Rect2(o + Vector2(0, 2), Vector2(T, 26)), Color.WHITE)

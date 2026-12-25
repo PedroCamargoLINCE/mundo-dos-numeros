@@ -11,5 +11,11 @@ const TODOS := {
 	"cracha": { "nome": "Crachá da Conselheira Quinze", "chave": true, "sobre": "A foto está riscada por cima. O nome ainda vale." },
 	"esse": { "nome": "S comprido", "chave": true, "sobre": "Primeira peça da Integral. É um S de soma, esticado para caber todo mundo." },
 	"caderno": { "nome": "Caderno da Una", "chave": true, "sobre": "Metade desenhos, metade crimes. Alguns desenhos também são crimes." },
+	"alianca": { "nome": "Aliança que gira", "preco": 60, "guarda": true, "passivo": { "vida": 7 }, "sobre": "Gravado por dentro: um seis. Ou um nove. Cada um do grupo ganha 7 de integridade máxima." },
+	"palha": { "nome": "Braçada de palha", "chave": true, "sobre": "Seca, dourada, sem opinião própria. Material de primeira para um primo." },
+	"chapeuPalha": { "nome": "Chapéu de espantalho", "chave": true, "sobre": "Ainda tem um corvo desenhado no forro. O antigo dono tinha senso de humor." },
+	"espelho": { "nome": "Alma gêmea garantida", "chave": true, "sobre": "Um espelho de mão. A garantia vale enquanto houver alguém olhando." },
+	"limiteBaixo": { "nome": "Limite de baixo", "chave": true, "sobre": "Peça da Integral. É o *de onde*. Ainda não tem número: isso quem põe é você." },
+	"limiteCima": { "nome": "Limite de cima", "chave": true, "sobre": "Peça da Integral. É o *até onde*. Passou onze anos na parede errada." },
 	"tracinho": { "nome": "Tracinho do Seu Sete", "chave": true, "sobre": "Sem ele, um Sete é só um Um de porre." },
 }

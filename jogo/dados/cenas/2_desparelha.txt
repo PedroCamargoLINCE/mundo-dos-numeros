@@ -880,17 +880,3 @@ cena unaFala
   Una: Diz que a valsa estava bonita.
   marca unaVoz
   musica desparelha
-
-# ---------- fim provisório ----------
-cena placaPares
-  > “BEM-VINDO · BEM-VINDO.” A placa de Parelha tem duas pernas, duas frentes e está escrita duas vezes.
-  se unaVoz
-    Una: Eu já odeio esse lugar. Eu já odeio esse lugar.
-
-cena fimEtapa
-  se fimEtapa2
-    fim
-  marca fimEtapa2
-  > Fim do primeiro ato. A estrada para Parelha ainda está sendo construída.
-  Una: Como assim “sendo construída”? Quem é que está construindo? Cadê o responsável?
-  > O jogo foi salvo. Quando a próxima parte sair, você continua deste ponto.

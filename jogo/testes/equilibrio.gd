@@ -5,6 +5,7 @@ extends SceneTree
 const Esquiva := preload("res://testes/esquiva.gd")
 var VEZES := 120
 var mao := false
+var uma := ""
 const ACERTO := 0.45
 ## trecho: [valor, nível, companheiros, lutas]
 const TRECHOS := {
@@ -14,24 +15,30 @@ const TRECHOS := {
 	"2 cidade": ["3", 4, [], ["resto@10 resto@1", "fiscalTres resto@3", "fiscalNove"]],
 	"2 porão": ["3", 4, ["cinco"], ["resto@4 resto@3 resto@2", "dado dado@5 dado@3", "relogio@3 resto@6", "restao@8 resto@3"]],
 	"2 torre": ["3", 5, ["cinco"], ["relogio@9 relogio@8", "fiscalTres fiscalNove fiscalTres", "relogio@6 dado dado@6", "relogio@11 fiscalNove", "onze"]],
+	"3 rua": ["2", 6, ["cinco"], ["grude@14 grude@21", "duplaA duplaB", "juros@12 juros@5", "intimacao resto@6", "juros duplaA duplaB"]],
+	"3 motel": ["6", 7, ["cinco", "meia"], ["cupido grude@9 grude@6", "intimacao juros cupido@20", "duplaA duplaB intimacao@14", "duplaA duplaB juros@7 resto@9"]],
+	"3 avulsos": ["4", 8, ["cinco", "meia"], ["juros@8 juros@3 juros@5", "intimacao@24 cupido resto@11 resto@7", "duplaA@30 duplaB@42 intimacao@15", "carcereiro cadeado@24 cadeado@45"]],
+	"3 palácio": ["8", 9, ["cinco", "meia"], ["reflexo@30 grude@15 grude@27", "reflexo@12 reflexo@20 intimacao@28", "duplaA@40 duplaB@27 cupido@49", "prefeito prefeitoVidro"]],
 }
 
 func _init() -> void: _ir.call_deferred()
 func _ir() -> void:
 	Roteiro.carregar(); Mapas.carregar()
 	var so: String = OS.get_cmdline_user_args()[0] if OS.get_cmdline_user_args().size() else ""
-	if OS.get_cmdline_user_args().size() > 1: mao = true; VEZES = 24
+	if "so" in OS.get_cmdline_user_args(): uma = OS.get_cmdline_user_args()[2]
+	elif OS.get_cmdline_user_args().size() > 1: mao = true; VEZES = 24
 	for t in TRECHOS:
 		if not t.begins_with(so): continue
 		print("— %s —" % t)
-		for l in TRECHOS[t][3]: _medir(TRECHOS[t], l)
+		for l in TRECHOS[t][3]: if uma == "" or l.begins_with(uma): _medir(TRECHOS[t], l)
 	quit()
 
 func _medir(t: Array, l: String) -> void:
+	var VEZES := mini(VEZES, 40) if t[2].size() > 1 else VEZES
 	var vence := 0; var rodadas := []; var perda := 0.0; var caiu := 0
 	for s in VEZES:
 		var est := Estado.new()
-		est.valor = t[0]; est.nivel = t[1]; est.grupo = ["voce"] + t[2]; est.sinais = ["+", "−"]; est.pode_igualar = true
+		est.valor = t[0]; est.nivel = t[1]; est.grupo = ["voce"] + t[2]; est.sinais = ["+", "−"] if t[1] < 7 else ["+", "−", "×", "÷"] if t[1] > 7 else ["+", "−", "×"]; est.pode_igualar = true
 		est.pode_conluio = t[1] >= 4; est.bandeiras = { "somou": 1 if t[1] >= 3 else 0 }; est.curar()
 		var r := Distraido.new(s, est)
 		r.dado.seed = s * 7919; r.mao = mao
@@ -39,6 +46,7 @@ func _medir(t: Array, l: String) -> void:
 		var b: Batalha = r.m.ultima
 		if b.fim == "vitoria": vence += 1
 		rodadas.append(b.rodada)
+		if b.fim == "" and s < 40: print("    travou com ", b.vivos().map(func(i): return "%s %s" % [i.nome, N.texto(i.valor)]), " heróis ", b.herois.map(func(h): return N.texto(h.valor)), " tinta ", b.tinta)
 		var vida := 0.0; var cheia := 0.0
 		for h in b.herois:
 			vida += h.vida; cheia += h.vida_max
@@ -52,7 +60,7 @@ class Distraido extends Robo:
 	var dado := RandomNumberGenerator.new()
 	func batalha(b: Batalha, _op: Dictionary) -> void:
 		b.vestigios = {}
-		while b.fim == "" and b.rodada < 60:
+		while b.fim == "" and b.rodada < 40:
 			var j := b.melhor_jogada()
 			if j.t == "operar" and dado.randf() > ACERTO: j = _qualquer(b, j)
 			match j.t:

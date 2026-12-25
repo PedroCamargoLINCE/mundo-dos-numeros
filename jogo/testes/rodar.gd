@@ -15,7 +15,7 @@ func _init() -> void: _tudo.call_deferred()
 
 func _tudo() -> void:
 	Roteiro.carregar(); Mapas.carregar()
-	numeros(); batalha(); levantar(); roteiros(); mapas(); salvar()
+	numeros(); batalha(); pares(); levantar(); roteiros(); mapas(); salvar()
 	await historia()
 	for x in erros: printerr("FALHOU  ", x)
 	print("%d conferências certas, %d erradas" % [ok, erros.size()])
@@ -72,6 +72,25 @@ func batalha() -> void:
 	b.tinta = 1; e(b.prever(a).motivo.contains("tinta"), "falta tinta"); b.tinta = 9; b.agir(a); ig(b.fim, "vitoria")
 	teste("do avesso")
 	b = luta([h("a", 5)], [3]); b.agir({ "heroi": "a", "sinal": "−", "alvo": b.vivos()[0].uid }); ig([N.chave(b.vivos()[0].valor), b.fim], ["-2", ""])
+
+## As regras de Parelha: ligados, espelho, reflexo, cupido, cadeado e o arredondamento.
+func pares() -> void:
+	teste("Parelha")
+	var bicho := func(t: String, v := ""): return Bichos.TODOS[t].merged({ "tipo": t }).merged({ "valor": v if v != "" else Bichos.TODOS[t].valor }, true)
+	var tudo := { "sinais": ["+", "−", "×", "÷"], "tinta": 12, "tinta_max": 12, "semente": 3 }
+	var b := Batalha.new([h("a", 4), h("c", "1/2")], [bicho.call("grude", "10"), bicho.call("grude", "24")], tudo)
+	b.agir({ "heroi": "a", "sinal": "−", "alvo": 1 }); ig([b.inimigo(1).valor.x, b.inimigo(2).valor.x], [6, 20], "elo repete a conta")
+	b = Batalha.new([h("a", 4)], [bicho.call("prefeito"), bicho.call("prefeitoVidro")], tudo)
+	b.agir({ "heroi": "a", "sinal": "÷", "alvo": 1 }); ig([b.inimigo(1).valor.x, b.inimigo(2).valor.x], [16, 256], "o espelho faz a conta ao contrário")
+	b = Batalha.new([h("a", 4)], [bicho.call("reflexo", "30")], tudo)
+	b.agir({ "heroi": "a", "sinal": "−", "alvo": 1 }); ig(b.inimigo(1).valor.x, 30, "o vidro devolve")
+	b.passar({ 1: 0 }); ig(b.inimigo(1).valor.x, 4, "e copia o último número"); e(b.igualar(1).ok and b.fim == "vitoria", "aí dá para se enxergar")
+	b = Batalha.new([h("a", 4)], [bicho.call("cupido").merged({ "pensar": Bichos.LOGICA.cupido.pensar }), bicho.call("grude", "10"), bicho.call("juros", "5")], tudo)
+	b.passar(); ig([b.vivos().size(), b.inimigo(2).valor.x], [2, 15], "o cupido casa os outros dois")
+	b = Batalha.new([h("a", 4), h("c", 24)], [bicho.call("carcereiro"), bicho.call("cadeado")], tudo)
+	e(not b.prever({ "heroi": "a", "sinal": "−", "alvo": 1 }).ok, "atrás das grades ninguém encosta"); b.agir({ "heroi": "c", "sinal": "−", "alvo": 2 }); e(b.prever({ "heroi": "a", "sinal": "−", "alvo": 1 }).ok, "sem cadeado, sim")
+	b = Batalha.new([h("a", "1/4"), h("c", "1/4")], [{ "valor": "9" }], tudo)
+	b.agir({ "heroi": "a", "sinal": "×", "alvo": 1 }); ig(b.inimigo(1).valor, Vector3i(9, 4, 1), "quebrado simples fica"); b.agir({ "heroi": "c", "sinal": "×", "alvo": 1 }); ig(b.inimigo(1).valor, Vector3i(1, 1, 1), "picado demais arredonda")
 
 func levantar() -> void:
 	teste("levantar")
@@ -157,7 +176,12 @@ func _alcance(id: String) -> void:
 	for x in m.coisas:
 		if x.tipo in ["casa", "marca"]: continue
 		for o in m.coisas: o.sumiu = o != x and o.tipo in ["npc", "bicho"]
+		# do outro lado do vidro quem precisa chegar é o reflexo
+		var meu := m.aqui(); var la: bool = m.reflexo != null and x.x > m.mapa().grade[0].length() / 2
+		if la: m.e.x = m.reflexo.x; m.e.y = m.reflexo.y
 		if m.aqui() != Vector2i(x.x, x.y): e(m.caminho(Vector2i(x.x, x.y)) != null, "%s: %s inalcançável" % [id, x.linha])
+		m.e.x = meu.x; m.e.y = meu.y
+	if m.reflexo != null and m.mapa().chapas != "": m.por("s:c"); e(m.resolver_espelho() != null, id + ": o espelho não tem solução")
 
 func salvar() -> void:
 	teste("salvar")

@@ -250,4 +250,104 @@ def fuga(): # frevo de quem deve
     return m
 
 
-TODAS = {f.__name__: f for f in (titulo, casa, vila, pomar, escola, perigo, luta, chefe, estrada, desparelha, taverna, porao, somados, torre, onze, valsa, fuga)}
+# ---------- ato 2: Parelha ----------
+def _avesso(texto, eixo): # a mesma melodia vista no espelho: o que sobe desce
+    return re.sub(r"-?\d+", lambda q: str(2 * eixo - int(q[0])), texto)
+
+
+def parelha(): # minueto em dobro: a segunda voz é a primeira no espelho
+    m = Musica(116, 62, "maior", "1 1 4 5 1 6 2 5 4 4 1 1 2 5 1 1", eco=(0.36, 0.18), alvo=0.125)
+    a = "2 - 4 6 8 - 6 . | 8 - 6 4 2 - . . | 4 - 6 8 10 - 8 . | 9 - 7 5 2 - . . | 2 - 4 6 8 - 10 . | 8 6 8 6 4 - 3 . | 4 4 6 6 8 8 6 4 | 5 - - . 2 . 2 . |"
+    a += "6 6 8 8 6 - 4 . | 8 8 10 10 8 - 6 . | 5 5 8 8 5 - 3 . | 3 3 5 5 3 - 1 . | 2 4 6 8 6 4 6 8 | 9 7 5 7 9 - 7 . | 8 - 6 - 8 - . . | 8 . 8 . . . . ."
+    m.voz("viola", 0.55, a, oitava=0, pan=-0.45).voz("caixinha", 0.24, a, oitava=1, pan=-0.3, de=8)
+    m.voz("marimba", 0.42, _avesso(a, 6), oitava=0, pan=0.45, curto=0.9)
+    m.voz("corda", 0.34, "1 . 5 3 1 . 5 3", rel=True, oitava=-1, pan=0.15).voz("baixo", 0.66, "1 . 1 . 5 . 5 .", rel=True, oitava=-1)
+    m.voz("lapis", 0.3, "x.x.x.xx", pan=-0.4).voz("lapis", 0.3, "x.x.x.xx", pan=0.4).voz("palma", 0.14, "..x...x.").voz("triangulo", 0.12, "x...x...", pan=0.3)
+    return m
+
+
+# O tema da Vezes e do Dividido: um pergunta, o outro responde. Na fogueira ninguém responde.
+DELA = "5 - - 4 3 2 1 3 | . . . . . . . . | 7 - - 5 4 3 2 4 | . . . . . . . . | 5 - - 4 3 2 1 3 | . . . . . . . . | 5 - 7 - 9 - 8 7 | . . . . . . . ."
+DELE = ". . . . . . . . | 4 - - 3 2 - 1 2 | . . . . . . . . | 3 - - 2 1 - - . | . . . . . . . . | 6 - - 8 7 6 5 4 | . . . . . . . . | 8 - - - - - . ."
+JUNTOS = "8 - - 6 8 - 10 - | 9 - - 7 9 - 11 - | 10 - - 8 7 - 5 - | 6 - - - - - . . | 6 - 8 - 11 - 10 8 | 7 - 9 - 8 7 5 4 | 3 - - 2 1 - - - | - - . . . . . ."
+
+
+def motel(): # bolero de quarto alugado
+    m = Musica(96, 57, "harmonica", "1 4 5 1 1 4 5 1 6 7 3 6 4 5 1 5", eco=(0.5, 0.26), alvo=0.12, balanco=0.06)
+    m.voz("clarinete", 0.42, DELA, oitava=1, pan=-0.3, ate=8).voz("sopro", 0.4, DELE, oitava=0, pan=0.3, ate=8)
+    m.voz("clarinete", 0.36, JUNTOS, oitava=1, pan=-0.25, de=8).voz("sopro", 0.34, re.sub(r"\d+", lambda q: str(int(q[0]) - 2), JUNTOS), oitava=1, pan=0.25, de=8)
+    m.voz("orgao", 0.2, "[1 3 5] - - . [1 3 5] - [1 3 5] .", rel=True, oitava=0, pan=0.3).voz("corda", 0.34, "1 . 5 8 . 5 8 5", rel=True, oitava=-1, pan=-0.35)
+    m.voz("baixo", 0.75, "1 - . 5 1 - 5 .", rel=True, oitava=-1).voz("mesa", 0.32, "x..x..x.", pan=0.2).voz("tamborim", 0.2, "..x..xx.", pan=-0.4).voz("chocalho", 0.18, "xoxxxoxx", pan=0.45)
+    return m
+
+
+def cartorio(): # música de esperar
+    m = Musica(92, 60, "maior", "1 1 2 5 1 6 2 5 4 4 3 6 2 5 1 5", eco=(0.3, 0.16), alvo=0.095, balanco=0.1)
+    m.voz("marimba", 0.4, "3 - 5 . . 5 6 5 | 3 - - . . . . . | 4 - 6 . . 6 8 6 | 5 - - . . . . . | 3 - 5 . . 5 6 5 | 8 - - . 6 - . . | 4 . 4 . 6 5 4 2 | 2 - - . . . . . |"
+          "6 - 8 . . 8 9 8 | 6 - - . . . . . | 5 - 7 . . 7 8 7 | 6 - - . 3 - . . | 4 . 4 . 6 5 4 2 | 5 . 5 . 7 6 5 4 | 1 - - - . . . . | . . . . . . . .", oitava=1, pan=-0.1)
+    m.voz("orgao", 0.18, ". [3 5 7] . . [3 5 7] . . .", rel=True, oitava=0, pan=0.3, curto=0.6).voz("baixo", 0.6, "1 - . 5 5 - . 1", rel=True, oitava=-1)
+    m.voz("lapis", 0.34, "xx.x.xx. | x.xxxx.. | xx.x.xx. | x.xxxxxx", passos=2, pan=0.45).voz("mesa", 0.4, "........ | ........ | ........ | ......x.", pan=-0.3).voz("tique", 0.22, "x.x.x.x.", pan=-0.5)
+    m.voz("sino", 0.1, ". . . . . . . . | . . . . . . . . | . . . . . . . . | . . . . . . 12 .", oitava=0, pan=0.4)
+    return m
+
+
+def avulsos(): # cada um toca sozinho; só no fim percebem que era a mesma música
+    m = Musica(76, 55, "menor", "1 1 6 6 4 4 5 5 1 1 3 3 4 5 1 1", eco=(0.85, 0.42), alvo=0.095)
+    t = ["1 - 1 - 2 - 3 - | 5 - - - . . . .", "8 - 7 - 5 - 3 - | 4 - - - . . . .", "4 - 4 - 5 - 6 - | 8 - - - . . . .", "7 - 5 - 4 - 2 - | 5 - - - . . . ."]
+    for i, (inst, v, pan) in enumerate((("sopro", 0.34, -0.5), ("clarinete", 0.3, 0.5), ("marimba", 0.5, -0.2), ("caixinha", 0.36, 0.25))): m.voz(inst, v, t[i], oitava=1, pan=pan, de=i * 2, ate=i * 2 + 2)
+    fim = "8 - 7 - 5 - 3 - | 5 - - - 3 - 2 - | 3 - 5 - 7 - 10 - | 9 - 8 - 7 - 5 - | 6 - 4 - 6 - 8 - | 7 - 5 - 2 - 7 - | 8 - - - - - - - | . . . . . . . ."
+    m.voz("sopro", 0.24, fim, oitava=1, pan=-0.4, de=8).voz("clarinete", 0.2, re.sub(r"\d+", lambda q: str(int(q[0]) - 2), fim), oitava=1, pan=0.4, de=8).voz("marimba", 0.26, "1 . 5 . 8 . 5 .", rel=True, oitava=0, pan=0.1, de=8)
+    m.voz("cama", 0.26, "[1 5] - - - - - - -", rel=True, oitava=0).voz("baixo", 0.45, "1 - - - . . . .", rel=True, oitava=-1).voz("mesa", 0.16, "x....... | ........", pan=-0.6).voz("lapis", 0.14, "......x. | ...x....", pan=0.6)
+    return m
+
+
+def palacio(): # um palíndromo: do meio em diante a música volta nota por nota
+    m = Musica(84, 64, "lidia", "1 2 6 4 1 5 2 1 1 2 5 1 4 6 2 1", eco=(0.8, 0.4), alvo=0.1)
+    ida = "1 . 1 . 2 . 3 . | 5 . . 8 . . 9 . | 8 . 6 . 3 . 6 . | 8 . . 6 . . 4 . | 5 . 5 . 8 . 10 . | 9 . . 7 . . 5 . | 6 . 4 . 2 . 4 . | 5 . . 3 . . 1 ."
+    volta = " | ".join(" ".join(reversed(c.split())) for c in reversed(ida.split("|")))
+    m.voz("caixinha", 0.4, ida + " | " + volta, oitava=1, pan=-0.45).voz("caixinha", 0.22, volta + " | " + ida, oitava=0, pan=0.45)
+    m.voz("cama", 0.24, "[1 5 9] - - - - - - -", rel=True, oitava=-1).voz("baixo", 0.4, "1 - - - - - . .", rel=True, oitava=-2)
+    m.voz("corda", 0.26, "1 5 8 12 12 8 5 1", rel=True, oitava=-1, pan=0.2).voz("sopro", 0.13, "5 - - - 6 - - - | 5 - - - - - - -", oitava=1, de=4, ate=12, pan=0.1).voz("triangulo", 0.07, "x......x", pan=-0.5)
+    return m
+
+
+def carcereiro(): # chaves e passos
+    m = Musica(126, 50, "dorica", "1 1 4 1 1 1 5 1 4 4 6 6 2 5 1 5", eco=(0.4, 0.2), alvo=0.14)
+    m.voz("sanfona", 0.46, "1 . 1 3 . 4 5 . | 5 4 3 1 . . . . | 4 . 4 6 . 7 8 . | 8 7 5 3 . . . . | 1 . 1 3 . 4 5 . | 8 . 7 . 5 . 4 . | 5 5 6 6 7 7 9 9 | 8 - - . . . . . |"
+          "8 . 8 6 . 6 4 . | 6 8 10 8 6 . . . | 10 . 10 8 . 8 6 . | 8 6 5 3 1 . . . | 2 4 6 8 9 8 6 4 | 5 7 9 11 9 7 5 4 | 3 . 1 . 3 . 5 . | 7 . . 7 7 . . .", oitava=1, pan=-0.1, curto=0.8)
+    m.voz("baixo", 0.95, "1 . 1 . 1 . b3 4", rel=True, oitava=-1).voz("pulso", 0.24, "1 . . 1 . . 1 .", rel=True, oitava=1, pan=0.35, curto=0.5)
+    m.voz("surdo", 0.95, "x...x..."). voz("caixa", 0.36, "..x...x. | ..x..xxo", pan=0.1).voz("triangulo", 0.26, "..xx..x. | .x..xx.x", pan=0.45).voz("triabafado", 0.26, "xx.xx.xx", pan=-0.45).voz("mesa", 0.5, "x..x..x.", pan=-0.2)
+    return m
+
+
+def prefeito(): # cânone: o irmão repete tudo um compasso depois, ao contrário
+    m = Musica(144, 54, "harmonica", "1 1 5 5 1 1 5 1 4 4 1 1 5 5 1 1", eco=(0.45, 0.22), alvo=0.14)
+    a = "8 . 6 . 4 . 2 . | 3 - 5 - 8 - . . | 7 . 5 . 4 . 2 . | 4 - 5 - 7 - . . | 8 8 6 6 4 4 2 2 | 3 5 8 10 8 5 3 . | 9 . 7 . 5 . 7 . | 8 - - . 8 . . . |"
+    a += "11 - 10 8 6 - 4 . | 8 6 4 6 8 - . . | 10 - 9 8 5 - 3 . | 5 3 1 3 5 - . . | 7 9 11 9 7 5 4 2 | 5 7 9 7 5 4 2 0 | 1 1 2 3 5 - 8 - | 8 . . 8 8 . . ."
+    cs = [c.strip() for c in _avesso(a, 6).split("|")]; atraso = " | ".join(cs[-1:] + cs[:-1])
+    m.voz("sanfona", 0.5, a, oitava=1, pan=-0.6, curto=0.85).voz("orgao", 0.34, atraso, oitava=1, pan=0.6, curto=0.85)
+    m.voz("coro", 0.2, "1 - - - 5 - - -", rel=True, oitava=1, de=8).voz("baixo", 0.95, "1 . 1 1 . 1 5 .", rel=True, oitava=-1).voz("pulso", 0.18, "1 5 1 5 1 5 1 5", rel=True, oitava=1, curto=0.4)
+    m.voz("surdo", 0.9, "x..x..x. | x..x.xx.").voz("caixa", 0.4, "..x...x. | ..x..xxx").voz("lapis", 0.3, "xoxoxoxo", pan=-0.5).voz("lapis", 0.3, "oxoxoxox", pan=0.5).voz("prato", 0.28, "x....... | ........ | ........ | ........")
+    return m
+
+
+def corrida(): # galope em cima de um colchão
+    m = Musica(184, 60, "mixolidia", "1 1 4 1 5 4 1 5 1 1 4 1 7 5 1 1", eco=(0.24, 0.12), alvo=0.145)
+    m.voz("sanfona", 0.5, "5 . 5 5 6 . 5 . | 3 . 1 . 3 . 5 . | 8 . 8 8 9 . 8 . | 5 . 3 . 5 - . . | 9 . 9 9 11 . 9 . | 8 . 6 . 4 . 6 . | 5 5 3 3 1 1 3 3 | 2 . 5 . 5 . . . |"
+          "10 . 10 9 8 . 5 . | 10 . 10 9 8 . 5 . | 11 . 11 10 8 . 6 . | 10 9 8 7 5 . 3 . | 7 . 9 . 7 . 4 . | 5 . 7 . 9 . 11 . | 1 1 2 3 5 . 8 . | 8 . 8 . 8 . . .", oitava=1, pan=-0.12, curto=0.75)
+    m.voz("viola", 0.4, "[1 5] . [3 8] [3 8] [1 5] . [3 8] .", rel=True, oitava=0, pan=0.35, curto=0.5).voz("sopro", 0.24, "8 - - - 10 - - - | 9 - - - 8 - - -", oitava=1, de=8, pan=0.3)
+    m.voz("baixo", 0.95, "1 . 5 . 1 . 5 .", rel=True, oitava=-1).voz("bumbo", 0.8, "x...x...").voz("caixa", 0.38, "..x.oxx. | ..x.oxxo").voz("triabafado", 0.3, "xoxxxoxx", pan=0.45).voz("mesa", 0.4, "x.xxx.xx", pan=-0.4).voz("tamborim", 0.2, "x..x..x.", pan=-0.3)
+    return m
+
+
+def fogueira(): # o tema do motel com uma voz só
+    m = Musica(72, 57, "menor", "1 4 5 1 1 4 7 1 6 4 1 5 6 5 1 1", eco=(0.7, 0.36), alvo=0.095)
+    m.voz("clarinete", 0.34, DELA, oitava=0, pan=-0.2, ate=8)
+    m.voz("sopro", 0.24, "8 - - 6 4 - 6 - | 6 - - - . . . . | 5 - - 3 1 - 3 - | 2 - - - . . . . | 6 - - 5 3 - 1 - | 2 - - 4 5 - 7 - | 8 - - - - - - - | . . . . . . . .", oitava=0, pan=-0.2, de=8)
+    m.voz("corda", 0.42, "1 . 5 8 10 8 5 .", rel=True, oitava=-1, pan=0.2).voz("cama", 0.16, "[1 5 10] - - - - - - -", rel=True, oitava=-1).voz("baixo", 0.4, "1 - - - . . . .", rel=True, oitava=-1)
+    m.voz("caixinha", 0.1, ". . . . . . . . | . . . . 12 . . . | . . . . . . . . | . . 15 . . . . .", oitava=1, pan=0.5).voz("chocalho", 0.05, "o...o...", pan=-0.5)
+    return m
+
+
+TODAS = {f.__name__: f for f in (titulo, casa, vila, pomar, escola, perigo, luta, chefe, estrada, desparelha, taverna, porao, somados, torre, onze, valsa, fuga,
+                                 parelha, motel, cartorio, avulsos, palacio, carcereiro, prefeito, corrida, fogueira)}

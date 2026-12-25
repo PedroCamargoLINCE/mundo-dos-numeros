@@ -68,6 +68,8 @@ func intencao() -> String:
 		"fechar": return "fechado para %s" % dados.fechado
 		"sugar": return "vai beber sua tinta"
 		"chamar": return "vai chamar ajuda"
+		"copiar": return "vai copiar o último número que vocês usarem"
+		"casar": return "vai juntar os outros dois num só"
 		"virar": return i.get("aviso", "vai virar %s" % N.texto(i.para))
 	return i.get("aviso", "está pensando")
 

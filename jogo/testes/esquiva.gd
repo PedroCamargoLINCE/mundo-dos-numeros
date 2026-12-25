@@ -1,11 +1,14 @@
 extends SceneTree
 ## Mede os ataques em tempo real com três jogadores: um parado, um que foge mal e um que foge bem.
 ## godot --headless --path . -s testes/esquiva.gd
-const CASOS := ["resto@1", "resto@4", "resto@3 resto@3", "resto@4 resto@3 resto@2", "restao@9", "fiscalTres@3", "fiscalNove@9", "fiscalSeis@6 fiscalTres@3", "oito@8", "oito@4", "dado@4", "dado@4 dado@6", "relogio@3", "relogio@9", "relogio@13", "relogio@9 relogio@8", "onze@11", "umDez@10 umUm@1", "umDez@5"]
+const CASOS := ["resto@1", "resto@4", "resto@3 resto@3", "resto@4 resto@3 resto@2", "restao@9", "fiscalTres@3", "fiscalNove@9", "fiscalSeis@6 fiscalTres@3", "oito@8", "oito@4", "dado@4", "dado@4 dado@6", "relogio@3", "relogio@9", "relogio@13", "relogio@9 relogio@8", "onze@11", "umDez@10 umUm@1", "umDez@5", "grude@14 grude@21", "duplaA@12 duplaB@18", "juros@6", "juros@24", "intimacao@10", "cupido@36", "reflexo@8", "carcereiro@120", "carcereiro@30", "prefeito@64", "prefeito@16"]
+static var so := ""
 const VEZES := 40
 func _init() -> void:
 	print("golpes por rodada (média)            parado  distraído  atento   nunca tocado pelo atento")
+	if OS.get_cmdline_user_args().size(): so = OS.get_cmdline_user_args()[0]
 	for c in CASOS:
+		if so != "" and not c.begins_with(so): continue
 		var m := []; var limpo := 0
 		for jeito in 3:
 			var s := 0

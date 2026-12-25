@@ -4,6 +4,8 @@ extends RefCounted
 
 const CUSTO := { "+": 1, "−": 1, "×": 2, "÷": 2, "^": 4, "√": 3 }
 const MAX_INIMIGOS := 4
+const PICADO := 9 ## denominador máximo: quem é picado mais fino do que isso arredonda para o inteiro mais perto
+const INVERSO := { "+": "−", "−": "+", "×": "÷", "÷": "×" }
 
 var herois: Array[Dictionary] = []
 var inimigos: Array[Dictionary] = []
@@ -22,6 +24,7 @@ var fim := ""
 var dado := RandomNumberGenerator.new()
 var conta := { "operacoes": 0, "zerados": 0, "igualados": 0, "moscas": 0, "esquivas": 0, "ilesas": 0, "xp": 0, "virgulas": 0, "vestigios": [] }
 var serie := 0
+var ultimo = null ## o último número que alguém do grupo jogou numa conta
 
 static func dano_de(v, forca := 1.0) -> int:
 	return maxi(1, roundi(1.5 * sqrt(absf(N.real(v))) * forca))
@@ -121,6 +124,8 @@ func prever(a: Dictionary) -> Dictionary:
 	var base := { "operando": op.valor, "custo": c, "parceiro": op.parceiro }
 	if c > tinta: return _nao("Falta tinta: custa %d." % c, base)
 	if i.fechado == a.sinal: return _nao("%s está fechado para %s." % [i.nome, a.sinal], base)
+	if i.regras.has("atras") and vivos().any(func(o): return o.get("tipo", "") == i.regras.atras): return _nao(i.regras.get("motivo", "Tem gente na frente."), base)
+	if i.regras.get("vidro", false): base.merge({ "ok": true, "valor": i.valor, "resto": null, "vidro": true }); return base
 	if a.sinal in i.regras.get("imune", []): return _nao(i.regras.get("motivo", "%s ignora %s." % [i.nome, a.sinal]), base)
 	if a.sinal == "÷" and N.primo(i.valor) and N.inteiro(op.valor) and op.valor != i.valor and op.valor != N.de(1):
 		return _nao("Primo não se divide.", base)
@@ -143,12 +148,28 @@ func agir(a: Dictionary) -> Dictionary:
 	if a.has("vestigio"): vestigios[a.vestigio] -= 1
 	conta.operacoes += 1
 	var antes: Vector3i = i.valor
-	i.valor = p.valor
+	i.valor = p.valor; ultimo = p.operando
 	ev.append({ "t": "operou", "heroi": h.id, "parceiro": p.parceiro.id if p.parceiro != null else "", "una": a.has("una"), "alvo": i.uid, "sinal": a.sinal, "operando": p.operando, "antes": antes, "depois": p.valor })
 	if p.resto != null: _soltar_resto(i, p.resto, h, ev)
 	_conferir(i, antes, ev)
+	_ligados(i, a.sinal, p.operando, ev)
 	_conferir_fim(ev)
 	return { "ok": true, "eventos": ev }
+
+## Quem está ligado a este inimigo sente a mesma conta (elo) ou a conta ao contrário (espelho).
+func _ligados(i: Dictionary, sinal: String, com: Vector3i, ev: Array) -> void:
+	for o in vivos():
+		if o.uid == i.uid: continue
+		var s := ""
+		if i.regras.has("elo") and o.regras.get("elo") == i.regras.elo: s = sinal
+		elif i.regras.has("espelho") and o.regras.get("espelho") == i.regras.espelho: s = INVERSO.get(sinal, "")
+		if s == "" or s == "÷" and N.primo(o.valor) and N.inteiro(com) and com != o.valor: continue
+		var r := N.operar(o.valor, s, com)
+		if not r.ok or r.valor == o.valor: continue
+		var antes: Vector3i = o.valor
+		o.valor = r.valor
+		ev.append({ "t": "cresceu", "uid": o.uid, "sinal": s, "com": com, "antes": antes, "depois": r.valor })
+		_conferir(o, antes, ev)
 
 func _soltar_resto(i: Dictionary, resto: Vector3i, h: Dictionary, ev: Array) -> void:
 	if vivos().size() < MAX_INIMIGOS and not i.regras.get("sem_resto", false):
@@ -160,6 +181,10 @@ func _soltar_resto(i: Dictionary, resto: Vector3i, h: Dictionary, ev: Array) -> 
 
 ## Consequências de um inimigo mudar de valor.
 func _conferir(i: Dictionary, antes: Vector3i, ev: Array) -> void:
+	if i.valor.y > PICADO:
+		var picado: Vector3i = i.valor
+		i.valor = N.de(roundi(N.real(picado)))
+		ev.append({ "t": "arredondou", "uid": i.uid, "antes": picado, "depois": i.valor })
 	if N.zero(i.valor) and not i.regras.get("nao_zera", false):
 		i.vivo = false; i.saida = "zerado"
 		if not i.resto: conta.zerados += 1
@@ -286,6 +311,20 @@ func passar(pancadas = null) -> Array:
 				var antes: Vector3i = i.valor
 				i.valor = N.de(p.para)
 				ev.append({ "t": "virou", "uid": i.uid, "antes": antes, "depois": i.valor })
+			"copiar":
+				if ultimo != null and ultimo != i.valor and not N.zero(ultimo):
+					var antes: Vector3i = i.valor
+					i.valor = ultimo
+					ev.append({ "t": "virou", "uid": i.uid, "antes": antes, "depois": i.valor })
+				else: ev.append({ "t": "esperou", "uid": i.uid })
+			"casar":
+				var par := vivos().filter(func(o): return o.uid != i.uid)
+				if par.size() >= 2:
+					var r := N.operar(par[0].valor, "+", par[1].valor)
+					if r.ok and not N.zero(r.valor):
+						ev.append({ "t": "casou", "uid": par[0].uid, "com": par[1].uid, "antes": par[0].valor, "outro": par[1].valor, "depois": r.valor })
+						par[1].vivo = false; par[1].saida = "casou"; par[0].valor = r.valor
+				else: ev.append({ "t": "esperou", "uid": i.uid })
 			"sugar":
 				var q := mini(tinta, p.get("quanto", 2))
 				tinta -= q
@@ -358,14 +397,18 @@ func melhor_jogada(prefere_igual := true) -> Dictionary:
 					var p := prever(a)
 					if not p.ok: continue
 					var n: float = _nota(p.valor, valores, prefere_igual, i) - p.custo
+					if p.has("vidro"): n = (60.0 if p.operando in valores else -50.0) - p.custo
+					if i.regras.has("espelho"): n = 45.0 + 0.1 * absf(N.real(p.valor) - N.real(i.valor)) - p.custo
 					if a.has("vestigio"): n -= apego
 					if a.has("parceiro"): n -= 4
 					if a.has("una"): n -= 1
 					if p.resto != null: n -= 8
 					if i.regras.get("nao_zera", false) and N.zero(p.valor): n -= 90
-					if _nota(i.valor, valores, prefere_igual, i) >= 40: n -= 30
+					var ja := _nota(i.valor, valores, prefere_igual, i)
+					if p.has("vidro") or i.regras.has("espelho"): ja = -INF
+					elif ja >= 40: n -= 30
 					if n > nota:
-						nota = n; melhor = { "t": "operar", "acao": a, "prev": p }; parado = _nota(i.valor, valores, prefere_igual, i)
+						nota = n; melhor = { "t": "operar", "acao": a, "prev": p }; parado = ja
 	# mexer por mexer só piora: melhor tomar fôlego
 	if melhor.is_empty() or nota < parado - (1 if tinta < tinta_max else 3): return { "t": "respirar", "heroi": livres[0].id }
 	return melhor

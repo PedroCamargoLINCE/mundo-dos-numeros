@@ -1,0 +1,1110 @@
+# Ato 2: Parelha, a cidade dos pares. História em docs/atos/2_parelha.md, tom em docs/TOM.md
+
+# ---------- estrada ----------
+cena estradaChega
+  se estradaPares
+    fim
+  marca estradaPares
+  > Do lado de Desparelha a estrada é torta. Daqui para a frente ela tem duas mãos, dois acostamentos e duas de cada árvore.
+  Una: Está bem. Primeira coisa. Você anda balançando muito. Eu fico enjoada.
+  eu: Você tem enjoo aí dentro?
+  Una: Eu tenho tudo aqui dentro. Tenho o seu estômago. Você comeu pão de ontem e acha que me enganou.
+  Cinco: Vocês dois vão ficar assim a viagem inteira?
+  Una: Diz para ele que ele desafina.
+  eu: Ela disse que gosta da sua música.
+  Una: COVARDE!
+
+cena placaPares
+  > “BEM-VINDO · BEM-VINDO.” A placa de Parelha tem duas pernas, duas frentes e está escrita duas vezes.
+  se unaVoz
+    Una: Eu já odeio esse lugar. Eu já odeio esse lugar.
+
+cena espantalho
+  se item.chapeuPalha > 0 ou basilio
+    > O espantalho, sem chapéu. Ele parece mais velho assim. Um corvo se aproxima, fica com pena e vai embora.
+    fim
+  > Um espantalho de braços abertos. O chapéu de palha dele é melhor do que qualquer coisa que você já vestiu.
+  se missao.una = "disfarce"
+    Cinco: Com licença, companheiro. É por uma boa causa.
+    item chapeuPalha
+    cena montaBasilio
+  senao
+    Cinco: Olha a postura desse cara. Isso é presença de palco.
+
+cena monteDePalha
+  se item.palha > 0 ou basilio
+    > Palha. O resto dela.
+    fim
+  > Um monte de palha seca, do tamanho de uma pessoa deitada. Você confere. Não é uma pessoa deitada.
+  se missao.una = "disfarce"
+    item palha
+    cena montaBasilio
+
+cena montaBasilio
+  se item.palha = 0 ou item.chapeuPalha = 0
+    fim
+  item palha -1
+  item chapeuPalha -1
+  marca basilio
+  > Cinco amarra a palha com uma corda velha da viola, põe o chapéu em cima e dá dois passos para trás.
+  Cinco: É a minha cara.
+  Una: É mais bonito.
+  Cinco: Vai se chamar Basílio. É meu primo por parte de mãe. Trabalha com… grãos.
+  eu: E se alguém falar com ele?
+  Cinco: O Basílio é tímido.
+  missao una portaoPar
+
+cena marcoEstrada
+  > Um marco de pedra: “PARELHA, 2 km. PARELHA, 2 km.” Somando dá quatro, e por isso ninguém soma.
+
+# ---------- portão de Parelha ----------
+cena portaoPares
+  > O portão de Parelha é perfeitamente simétrico. A placa diz “só pares”. Ele olha para você: *{valor}*.
+  se impar
+    > Não abre. Na barraca ao lado, embaixo de uma lona, tem uma mesa que ninguém está olhando.
+
+cena porteiroPar
+  se basilio
+    se !entrouComBasilio
+      marca entrouComBasilio
+      Porteiro Vinte e Dois: Boa tarde, boa tarde. O senhor e…?
+      Cinco: O meu primo, Basílio.
+      > O porteiro olha para o Basílio por um bom tempo. O Basílio aguenta o olhar melhor do que qualquer um de vocês aguentaria.
+      Porteiro Vinte e Dois: Esse sim é um homem sério. Não me deu uma palavra. O senhor devia aprender com ele.
+      Cinco: Eu tento, senhor. Todo dia.
+      Porteiro Vinte e Dois: Passe, senhor Basílio. O senhor também pode, já que está com ele.
+      missao una vezes
+      abre portaoParelha:G
+      fim
+    rodizio
+      - Porteiro Vinte e Dois: O seu amigo, o Basílio. É casado?
+      - Porteiro Vinte e Dois: Tenho um irmão gêmeo que faz o turno da noite. Eu nunca vi ele acordado. Pode ser que seja eu.
+    fim
+  se missao.una = "disfarce"
+    Porteiro Vinte e Dois: O senhor de lenço pode entrar. O da viola, só com par. Eu não faço a regra. Eu só gosto muito dela.
+    fim
+  Porteiro Vinte e Dois: Boa tarde, boa tarde. Aqui se entra em par ou não se entra. Cadê o seu?
+  eu: Eu sou Dois. Quando quero, eu sou. São dois Uns.
+  Porteiro Vinte e Dois: Um e um. Vocês vieram juntos. Que coisa bonita. E o rapaz da viola?
+  Cinco: Eu sou… Cinco.
+  Porteiro Vinte e Dois: Sinto muito.
+  Cinco: Pela regra?
+  Porteiro Vinte e Dois: Por você ser Cinco.
+  Cinco: Eu preciso de um par. Alguém calado, que não peça cachê e não roube a cena.
+  Una: Tem palha na estrada. Tem um *espantalho* na estrada. Eu estou só pensando alto. Só você ouve, mas é alto.
+  missao una disfarce
+
+cena quarentaSeis
+  se avulsosLivres
+    Quarenta e Seis: Ela voltou! Ela estava lá embaixo! Eu apresentei as duas. Ela e a cadeira. Foi um pouco tenso.
+    fim
+  rodizio
+    - Quarenta e Seis: Esta é a minha esposa.
+      > Ele aponta para um casaco pendurado numa cadeira.
+      Quarenta e Seis: Ela está com frio.
+    - Quarenta e Seis: A minha mulher de verdade foi “viajar a dois”. Sozinha. Foi o que o cartório me disse. Eu perguntei com quem. Eles carimbaram a pergunta.
+    - Quarenta e Seis: Não deixam entrar sem par. Também não me deixam ir embora. Estou pensando em ter uma conversa séria com a cadeira.
+
+cena mesaLona
+  > Uma mesa de conta embaixo de uma lona. Tem um pano por cima e um vaso por cima do pano. O vaso está com vergonha.
+
+# ---------- a cidade ----------
+cena entrarParelha
+  se noiteParelha
+    fim
+  se !entrouParelha
+    marca entrouParelha
+    > Parelha tem dois de cada coisa, e um é igual ao outro. Duas padarias, dois barbeiros, dois cachorros que latem ao mesmo tempo. Ninguém anda sozinho.
+    Una: É uma cidade inteira de gente de mãos dadas. Por que é que me dá arrepio?
+    Cinco: Cadê o Basílio?
+    > O Basílio está sentado na fonte, de pernas cruzadas, conversando com ninguém. Vocês não puseram ele ali.
+    Cinco: Foi você?
+    eu: Não.
+    Cinco: Eu também não.
+
+cena basilioFonte
+  se missao.una = "palacio" ou avulsosLivres
+    rodizio
+      - > O Basílio agora tem uma mesa, um tinteiro e uma fila de gente esperando para falar com ele. Todos saem aliviados.
+      - Vinte e Oito: Contei tudo da minha vida para ele. Ele não me interrompeu *nenhuma* vez.
+    fim
+  rodizio
+    - > O Basílio. Alguém pôs um copo d'água do lado dele, por educação.
+      Cinco: Ele está indo melhor aqui do que eu em qualquer lugar.
+    - > O Basílio, no mesmo banco. Agora tem flores.
+      Cinco: Três anos de viola em Desparelha e ninguém nunca me deu uma flor.
+    - > Uma senhora ajeita o chapéu do Basílio e vai embora corada.
+
+cena catorzes
+  se avulsosLivres
+    Quatorze: A gente contou. Para todo mundo. A gente se conheceu na semana passada.
+    Outra Quatorze: E todo mundo começou a contar também. Ninguém é casado nesta cidade! Ninguém!
+    fim
+  se contouCatorze
+    rodizio
+      - Outra Quatorze: Ela ronca. Eu não sabia, porque a gente se conheceu *na semana passada*. Já está pegando no meu coração, e eu não tenho plano de saúde.
+      - Quatorze: Não conta. Se descobrem, uma de nós vira avulsa. E o avulso some.
+    fim
+  Quatorze: Boa tarde.
+  Outra Quatorze: Boa tarde.
+  Quatorze: Somos irmãs.
+  Outra Quatorze: Somos casadas.
+  > Elas se olham.
+  Quatorze: Somos… muito próximas.
+  escolha : As duas sorriem com o mesmo dente.
+    - “Há quanto tempo vocês se conhecem?”
+      marca contouCatorze
+      Outra Quatorze: (baixinho) Uma semana. A minha irmã sumiu, a dela também. A gente se achou na fila do pão. Por favor.
+      Quatorze: Quem fica sem par é *avulso*. O cartório leva. Dizem que foi viajar a dois. Ninguém volta de uma viagem a dois.
+    - “Lindo casal.”
+      Quatorze: Obrigada.
+      Outra Quatorze: Obrigada.
+
+cena perfeito
+  se avulsosLivres
+    Vinte e Oito: Dizem que os pares são todos falsos. O meu não é. Eu não tenho par. Eu sou perfeito, eu nunca precisei. Ai, meu Deus, eu nunca precisei?
+    fim
+  rodizio
+    - Vinte e Oito: Vinte e Oito. Prazer. Eu sou *perfeito*.
+      eu: Que bom.
+      Vinte e Oito: Não é opinião. É definição. Pegue tudo que me divide e some. Dá eu.
+      eu: O senhor está me mandando *somar* no meio da rua?
+      Vinte e Oito: Eu não disse some. Eu disse… confira. Boa tarde.
+    - Vinte e Oito: Ser perfeito é solitário. Não que eu esteja sozinho! Eu estou acompanhadíssimo. Ela está ali atrás. Não olhe agora.
+
+cena oitentaOito
+  se avulsosLivres
+    Dona Oitenta e Oito: Eu sabia de tudo! Desde o começo! Dos dois começos!
+    Dona Oitenta e Oito: Sabia e não disse. É isso que eu vou ter que contar agora, não é? Que eu sabia e não disse.
+    fim
+  se missao.una = "vezes"
+    Dona Oitenta e Oito: Eu não falo da vida dos outros. Falo das duas vidas dos outros.
+    eu: Procuro a Vezes.
+    Dona Oitenta e Oito: Nunca ouvi falar. Moça alta, leque, risada de porta de garagem? Não sei quem é. Tem um motel na esquina de baixo, com uma placa de *parênteses*. Nunca entrei. A colcha é vermelha.
+    Dona Oitenta e Oito: O porteiro de lá pede uma senha. É “*abre parênteses*”. Se ele perguntar mais alguma coisa, a resposta é não.
+    marca sabeSenha
+    fim
+  rodizio
+    - Dona Oitenta e Oito: O Prefeito e o irmão? Inseparáveis. Um fala e o outro concorda. Onze anos que o outro só concorda.
+    - Dona Oitenta e Oito: Está vendo aquelas duas Quatorze? Mês passado o par de cada uma era outro. Eu não falei nada. Falei, mas baixo.
+    - Dona Oitenta e Oito: De noite eu ouço gente embaixo do chão. O meu marido diz que é cano. Cano não canta parabéns.
+
+cena filialCartorio
+  > O outro cartório. Uma placa: “Este cartório funciona quando o outro está fechado. O outro nunca fecha.”
+
+cena filialLoja
+  > A outra loja do Oitocentos. As prateleiras são pintadas na vitrine.
+
+cena casaPar
+  rodizio
+    - > Uma porta com duas campainhas. Você toca uma. As duas respondem que não tem ninguém.
+    - > Pela janela dá para ver a mesa posta para dois. Um prato está limpo demais.
+
+cena casaParDois
+  > “Aqui mora um casal feliz.” A placa está pregada por fora, com o carimbo do cartório.
+
+cena estatuaPares
+  > Dois Seis de mãos dadas, em pedra. Na base: “AO PAR ORIGINAL.” Olhando de perto, a mão de um foi colada depois.
+  se unaVoz
+    Una: Põe a sua mão em cima da deles.
+    > Você põe.
+    Una: Pronto. Agora são quatro. Se vier fiscal, corre.
+
+cena bancoParelha
+  > Um banco para dois. Você senta de um lado. Fica olhando para o outro.
+  se !conversaBanco
+    marca conversaBanco
+    Una: Pode sentar no meio, eu não ocupo espaço.
+    eu: Era para você estar do lado.
+    Una: Eu estou mais perto do que do lado.
+    > Vocês ficam um tempo assim. Um casal passa e sorri para você com pena.
+    Una: Faz um gesto feio para eles. Vai. Por mim.
+
+cena mendigoPar
+  > Alguém riscou no muro, atrás da moita: “eu estou aqui embaixo”. A seta aponta para o chão.
+
+# ---------- Trinta e Quatro e a alma gêmea ----------
+cena trintaQuatro
+  se missao.alma = "feita"
+    Avulsa Trinta e Quatro: Dormi na casa da minha irmã. Eu não tenho irmã. É uma senhora muito simpática.
+    fim
+  se missao.alma = "voltar"
+    Avulsa Trinta e Quatro: Ele devolveu? *Tudo*? Você bateu nele?
+    eu: Eu apresentei os dois.
+    Avulsa Trinta e Quatro: …Eles combinam.
+    missao alma feita
+    fim
+  se missao.alma = "devolver"
+    Avulsa Trinta e Quatro: Ele fica na barraca do outro lado da fonte. É o que está sorrindo sem motivo.
+    fim
+  Avulsa Trinta e Quatro: Não olhe para mim. Continue andando. Mais devagar. Está bom, pare, mas olhe para lá.
+  Avulsa Trinta e Quatro: O meu marido foi embora em março. Se o cartório souber, eu desço. Então eu comprei uma *alma gêmea*. Garantida. Trinta e quatro vírgulas, era tudo que eu tinha.
+  eu: E ela veio?
+  > Ela tira de dentro da capa um espelho de mão.
+  Avulsa Trinta e Quatro: Ele disse: “É a sua cara.”
+  escolha Avulsa Trinta e Quatro: Eu queria tanto que alguém batesse nele.
+    - “Me dá esse espelho.”
+      item espelho
+      missao alma devolver
+      Avulsa Trinta e Quatro: Pode ficar. Eu já discuti com ela a noite toda.
+    - “Sinto muito.”
+      Avulsa Trinta e Quatro: Ela também disse isso. Ao mesmo tempo que eu.
+
+cena golpista
+  se missao.alma = "voltar" ou missao.alma = "feita"
+    > O Cento e Setenta e Um está sentado no caixote, com o espelho no colo. Ele ri baixinho, espera e ri de novo.
+    Cento e Setenta e Um: A barraca fechou. Nós precisamos conversar.
+    fim
+  se missao.alma = "devolver"
+    Cento e Setenta e Um: Meu querido! Que olhos! Você tem cara de quem merece ser amado, e eu tenho exatamente três em estoque.
+    eu: A Trinta e Quatro quer o dinheiro dela.
+    Cento e Setenta e Um: Reclamação? A garantia cobre defeito de fábrica. Se ela não se dá com ela mesma, a culpa é da criação.
+    escolha Cento e Setenta e Um: Mais alguma coisa?
+      - Mostrar o espelho para ele
+        item espelho -1
+        > Ele pega o espelho para guardar. Olha de relance. Olha de novo. Põe o monóculo.
+        Cento e Setenta e Um: Quem é este homem?
+        eu: É a sua cara.
+        Cento e Setenta e Um: Ele tem… ele tem um jeito de quem me *entende*.
+        > Ele devolve as trinta e quatro vírgulas sem contar. Depois devolve mais umas, de gorjeta. Depois pede para vocês saírem, com licença, que está ficando tarde e eles ainda não jantaram.
+        missao alma voltar
+      - “A gente volta com mais gente.”
+        Cento e Setenta e Um: Traga! Tenho desconto para grupo.
+    fim
+  Cento e Setenta e Um: Cento e Setenta e Um, ao seu dispor e ao dispor de quem vier com você. Vendo almas gêmeas. Embaladas.
+  se unaVoz
+    Una: Pergunta se ele aceita troca.
+
+# ---------- Oitocentos ----------
+cena oitocentos
+  se divida >= 3
+    Oitocentos: Não, não, chega. Três é o limite do *grátis*. A partir de quatro é presente, e presente eu cobro.
+    fim
+  se divida = 0
+    Oitocentos: Oitocentos! Como o telefone! Aqui é TUDO GRÁTIS! Pega! Leva! Não precisa agradecer, só rubrica aqui.
+    eu: Qual é a pegadinha?
+    Oitocentos: Que palavra feia. O nome é *letra miúda*.
+  senao
+    Oitocentos: Voltou! Eu sabia. Ninguém consegue parar no primeiro grátis.
+  escolha Oitocentos: O que vai ser?
+    - Uma rapadura, grátis
+      marca pegaGratis 1
+    - Um café, grátis
+      marca pegaGratis 2
+    - Um gorro para o grupo, grátis
+      marca pegaGratis 3
+    - Nada, obrigado
+      marca pegaGratis 0
+      Oitocentos: Nada também é grátis. Rubrica aqui.
+  se pegaGratis = 1
+    item rapadura
+  se pegaGratis = 2
+    item cafe 2
+  se pegaGratis = 3
+    se item.gorro > 0
+      > Vocês já têm um gorro. Oitocentos embrulha dois cafés no lugar, com a mesma alegria.
+      item cafe 2
+    senao
+      item gorro
+  se pegaGratis > 0
+    se divida = 2
+      marca divida 3
+    se divida = 1
+      marca divida 2
+    se divida = 0
+      marca divida 1
+      Oitocentos: Maravilha! Um rapaz passa depois para… *conversar*.
+
+cena cobranca
+  > Um sujeito muito bem vestido sai de trás da fonte. Depois sai mais um. É o mesmo.
+  se divida = 1
+    luta juros@8
+  se divida = 2
+    luta juros@8 juros@5
+  se divida >= 3
+    luta juros@12 juros@7 juros@3
+  se venceu
+    marca divida 0
+    marca pagouJuros
+    se tem.meia
+      Meia: Grátis é a palavra mais cara que existe. Eu cobro de todo mundo justamente por carinho.
+    senao
+      Cinco: Eu tenho a impressão de que a gente acabou de *pagar*.
+
+# ---------- Motel Parênteses ----------
+cena motelPorta
+  se senhaMotel
+    vai motel s:c
+    fim
+  > Uma porta discreta entre dois sinais de néon: um “(” e um “)”. Pela fresta aparece um olho. Só um.
+  se !sabeSenha
+    Vinte e Quatro: Senha.
+    eu: …Boa noite?
+    > O olho fecha. A fresta também.
+    Cinco: Alguém nesta cidade deve saber. Alguém que fale muito.
+    fim
+  escolha Vinte e Quatro: Senha.
+    - “Abre parênteses.”
+      marca senhaMotel
+      Vinte e Quatro: Entrem. Falem baixo. Não riam dos hóspedes. Eles já se acham ridículos.
+      vai motel s:c
+    - “Boa noite.”
+      > O olho fecha.
+
+cena vinteQuatro
+  se avulsosLivres
+    Vinte e Quatro: O Dividido passou por aqui. Ele me deu metade do sanduíche dele. Eu comi chorando. Se você contar, eu te acho.
+    fim
+  rodizio
+    - Vinte e Quatro: Vinte e Quatro. Porteiro.
+      > Ele espera. Olha para cada um de vocês, sem pressa, com o olho que tem. Ninguém diz nada. Ele assente.
+      Vinte e Quatro: Bom. A gente vai se dar bem.
+    - Vinte e Quatro: Eu tomo conta do que está entre os parênteses. O que está fora não é problema meu. Dentro, se resolve primeiro.
+    - Vinte e Quatro: Me chamaram de menos do que eu sou uma vez só. Era um rapaz engraçado. Hoje ele é um rapaz sério.
+
+cena basilioMotel
+  > O Basílio está na poltrona da recepção, com um drinque na mão. O drinque está pela metade.
+  se !basilioDrinque
+    marca basilioDrinque
+    Cinco: Quem deu bebida para o meu primo?
+    Vinte e Quatro: Ele pediu.
+    Cinco: Ele *pediu*?
+    Vinte e Quatro: Do jeito dele.
+
+cena vezesBalcao
+  se missao.una = "vezes"
+    Vezes: Boa noite! Dois? Três? Aqui a gente não julga, a gente multiplica. Duas horas, café incluso, nome falso obrigatório.
+    eu: Dona Vinte e Cinco mandou a gente.
+    > O leque para no ar.
+    Vezes: Mais. Aquela mulher me deve um casamento e uma escada. Sobe, vai. Não aqui.
+    vai suite p:b
+    fim
+  se missao.una = "cartorio"
+    Vezes: O cartório é em cima, à esquerda. Os dois. O que funciona é o da esquerda. Se alguém perguntar, eu não pedi nada.
+    fim
+  se missao.una = "avulsos" ou missao.una = "carcereiro"
+    Vezes: Embaixo da cidade. Eu durmo em cima dele faz *quatro* meses. Vai. Vai logo.
+    fim
+  se missao.una = "reencontro"
+    cena reencontro
+    fim
+  se missao.una = "palacio"
+    rodizio
+      - Vezes: Ele está no quarto. Está dormindo. Ele ronca. Eu estou aqui embaixo ouvindo, que coisa ridícula.
+      - Vezes: O Palácio é lá em cima, no fim da praça. Leva o reflexo de todo mundo. Cuidado com o de vocês.
+    fim
+  rodizio
+    - Vezes: A Régua chama isto de crime. Os clientes chamam de quinta-feira.
+    - Vezes: Tem três tipos de hóspede: o que vem escondido, o que vem fugido e o Vinte e Oito, que vem sozinho e pede dois travesseiros.
+
+# ---------- suíte ----------
+cena suiteChega
+  se conheceVezes
+    fim
+  marca conheceVezes
+  olha Vezes b
+  > A suíte presidencial. Nenhum presidente jamais admitiu.
+  Vezes: Fecha a porta. Senta na cama. Não, na beirada, que ela anda.
+  Cinco: A cama *anda*?
+  Vezes: Tem rodas. É uma longa história e eu não estou nela.
+  Vezes: Então a Mais está viva, a velha. E mandou uma criança, um violeiro e um boneco de palha.
+  Cinco: Primo.
+  Vezes: E você. Deixa eu olhar. Um lenço, uma cara de susto e… tem mais alguém aí.
+  Una: Gostei dela.
+  Vezes: Você somou com alguém e não separou. Isso não é conta, meu bem. Isso é casamento.
+  eu: Preciso da segunda peça da Integral. São os…
+  Vezes: Os *limites*. De onde e até onde. Sem eles a soma não sabe quando começar nem quando parar. Eu tenho o de baixo. O de cima ficou com o outro.
+  eu: Com o Dividido.
+  Vezes: Não conheço.
+  > Ela se abana.
+  Vezes: Doze. Bigode. Canhoto. Ronca em dó. Não sei quem é.
+  Vezes: Vinte anos, e um dia eu volto da feira e tem um papel na mesa. Do *cartório*. No lugar do motivo, uma palavra só. Sabe qual?
+  Vezes: “*Desisto.*”
+  > Ninguém diz nada. Do quarto ao lado vem uma risada, e ela bate na parede com o leque.
+  Vezes: Vai lá no cartório. Descobre para onde mandaram aquele homem. Eu não quero saber. Mas você me conta.
+  missao una cartorio
+  Vezes: E não vai de mãos abanando. Somar é encostar. O que eu faço é outra intimidade. Dá a mão aqui.
+  aprende ×
+  Vezes: Isso. Cada um vira tantas vezes o outro. Cuidado: tudo que você faz com isso *cresce*. O carinho e o estrago.
+  Una: Eu quero fazer de novo.
+
+cena camaRodas
+  > Uma cama redonda, vermelha, com cabeceira de coração. Embaixo da colcha dá para ver quatro rodas de carroça.
+  se conheceVezes
+    Cinco: Quatro rodas. Isso não é uma cama. É um veículo com pretensões.
+
+cena penteadeira
+  se !espelhoMotel
+    marca espelhoMotel
+    > Você olha no espelho. Vê o seu lenço, a sua olheira, o seu cabelo. Quem está usando tudo isso pisca antes de você.
+    Una: Ah.
+    eu: Una?
+    Una: Não se mexe. Eu nunca tinha visto você de frente. De dentro é muito escuro.
+    memoria espelho
+    fim
+  > O espelho. Desta vez é só você. Você espera mais um pouco, para ter certeza.
+
+cena vezesSuite
+  se missao.una = "cartorio"
+    Vezes: Cartório. Lá em cima, à esquerda. Leva um lanche.
+    fim
+  Vezes: Estou só arrumando. Ele deixava tudo pela metade.
+
+cena quartoBeto
+  > Um quarto simples, com cama para dois e cobertor para um e meio. A graça, segundo o folheto, é disputar.
+
+# ---------- Seis e Nove ----------
+cena seisEscada
+  se missao.porta = "feita"
+    Seis da Escada: A gente erra de quarto todo dia. Ele também. No fim dá certo.
+    fim
+  Seis da Escada: Moço, este quarto é o *seis*. É o meu. Está escrito.
+  Nove da Escada: Está escrito *nove*. Eu li de cabeça para baixo, porque eu estava de cabeça para baixo. Mas eu li.
+  > A plaquinha do quarto está presa por um prego só. Ela balança.
+  missao porta olhar
+
+cena noveEscada
+  se missao.porta = "feita"
+    Nove da Escada: A gente se conheceu assim: eu caí da escada, ela me ajudou a levantar pelo lado errado. Faz seis anos. Ou nove.
+    fim
+  Nove da Escada: Eu não quero brigar. Eu quero dormir. Ela é que quer dormir no mesmo quarto que eu e diz que não.
+  Seis da Escada: Eu digo que é o MEU quarto!
+  Nove da Escada: Foi o que eu falei.
+  missao porta olhar
+
+cena plaquinhaPrego
+  se missao.porta = "feita"
+    se plaquinha = 3
+      > A plaquinha gira devagar. Seis. Nove. Seis.
+    senao
+      > A plaquinha, bem pregada. O corredor ficou um pouco mais triste.
+    fim
+  se missao.porta != "olhar"
+    > Uma plaquinha de quarto presa por um prego só. Está balançando.
+    fim
+  escolha : Um prego só. Dependendo de como a porta bate, o quarto é 6 ou é 9. Você tem outro prego no bolso.
+    - Pregar como 6
+      marca plaquinha 1
+      Seis da Escada: Obrigada. Viu? Meu quarto. Sozinha. Boa noite.
+      Nove da Escada: Boa noite.
+      > Nenhum dos dois sai do lugar.
+    - Pregar como 9
+      marca plaquinha 2
+      Nove da Escada: Ah. Então é meu. Pronto. Que bom.
+      Seis da Escada: Que bom.
+      > Nenhum dos dois sai do lugar.
+    - Guardar o prego
+      marca plaquinha 3
+      > Você deixa como está. A plaquinha balança e dá meia-volta.
+      Seis da Escada: Ainda bem que você não mexeu.
+      Nove da Escada: Imagina se *resolvesse*.
+      item alianca
+  missao porta feita
+
+cena quarto403
+  > Quarto *403*. De dentro, alguém pergunta se vocês viram o vizinho.
+cena quarto405
+  > Quarto *405*. Entre ele e o 403 a parede é um pouco larga demais.
+cena quarto404
+  > Aqui devia ter uma porta. Só tem parede, com marca de porta.
+  se !procura404
+    marca procura404
+    Vinte e Quatro: O hóspede do *quatrocentos e quatro* pagou adiantado e nunca mais foi encontrado. Não está desaparecido. É que ninguém encontra.
+    missao naoachado procurar
+
+# ---------- Quatrocentos e Quatro ----------
+cena quatroZeroQuatro
+  se missao.naoachado != "procurar" e missao.naoachado != "achou1" e missao.naoachado != "achou2"
+    Quatrocentos e Quatro: Você não me viu.
+    > É verdade. Você quase não viu.
+    fim
+  se missao.naoachado = "procurar"
+    Quatrocentos e Quatro: Ah, não. Você me *encontrou*? Isso não acontece. Conta até dez. Não, conta até mais.
+    > Quando você abre os olhos ele não está mais lá.
+    missao naoachado achou1
+    efeito conferir
+    fim
+  se missao.naoachado = "achou1"
+    Quatrocentos e Quatro: De novo? Embaixo da TERRA? Eu vim para o único lugar em que ninguém procura ninguém!
+    > Ele parece irritado. Um pouco, também, parece contente.
+    missao naoachado achou2
+    efeito conferir
+    fim
+  Quatrocentos e Quatro: Está bem. Está bem! Três vezes. Ninguém nunca procurou por mim três vezes.
+  Quatrocentos e Quatro: Diz para o porteiro que eu não volto. Mas que pode deixar a luz acesa.
+  missao naoachado feita
+  efeito conferir
+
+# ---------- cartório ----------
+cena entrarCartorio
+  se !entrouCartorio
+    marca entrouCartorio
+    > O Cartório de Pares. Cheira a cola, a carimbo e a alguém que esperou demais. Tem uma fila. No fim da fila tem outra.
+    Cinco: O Basílio está na frente da gente.
+    > O Basílio está na frente de vocês. Com senha.
+
+cena filaDois
+  rodizio
+    - Dois da Fila: Vim avisar que eu nasci. Já estou com quarenta anos. Está andando.
+    - Dois da Fila: Eu tinha a senha 7. Chamaram o 6 e o 8. Reclamei. Disseram que aqui não tem ímpar, então eu nunca tinha chegado.
+
+cena filaVinte
+  rodizio
+    - Vinte da Fila: O senhor pode guardar o meu lugar? Preciso ir ao enterro da pessoa que estava guardando antes.
+    - Vinte da Fila: Quando eu entrei nesta fila, ela era para casar. Agora é para a pensão.
+
+cena basilioCartorio
+  > O Basílio espera a vez dele sem reclamar. As pessoas da fila estão usando ele de exemplo.
+
+cena maquinaSenha
+  > Uma máquina de senhas. Você puxa um papel. Senha *2*. No painel, em letras grandes: “ATENDENDO: *2*”.
+  eu: Sou eu!
+  > Outras onze pessoas levantam o mesmo papel, sem esperança.
+
+cena pilhaPapel
+  rodizio
+    - > Uma pilha de processos. O de cima diz “URGENTE” e tem um ninho.
+    - > “Requerimento para requerer.” Está indeferido. Dá para ver que foi com gosto.
+    - > “Certidão de casamento.” No lugar da foto, um recibo.
+
+cena meiaFila
+  se missao.una != "cartorio"
+    Meia: Estou trabalhando.
+    fim
+  se falouMeia
+    Meia: O balcão é ali. Fala com o Doutor. E leva paciência, que a dele acabou antes de mim.
+    fim
+  marca falouMeia
+  > No meio da fila, entre o primeiro e o segundo, tem uma moça de tranças. Ninguém parece ter reparado nela.
+  Meia: Quer passar na frente? Dez vírgulas.
+  eu: Como você…?
+  Meia: Eu sou *um meio*. Fico entre o zero e o um. Em qualquer fila, eu cheguei antes do primeiro. É a única vantagem.
+  Cinco: Um meio? E cadê a outra meta
+  Meia: Não.
+  Cinco: Eu só ia per
+  Meia: *Não.*
+  escolha Meia: Dez vírgulas e o Doutor atende vocês. Eu conheço o carimbo dele.
+    - [se virgulas >= 10] Pagar
+      virgulas -10
+      Meia: Prazer. *Meia*. Não é apelido.
+    - “Faz fiado?”
+      Meia: Fiado eu faço por quinze. Está anotado. Eu anoto tudo.
+      marca fiadoMeia
+  abre cartorio:G
+  som portao
+  Meia: Pronto. Seja educado. Ele é.
+
+cena portaoCartorio
+  se falouMeia
+    fim
+  > Um portãozinho de madeira até a altura do joelho. Ninguém nunca pulou. Dava para pular. Você sente que não deve.
+
+cena doutor
+  se missao.una != "cartorio"
+    Doutor Meia-Meia-Meia: O seu processo está em andamento. Eu vejo daqui: ele está andando.
+    fim
+  Doutor Meia-Meia-Meia: Bem-vindo. O senhor já esteve aqui?
+  eu: Não.
+  Doutor Meia-Meia-Meia: Todos dizem isso. Alguns ainda estão.
+  > Ele é muito alto, muito magro e muito educado. Atrás dele faz calor.
+  eu: Eu procuro um papel. O marido da… de uma conhecida. Doze. Ele se registrou como avulso.
+  Doutor Meia-Meia-Meia: Naturalmente. Formulário *8-B*, em duas vias. A primeira via fica com a segunda.
+  Cinco: E a segunda?
+  Doutor Meia-Meia-Meia: Também.
+  > Ele abre uma gaveta. A gaveta é mais funda do que a parede. O braço dele entra até o ombro, vira à esquerda e volta com uma ficha.
+  Doutor Meia-Meia-Meia: “*Doze*, vulgo Dividido. Estado: *avulso*, a pedido. Motivo: ‘*desisto*’.” O espaço do motivo é para uma palavra. Economiza lágrima. Lágrima borra.
+  eu: E para onde ele foi?
+  Doutor Meia-Meia-Meia: Viajou.
+  eu: Para onde?
+  Doutor Meia-Meia-Meia: Para *baixo*. Quando um casal se desfaz, um dos dois tem de ser o avulso. A lei não diz qual. Costumam brigar. Este veio correndo. Chegou suado. Disse: “põe eu, antes que ela venha”.
+  > Você lê a ficha de novo. A letra é torta e apressada.
+  Una: Ele não largou ela. Ele correu para ser o preso.
+  Una: E ela acha que… Que merda. Que merda de formulário.
+  eu: Como se chega lá embaixo?
+  Doutor Meia-Meia-Meia: Da maneira usual. O senhor tem par?
+  escolha : Atrás do balcão, o chão tem o desenho de uma tampa. O Doutor está com a caneta na mão.
+    - “Tenho. Ela está comigo.”
+      Doutor Meia-Meia-Meia: Onde?
+      > Você bate a mão no peito. O Doutor anota. “*Alega* par.”
+      marca respondeuPar 1
+    - “Não. Estou sozinho.”
+      Una: Ei.
+      eu: (baixinho) É para ele carimbar.
+      Una: Eu sei para que é. Ei, mesmo assim.
+      marca respondeuPar 2
+  Doutor Meia-Meia-Meia: Assine aqui. E aqui. E perdoe a falta de escada. A verba veio em *escorregador*.
+  som carimbo
+  missao una avulsos
+  Cinco: Espera, espera! Eu também sou avulso! O Basílio se vira!
+  > O Basílio, na fila, não se abala.
+  Doutor Meia-Meia-Meia: E a moça de tranças? Meia, não é? Somos parentes?
+  Meia: *Não.*
+  Meia: Espera. Doze? O Doze que está lá embaixo? Aquele homem me deve uma *metade*. Afasta aí que eu vou junto.
+  entra meia
+  som foge
+  vai avulsos1 i
+
+# ---------- depósito ----------
+cena entrarAvulsos
+  se !entrouAvulsos
+    marca entrouAvulsos
+    > Vocês escorregam por bastante tempo. No meio do caminho tem um banco, para quem quiser descansar.
+    > Embaixo de Parelha tem outra Parelha. Beliches até o teto, um cano pingando, e gente. Muita gente. Todos sozinhos, um do lado do outro.
+    Cinco: “Foram viajar a dois.”
+    Meia: Eu avisei que era fria.
+    eu: Você não avisou nada.
+    Meia: Aviso é cinco vírgulas.
+
+cena avulsoDez
+  se avulsosLivres
+    Avulso Dez: A porta está aberta. Eu fico olhando para ela. Já, já eu vou.
+    fim
+  rodizio
+    - Avulso Dez: Eu sou viúvo. Ela morreu numa terça. Na quarta o cartório veio me buscar. Disseram que eu estava *incompleto*.
+    - Avulso Dez: Aqui não é ruim. Tem com quem conversar. É só não olhar para o teto na hora em que eles dançam lá em cima.
+
+cena avulsaQuarenta
+  rodizio
+    - Avulsa Quarenta: Eu *nunca* quis par. Eu avisei. Eu avisei em três vias.
+    - Avulsa Quarenta: Lá em cima me perguntavam: “ainda sozinha?” Ainda! Como se fosse uma fila!
+    - Avulsa Quarenta: O Dividido está nas celas de trás. Ele reparte o pão da gente. É um pão só. Dá para todo mundo. Ninguém entendeu e ninguém quer perguntar, vai que para de funcionar.
+
+cena avulsoVinteSeis
+  rodizio
+    - Avulso Vinte e Seis: Se você ouvir cantar parabéns, canta junto. Todo dia é aniversário de alguém aqui, a gente não tem calendário.
+    - Avulso Vinte e Seis: O Carcereiro é *Cento e Vinte*. Divide por quase tudo, se dá com todo mundo. É o jeito dele de não gostar de ninguém.
+
+cena avulsaDois
+  rodizio
+    - Avulsa Dois: Você também é Dois! Eu sou Dois sozinha. Dá para ser. Lá em cima não acreditam.
+    - Avulsa Dois: A minha outra metade, disseram que eu tinha que achar. Eu procurei. Quem estava faltando era eu.
+  se tem.meia e !meiaOuviu
+    marca meiaOuviu
+    > A Meia estava ouvindo. Ela finge que confere uma fivela.
+
+cena basilioAvulsos
+  > O Basílio. De braços abertos, no meio do pátio.
+  se !basilioEmbaixo
+    marca basilioEmbaixo
+    Cinco: COMO?
+    Avulso Dez: O senhor Basílio vem toda quinta. Traz notícias.
+
+cena mesaAvulsos
+  > Alguém montou uma mesa de conta com uma porta velha, duas cadeiras e muita saudade. O pessoal chama de *correio*.
+
+cena goteiraAvulsos
+  > Tinta pingando do teto. É a sobra das assinaturas do cartório, que escorre até aqui embaixo.
+
+cena portaoDozes
+  > “Ala A: só *múltiplos de 12*.” O Carcereiro organiza as pessoas pelo que ele consegue dividir.
+
+cena portaoQuadrados
+  > “Ala B: só *quadrados*.” Gente que é duas vezes a mesma coisa. Dá menos trabalho para contar.
+
+cena portaoGrande
+  > “Ala C: só *acima de 100*.” É a ala dos perigosos. A placa explica: “perigoso = difícil de carregar”.
+  se tem.meia
+    Meia: Dá para ser cem. É só multiplicar com vontade. Depois a gente se vira para passar na porta.
+
+cena portaoPouco
+  > “Saída de serviço: só *abaixo de 5*.” Para sair daqui é preciso ser pouca coisa. Alguém pensou nisso com carinho.
+
+cena dividido
+  se sinal.dividir
+    se missao.una = "carcereiro"
+      Dividido: A saída de serviço é ali embaixo. Só passa quem é pequeno. Divide, que dá.
+    senao
+      Dividido: Oi. Quer metade?
+    fim
+  > No fundo da última cela, um homem de bigode parte um pão. Ele dá metade para alguém. Parte a outra metade, dá metade. Parte de novo. Tem vinte pessoas comendo.
+  > Ele nunca chega no fim do pão. Também nunca come.
+  Dividido: Oi. Quer metade?
+  eu: Você é o Dividido?
+  Dividido: Depende. Quem está perguntando está bravo?
+  eu: A Vezes mandou a gente. Quer dizer: ela disse que não mandou.
+  > Ele para de partir o pão.
+  Dividido: Ela está comendo direito?
+  Meia: Ela está uma fera, isso sim. “Desisto.” Que recado é esse?
+  Dividido: O formulário só tinha espaço para *uma* palavra.
+  Dividido: Era “desisto de ganhar a discussão, você tem razão, volto quando der, tem sopa”. O homem carimbou na primeira.
+  Cinco: Vocês brigaram por quê?
+  Dividido: Pela louça. Aí ela disse “então vai embora”. Aí eu ri. Aí bateram na porta. Os vizinhos tinham ligado para o cartório. Casal que grita, um desce.
+  Dividido: Ela estava pondo o casaco para ir no meu lugar. Eu corro mais.
+  > Do teto vem barulho de salto alto. Ele olha para cima até o barulho passar.
+  Dividido: Toda noite, às onze. Ela fecha a recepção e anda do balcão até a escada. São *vinte e dois* passos. Eu durmo depois do vinte e dois.
+  Una: Eu vou chorar e vai sair pelo seu olho. Estou avisando.
+  se tem.meia
+    Dividido: Oi, Meia. Eu ainda te devo uma metade.
+    Meia: Deve. Depois a gente vê.
+  Dividido: Se vocês vão me tirar daqui, tirem todo mundo. O *Carcereiro* fica com as chaves, lá na saída de serviço. Só passa quem é pequeno.
+  Dividido: Dá a mão. Não precisa ter medo, isso não é tirar nada. É ver do que você é feito.
+  aprende ÷
+  Dividido: Quando não fecha certinho, sobra um Resto. Resto morde. É da vida.
+  missao una carcereiro
+
+cena carcereiroSala
+  se !viuCarcereiro
+    marca viuCarcereiro
+    Carcereiro Cento e Vinte: Visita! Que bom. Eu adoro visita. Ninguém vem.
+    > Ele está atrás de uma grade. Do lado de *dentro*. Tem uma poltrona, um rádio e trezentas chaves no cinto.
+    eu: Abre as celas.
+    Carcereiro Cento e Vinte: Gente, por que esse tom? Eu me dou com todo mundo. Dois, três, quatro, cinco, seis, oito. Pergunta por aí. Eu trato todos do *mesmo* jeito.
+    Meia: Isso não é elogio.
+    Carcereiro Cento e Vinte: São avulsos! Lá em cima iam ficar tristes. Aqui ficam tristes *juntos*. Eu fiz uma planilha.
+  senao
+    Carcereiro Cento e Vinte: De novo? Está vendo? Vocês gostam de mim.
+  luta carcereiro cadeado@24 cadeado@45 chefe=1 musica=carcereiro
+  marca venceuCarcereiro
+  > As chaves caem no chão. Trezentas, fazendo barulho de chuva.
+  se igualou
+    Carcereiro Cento e Vinte: Você ficou do meu tamanho e… é assim? É assim que eu fico, visto de fora?
+    Carcereiro Cento e Vinte: Leva as chaves. Eu nem sei qual abre a minha.
+  senao
+    > O lugar em que o Carcereiro estava ficou vazio. O rádio continua ligado. É um programa de casais.
+  Cinco: Qual é a chave?
+  > O Dividido passa por vocês, olha para o molho e parte ele no meio. Cento e cinquenta para cada lado. Depois de novo. No sexto corte sobra a certa.
+  som portao
+  > Abrem-se as celas. Ninguém sai. Ficam todos olhando para o vão, como se ele pudesse mudar de ideia.
+  Avulsa Dois: Eu vou primeiro. Eu vou *sozinha*. Eu sei ir.
+  > E ela vai. Aí vai todo mundo.
+  marca avulsosLivres
+  missao una reencontro
+  cura
+  vai parelha Y:b
+
+cena saidaServico
+  > A porta de serviço dá numa escadinha. A escadinha dá atrás de uma moita, no meio da praça. Onze anos embaixo dela, e era uma moita.
+
+# ---------- reencontro ----------
+cena dividoPraca
+  Dividido: Vai na frente. Eu estou… eu já vou. Estou só ajeitando o bigode.
+
+cena reencontro
+  musica silencio
+  > O Dividido entra. Ele tirou o chapéu que não tem. A Vezes está contando toalhas.
+  Vezes: …quarenta e cinco, quarenta e seis, quarenta e sete.
+  > Ela não levanta a cabeça.
+  Vezes: Uma palavra.
+  Dividido: O formulário…
+  Vezes: UMA. PALAVRA.
+  Dividido: Só tinha espaço para…
+  Vezes: EU SEI COMO É A PORRA DO FORMULÁRIO! Eu fui lá! Eu fui lá no dia seguinte! Eu tentei me trocar por você e ele disse que a vaga já estava *preenchida*!
+  > Silêncio. No corredor, a plaquinha de um quarto balança.
+  Dividido: Você foi lá?
+  Vezes: Quarenta e oito.
+  > Ela põe a última toalha na pilha. Dá a volta no balcão. São poucos passos. Ele conta com a boca, sem som.
+  Vezes: Você emagreceu. Você está pela metade.
+  Dividido: Oi, Vezes.
+  musica motel
+  > O Vinte e Quatro vira de costas, pendura a placa de “não perturbe” no próprio pescoço e fica de guarda.
+  espera 1
+  > *Mais tarde.*
+  Vezes: Então. Os limites.
+  Dividido: O de cima não está comigo. Quando me levaram, revistaram. O *Prefeito* achou bonito. Está pendurado no gabinete dele, atrás da mesa.
+  Cinco: Pendurado?
+  Dividido: Ele acha que é um quadro.
+  Vezes: O Palácio dos Espelhos. Você entra lá e quem aparece no vidro não é bem você. Já teve gente que saiu e deixou o reflexo.
+  Una: Reflexo.
+  Una: Eu quero ir. Eu quero ir AGORA.
+  Vezes: Vão. A gente vai levando os avulsos para casa, de um em um. E lubrificando as rodas daquela cama. Nunca se sabe.
+  missao una palacio
+
+# ---------- Palácio ----------
+cena palacioTrancado
+  se missao.una = "palacio"
+    vai palacio1 s:c
+    fim
+  > O Palácio dos Espelhos. Duas portas iguais, dois guardas iguais. Um deles é pintado.
+  > “Audiências só para casais, às segundas e às segundas.”
+
+cena entrarPalacio
+  se palacioChega
+    fim
+  marca palacioChega
+  musica silencio
+  > O salão é cortado ao meio por um espelho. Do outro lado do vidro, alguém levanta a cabeça no mesmo instante que você.
+  > Não é você.
+  Una: …
+  eu: Una.
+  Una: Eu estou com ESSA cara?
+  > Ela põe a mão no próprio rosto. A sua mão está no seu.
+  Una: Mexe o braço. O outro. O OUTRO. Olha! Sou eu! Eu tenho COTOVELO!
+  eu: Você consegue sair?
+  > Ela empurra o vidro. Você sente o frio na palma da mão.
+  Una: Não. Eu ando quando você anda. Só que para o lado contrário.
+  Una: Bom. Igual à vida inteira.
+  musica palacio
+  Cinco: Tem duas chapas no chão, uma de cada lado. E uma porta. Eu não sou engenheiro, mas eu já fui assaltado numa casa assim.
+  Una: Você pisa numa, eu piso na outra. *Ao mesmo tempo*. Se eu ficar presa numa parede, você continua andando e a gente se acerta.
+  marca noVidro
+
+cena chapas1
+  som portao
+  abre palacio1:P
+  efeito conferir
+  > As duas chapas afundam juntas. Uma porta se abre com um suspiro.
+  Una: Está vendo? Eu sempre disse que a gente funcionava melhor com um vidro no meio.
+
+cena chapas2
+  som portao
+  abre palacio2:P
+  efeito conferir
+  Una: Você foi para a parede de propósito, para eu passar.
+  eu: Fui.
+  Una: Quando a gente tinha seis anos você fazia isso no esconde-esconde. Eu achava que eu era boa.
+
+cena chapas3
+  camera 0 0 0.1
+  musica silencio
+  > Vocês estão frente a frente. Entre os dois, um dedo de vidro.
+  > Você encosta a mão. Ela encosta a dela. Está quente dos dois lados.
+  Una: Se eu sair, eu saio do tamanho que eu era?
+  eu: Não sei.
+  Una: E você? Volta a ser Um?
+  eu: Não sei.
+  Una: Bom. Se você mentisse eu ia saber. Eu estou aí dentro.
+  > Ela olha para você por mais tempo do que alguém consegue olhar para o próprio reflexo.
+  Una: Você está mais velho.
+  eu: Faz duas semanas.
+  Una: Então foram duas semanas de merda.
+  memoria vidro
+  som portao
+  abre palacio3:P
+  efeito conferir
+  musica palacio
+  Una: Vamos. Antes que eu fique melosa e você tenha que aguentar.
+
+cena sinoEspelho
+  > Um sino de prata. A placa diz: “Em caso de desencontro, *toque*.”
+  escolha : Tocar põe o reflexo de volta onde ele começou.
+    - Tocar
+      som sinal
+      espelho
+      Una: Opa. Pronto, voltei. Vamos do começo.
+    - Deixar
+
+cena quadroPalacio
+  rodizio
+    - > Um retrato do Prefeito e do irmão, de mãos dadas. O pintor repetiu o mesmo rosto. Na mão do irmão ele demorou mais.
+    - > Outro retrato, mais recente. Os dois outra vez. Um deles está um pouco desfocado.
+    - > O último retrato. O pintor deixou o irmão em branco e escreveu a lápis: “terminar quando ele posar”.
+
+cena basilioPalacio
+  > O Basílio está na sala de espera do gabinete, folheando uma revista. A revista está de cabeça para baixo.
+  Cinco: Eu desisto. Boa tarde, Basílio.
+
+cena gabinete
+  se !viuPrefeito
+    marca viuPrefeito
+    > Um gabinete em dobro: duas mesas, duas cadeiras, dois tinteiros. No fundo, um espelho do chão ao teto. O Prefeito está de pé na frente dele, ajeitando a faixa. O irmão, do outro lado, ajeita a dele.
+    Prefeito Sessenta e Quatro: Nós estávamos esperando. Nós pedimos chá. Nós já tomamos.
+    eu: O senhor prendeu a cidade embaixo da cidade.
+    Prefeito Sessenta e Quatro: Nós demos *ordem* à cidade. Antes de nós, as pessoas ficavam sozinhas em qualquer lugar. Em bancos. Em janelas. O senhor sabe o que é passar na rua e ver alguém sozinho numa janela?
+    Prefeito Sessenta e Quatro: Aqui ninguém mais precisa ver isso. Não é?
+    > O irmão, no espelho, concorda. Concorda no mesmo instante. No mesmo instante *exato*.
+    Una: Ei. Olha a mão dele.
+    eu: Prefeito, com quem o senhor está falando?
+    > O sorriso dele não muda. O do irmão também não.
+    Prefeito Sessenta e Quatro: Nós não gostamos do seu tom.
+  senao
+    Prefeito Sessenta e Quatro: Nós dissemos que ele voltava. Não dissemos?
+  luta prefeito prefeitoVidro chefe=1 musica=prefeito
+  marca venceuPrefeito
+  cena irmao
+
+cena irmao
+  musica silencio
+  > Atrás do espelho não tem reflexo nenhum. Tem um quarto pequeno, limpo, com uma cadeira.
+  > Na cadeira tem alguém de cartola e faixa. O cabelo foi penteado hoje de manhã. No rosto não tem nada escrito.
+  Cinco: Ele é…
+  Prefeito Sessenta e Quatro: Ele só está cansado.
+  > Ninguém responde. O Prefeito senta no chão, ao lado da cadeira, com a cartola no colo.
+  Prefeito Sessenta e Quatro: Nós éramos sessenta e quatro e sessenta e quatro. Meu irmão não quis assinar a Lei dos Pares. Trouxeram a máquina. Era um protótipo. Disseram: “assine o senhor, e quando a gente souber *desfazer*, ele é o primeiro”.
+  Prefeito Sessenta e Quatro: Isso faz onze anos. Eu penteio ele de manhã. Para o lado de que ele gostava.
+  > Cinco tira o chapéu. Depois se abaixa e entorta um pouco a cartola do irmão.
+  Cinco: Assim. Ninguém usa reto quando está à vontade.
+  > O Prefeito olha. Demora para conseguir falar.
+  Prefeito Sessenta e Quatro: Ele usava assim. Como é que você sabe?
+  Cinco: Eu tenho um amigo.
+  escolha Prefeito Sessenta e Quatro: Ele volta?
+    - “Tem um jeito. Ainda não está pronto.”
+      marca prefeitoSoube 1
+      Prefeito Sessenta e Quatro: Então eu continuo penteando.
+    - “Eu não sei.”
+      marca prefeitoSoube 2
+      Prefeito Sessenta e Quatro: Obrigado. Faz onze anos que me dizem que *sim*.
+  > Ele se levanta, tira um quadro da parede e entrega a você. É um traço pequeno, com um número que ainda não foi escrito.
+  item limiteCima
+  Prefeito Sessenta e Quatro: Eu achava que era arte. Eu gostava dele. Tinha cara de *até onde*.
+  Prefeito Sessenta e Quatro: Abra as portas da cidade. Eu… *eu* mando abrir. Eu. Que palavra curta.
+  missao una praca
+  marca noiteParelha
+  som sirene
+  > Lá fora, uma sirene. Só uma. Em Parelha, isso nunca aconteceu.
+  Una: Corre.
+  vai parelha N:b
+  cena execucao
+
+# ---------- a praça ----------
+cena execucao
+  musica silencio
+  camera 0 7 1.4
+  > É noite. A praça está cheia. Gente de mãos dadas, gente sozinha, gente que acabou de se conhecer direito. O Dividido está partindo um pão. A Vezes está fazendo ele render.
+  Vezes: Olha quem voltou! Deu certo? Deu certo! Come alguma coisa!
+  Dividido: Quer metade?
+  som sirene
+  efeito tremor
+  musica perigo
+  marca derivadaPraca
+  efeito conferir
+  > A carroça sem cavalo entra pelo portão. Em cima dela, o cano e as duas letras. Atrás dela, alguém de luvas brancas, com uma prancheta.
+  Inspetora Cem: Boa noite. Cem por cento de vocês estão presos. Sentem-se, por favor, vai demorar.
+  Inspetora Cem: Eu sou a Inspetora *Cem*. Vejo aqui vinte e dois por cento de casais e setenta e oito por cento de mentira. Não se envergonhem. É a média.
+  Inspetora Cem: Mas eu sou uma pessoa razoável. Procuro *uma* cabeça. Alguém aqui multiplica. Se ela vier, o resto vai para casa. Uma perda de menos de um por cento. É uma proposta excelente.
+  > A praça inteira olha para o chão. Ninguém olha para a Vezes. Olham tanto para o chão que dá no mesmo.
+  Vezes: Está bem, está bem. Sou eu. Quarenta e oito, dona de motel, dor nas costas. Anota aí que eu vim *andando*.
+  anda Vezes 0 2
+  anda Dividido 2 1
+  Dividido: Está errado. Sou eu.
+  Vezes: Dividido. Não.
+  Inspetora Cem: O senhor divide.
+  Dividido: É a mesma conta. Pergunta para ela. É só ler do outro lado.
+  Vezes: DIVIDIDO!
+  Inspetora Cem: Aceito a substituição. Fiscal Oito. O botão.
+  > O Oito está do lado da máquina. Ele segura o regulamento aberto. O livro treme.
+  Fiscal Oito: Inspetora. O formulário está em branco.
+  Inspetora Cem: Preenche depois.
+  Fiscal Oito: Inspetora, eu…
+  Inspetora Cem: Você gosta de *ordem*, Oito. Isto é uma ordem.
+  > O Oito olha para o botão. É um botão pequeno. Está limpo. Alguém lustra ele toda semana.
+  > O Oito é quem lustra.
+  Dividido: Vezes. Acho que eu deixei o gás aberto.
+  Vezes: O quê?
+  Dividido: Na cozinha. Vai lá fechar, vai. Antes que dê problema.
+  > Ela se vira para o motel. Um segundo. É para isso que serve.
+  som passa
+  efeito derivar
+  marca derivouDividido
+  efeito conferir
+  musica silencio
+  espera 1.2
+  > O Dividido está de pé no meio da praça, com metade de um pão na mão estendida.
+  espera 1
+  Vezes: O gás estava…
+  > Ela não termina.
+  Inspetora Cem: *Zero*. Muito bem. Agora ela.
+  Fiscal Oito: A senhora disse *uma*.
+  Inspetora Cem: Eu disse que era uma proposta. Propostas têm validade.
+  Meia: Tá. Não. Corre. CORRE, PORRA!
+  musica perigo
+  Vinte e Quatro: POR AQUI! TODO MUNDO ENTRE OS PARÊNTESES!
+  > Não sobra tempo de pensar. Vocês atravessam a recepção, o corredor, a suíte. O Vinte e Quatro chuta a parede do fundo, que cai inteira, com janela e tudo. Do outro lado é ladeira.
+  Vezes: Sobe na cama.
+  Cinco: Dona Vezes, com todo o respeito…
+  Vezes: SOBE NA CAMA!
+  corrida fuga
+  cena depoisFuga
+
+cena depoisFuga
+  marca fugiuParelha
+  marca noVidro 0
+  > No meio da ladeira, o Oito puxa o freio. A viatura dele para de atravessado na rua. As outras batem nela, uma por uma.
+  > Ele não olha para trás. Também não olha para vocês. Fica com as duas mãos no volante, vendo a cama ir embora.
+  cura
+  vai acampamento c:b
+  cena fogueiraDois
+
+# ---------- acampamento ----------
+cena fogueiraDois
+  se fogueiraDois
+    fim
+  marca fogueiraDois
+  musica fogueira
+  > A cama parou num campo, bem longe. Ninguém desceu por um tempo. Depois alguém fez uma fogueira.
+  > O Basílio está sentado do outro lado do fogo. Desta vez ninguém pergunta.
+  Vezes: Eu conferi o gás.
+  > Ela não está falando com ninguém.
+  Vezes: No meio da correria. Eu PAREI na cozinha para ver o gás. Estava fechado. Estava fechado desde ontem. Aquele filho da puta.
+  Meia: …
+  Vezes: Ele queria que eu estivesse de costas.
+  > O fogo estala. Cinco toca duas notas e desiste.
+  Vezes: Eu fiz a conta. Quarenta e oito por doze dá *quatro*. Quatro meses brigados. Depois vocês trouxeram ele de volta, e sabe quanto tempo a gente teve?
+  Vezes: Quatro horas.
+  > Você põe a mão no ombro dela. A sua mão esquerda vai antes de você mandar.
+  Una: Fala para ela que foi a Una.
+  eu: É a Una. Ela mandou.
+  Vezes: Eu senti. É mais leve.
+  escolha Vezes: Dá para trazer ele de volta?
+    - “Dá. Falta gente que lembre dele.”
+      Vezes: Eu lembro de tudo. Eu lembro até do que ele negava.
+    - “A gente vai tentar com tudo.”
+      Vezes: Tentar é coisa de quem divide. Vocês vão *conseguir* e depois vão me contar.
+  > Ela tira o leque, desdobra a última vareta e solta dela um traço pequeno, igual ao do Prefeito, com um número embaixo que também não foi escrito.
+  item limiteBaixo
+  Vezes: *De onde*. O dele era *até onde*. A gente brigou uma semana para ver quem guardava qual. No fim ele ficou com o que eu queria e eu fiquei com o que ele queria. Ninguém avisou o outro.
+  Cinco: Faltam quatro peças.
+  Vezes: O próximo está no *Crivo*, com os primos. Procurem o *Treze*. Ele não se divide com ninguém, não acredita em ninguém e vai odiar vocês. Digam que fui eu que mandei. Ele vai odiar mais.
+  eu: E a senhora?
+  Vezes: Eu volto. Tem uma cidade inteira de gente sozinha que não sabe fritar um ovo. E alguém tem que pentear aquele homem de manhã. Para a *esquerda*. Ele é canhoto até no cabelo.
+  Meia: Eu vou com eles.
+  Cinco: Vai? Por quê?
+  Meia: Ele ainda me deve uma metade.
+  > A Meia mexe no fogo com um graveto. O graveto já acabou faz tempo.
+  missao una crivo
+
+cena vezesFogueira
+  rodizio
+    - Vezes: O Crivo é para o sul, depois da linha das árvores. Lá ninguém dá bom dia. Eles acham que é *fator em comum*.
+    - Vezes: A cama fica. Ela merece. Já fugiu de três maridos, e do meu ela voltou.
+    - Vezes: O Vinte e Quatro mandou recado: fizeram uma eleição às pressas, para não ficar sem prefeito. Ganhou o Basílio. Dizem que ele *escuta*.
+
+cena basilioFogueira
+  se !basilioPrefeito
+    marca basilioPrefeito
+    Cinco: Você vai ficar, não vai?
+    > O Basílio não responde.
+    Cinco: Eles precisam mais de você do que eu. Eu entendo. É que eu nunca tive um primo que desse certo.
+    > O vento mexe a aba do chapéu de palha. Pode ter sido o vento.
+    fim
+  > O Prefeito Basílio. Ele parece cansado, mas é um cansaço bom.
+
+cena reguaCabeceira
+  > Uma das réguas que o Oito atirou ficou presa na cabeceira da cama. No lado dos milímetros tem alguma coisa riscado à unha.
+  se !leuRegua
+    marca leuRegua
+    > “*igual*”
+    Una: Ele errou todas de propósito.
+    eu: Ele apertou o botão.
+    Una: Também.
+
+cena camaFim
+  > A cama redonda, com uma roda a menos e um rasgo no formato de uma régua. Ainda está quente. É o melhor veículo em que você já fugiu.
+
+cena luaDois
+  > Uma lua só. Ela não parece incomodada.
+
+# ---------- fim provisório ----------
+cena fimEtapaTres
+  se fimEtapa3
+    fim
+  marca fimEtapa3
+  > Fim do segundo ato. O caminho para o Crivo ainda está sendo aberto a facão.
+  Una: Por quem?
+  eu: Não sei.
+  Una: Que trabalhe mais rápido.
+  > O jogo foi salvo. Quando a próxima parte sair, você continua deste ponto.
+
+cena suiteTrancada
+  se conheceVezes
+    vai suite p:c
+    fim
+  > “Suíte presidencial.” Trancada. Do outro lado da porta ninguém está fingindo que não está.
+
+cena portaVidro
+  > Uma porta de vidro, sem maçaneta. Só abre quando as duas chapas do chão estiverem pisadas ao mesmo tempo.
+
+cena vendedorHonesto
+  Vinte da Fila: Eu vendo aqui dentro as mesmas coisas, com *preço*. O pessoal estranha. Depois do primeiro susto com os juros, viram meus clientes.
+
+cena placaCrivo
+  > “CRIVO.” A placa foi riscada de dois em dois, depois de três em três, depois de cinco em cinco. Sobrou pouca placa.

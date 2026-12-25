@@ -17,6 +17,16 @@ const TODAS := {
 		"voto": "Vote no lugar da Quinze, na Assembleia. É preciso ser ímpar.",
 		"torre": "O Onze está adiantando o relógio. Suba a Torre das Treze Horas!",
 		"parelha": "Saia de Desparelha pelo sul, sendo par, e vá para Parelha.",
+		"disfarce": "Parelha só aceita gente em par, e o Cinco não tem o seu. Na estrada tem palha, e um espantalho com um bom chapéu.",
+		"portaoPar": "O Basílio está pronto. Apresente o primo do Cinco ao porteiro de Parelha.",
+		"vezes": "Ache a Vezes. Alguém em Parelha deve saber onde ela trabalha. Alguém que fale muito.",
+		"cartorio": "Descubra no Cartório de Pares para onde mandaram o Dividido.",
+		"avulsos": "O Dividido está nas celas de trás do Depósito de Avulsos. Mude de valor para passar pelas alas.",
+		"carcereiro": "O carcereiro fica na saída de serviço, que só abre para quem vale menos de 5. Divida-se.",
+		"reencontro": "Leve o Dividido até a Vezes, no Motel Parênteses.",
+		"palacio": "O segundo limite está pendurado no gabinete do Prefeito, no Palácio dos Espelhos.",
+		"praca": "Tem uma sirene na praça.",
+		"crivo": "Siga para o sul, até o Crivo, a terra dos primos. Procure pelo Treze.",
 	} },
 	"fila": { "nome": "O tracinho do Seu Sete", "passos": {
 		"achar": "Seu Sete perdeu o tracinho do meio no pomar, perto das pedras. Não pergunte o que ele fazia lá.",
@@ -32,6 +42,18 @@ const TODAS := {
 		"par": "Trinta e Três quer um par de meias iguais. No acampamento do portão alguém deve vender.",
 		"entregar": "Leve o par de meias para o Trinta e Três, com discrição. Pelo amor de Deus, com discrição.",
 	}, "premio": { "virgulas": 25, "vestigio": "11", "xp": 12 } },
+	"alma": { "nome": "Alma gêmea com garantia", "passos": {
+		"devolver": "A Trinta e Quatro pagou 34 vírgulas por uma alma gêmea e recebeu um espelho. O vendedor fica do outro lado da fonte.",
+		"voltar": "Leve o dinheiro de volta para a Trinta e Quatro.",
+	}, "premio": { "virgulas": 17, "vestigio": "34", "xp": 14 } },
+	"porta": { "nome": "Um prego só", "passos": {
+		"olhar": "O quarto da Seis e do Nove tem uma plaquinha presa por um prego só. Os dois juram que o quarto é deles.",
+	}, "premio": { "virgulas": 15, "xp": 14 } },
+	"naoachado": { "nome": "Não encontrado", "passos": {
+		"procurar": "O hóspede do quarto 404 sumiu. Ninguém nunca encontra. Fique de olho nos cantos de Parelha.",
+		"achou1": "Você encontrou o Quatrocentos e Quatro, e ele fugiu para um lugar em que ninguém procura ninguém.",
+		"achou2": "Ele fugiu de novo. Deve ter ido para onde a pessoa se vê tanto que ninguém repara nela.",
+	}, "premio": { "virgulas": 40, "vestigio": "404", "xp": 24 } },
 	"racha": { "nome": "Dez para três", "passos": {}, "premio": { "virgulas": 10, "xp": 10 } },
 	"valsa": { "nome": "Uma valsa para a tia", "passos": {
 		"aprender": "A tia do Cinco quer ouvir uma valsa. Ele diz que não sabe.",

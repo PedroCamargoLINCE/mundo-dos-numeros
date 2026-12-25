@@ -16,6 +16,7 @@ var desvio := Vector2.ZERO ## quanto a câmera olha para fora de você, nas cena
 var danca := false
 var balao := Balao.new()
 var eu: Pessoa
+var vidro: Pessoa ## o reflexo que anda do outro lado do espelho
 var atras: Array[Pessoa] = []
 var rastro: Array[Vector2] = []
 var nos := {} ## índice da coisa → nó
@@ -50,13 +51,16 @@ func montar(mundo: Mundo) -> void:
 				var v := chao.acaso(x, y, 97)
 				_sprite(Arte.arvore(v, p.arvores[(v / 4) % p.arvores.size()], p.tinta), Vector2(-46, -104), pe(x, y) + Vector2(v % 13 - 6, v % 9 - 5))
 			"%": _obj("pedra", pe(x, y))
+			"$": if m.chao(Vector2i(x, y - 1)) != "$": _obj("vidroTopo", pe(x, y))
 			"@": _obj("armario", pe(x, y) + Vector2(0, 4))
 			"|": _cerca(x, y)
 			"/", ")", "(", ">": _obj(Chao.ENFEITES[m.chao(Vector2i(x, y))], pe(x, y))
 	for i in m.coisas.size(): _coisa(i, m.coisas[i])
 	eu = Pessoa.criar({ "valor": m.valor() }.merged(Gente.HEROIS.voce), p)
 	eu.position = pe(m.e.x, m.e.y); pilha.add_child(eu)
-	atras = []; rastro = []
+	atras = []; rastro = []; vidro = null
+	if m.reflexo != null:
+		vidro = Pessoa.criar(Gente.HEROIS.una, p); vidro.position = pe(m.reflexo.x, m.reflexo.y); vidro.modulate = Color(0.86, 0.96, 1.0, 0.92); pilha.add_child(vidro)
 	grupo()
 	virar(m.e.dir)
 	var tam := Vector2(g[0].length(), g.size()) * T
@@ -112,8 +116,22 @@ func _coisa(i: int, c: Dictionary) -> void:
 			if v == "goteira": n = Goteira.new(); n.valor = c.valor; n.cor = Color(p.cor3); n.tinta = Color(p.tinta); n.position = onde; pilha.add_child(n); nos[i] = n; return
 			n = _obj(v, onde + (Vector2(0, 6) if c.tipo == "portao" else Vector2.ZERO), op)
 			if c.tipo == "portao": n.add_child(_placa(Mundo.regra(c.regra)[0].trim_prefix("só ").to_upper(), Vector2(0, -80), 15, false))
+		"chapa": n = Chapa.new(); n.palco = self; n.casa = Vector2i(c.x, c.y); n.cor = Color(p.cor2); n.tinta = Color(p.tinta); n.position = Vector2(c.x, c.y) * T + Vector2(32, 32); pilha.add_child(n); n.z_index = -1
 		"porta": if c.visual == "saida": n = Saida.new(); n.tinta = Color(p.tinta); n.cor = Color(p.cor1); n.position = Vector2(c.x, c.y) * T; pilha.add_child(n); n.z_index = -1
 	if n != null: nos[i] = n
+
+## Chapa no chão: acende quando você ou o reflexo está em cima.
+class Chapa extends Node2D:
+	var palco; var casa: Vector2i; var cor: Color; var tinta: Color; var acesa := 0.0
+	func _process(d: float) -> void:
+		var pisada: bool = palco.m.v("chapas:" + palco.m.e.mapa) or palco.m.aqui() == casa or palco.m.reflexo == casa
+		var antes := acesa; acesa = move_toward(acesa, 1.0 if pisada else 0.0, d * 6)
+		if acesa != antes or acesa == 0 and antes == 0 and Engine.get_process_frames() % 30 == 0: queue_redraw()
+	func _draw() -> void:
+		var f := Rect2(-25, -25 + acesa * 5, 50, 50)
+		draw_rect(Rect2(-25, -25, 50, 58), tinta); draw_rect(f.grow(3), tinta); draw_rect(f, cor.lerp(Color.WHITE, 0.55 - acesa * 0.55))
+		for k in [[tinta, 13.0], [Color.WHITE if acesa > 0.5 else cor, 6.0]]:
+			var o := f.get_center(); draw_line(o + Vector2(-10, -6), o + Vector2(10, -6), k[0], k[1]); draw_line(o + Vector2(-10, 6), o + Vector2(10, 6), k[0], k[1])
 
 class Goteira extends Node2D:
 	var valor; var cor: Color; var tinta: Color; var t := randf()
@@ -176,6 +194,7 @@ func _process(d: float) -> void:
 		if _passada > 0.2: _passada = 0.0; m.corrida()
 	_andar(d)
 	camera.position = eu.position + Vector2(0, -24) + desvio
+	if vidro != null: _refletir(d)
 	_dica()
 
 func _portoes() -> void:
@@ -240,6 +259,18 @@ func _andar(d: float) -> void:
 	if casa != m.aqui():
 		if rota.size() > 1 and m.coisa_em(casa) != null and m.coisa_em(casa).tipo in ["porta", "gatilho", "bicho"]: parar()
 		m.pisar(casa)
+
+## O reflexo acompanha até os meios passos, menos quando uma parede do lado de lá segura.
+func _refletir(d: float) -> void:
+	var meio := eu.position - pe(m.e.x, m.e.y); meio.x = -meio.x
+	for k in [Vector2i(int(signf(meio.x)), 0), Vector2i(0, int(signf(meio.y)))]:
+		if k == Vector2i.ZERO or m.livre(m.reflexo + k, true): continue
+		if k.x: meio.x = 0
+		else: meio.y = 0
+	var para := pe(m.reflexo.x, m.reflexo.y) + meio; var antes := vidro.position
+	vidro.position = vidro.position.move_toward(para, VEL * 1.9 * d)
+	vidro.andando = vidro.position.distance_to(antes) > 0.4
+	vidro.olhar = eu.olhar * Vector2(-1, 1)
 
 func _seguir(d: float) -> void:
 	for i in atras.size():

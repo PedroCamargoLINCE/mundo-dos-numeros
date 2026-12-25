@@ -2,16 +2,17 @@ class_name Mundo
 extends RefCounted
 ## O mundo em movimento, sem tela. A interface (a de verdade ou a de teste) entra em `ui` e responde a:
 ##   fala(quem, texto) · escolha(quem, texto, opcoes) -> int · batalha(b, def) · efeito(nome, dados)
-##   mesa() · loja(coisa) · mudou_mapa() · salvar()
+##   corrida(c) · mesa() · loja(coisa) · mudou_mapa() · salvar()
 
 const DIRS := { "c": Vector2i(0, -1), "b": Vector2i(0, 1), "e": Vector2i(-1, 0), "d": Vector2i(1, 0) }
 const OPOSTA := { "c": "b", "b": "c", "e": "d", "d": "e" }
-const SOLIDOS := "#^~%| !&@/)(>"
+const SOLIDOS := "#^~%| !&@/)(>$"
 const RESISTE := ["npc", "placa", "item", "mesa", "cama", "cartaz", "portao", "objeto", "loja", "goteira"]
 
 var ui
 var e: Estado
 var coisas: Array[Dictionary] = []
+var reflexo = null ## no Palácio, quem está do outro lado do vidro: Vector2i, ou null onde não há espelho
 var fixo := {}
 var ocupado := false
 var abortou := false ## uma derrota no meio de uma cena interrompe a cena
@@ -39,7 +40,7 @@ func aqui() -> Vector2i: return Vector2i(e.x, e.y)
 ## Prepara as coisas do mapa atual.
 func montar() -> void:
 	var m := mapa()
-	coisas = []; fixo = {}
+	coisas = []; fixo = {}; reflexo = null
 	for y in m.grade.size():
 		var l: String = m.grade[y]
 		for x in l.length():
@@ -49,9 +50,14 @@ func montar() -> void:
 				c.merge({ "id": s, "x": x, "y": y, "x0": x, "y0": y, "sumiu": false, "pausa": 0 }, true)
 				c.merge({ "dir": "b" })
 				coisas.append(c)
+				if c.tipo == "reflexo": reflexo = Vector2i(x, y)
 				if c.tipo == "casa":
 					for j in int(c.h):
 						for i in int(c.w): fixo[Vector2i(x + i, y + j)] = c
+
+## Põe o reflexo (e você) de volta no começo da sala.
+func montar_reflexo() -> void:
+	for c in coisas: if c.tipo == "reflexo": reflexo = Vector2i(c.x0, c.y0)
 
 func ativa(c: Dictionary) -> bool:
 	if c.sumiu: return false
@@ -78,6 +84,7 @@ func livre(p: Vector2i, bicho := false) -> bool:
 	if SOLIDOS.contains(chao(p)) or fixo.has(p): return false
 	var c = coisa_em(p)
 	if c == null: return true
+	if c.tipo in ["chapa", "marca", "reflexo"]: return true
 	if bicho: return false
 	if c.tipo == "portao": return portao_aberto(c)
 	return not c.tipo in RESISTE or c.has("atravessa")
@@ -119,14 +126,50 @@ func por(marca: String) -> void:
 
 ## Chamado quando você entra numa casa nova do mapa.
 func pisar(p: Vector2i) -> void:
+	var foi := p - aqui()
 	e.x = p.x; e.y = p.y; e.passos += 1
 	if ocupado: return
+	if reflexo != null and await refletir(foi): return
 	var c = coisa_em(p)
 	if c == null: return
 	match c.tipo:
 		"porta": await entrar_porta(c)
 		"gatilho": await rodar(func(): await Roteiro.rodar(c.cena, self))
 		"bicho": await encontrar(c)
+
+## O espelho: quem está do outro lado anda ao contrário de você na horizontal. Parede dela só segura ela.
+func refletir(foi: Vector2i) -> bool:
+	reflexo = passo_refletido(reflexo, foi)
+	var marca := "chapas:" + e.mapa
+	if v(marca) or mapa().chapas == "": return false
+	var cs := coisas.filter(func(c): return c.tipo == "chapa")
+	if not cs.all(func(c): return Vector2i(c.x, c.y) in [aqui(), reflexo]): return false
+	e.bandeiras[marca] = 1
+	await rodar(func(): await Roteiro.rodar(mapa().chapas, self))
+	return true
+func passo_refletido(r: Vector2i, foi: Vector2i) -> Vector2i:
+	for d in [Vector2i(-foi.x, 0), Vector2i(0, foi.y)]:
+		if d != Vector2i.ZERO and livre(r + d, true) and r + d != aqui(): r += d
+	return r
+func no_vidro(p: Vector2i) -> bool: return chao(p) == "$"
+## O menor caminho que pisa em todas as chapas ao mesmo tempo (só para os testes e para o robô). null se não existe.
+func resolver_espelho():
+	var alvos := coisas.filter(func(c): return c.tipo == "chapa").map(func(c): return Vector2i(c.x, c.y))
+	var ini := [aqui(), reflexo]; var veio := { ini: null }; var fila := [ini]; var k := 0
+	while k < fila.size():
+		var s: Array = fila[k]; k += 1
+		if alvos.all(func(a): return a in s):
+			var r := []
+			while veio[s] != null: r.push_front(veio[s][1]); s = veio[s][0]
+			return r
+		for d in DIRS.values():
+			var p: Vector2i = s[0] + d; var c = coisa_em(p)
+			if not livre(p) or c != null and c.tipo in ["porta", "gatilho", "bicho"]: continue
+			var q: Vector2i = s[1]
+			var f := Vector2i(-d.x, d.y)
+			if livre(q + f, true) and q + f != p: q += f
+			if not veio.has([p, q]): veio[[p, q]] = [s, d]; fila.append([p, q])
+	return null
 
 ## Tenta passar por uma porta que fica dentro de uma casa ou parede.
 func entrar_porta(c: Dictionary) -> void:
@@ -140,7 +183,7 @@ func na_frente():
 	var d: Vector2i = DIRS[e.dir]
 	var c = coisa_em(aqui() + d)
 	if c == null and chao(aqui() + d) == "&": c = coisa_em(aqui() + d * 2)
-	if c != null and c.tipo in ["marca", "gatilho"]: return null
+	if c != null and c.tipo in ["marca", "gatilho", "reflexo", "chapa"]: return null
 	return c
 
 func interagir(c = null) -> bool:
@@ -359,6 +402,8 @@ func comando(c: String, a: Array, op: Dictionary) -> void:
 		"memoria": await lembrar(a[0])
 		"vai": await ir(a[0], a[1])
 		"cena": await Roteiro.rodar(a[0], self)
+		"corrida": await ui.corrida(Corrida.new({ "fuga": Bichos.FUGA }[a[0]], dado.randi()))
+		"espelho": montar_reflexo(); await ui.efeito("espelho", {})
 		"abre": e.bandeiras["aberta:" + a[0]] = 1; e.bandeiras["portao:" + a[0]] = 1
 		"vigia": e.vigiar(int(a[0]))
 		"cura": e.curar()

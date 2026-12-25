@@ -45,6 +45,10 @@ func efeito(nome: String, dados: Dictionary) -> void:
 	if nome in ["sair", "entrar", "olha"]: return
 	var d := dados.duplicate(); d.erase("coisa")
 	diario.append("[%s] %s" % [nome, str(d).left(110)])
+func corrida(c: Corrida) -> void:
+	while c.fim == "" and c.tempo < 300: c.passo(1 / 60.0, c.piloto())
+	if c.fim == "": falhas.append("fuga sem fim")
+	diario.append("FUGA %.0fs %s" % [c.tempo, c.conta])
 func mesa() -> void:
 	for x in pedidos:
 		if x == "base": await m.voltar_a_base(); continue
