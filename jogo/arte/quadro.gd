@@ -35,7 +35,7 @@ func _ready() -> void:
 		_camadas.append([no, acompanha])
 		for g in gente: if int(g.get("camada", camadas.size() - 1)) == i: no.add_child(_pessoa(g, p))
 	if d.has("clima"):
-		var c := Clima.new(); c.tipo = d.clima; c.cor = Color(Paletas.cor(d.get("climaCor", "claro"), p)); _camadas[-1][0].add_child(c)
+		var c := Ar.new(); c.tipo = d.clima; c.cor = Color(Paletas.cor(d.get("climaCor", "claro"), p)); _camadas[-1][0].add_child(c)
 	var cam: Array = d.get("camera", [0, 0, 1.0, 0, 0, 1.06, 16])
 	_de = Vector3(cam[0], cam[1], cam[2]); _ate = Vector3(cam[3], cam[4], cam[5]); _dura = cam[6]; _cam = _de
 	resized.connect(_ajustar); _ajustar()
@@ -66,7 +66,7 @@ func fechar() -> void:
 	queue_free()
 
 ## Coisas pequenas que caem ou flutuam na frente de tudo.
-class Clima extends Node2D:
+class Ar extends Node2D:
 	var tipo := "po"; var cor := Color.WHITE
 	var g := []
 	const AREA := Vector2(1500, 860)

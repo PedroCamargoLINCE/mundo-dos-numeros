@@ -4,7 +4,7 @@ extends SceneTree
 var pr: Principal
 var erros := 0
 var certas := 0
-const PARTES := ["andar", "conversa", "aula", "mira", "pausar", "refazer", "rastro", "cama", "sinais", "conluio", "mesa", "vidro", "patio", "dicas"]
+const PARTES := ["andar", "conversa", "aula", "mira", "pausar", "refazer", "rastro", "cama", "sinais", "conluio", "mesa", "vidro", "patio", "dicas", "pegadas"]
 func _init() -> void: _ir.call_deferred()
 func e(cond: bool, t: String) -> void:
 	if cond: certas += 1
@@ -200,3 +200,8 @@ func dicas() -> void:
 	await q(50); await foto("dicas1"); var mo := InputEventMouseButton.new(); mo.button_index = MOUSE_BUTTON_LEFT; mo.pressed = true; Controle.ouvir(mo); e(Controle.no_mouse, "quem clica vê o mouse"); await q(8); await foto("dicas2")
 	var j := InputEventJoypadButton.new(); j.pressed = true; Controle.ouvir(j); e(Controle.nome("confirmar") == "A" and not Controle.no_mouse, "quem pega o controle vê os botões"); await q(8); await foto("dicas3")
 	Controle.esquecer(); fundo.queue_free(); await q(2)
+
+func pegadas() -> void:
+	await entrar("vila", "a:b", { "missoes": { "una": "procurar" }, "ordem_missoes": ["una"] }); var g := pr.palco.pegadas
+	await q(20); e(g._pes.is_empty(), "quem acabou de chegar não vê nada"); g.perdido = Pegadas.PERDIDO; await q(75); e(g._pes.size() > 6, "quem se perdeu vê as pegadas"); await foto("pegadas")
+	pr.m.e.bandeiras.novidade = 1; await q(3); e(g._pes.is_empty() and g.perdido < 1, "e elas somem quando algo novo acontece")

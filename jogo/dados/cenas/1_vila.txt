@@ -205,6 +205,7 @@ cena voNoveSoma
   Vó Nove: …
   Vó Nove: Esse lenço fui eu que tricotei.
   > A panela cai no chão. Ninguém olha para a panela.
+  musica vo
   Vó Nove: Senta. Senta antes que eu caia.
   eu: A gente somou, Vó. O fiscal chegou, ela me deu a mão, e depois só tinha eu. A Una morreu?
   Vó Nove: É o que eles ensinam. “Somou, sumiu.” Ouvi essa merda a vida inteira, de gente que nunca abriu um número para ver o que tem dentro.
@@ -336,6 +337,7 @@ cena mesaDaEscola
 cena oitoPonte
   se !oitoFalou
     marca oitoFalou
+    musica oito
     Fiscal Oito: Ah. O Dois da escola.
     Fiscal Oito: Fiquei pensando numa coisa. Entrei naquela sala atrás de um Um e de outro Um. E encontrei um Dois.
     eu: Coincidência.
@@ -350,6 +352,7 @@ cena oitoPonte
   > Ele tira o quepe, olha dentro do quepe, põe o quepe do lado errado.
   Fiscal Oito: Isso não vai constar do relatório.
   Fiscal Oito: Some da minha frente antes que eu me lembre de quem eu sou.
+  musica lugar
   missao una estrada
 
 cena placaEstrada

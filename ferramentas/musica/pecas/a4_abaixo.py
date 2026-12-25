@@ -123,7 +123,7 @@ def conta(): # A Conta veio cobrar, e é você
     p.v("A*", "metais", 0, a, oit=0, cam="melodia").v("A*", "saxGrave", -4, a, oit=0, pan=-.25, cam="melodia").v("B*", "trompa", 0, b, oit=0, cam="melodia").v("B*", "coro", -6, "[1 3 5] - - - - - - -", rel=True, oit=2).v("C", "violino", 0, c, oit=1, cam="melodia").v("B2", "trompete", -3, b, oit=1, pan=.25, cam="melodia")
     p.v("*", "guitarraSuja", -8, "[1 5]' [1 5]' . [1 5]' [1 5]' . [1 5]' .", rel=True, oit=0, pan=-.38).v("*", "guitarraSuja", -8, "[1 5]' [1 5]' . [1 5]' . [1 5]' . [1 5]'", rel=True, oit=0, pan=.38).v("*", "baixoPalheta", -4, "1 1 . 1 1 . 1 . | 1 1 . 1 . 1 5 >", rel=True, oit=0)
     p.v("*", "bumbo", -5, "x..x..x.x..x....", 4).v("*", "caixa", -7, "....x.......x..g", 4, vira="..x.x.xxx.xxxxxx").v("*", "bumbao", -8, "x....... | x.....x.").v("*", "mesa", -9, "....x...", pan=.3).v("*", "lapis", -12, "x.xxx.xxx.xxx.xx", 4, pan=.45).v("*", "prato", -11, "x....... | ........")
-    p.v("A*", "assobio", -2, "8 5 3 2 1 - 1 - | - - - - . . . . | . . . . . . . . | . . . . . . . . | . . . . . . . . | . . . . . . . . | . . . . . . . . | . . . . . . . .", oit=3, cam="una", pan=.2); _luta(p); return p
+    p.v("A*", "assobio", -2, "8 5 3 2 1 - 1 - | - - - - . . . . | . . . . . . . . | . . . . . . . . | . . . . . . . . | . . . . . . . . | . . . . . . . . | . . . . . . . .", oit=3, cam="una", pan=.2); _luta(p); L.virada(p); return p
 
 
 def lutaAbaixo(): # briga de quem deve com quem cobra
@@ -147,7 +147,7 @@ def menoscem(): # valsa doce demais. O chá está servido
     p.v("A", "vibrafone", 0, a, 1, oit=1, cam="melodia").v("B*", "violino", 0, b, 1, oit=0, cam="melodia").v("C", "xilofone", 0, c, 1, oit=1, cam="melodia").v("C", "metais", -5, "[1 3 5]! - - | [1 3 5]' . .", 1, rel=True, oit=0, pan=-.3).v("A2", "violino", 0, a, 1, oit=1, cam="melodia").v("A2", "vibrafone", -5, a, 1, oit=1, pan=.35, cam="melodia").v("B2", "trompete", -3, b, 1, oit=0, pan=.25, cam="melodia")
     p.v("*", "piano", -8, ". [3 5 8]' [3 5 8]'", 1, rel=True, oit=0, pan=.3).v("*", "contrabaixo", -5, "1 - . | 5 - .", 1, rel=True, oit=-1).v("*", "baixoEletrico", -7, "1 - . | 5 - .", 1, rel=True, oit=-1).v("*", "cordas", -11, "[1 3 5] - -", 1, rel=True, oit=1, pan=-.3).v("A*", "harpa", -12, "1 5 8 10 12 15 | . . . . . .", rel=True, oit=0, pan=.45)
     p.v("*", "bumbao", -7, "x.. | x..", 1).v("*", "caixaClara", -11, "..x.x. | ..x.xg").v("*", "triangulo", -16, "x..", 1, pan=.4).v("B* C", "prato", -13, "x.. | ... | ... | ...", 1)
-    p.v("*", "timpano", -4, "1 . 1 . 1 .", rel=True, oit=-1, cam="aperto").v("*", "tremulo", -6, "[1 5 8] - - - - -", rel=True, oit=1, cam="aperto").v("*", "viola", -3, "1 3 5 8 5 3", rel=True, oit=1, cam="cinco", pan=-.35).v("*", "tuba", -2, "1 . 5' . 5' .", rel=True, oit=-1, cam="treze", pan=.25).v("*", "fagote", -3, "1' . 8' . 5' .", rel=True, oit=-1, cam="quatro", pan=.4); return p
+    p.v("*", "timpano", -4, "1 . 1 . 1 .", rel=True, oit=-1, cam="aperto").v("*", "tremulo", -6, "[1 5 8] - - - - -", rel=True, oit=1, cam="aperto").v("*", "viola", -3, "1 3 5 8 5 3", rel=True, oit=1, cam="cinco", pan=-.35).v("*", "tuba", -2, "1 . 5' . 5' .", rel=True, oit=-1, cam="treze", pan=.25).v("*", "fagote", -3, "1' . 8' . 5' .", rel=True, oit=-1, cam="quatro", pan=.4); L.virada(p); return p
 
 
 def gelo(): # o lago quebrando atrás de vocês

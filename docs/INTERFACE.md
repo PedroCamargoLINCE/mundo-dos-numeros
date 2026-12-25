@@ -11,6 +11,8 @@ Tudo abaixo é [Claude], para cumprir isso. Vale para todas as frentes. Quem cui
 4. **Uma coisa de cada vez pede atenção.** No máximo dois avisos de canto à vista. Um só letreiro grande. Se duas coisas mudam juntas, a menos importante espera.
 5. **Detalhe mora no caderno.** A tela de jogo responde "o que faço agora?". O caderno responde "o que eu tenho, quem eu sou, o que já aconteceu?". Número que não muda decisão nesta rodada não vai para a tela de jogo.
 
+Quem prefere tudo à vista liga "Painel do mapa: sempre à vista" nos Ajustes (`Painel.sempre`). O padrão continua quieto, e é para o padrão que se desenha.
+
 ## O que cada tela pode ter
 | Tela | Sempre | Aparece e some | Nunca |
 |---|---|---|---|
@@ -27,7 +29,7 @@ O painel do mapa volta inteiro quando o jogador fica três segundos parado, e ao
 2. **Recurso novo** (algo que sobe e desce): um selo em `Painel.selos`, igual ao das vírgulas, que aparece quando o valor muda. Use `Painel.selo(id, peças, le, pinta, fixo)` depois da cena que apresenta o recurso, e avise a frente de design para o desenho.
 3. **Ação nova na luta**: entra na fila de ações da direita (`Luta._mais`). Passou de quatro botões, o grupo vira gaveta, como o bolso. Operando novo entra em `linha_op`, que vira gaveta sozinha com mais de quatro opções.
 4. **Estado novo de inimigo**: muda a cor do selo de intenção (`dados.memoria.animo`: `raiva`, `medo`) e ele diz em voz alta na hora. Não ganha ícone próprio.
-5. **Ganhou, perdeu, aprendeu**: `Principal.aviso(titulo, cor, detalhe)`. Não crie outro sistema de aviso.
+5. **Ganhou, perdeu, aprendeu**: `Principal.aviso(titulo, cor, detalhe, barra)`. Não crie outro sistema de aviso. `barra = [de, para, voltas]` põe no aviso uma barra que enche à vista (é assim que a experiência aparece no fim da luta); subir de nível é um segundo aviso, amarelo, com o que mudou.
 6. **Momento grande** (sinal novo, mudança de valor, memória): um cartão de tela cheia em `ui/cartoes.gd`. Um por cena, no máximo.
 7. **Página nova no caderno**: escreva a função com `_tit`, `_txt` e `_linha`, e só a liste quando a marca da mecânica existir.
 
@@ -43,10 +45,11 @@ O jogo parece uma impressão barata em poucas cores, recortada e colada.
 - **Contorno de tinta em tudo.** A tinta é a cor `tinta` da paleta da região (quase preta, puxada para o azul ou o roxo), nunca preto puro. Traço de 4 numa figura de 100 de altura, pontas e cantos redondos. Caixa de interface: borda de 3 a 5.
 - **Cor chapada.** Papel, tinta e as três cores da vez (`cor1`, `cor2`, `cor3`). Sem degradê, sem brilho suave, sem transparência para dar volume. Sombra é uma forma chapada deslocada, da cor da tinta.
 - **Fora de registro.** O preenchimento sai uns 3 para a direita e para baixo do contorno (`Arte.fora`). É o que dá cara de impressão; não corrija.
+- **Onde a cor some, some em retícula.** Luz, névoa, nevasca e borda de visão são um corte seco com fio de tinta e bolinhas que vão diminuindo, nunca um esfumado (`cena/clarao.gdshader` é o modelo).
 - **O grão é um só.** `cena/papel.gdshader` passa por cima da tela inteira. Desenho novo não leva textura própria.
 - **Movimento de recorte.** Estica e achata, pula, treme, gira inteiro. Entrada com mola (`TRANS_BACK`, `TRANS_ELASTIC`), saída seca. Nada de borrão de movimento.
 - **Um efeito grande por vez.** Tremor de tela, clarão e letreiro não se somam no mesmo instante. Efeito de golpe dura menos de um segundo e não cobre a previsão nem o selo dos inimigos.
 - **Ilustração de tela cheia** segue tudo acima, usa a paleta da região da cena e deixa uma área calma para o texto, se houver. Uma por cena.
 
 ## Antes de entregar uma tela
-Fotografe com `testes/telas.gd` no pior caso, não no caso bonito: `-- cheia` monta quatro contra quatro com o bolso cheio. Se dois textos se encostam, ou a mesa passa de duas linhas, ainda não está pronto. Tudo tem de funcionar só com teclado, só com mouse e só com controle.
+Fotografe com `testes/telas.gd` no pior caso, não no caso bonito: `-- cheia` monta quatro contra quatro com o bolso cheio, `-- menus 9` abre o caderno com tinta 12 e todos os sinais, `-- mao` e `-- gelo clarao lanterna` mostram o que aparece no mapa. Se dois textos se encostam, ou a mesa passa de duas linhas, ainda não está pronto. Tudo tem de funcionar só com teclado, só com mouse e só com controle.

@@ -61,6 +61,7 @@ A fila (`.github/workflows/fila.yml`) pega todos os que estão esperando, põe u
 - **Um depende do outro:** ponha a etiqueta no segundo depois que o primeiro entrar.
 - **Enviou mais depois da etiqueta:** a fila leva o que viu quando montou o conjunto. O pull request continua aberto com o resto e entra na vez seguinte.
 - **Mudou `.github/workflows`:** a fila não tem permissão para isso. Peça à frente de testes.
+- **Não aconteceu nada:** pull request em conflito com a `main` não chama a fila. Rode `ferramentas/bin/junta` e ponha a etiqueta de novo.
 
 Conserto urgente de `main` quebrada também vai pela fila: fale com a frente de testes, que segura os outros.
 

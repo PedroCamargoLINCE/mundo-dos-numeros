@@ -17,9 +17,10 @@ func _tudo() -> void:
 	Roteiro.carregar(); Mapas.carregar()
 	arquivos(); janela(); numeros(); batalha(); pares(); primos(); negativos(); levantar(); roteiros(); mapas(); salvar()
 	ConfereCombate.tudo(self)
-	await batente(); await fiado(); await vestir(); await colcha(); manias()
+	await batente(); await fiado(); await vestir(); await colcha(); await duplas(); manias()
 	await TesteMao.conferir(self)
 	TesteGelo.conferir(self)
+	rumo()
 	if not "regras" in OS.get_cmdline_user_args(): await historia()
 	for x in erros: printerr("FALHOU  ", x)
 	print("%d conferências certas, %d erradas" % [ok, erros.size()])
@@ -35,6 +36,19 @@ func arquivos(pasta := "res://") -> void:
 		var linhas := FileAccess.get_file_as_string(x).split("\n")
 		for i in linhas.size(): if linhas[i].begins_with("<<<<<<< ") or linhas[i].begins_with(">>>>>>> ") or linhas[i] == "=======": e(false, "%s:%d: sobrou marca de conflito" % [x, i + 1])
 		if f.get_extension() == "gd": var s = load(x); e(s is GDScript and s.can_instantiate(), "%s não compila" % x)
+
+## Quem se perde vê para onde ir: todo passo da história tem um alvo que existe e dá para alcançar.
+func rumo() -> void:
+	teste("rumo")
+	for k in Missoes.TODAS.una.passos: e(Rumo.PARA.has(k) or k in Rumo.SEM, "o passo “%s” não tem rumo em nucleo/rumo.gd" % k)
+	var de := "vila"
+	for k in Rumo.PARA:
+		var a: Array = Rumo.PARA[k]
+		if not Mapas.todos.has(a[0]): e(false, "%s: não há mapa %s" % [k, a[0]]); continue
+		e(Mapas.todos[a[0]].coisas.has(a[1]), "%s: não há %s em %s" % [k, a[1], a[0]])
+		e(de == a[0] or Rumo.proximo(de, a[0]) != "", "%s: não há portas de %s até %s" % [k, de, a[0]]); de = a[0]
+	var m := Mundo.new(Robo.new()); m.e.mapa = "vila"; m.e.missoes = { "una": "procurar" }; m.e.bandeiras.acordou = 1; m.por("a:b"); m.montar()
+	var c := Rumo.caminho(m); e(c.size() > 3, "da vila há caminho até o pomar (%d casas)" % c.size())
 
 func janela() -> void:
 	teste("janela")
@@ -385,6 +399,19 @@ func colcha() -> void:
 	a.poupados.append_array(["dado", "relogio", "grude"]); r.respostas = { "Com quem fica": 1 }; await Colcha.noite(m); ig([a.retalhos, a.vestidos.get("colcha")], [3, "cinco"], "no terceiro vira colcha")
 	var antes := a.vida_max("cinco"); await Colcha.noite(m); ig([a.retalhos, a.vida_max("cinco") - antes], [4, Colcha.VIDA], "cresce com gente nova"); e(Vestir.heroi(a, "cinco").veste.contains("colcha4"), "e aparece no desenho")
 	for c in Roteiro.cenas: if c.begins_with("retalho_"): e(Bichos.TODOS.has(c.trim_prefix("retalho_")), "retalho de quem não existe: " + c)
+
+## Duplas: a terceira vez dá conversa, uma por noite, e a primeira conta da dupla em cada luta não paga o conluio.
+func duplas() -> void:
+	teste("duplas")
+	var a := Estado.new(); a.bandeiras = { "somou": 1 }; a.grupo = ["voce", "cinco", "meia"]; var r := Robo.new(1, a)
+	var conta := { "heroi": "meia", "parceiro": "cinco", "interno": "+", "sinal": "−", "alvo": 1 }; var hs := func() -> Array: return [h("voce", 2), h("cinco", 5), h("meia", 3)]
+	var b := luta(hs.call(), [90], { "habitos": { "dupla:cinco_meia": 2 } }); var cheio: int = b.prever(conta).custo; var x := b.agir(conta)
+	ig(b.habitos["dupla:cinco_meia"], 3, "conta igual, não importa quem puxou"); e(x.eventos.all(func(v): return v.t != "dupla"), "sem nome ainda")
+	a.habitos = b.habitos; a.habitos["dupla:cinco_treze"] = 9; await Duplas.noite(r.m); ig(Duplas.de(a), ["cinco_meia"], "quem não está no grupo espera"); await Duplas.noite(r.m); ig(Duplas.de(a).size(), 1)
+	b = luta(hs.call(), [90], { "duplas": Duplas.de(a) }); ig(cheio - b.prever(conta).custo, b.custo(b.heroi("meia"), "+"), "a estreia sai sem o conluio"); ig(b.agir(conta).eventos[0].nome, "Cinco & Meia")
+	for q in b.herois: q.agiu = false
+	b.tinta = 9; ig(b.prever(conta).custo, cheio, "só a primeira")
+	for p in Duplas.NOMES: e(Roteiro.cenas.has("dupla_" + p) and Array(p.split("_")).all(func(id): return Gente.HEROIS.has(id)), "dupla sem conversa: " + p)
 
 func salvar() -> void:
 	teste("salvar")

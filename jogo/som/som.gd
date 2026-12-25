@@ -49,4 +49,14 @@ static func voz(valor: int) -> void:
 	if no == null: return
 	var alvo := VOZ + 12.0 * log(clampf(1.9 / pow(maxf(1, valor), 0.28), 0.35, 2.0)) / log(2.0) + randf_range(-2.6, 2.6)
 	toque("voz", pow(2.0, (maestro.na_escala(alvo) - VOZ) / 12.0), 0.55)
-static func passo(dentro: bool) -> void: toque("passo", randf_range(0.9, 1.1) * (1.25 if dentro else 1.0), 0.4)
+
+## O chão que cada desenho do mapa é para o pé. O que não está aqui é papel, porque o mundo é um caderno.
+const CHAO := { ",": "mato", "*": "mato", "\"": "mato", ";": "calcada", "%": "calcada", "=": "tabua", "_": "piso", "-": "gelo" }
+const PISO := { "motel": "tapete", "cassino": "tapete", "croche": "tapete", "vila": "tabua", "estrada": "tabua", "porao": "calcada", "avulsos": "calcada", "patio": "calcada", "torre": "tabua" } ## o piso de dentro, em cada região
+static var _pe := 0
+static func passo(chao: String, regiao: String) -> void:
+	var r := regiao.trim_suffix("_dentro").trim_suffix("_noite"); var q: String = CHAO.get(chao, "papel")
+	if q == "piso": q = PISO.get(r, "piso")
+	elif q == "papel" and r == "nevasca": q = "neve"
+	_pe = (_pe + 1 + randi() % 3) % 4 # nunca o mesmo duas vezes seguidas
+	toque("passo_%s%d" % [q, _pe + 1], randf_range(0.95, 1.06), 0.42)
