@@ -88,7 +88,7 @@ A Integral se monta com seis coisas, uma por ato, cada uma guardada por um líde
 | Ato | Guardião | Peça | Quem é zerado |
 |---|---|---|---|
 | 1 | Mais, a Dona Vinte e Cinco | o S comprido | Sobrante |
-| 2 | Vezes e Dividido | os dois limites, de onde até onde | a decidir |
+| 2 | Vezes e Dividido | os dois limites, de onde até onde | Dividido, no lugar da Vezes |
 | 3 | nos primos | o que está dentro | a decidir |
 | 4 | Menos | o direito de fazer F(b) − F(a) | a decidir |
 | 5 | em Entremeio | o pedacinho, dx | a decidir |
@@ -97,7 +97,7 @@ A Integral se monta com seis coisas, uma por ato, cada uma guardada por um líde
 
 **A Una por dentro.** Do fim do ato 1 em diante ela fala dentro de você e comenta tudo. No ato 4 se descobre que foi ela quem chamou o fiscal para a escola: queria sair da vila de qualquer jeito, e escreveu à Régua oferecendo um nome em troca de duas passagens. O nome era o dela. As pistas começam no prólogo, com as cartas que o Um do Correio menciona.
 
-**O Fiscal Oito** muda aos poucos: no ato 1 ele mente por você pela primeira vez.
+**O Fiscal Oito** muda aos poucos: no ato 1 ele mente por você pela primeira vez. No ato 2 ele aponta o formulário em branco, aperta o botão assim mesmo, e na fuga freia a viatura no meio da rua para vocês passarem. Depois disso ninguém mais sabe dele até o ato 4.
 
 ### O fim (não contar antes)
 O Infinito e o Zero eram dois Uns que se amavam. Ele quis ir embora e fez a única conta que sabia: tirou-se dela. Um menos um. Ela virou Zero. Para voltar, ele tentou se dividir por ela, e isso foi o Rasgo. Ele cresceu até não caber em ninguém e pôs o retrato dela em todos os cartazes, como culpada.

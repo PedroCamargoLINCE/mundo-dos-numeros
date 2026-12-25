@@ -39,7 +39,7 @@ func _ready() -> void:
 static func pe(x: int, y: int) -> Vector2: return Vector2(x, y) * T + PE
 
 func montar(mundo: Mundo) -> void:
-	m = mundo; p = Paletas.de(m.mapa())
+	m = mundo; p = Paletas.TODAS[m.mapa().regiao + "_noite"] if de_noite() else Paletas.de(m.mapa())
 	RenderingServer.set_default_clear_color(Color(p.fora))
 	for f in pilha.get_children(): f.queue_free()
 	nos = {}; rota = []; alvo = null; desvio = Vector2.ZERO; danca = false
@@ -54,14 +54,16 @@ func montar(mundo: Mundo) -> void:
 			"$": if m.chao(Vector2i(x, y - 1)) != "$": _obj("vidroTopo", pe(x, y))
 			"@": _obj("armario", pe(x, y) + Vector2(0, 4))
 			"|": _cerca(x, y)
-			"/", ")", "(", ">": _obj(Chao.ENFEITES[m.chao(Vector2i(x, y))], pe(x, y))
+			"/", ")", "(", ">":
+				if de_noite() and m.chao(Vector2i(x, y)) == "/": var l := Luz.new(); l.position = pe(x, y); l.z_index = -1; pilha.add_child(l)
+				_obj(Chao.ENFEITES[m.chao(Vector2i(x, y))], pe(x, y))
 	for i in m.coisas.size(): _coisa(i, m.coisas[i])
 	eu = Pessoa.criar({ "valor": m.valor() }.merged(Gente.HEROIS.voce), p)
 	eu.position = pe(m.e.x, m.e.y); pilha.add_child(eu)
 	atras = []; rastro = []; vidro = null
 	if m.reflexo != null:
 		vidro = Pessoa.criar(Gente.HEROIS.una, p); vidro.position = pe(m.reflexo.x, m.reflexo.y); vidro.modulate = Color(0.86, 0.96, 1.0, 0.92); pilha.add_child(vidro)
-	grupo()
+	grupo(); _espalhar()
 	virar(m.e.dir)
 	var tam := Vector2(g[0].length(), g.size()) * T
 	# lugar pequeno aparece de perto, para não sobrar tela vazia em volta
@@ -72,6 +74,8 @@ func montar(mundo: Mundo) -> void:
 	camera.limit_top = -30 if tam.y > tela.y else int((tam.y - tela.y) / 2) - 20; camera.limit_bottom = int(tam.y) if tam.y > tela.y else int((tam.y + tela.y) / 2) - 20
 	camera.position = eu.position; camera.reset_smoothing(); camera.make_current()
 	conferir()
+
+func de_noite() -> bool: return m.mapa().noite != "" and Roteiro.vale(m.mapa().noite, m)
 
 func _sprite(tex: Texture2D, canto: Vector2, onde: Vector2, esc := 1.0) -> Sprite2D:
 	var s := Sprite2D.new()
@@ -123,10 +127,17 @@ func _coisa(i: int, c: Dictionary) -> void:
 		elif c.visual == "saida": n = Saida.new(); n.tinta = Color(p.tinta); n.cor = Color(p.cor1); n.position = Vector2(c.x, c.y) * T; pilha.add_child(n); n.z_index = -1
 	if n != null: nos[i] = n
 
+## A poça de luz de um poste, de noite.
+class Luz extends Node2D:
+	func _draw() -> void:
+		draw_set_transform(Vector2.ZERO, 0, Vector2(1, 0.6))
+		for k in 5: draw_circle(Vector2.ZERO, 210 - k * 34, Color(1, 0.82, 0.4, 0.07), true, -1, true)
+
 ## Chapa no chão: acende quando você ou o reflexo está em cima.
 class Chapa extends Node2D:
 	var palco; var casa: Vector2i; var cor: Color; var tinta: Color; var acesa := 0.0
 	func _process(d: float) -> void:
+		if palco.m == null: return
 		var pisada: bool = palco.m.v("chapas:" + palco.m.e.mapa) or palco.m.aqui() == casa or palco.m.reflexo == casa
 		var antes := acesa; acesa = move_toward(acesa, 1.0 if pisada else 0.0, d * 6)
 		if acesa != antes or acesa == 0 and antes == 0 and Engine.get_process_frames() % 30 == 0: queue_redraw()
@@ -285,6 +296,16 @@ func _seguir(d: float) -> void:
 		if n.andando: n.olhar = (para - n.position).normalized()
 		elif not eu.andando: n.olhar = (eu.position - n.position).normalized()
 		n.position = n.position.lerp(para, 1.0 - exp(-14.0 * d))
+
+## Ao chegar num lugar, quem vem com você para do lado em vez de ficar em cima.
+func _espalhar() -> void:
+	var lados := [Vector2(-54, -4), Vector2(54, -4), Vector2(0, -50), Vector2(0, 44)].filter(func(v): var o: Vector2 = eu.position + v; return m.livre(Vector2i(floori(o.x / T), floori(o.y / T)), true))
+	if lados.is_empty(): return
+	rastro = [eu.position]
+	for i in atras.size():
+		var de := rastro[-1]; var o: Vector2 = eu.position + lados[i % lados.size()]
+		for k in 9: rastro.append(de.lerp(o, (k + 1) / 9.0))
+		atras[i].position = o
 
 const CORPO := [Vector2(-17, -12), Vector2(17, -12), Vector2(-17, 7), Vector2(17, 7)]
 func _cabe(o: Vector2) -> bool:

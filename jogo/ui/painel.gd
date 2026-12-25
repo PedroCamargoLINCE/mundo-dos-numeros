@@ -32,7 +32,9 @@ func lugar(t: String) -> void:
 	lugar_.text = t
 	var w := create_tween(); w.tween_property(lugar_, "modulate:a", 1.0, 0.35); w.tween_interval(1.7); w.tween_property(lugar_, "modulate:a", 0.0, 0.6)
 
-func mostrar(m: Mundo, livre: bool) -> void:
+## eu: onde você aparece na tela. A caixa que ficar por cima de você some um pouco.
+func mostrar(m: Mundo, livre: bool, eu := Vector2(-999, -999)) -> void:
+	for c in [cartao, caixa_obj]: c.modulate.a = move_toward(c.modulate.a, 0.18 if Rect2(c.position, c.size).grow_individual(34, 6, 34, 40).has_point(eu) else 1.0, 0.07)
 	modulate.a = move_toward(modulate.a, 1.0 if livre else 0.0, 0.09)
 	nome.text = N.nome(m.e.valor); faccao.text = Estilo.faccao(m.e.valor)
 	dinheiro.text = "%d vírgulas" % m.e.virgulas

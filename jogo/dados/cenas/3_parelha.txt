@@ -143,28 +143,28 @@ cena basilioFonte
 
 cena catorzes
   se avulsosLivres
-    Quatorze: A gente contou. Para todo mundo. A gente se conheceu na semana passada.
-    Outra Quatorze: E todo mundo começou a contar também. Ninguém é casado nesta cidade! Ninguém!
+    Catorze: A gente contou. Para todo mundo. A gente se conheceu na semana passada.
+    Outra Catorze: E todo mundo começou a contar também. Ninguém é casado nesta cidade! Ninguém!
     fim
   se contouCatorze
     rodizio
-      - Outra Quatorze: Ela ronca. Eu não sabia, porque a gente se conheceu *na semana passada*. Já está pegando no meu coração, e eu não tenho plano de saúde.
-      - Quatorze: Não conta. Se descobrem, uma de nós vira avulsa. E o avulso some.
+      - Outra Catorze: Ela ronca. Eu não sabia, porque a gente se conheceu *na semana passada*. Já está pegando no meu coração, e eu não tenho plano de saúde.
+      - Catorze: Não conta. Se descobrem, uma de nós vira avulsa. E o avulso some.
     fim
-  Quatorze: Boa tarde.
-  Outra Quatorze: Boa tarde.
-  Quatorze: Somos irmãs.
-  Outra Quatorze: Somos casadas.
+  Catorze: Boa tarde.
+  Outra Catorze: Boa tarde.
+  Catorze: Somos irmãs.
+  Outra Catorze: Somos casadas.
   > Elas se olham.
-  Quatorze: Somos… muito próximas.
+  Catorze: Somos… muito próximas.
   escolha : As duas sorriem com o mesmo dente.
     - “Há quanto tempo vocês se conhecem?”
       marca contouCatorze
-      Outra Quatorze: (baixinho) Uma semana. A minha irmã sumiu, a dela também. A gente se achou na fila do pão. Por favor.
-      Quatorze: Quem fica sem par é *avulso*. O cartório leva. Dizem que foi viajar a dois. Ninguém volta de uma viagem a dois.
+      Outra Catorze: (baixinho) Uma semana. A minha irmã sumiu, a dela também. A gente se achou na fila do pão. Por favor.
+      Catorze: Quem fica sem par é *avulso*. O cartório leva. Dizem que foi viajar a dois. Ninguém volta de uma viagem a dois.
     - “Lindo casal.”
-      Quatorze: Obrigada.
-      Outra Quatorze: Obrigada.
+      Catorze: Obrigada.
+      Outra Catorze: Obrigada.
 
 cena perfeito
   se avulsosLivres
@@ -192,7 +192,7 @@ cena oitentaOito
     fim
   rodizio
     - Dona Oitenta e Oito: O Prefeito e o irmão? Inseparáveis. Um fala e o outro concorda. Onze anos que o outro só concorda.
-    - Dona Oitenta e Oito: Está vendo aquelas duas Quatorze? Mês passado o par de cada uma era outro. Eu não falei nada. Falei, mas baixo.
+    - Dona Oitenta e Oito: Está vendo aquelas duas Catorze? Mês passado o par de cada uma era outro. Eu não falei nada. Falei, mas baixo.
     - Dona Oitenta e Oito: De noite eu ouço gente embaixo do chão. O meu marido diz que é cano. Cano não canta parabéns.
 
 cena filialCartorio
@@ -800,6 +800,9 @@ cena dividoPraca
 
 cena reencontro
   musica silencio
+  marca dividoEntrou
+  efeito conferir
+  camera 2 -2 0.8
   > O Dividido entra. Ele tirou o chapéu que não tem. A Vezes está contando toalhas.
   Vezes: …quarenta e cinco, quarenta e seis, quarenta e sete.
   > Ela não levanta a cabeça.
@@ -812,11 +815,17 @@ cena reencontro
   Dividido: Você foi lá?
   Vezes: Quarenta e oito.
   > Ela põe a última toalha na pilha. Dá a volta no balcão. São poucos passos. Ele conta com a boca, sem som.
+  anda Vezes -4 0
+  anda Vezes 0 2
+  anda Dividido 1 0
   Vezes: Você emagreceu. Você está pela metade.
   Dividido: Oi, Vezes.
   musica motel
   > O Vinte e Quatro vira de costas, pendura a placa de “não perturbe” no próprio pescoço e fica de guarda.
   espera 1
+  marca maisTarde
+  vai motel s:c
+  camera 5 -3 0.6
   > *Mais tarde.*
   Vezes: Então. Os limites.
   Dividido: O de cima não está comigo. Quando me levaram, revistaram. O *Prefeito* achou bonito. Está pendurado no gabinete dele, atrás da mesa.
@@ -826,6 +835,7 @@ cena reencontro
   Una: Reflexo.
   Una: Eu quero ir. Eu quero ir AGORA.
   Vezes: Vão. A gente vai levando os avulsos para casa, de um em um. E lubrificando as rodas daquela cama. Nunca se sabe.
+  camera 0 0 0.6
   missao una palacio
 
 # ---------- Palácio ----------
@@ -961,13 +971,13 @@ cena irmao
   som sirene
   > Lá fora, uma sirene. Só uma. Em Parelha, isso nunca aconteceu.
   Una: Corre.
-  vai parelha N:b
+  vai parelha a
   cena execucao
 
 # ---------- a praça ----------
 cena execucao
   musica silencio
-  camera 0 7 1.4
+  camera 0 4 1.4
   > É noite. A praça está cheia. Gente de mãos dadas, gente sozinha, gente que acabou de se conhecer direito. O Dividido está partindo um pão. A Vezes está fazendo ele render.
   Vezes: Olha quem voltou! Deu certo? Deu certo! Come alguma coisa!
   Dividido: Quer metade?

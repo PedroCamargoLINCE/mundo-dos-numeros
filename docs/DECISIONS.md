@@ -16,3 +16,6 @@
 | 2026-12-25 | Podar o que soa forçado (preocupação do Pedro) | Palavrão só como reação, narrador sério, um remate por conversa. Um teste confere o limite por cena |
 | 2026-12-25 | Turnos para atacar, tempo real para se defender | Pensar na conta continua sendo o jogo, e a ação entra onde antes só se assistia. Desvio automático para quem precisa |
 | 2026-12-25 | Quem cai volta para a última entrada de lugar perigoso, não para a vila | Andar tudo de novo não é difícil, é chato |
+| 2026-12-25 | A saída do depósito pede "abaixo de 2" | Obriga a dividir uma vez e devolve o herói ao tamanho de Um, com a Una ainda junto. É a cena que diz que dividir não é perder |
+| 2026-12-25 | O segundo que cai é o Dividido, e não a Vezes | Ele já tinha se entregado uma vez no lugar dela. Repetir a escolha é o que dói |
+| 2026-12-25 | Metade vencida arredonda | Frações exatas viravam 9375/8192 e a luta não terminava. O arredondamento entrou como piada de regra |

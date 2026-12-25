@@ -10,6 +10,7 @@ RPG para Windows, em português, feito na Godot 4.7.2. Não é de navegador, a p
    - `godot --headless --path . -s testes/rodar.gd` confere regras, mapas, cenas e joga a história sem tela
    - `godot --headless --fixed-fps 60 --path . -s testes/jogada.gd` joga a história pela tela de verdade
    - `godot --headless --path . -s testes/equilibrio.gd [-- trecho [mao]]` mede a dificuldade; `testes/esquiva.gd` mede cada ataque em tempo real
+   - `godot --headless --path . -s testes/trecho.gd -- parelha,avulsos [estado.json] [diario]` corre um trecho só com o robô e guarda o estado em `/tmp/r_<trecho>.json`; `testes/fuga.gd` mede a fuga da cama
    - `xvfb-run -a -s "-screen 0 1280x720x24" godot --path . --audio-driver Dummy -s testes/telas.gd -- mapa vila 8:b` fotografa (os casos estão no arquivo)
 4. `ferramentas/exportar.sh` gera o `.zip` de Windows em `exportado/`.
 5. Continue da primeira etapa que não esteja marcada como feita. Ao fim de cada uma: testes, jogada inteira pela tela, fotos de cada mapa e luta nova, `docs/STATUS.md`, commit, push, versão nova.
@@ -20,6 +21,8 @@ RPG para Windows, em português, feito na Godot 4.7.2. Não é de navegador, a p
 - Vence-se de dois jeitos: **zerar** (levar a exatamente 0) ou **igualar** (deixar o inimigo com o valor de um herói e usar o sinal =). Zerar rende vírgulas e chama atenção. Igualar rende um vestígio e acalma.
 - Passou de zero, o inimigo vira do avesso: fica negativo e continua lutando.
 - Divisão com resto cria um inimigo Resto com o valor que sobrou.
+- Fração com denominador maior que 9 arredonda para o inteiro mais perto. Sem isso as contas fogem do controle e a luta não acaba.
+- Regras especiais de chefe, em `regras` no `dados/bichos.gd`: `elo` (a mesma conta vale para todos do elo), `espelho` (o outro sofre a conta inversa), `vidro` (devolve o golpe para ninguém), `atras` (intocável enquanto houver alguém daquele tipo).
 - Número primo não se divide.
 - Na primeira vez que o inimigo troca de paridade, perde a vez: crise de identidade. É a troca de facção do cânone virando tática.
 - Conluio: dois heróis juntam os valores numa conta e usam o resultado como um operando só.
@@ -32,12 +35,13 @@ RPG para Windows, em português, feito na Godot 4.7.2. Não é de navegador, a p
 - Portões leem o seu valor: só ímpares, só pares, só primos, só múltiplos de 3.
 - Mesa de conta: gasta um vestígio para mudar o seu valor. Como as contas são de verdade, com dois pares nunca se chega a um ímpar, e isso é o quebra-cabeça.
 - Em cada ato, uma cena de ação fora da luta: perseguição (`corre=1` nos bichos), fuga, assalto.
+- Espelho: num mapa com `reflexo`, a Una anda ao contrário de você na horizontal, e as duas `chapa` têm de ser pisadas ao mesmo tempo. O teste prova que cada sala tem solução.
 - Vigilância sobe com operações e desce com descanso, cartazes arrancados e inimigos igualados. Alta demais, vem blitz.
 
 ## Etapas
 - [x] **1. Motor e prólogo.** Aritmética, combate, mapa, diálogo, som, salvar; Vila da Unidade até a fuga.
 - [x] **2. Desparelha (ímpares).** Cinco entra; mesas de conta; portões; missões; chefe; ação nas lutas; perseguição.
-- [ ] **3. Parelha (pares).** Meia entra; × e ÷ em tudo; quebra-cabeças de simetria; chefe.
+- [x] **3. Parelha (pares).** Meia entra; × e ÷ em tudo; quebra-cabeças de simetria; chefe.
 - [ ] **4. O Crivo (primos).** Treze entra; labirinto do crivo; o impostor 91; chefe 97.
 - [ ] **5. Abaixo de Zero (negativos).** Menos Quatro entra; dívidas; chefe.
 - [ ] **6. Entremeio (frações).** Mercado sem fim; denominadores; chefe.

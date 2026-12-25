@@ -45,6 +45,8 @@ O recuo diz o que está dentro do quê. `*palavra*` sai colorida. `{valor}` vira
 | `anda eu dx dy` · `camera dx dy [segundos]` · `danca sim/nao` | leva você, desvia a câmera (0 0 volta), põe todo mundo para dançar |
 | `abre mapa:símbolo` | abre porta trancada ou portão |
 | `musica x` · `som x` · `espera 0.5` · `efeito tremor` | clima. Efeitos: tremor, soma, derivar; `conferir` atualiza quem aparece no mapa |
+| `corrida fuga` | a fuga em faixas (`nucleo/corrida.gd`); as ondas ficam em `Bichos.FUGA` |
+| `espelho` | põe o reflexo de volta onde começou |
 | `vigia n` · `cura` · `mesa` · `salva` · `cena outra` · `fim` | o que o nome diz |
 
 ## Mapas (`dados/mapas/*.txt`)
@@ -57,6 +59,8 @@ dentro               só para interiores
 abrigo               quem cair em luta volta para a entrada deste mapa
 base .               chão debaixo das coisas
 entrar acordar       cena que roda sempre ao entrar
+chapas chapas1       cena que roda quando você e o reflexo pisam nas duas chapas
+noite noiteParelha   com essa condição, usa a paleta `<regiao>_noite`
 tapete 3 3 5 2 cor1  x y largura altura cor, em casas
 grade
 ^^^^^
@@ -67,7 +71,7 @@ a npc "Seu Sete" cena=seuSete se="!somou"
 s porta casa b:c trilha
 ```
 ### Chão
-`.` papel · `,` mato · `*` flor · `"` plantação · `:` trilha · `;` calçada · `=` tábuas · `_` piso · `^` árvore · `%` pedra · `#` muro · `~` água · `|` cerca · `!` parede · `@` armário · `&` balcão (dá para conversar por cima) · `/` poste · `)` banco · `(` vaso · `>` caixote · espaço é vazio. Letras e algarismos são as coisas, listadas embaixo.
+`.` papel · `,` mato · `*` flor · `"` plantação · `:` trilha · `;` calçada · `=` tábuas · `_` piso · `^` árvore · `%` pedra · `#` muro · `~` água · `|` cerca · `!` parede · `@` armário · `&` balcão (dá para conversar por cima) · `/` poste · `)` banco · `(` vaso · `>` caixote · `$` vidro de espelho · espaço é vazio. Letras e algarismos são as coisas, listadas embaixo.
 
 ### Coisas
 | Tipo | Escreve assim |
@@ -80,6 +84,7 @@ s porta casa b:c trilha
 | `item desenho vestigio=3` ou `item=pao` ou `virgulas=5` ou `memoria=x` | some depois de pego |
 | `portao par` | `impar primo quadrado inteiro negativo partido m3 =7 >5 <5` |
 | `goteira 2` | dá um vestígio de 2 a quem não tem nenhum; ocupa a casa, não ponha na frente de porta |
+| `reflexo` · `chapa` | onde começa a Una do outro lado do vidro · chapa de pisar (duas por sala) |
 | `gatilho cena=x` · `marca` | roda ao pisar · ponto de chegada |
 | `bicho resto@2 resto@1 [manso=1] [raio=3]` | passeia e persegue; todos os nomes entram na mesma luta. `corre=1` acha o caminho até você e corre (perseguição) |
 

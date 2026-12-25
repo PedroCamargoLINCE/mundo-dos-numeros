@@ -100,6 +100,7 @@ regiao parelha
 musica parelha
 entrar entrarParelha
 abrigo
+noite noiteParelha
 base .
 grade
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
@@ -118,17 +119,17 @@ grade
 ^^....,..,:.;;;;;;;;;;;;;;;;;;;;;.:,..,....^^
 ^^.E...,..:,;;;;;;;;;;O;;;;;;;;;;,:.F,.....^^
 ^^^.......:.;;;;;;12;;;;;;;;3;;;;.:.......^^^
-^^...,...,:.;;;;g;;;;;;;V;;;;;;;;.:,...,...^^
+^^...,...,:.;;;;g;;;;;a;V;;;;;;;;.:,...,...^^
 ^^.,......:.;;;;;;;v;;;;;;;;m;;;;.:......,.^^
 ^^...e.*..:.;;;n;l;;;0;;;;;;;;;;;.:..*.f...^^
 ^^...:..,.:.;;;;;;;;;;;;;;;k;;;;;.:.,..:...^^
-^^^..:::::::;B;;(;;;;;;;;b;;;;;;;:::::::..^^^
-^^^......*:.;;6;Y;;;;;;;;;;;;;;;;.:*......^^^
-^^.M,*,...:.;;;;;o;;;;;;;;;;;;;;;.:...,*,..^^
+^^^..:::::::;B;;(;;;;;;;;b;;;o;;;:::::::..^^^
+^^^......*:.;;6;Y;;9;;J;;8;;;;;;;.:*......^^^
+^^.M,*,...:.;;;;;;;;;;;;;;;;;;;;;.:...,*,..^^
 ^^^.......:,;;;;;;;;;;;;;;;;;;;;;,:.....5.^^^
-^^^.......:*;;;;;;);9;;;8;);;q;;;*:.......^^^
+^^^.......:*;;;;;;);;;;;;;);;q;;;*:.......^^^
 ^^^H...,,.:./;;(;;;;;;;;;;;;;(;;/.:I,,....^^^
-^^^......,:,......,...J...,......,:,......^^^
+^^^......,:,......,...:...,......,:,......^^^
 ^^...,....:.....*.....:.....*.....:....,...^^
 ^^^.,...,.:...,.......:.4...U.,...:.,...,.^^^
 ^^...,.*..:..,W.......:........,..:..*.,...^^
@@ -159,8 +160,8 @@ I casa 7x6 cor1 placa=FAMÍLIA
 j porta parelha j:b trancada=casaPar
 O objeto estatuaDupla cena=estatuaPares chao=;
 b npc Basílio cena=basilioFonte chao=; parado=1 se="!noiteParelha"
-1 npc Quatorze cena=catorzes chao=; se="!noiteParelha"
-2 npc "Outra Quatorze" cena=catorzes chao=; se="!noiteParelha"
+1 npc Catorze cena=catorzes chao=; se="!noiteParelha"
+2 npc "Outra Catorze" cena=catorzes chao=; se="!noiteParelha"
 3 npc "Vinte e Oito" cena=perfeito chao=; se="!noiteParelha"
 4 npc "Dona Oitenta e Oito" cena=oitentaOito se="!noiteParelha"
 5 npc "Avulsa Trinta e Quatro" cena=trintaQuatro se="!noiteParelha"
@@ -169,6 +170,7 @@ B objeto barraca cena=golpista chao=;
 7 npc "Quatrocentos e Quatro" cena=quatroZeroQuatro se="missao.naoachado = 'procurar'"
 q objeto banco cena=bancoParelha chao=;
 Y marca chao=;
+a marca chao=;
 M objeto pedra cena=mendigoPar
 P cartaz texto="“LEI DOS PARES: NINGUÉM SOZINHO, NINGUÉM TRISTE.” O Prefeito e o irmão sorriem. O irmão sorri igual demais."
 Q cartaz texto="“LEI DOS PARES: NINGUÉM SOZINHO, NINGUÉM TRISTE.” É o mesmo cartaz, do outro lado da rua, virado ao contrário."
@@ -183,10 +185,10 @@ z item vestigio vestigio=2 texto="Um vestígio de *2*. Um Dois sozinho. Ele pare
 V npc Vezes chao=; se="noiteParelha" cena=vezesSuite dir=b
 v npc Dividido chao=; se="noiteParelha e !derivouDividido" cena=dividoPraca
 0 npc "Dividido zerado" chao=; se="derivouDividido" cena=dividoPraca parado=1
-J objeto derivada chao=: se="derivadaPraca"
+J objeto derivada chao=; se="derivadaPraca"
 8 npc "Fiscal Oito" chao=; se="derivadaPraca" cena=oitoTaverna dir=c
 9 npc "Inspetora Cem" chao=; se="derivadaPraca" cena=dividoPraca dir=c
-g npc Quatorze chao=; se="noiteParelha" cena=catorzes
+g npc Catorze chao=; se="noiteParelha" cena=catorzes
 k npc "Avulsa Dois" chao=; se="noiteParelha" cena=avulsaDois
 l npc "Avulsa Quarenta" chao=; se="noiteParelha" cena=avulsaQuarenta
 m npc "Avulso Dez" chao=; se="noiteParelha" cena=avulsoDez
@@ -235,7 +237,7 @@ grade
 !_________________________!
 !__________________V@_D_@_!
 !_(_b_t__________&&&&&&&__!
-!_________________________!
+!____________d____________!
 !_______t_________________!
 !_u_____________0_______(_!
 !_________________________!
@@ -251,7 +253,8 @@ x placa plaquinha cena=plaquinhaPrego
 1 npc "Seis da Escada" cena=seisEscada
 2 npc "Nove da Escada" cena=noveEscada
 V npc Vezes cena=vezesBalcao dir=b se="!noiteParelha"
-D npc Dividido cena=dividoPraca se="missao.una = 'palacio'"
+D npc Dividido cena=dividoPraca se="maisTarde e !noiteParelha"
+d npc Dividido se="dividoEntrou e !maisTarde" cena=dividoPraca
 b npc Basílio cena=basilioMotel parado=1
 t objeto poltrona
 u objeto abajur

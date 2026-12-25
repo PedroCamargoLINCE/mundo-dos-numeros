@@ -104,7 +104,7 @@ func _notification(q: int) -> void:
 func _process(d: float) -> void:
 	if m == null: return
 	m.e.tempo += d
-	painel.mostrar(m, not m.ocupado and aberto == null)
+	painel.mostrar(m, not m.ocupado and aberto == null, palco.eu.get_global_transform_with_canvas().origin - Vector2(0, 30) if palco.eu != null else Vector2(-999, -999))
 
 func _unhandled_input(ev: InputEvent) -> void:
 	if ev is InputEventKey and ev.pressed and ev.physical_keycode == KEY_F11: ajustes.cheia = not ajustes.cheia; aplicar_ajustes(); return
@@ -231,7 +231,7 @@ func efeito(nome: String, d: Dictionary) -> void:
 			else:
 				Som.toque("nota" if not d.nova else "missao"); aviso(("Nova missão: %s" if d.nova else "%s") % x.nome, Estilo.PAPEL, x.passos[d.passo])
 		"vestigio": Som.toque("vestigio"); aviso("Vestígio de %s%s" % [N.texto(d.valor), " ×%d" % d.quantos if d.quantos > 1 else ""], Color("#bfe9fb"))
-		"item": Som.toque("pega"); aviso("%s%s" % [Itens.TODOS[d.id].nome, " ×%d" % d.quantos if d.quantos > 1 else ""], Estilo.PAPEL, Itens.TODOS[d.id].sobre)
+		"item": Som.toque("pega"); aviso("%s%s" % [Itens.TODOS[d.id].nome, " ×%d" % d.quantos if d.quantos > 1 else ""], Estilo.PAPEL, Itens.TODOS[d.id].sobre.replace("*", ""))
 		"virgulas": Som.toque("moeda"); aviso("%+d vírgulas" % d.quantas, Estilo.SOL)
 		"premio":
 			var g := ["+%d de experiência" % d.xp]

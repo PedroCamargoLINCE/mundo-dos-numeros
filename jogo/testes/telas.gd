@@ -11,7 +11,7 @@ func tecla(a: String) -> void:
 	var ev := InputEventAction.new(); ev.action = a; ev.pressed = true; Input.parse_input_event(ev)
 	if a == "confirmar": var k := InputEventAction.new(); k.action = "ui_accept"; k.pressed = true; Input.parse_input_event(k)
 	await process_frame; await process_frame
-	ev = InputEventAction.new(); ev.action = a; ev.pressed = false; Input.parse_input_event(ev)
+	for k in [a, "ui_accept"]: ev = InputEventAction.new(); ev.action = k; ev.pressed = false; Input.parse_input_event(ev)
 	await process_frame
 func seg(s: float) -> void: await create_timer(s).timeout
 func estado(mapa: String, marca: String, op := {}) -> Estado:

@@ -69,6 +69,7 @@ func _atender(x: String) -> void:
 		if not m.comprar(b.c, x): falhas.append("não deu para comprar %s" % x)
 		b._loja(); return
 	var alvo := "Desfazer"
+	if x == "base" and m.e.valor == m.e.valor_base: return
 	if x != "base":
 		b.sinal = Robo.SINAL[x[0]]; b.vest = x.substr(1); b._mesa(); alvo = "Fazer a conta"
 	for f in b.corpo.get_children(): if f is Button and f.text.begins_with(alvo):
@@ -99,7 +100,7 @@ func ate(id: String) -> void:
 			if k != null and (melhor == null or k.size() < melhor.size()): melhor = k; alvo = c
 		if alvo == null and m.coisas.any(func(c): return c.id == id and c.tipo == "bicho" and not m.ativa(c)): return # já lutamos no caminho
 		if alvo == null: falhas.append("sem caminho até %s em %s saindo de %s" % [id, m.e.mapa, m.aqui()]); return
-		var onde := Palco.pe(alvo.x, alvo.y)
+		var onde := Palco.pe(alvo.x, alvo.y); var tranca := "visto.%s" % alvo.get("trancada", ""); var vista: int = m.e.bandeiras.get(tranca, 0)
 		_mexeu = null
 		pr.palco.clicar(onde)
 		var parado := 0; var antes := pr.palco.eu.position
@@ -109,7 +110,7 @@ func ate(id: String) -> void:
 			antes = pr.palco.eu.position
 		await sossegar()
 		if m.e.mapa != mapa0: return
-		if _mexeu != null and _mexeu.id == id: return
+		if _mexeu != null and _mexeu.id == id or m.e.bandeiras.get(tranca, 0) > vista: return
 		if alvo.tipo in ["gatilho", "porta"] and (m.aqui() == Vector2i(alvo.x, alvo.y) or not m.ativa(alvo)): return
 		if alvo.tipo == "bicho" and not m.ativa(alvo): return
 	falhas.append("não consegui chegar em %s (%s), parei em %s" % [id, mapa0, m.aqui()])

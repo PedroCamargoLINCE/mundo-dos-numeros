@@ -71,8 +71,10 @@ func coisa_em(p: Vector2i):
 	return null
 
 func coisa(id: String):
-	for c in coisas: if c.id == id or c.get("nome", "") == id: return c
-	return null
+	# se há dois com o mesmo nome, vale quem está em cena
+	var achadas := coisas.filter(func(c): return c.id == id or c.get("nome", "") == id)
+	for c in achadas: if ativa(c): return c
+	return achadas[0] if achadas.size() else null
 
 func chao(p: Vector2i) -> String:
 	var m := mapa()

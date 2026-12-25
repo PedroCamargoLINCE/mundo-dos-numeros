@@ -39,8 +39,8 @@ func _ready() -> void:
 	algoz = Node2D.new(); add_child(algoz); algoz.visible = false
 	cama = Node2D.new(); add_child(cama)
 	var o := Arte.objeto("camaFuga", p); var s := Sprite2D.new(); s.texture = o.tex; s.centered = false; s.offset = o.pe * Arte.ESC; s.scale = Vector2.ONE / Arte.ESC; cama.add_child(s)
-	var gente := [[Gente.PESSOAS["Vezes"], 74, -44], [Gente.HEROIS.voce.merged({ "valor": casa.m.valor() }, true), 24, -46]]
-	for id in casa.m.e.grupo.slice(1): gente.append([Gente.HEROIS[id].merged({ "visual": id }), -10 - 34 * (gente.size() - 2), -48])
+	var gente := [[Gente.PESSOAS["Vezes"], 84, -44], [Gente.HEROIS.voce.merged({ "valor": casa.m.valor() }, true), 34, -46]]
+	for id in casa.m.e.grupo.slice(1): gente.append([Gente.HEROIS[id].merged({ "visual": id }), -6 - 38 * (gente.size() - 2), -48])
 	for q in gente: var n := Pessoa.criar(q[0], p, 60); n.sombra = false; n.position = Vector2(q[1], q[2]); n.olhar = Vector2(1, 0); cama.add_child(n)
 	falando = Estilo.rotulo("", 23, Estilo.TINTA, Estilo.texto(720)); falando.add_theme_stylebox_override("normal", Estilo.caixa(Estilo.PAPEL, 12, 4, 4, 10)); falando.visible = false; falando.z_index = 40; add_child(falando)
 	dica = Estilo.rotulo("↑ ↓ trocam de faixa     ← → adiantam e atrasam     passe pelas caixas certas", 21, Color.WHITE, Estilo.texto(760)); dica.add_theme_constant_override("outline_size", 9); dica.add_theme_color_override("font_outline_color", Color(p.tinta))
@@ -110,7 +110,7 @@ func _diz(qual: String, _de: Node2D) -> void:
 func _draw() -> void:
 	var ink := Color(p.tinta); var w := size.x
 	draw_rect(Rect2(0, 0, w, 372), Color(p.cor3).darkened(0.25))
-	draw_circle(Vector2(w * 0.78, 96), 46, Color("#fff6da"), true, -1, true); draw_circle(Vector2(w * 0.78 + 17, 86), 40, Color(p.cor3).darkened(0.25), true, -1, true)
+	draw_circle(Vector2(w * 0.58, 96), 46, Color("#fff6da"), true, -1, true); draw_circle(Vector2(w * 0.58 + 17, 86), 40, Color(p.cor3).darkened(0.25), true, -1, true)
 	for k in 26: draw_circle(Vector2(fmod(k * 197.0 - _anda * 0.02, w + 20), 20 + (k * 71) % 190), 1.6 + k % 3 * 0.6, Color(1, 1, 1, 0.75), true, -1, true)
 	# casas gêmeas, em dois planos
 	for pl in [[0.16, Color(p.cor3).darkened(0.42), 250.0, 120.0], [0.42, Color(p.cor1).darkened(0.45), 330.0, 84.0]]:
