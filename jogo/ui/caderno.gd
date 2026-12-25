@@ -137,7 +137,7 @@ func _costumes() -> void:
 			var par: Array = Array(p.split("_")).map(func(id): return N.nome(e.valor) if id == "voce" else str(Vestir.heroi(e, id).nome))
 			var v := _linha(null, Duplas.NOMES[p], ""); var nome := v.get_child(0); v.remove_child(nome) # nome e quem são na mesma linha: com dez duplas, a página não vira rolo
 			var h := HBoxContainer.new(); h.add_theme_constant_override("separation", 16); v.add_child(h); h.add_child(nome)
-			var quem := Estilo.rotulo(" e ".join(par), 20, Estilo.TINTA_FRACA); quem.size_flags_vertical = SIZE_SHRINK_END; h.add_child(quem)
+			var quem := Estilo.rotulo(" e ".join(par) + (" · dividem o prato" if e.bandeiras["dupla:" + p] >= 2 else ""), 20, Estilo.TINTA_FRACA); quem.size_flags_vertical = SIZE_SHRINK_END; h.add_child(quem)
 	if e.bandeiras.get("receitas", 0):
 		_sec("Receitas da Vó")
 		for r in Receitas.TODAS: if Receitas.tem(e, r.id): _linha(null, r.nome, r.sobre)

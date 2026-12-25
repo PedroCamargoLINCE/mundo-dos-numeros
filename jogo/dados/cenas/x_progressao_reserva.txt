@@ -9,6 +9,16 @@ cena bico_cinco
       virgulas 14
     - Cinco: Dei aula de canto. O aluno pagou adiantado e não apareceu. Foi a minha *melhor* aula.
       virgulas 10
+    - Cinco: Me chamaram para um velório. Pediram uma *alegre*. Eu caprichei. O viúvo dançou.
+      virgulas 13
+    - Cinco: Hoje eu fui figurante. Fiquei atrás de uma moça que cantava mal. Eu fiz *cara* de quem gostava. Isso é técnica.
+      virgulas 11
+    - > O Cinco ganhou um concurso de assobio. O outro candidato era uma chaleira.
+      virgulas 12
+    - Cinco: Escrevi uma carta de amor para um sujeito mandar. Ele leu e mandou para *outra*.
+      eu: E pagou?
+      Cinco: Pagou duas.
+      virgulas 14
 
 cena bico_meia
   rodizio
@@ -21,6 +31,18 @@ cena bico_meia
       vestigio 7
     - Meia: Troquei com um sujeito. Ele ficou com a história, eu fiquei com o frasco.
       vestigio 10
+    - > A Meia chega assobiando. Ela não assobia.
+      Meia: Tinha uma gaveta com fundo falso. O fundo falso tinha um fundo falso.
+      vestigio 5
+    - Meia: Um fiscal deixou cair.
+      eu: Do bolso?
+      Meia: Do cofre.
+      vestigio 9
+    - Meia: Vendi um igual a este três vezes hoje. Sobrou este.
+      vestigio 4
+    - > Tem um frasco na sua bota. Você só descobre calçando.
+      Meia: Entrega em domicílio.
+      vestigio 12
 
 cena bico_treze
   rodizio
@@ -31,6 +53,14 @@ cena bico_treze
       vigia -25
     - Treze: Um moço da Régua perguntou por vocês. Aí caiu uma placa. Eu fiquei com ele até a ambulância chegar. Ele esqueceu a pergunta.
       vigia -20
+    - Treze: Eu segurei uma porta para uma moça da Régua. Ela passou. A porta não.
+      vigia -20
+    - > O Treze ajudou um fiscal a procurar os óculos a tarde inteira. Ele estava em cima dos óculos.
+      vigia -25
+    - Treze: Deram um apito para eu avisar se visse vocês. Desculpa. Quebrou.
+      vigia -20
+    - > O retrato de vocês saiu do mural. Saiu o mural também. O Treze só tinha encostado para amarrar a bota.
+      vigia -25
 
 cena bico_menosQuatro
   se devendo > 0
@@ -45,3 +75,15 @@ cena bico_menosQuatro
     - > O Menos Quatro põe umas vírgulas em cima da mesa e risca uma linha do carnê.
       Menos Quatro: Esse demorou. Mas veio.
       virgulas 14
+    - Menos Quatro: Fui cobrar um homem. Ele me serviu bolo. Aí contou da mãe. Aí pagou.
+      eu: O senhor disse o quê?
+      Menos Quatro: Boa tarde.
+      virgulas 13
+    - > O Menos Quatro ficou sentado o dia todo em frente a uma casa. Às seis, jogaram o dinheiro pela janela.
+      virgulas 15
+    - Menos Quatro: Achei um erro no carnê.
+      eu: Contra a gente?
+      Menos Quatro: A favor. Fui devolver. Não quiseram.
+      virgulas 12
+    - > Ele traz as vírgulas embrulhadas num recibo. O recibo está em nome dele, assinado por ele.
+      virgulas 11
