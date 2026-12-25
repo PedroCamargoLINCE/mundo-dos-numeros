@@ -1,0 +1,16 @@
+# A etiqueta "fila" num pull request chama a fila (fila.yml), que roda sempre com o roteiro da main.
+# É separado porque o GitHub bloqueia pull_request_target em repositório público desde 2/12/2026, e pull_request roda com o roteiro do ramo.
+name: Chama a fila
+on:
+  pull_request:
+    types: [labeled]
+permissions: {}
+jobs:
+  chama:
+    if: github.event.label.name == 'fila'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions: { actions: write }
+    env: { GH_TOKEN: "${{ github.token }}" }
+    steps:
+      - run: gh workflow run fila.yml --ref main -R "$GITHUB_REPOSITORY"

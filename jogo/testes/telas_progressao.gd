@@ -12,7 +12,7 @@ func _ir() -> void:
 			await seg(0.6); await foto("batente3")
 		"mania":
 			op.habitos = { "respiro": 7 }; await jogar(estado("vila", "8:b", op)); pr.m.batalhar(["capanga", "resto@3"], {}); await seg(2.2)
-			pr.luta.escolheu.emit({ "t": "respirar" }); await seg(0.8); await foto("mania"); await seg(3.4); await foto("mania2")
+			pr.luta.escolheu.emit({ "t": "respirar" }); await seg(0.8); await foto("mania"); await seg(1.0); await foto("mania_fala"); await seg(2.4); await foto("mania2")
 		"fiado":
 			op.virgulas = 9; op.valor = "2"; await jogar(estado("alfaiate", "A:b", op)); var c = pr.m.coisas.filter(func(x): return x.tipo == "loja")[0]
 			pr.m.rodar(func(): await pr.loja(c)); await seg(0.8); await foto("fiado1"); await tecla("confirmar"); await seg(1.5); await foto("fiado2")
