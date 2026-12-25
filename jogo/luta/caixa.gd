@@ -221,7 +221,6 @@ func _linha(l: Dictionary, ink: Color) -> void:
 				draw_line(de, o, ink, 11); draw_line(de, o, Color("#ff7aa8"), 5)
 				draw_colored_polygon(PackedVector2Array([o + dir * 26, o + n * 17, o - n * 17]), ink); draw_circle(o + n * 7 - dir * 3, 10, ink, true, -1, true); draw_circle(o - n * 7 - dir * 3, 10, ink, true, -1, true)
 				draw_colored_polygon(PackedVector2Array([o + dir * 19, o + n * 12, o - n * 12]), Color("#e8213a")); draw_circle(o + n * 6 - dir * 2, 7, Color("#e8213a"), true, -1, true); draw_circle(o - n * 6 - dir * 2, 7, Color("#e8213a"), true, -1, true)
-<<<<<<< HEAD
 		"pingente":
 			var n := Vector2(l.larg / 2, 0)
 			if avisa:
@@ -239,7 +238,6 @@ func _linha(l: Dictionary, ink: Color) -> void:
 				var o: Vector2 = l.a + Vector2(0, maxf(0.0, (l.ativa - 0.14) / 0.06) * -220)
 				draw_line(o + Vector2(0, -260), o + Vector2(0, -r * 0.5), ink, 16); draw_line(o + Vector2(0, -260), o + Vector2(0, -r * 0.5), Color("#b9793c"), 8)
 				var q := Rect2(o + Vector2(-r, -r * 0.62), Vector2(r * 2, r * 1.1)); draw_rect(q.grow(4), ink); draw_rect(q, Color("#8a5a2b")); draw_rect(Rect2(q.position + Vector2(0, q.size.y * 0.7), Vector2(q.size.x, q.size.y * 0.3)), Color("#f2b632"))
-=======
 		"roleta":
 			var r: float = l.larg / 2
 			if avisa: draw_circle(l.a, r, Color(Estilo.CORAL, 0.16), true, -1, true); draw_arc(l.a, r * (1 + l.avisa * 0.6), 0, TAU, 32, Estilo.CORAL, 4, true)
@@ -256,7 +254,6 @@ func _linha(l: Dictionary, ink: Color) -> void:
 				var k := clampf((l.inteira - l.ativa) / 0.13, 0, 1); var frente: float = lerpf(0, size.x, k) if l.lado > 0 else lerpf(size.x, 0, k)
 				var r := Rect2(minf(frente, 0.0 if l.lado > 0 else size.x), y - h / 2, absf(frente - (0.0 if l.lado > 0 else size.x)), h)
 				draw_rect(r.grow(3), ink); draw_rect(r.grow(-3), Color(p.cor1)); draw_circle(Vector2(clampf(frente - l.lado * 40, 30, size.x - 30), y), h * 0.26, ink, true, -1, true); draw_circle(Vector2(clampf(frente - l.lado * 40, 30, size.x - 30), y), h * 0.26 - 5, Color("#ffd9b8"), true, -1, true)
->>>>>>> 112277052df05acdacb6292fcdf6b3b12a82767a
 		"mira": draw_dashed_line(l.a, l.b, Color(Estilo.CORAL, 0.55 + 0.3 * sin(g.tempo * 24)), 3, 9)
 		"risco":
 			if avisa: draw_dashed_line(l.a, l.b, Color(Estilo.CORAL, 0.55 + 0.3 * sin(g.tempo * 22)), 4, 11)
