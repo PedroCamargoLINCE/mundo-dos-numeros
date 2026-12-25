@@ -74,3 +74,4 @@
 | 2026-12-25 | A cartomante do portão de Parelha lê o tipo do seu número e não repete leitura | É um convite para mexer no próprio valor na mesa ao lado, feito por uma pessoa e não por um aviso. Paga pouco de propósito: a graça é ouvir |
 | 2026-12-25 | Par que faz conluio junto ganha uma conversa à noite e um nome de dupla sertaneja | A relação entre os companheiros cresce pelo que o jogador faz com eles na luta, e não por escolha em menu |
 - Arte: quadros do Crivo (`agulhas`, `faltaUm`, `faixaDeLuz`). Multidão em quadro é gente de verdade do jogo em fila (dicionários de Pessoa), não silhueta pintada, quando o número de cada um importa para a cena.
+- Arte: cada cidade ganha um quadro de primeira vista (`desparelhaVista`, `parelhaVista`, `baixaVista`) na cena de chegada. Parelha é pintada em espelho perfeito em torno do meio da tela, menos os números das casas, que nunca espelham.

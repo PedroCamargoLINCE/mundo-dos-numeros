@@ -160,8 +160,10 @@ cena entrarDesparelha
     fim
   se !entrouCidade
     marca entrouCidade
+    quadro desparelhaVista
     > Desparelha não tem uma parede reta. Os telhados pendem, os postes mancam, e o relógio da torre tem treze horas.
     > São dez da manhã e já tem briga em três esquinas. Em três. Fizeram questão.
+    quadro fim
     > Você nunca foi {valor} antes. As pernas não sabem direito onde ficam.
     missao una sinais
   senao se par e !derivou
