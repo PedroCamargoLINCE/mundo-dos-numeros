@@ -1054,6 +1054,7 @@ cena fimPatio3
   efeito tremor
   > A casa cai.
   espera 1
+  quadro patioCaiu
   > O Treze já estava no ar. Um homem daquele tamanho não deveria conseguir pular assim. Ele bate o peito na beirada, quebra a beirada, e segura uma luva.
   se deuLuvas
     > A luva estica. A lã é boa. *Ela aguenta.*
@@ -1070,6 +1071,7 @@ cena fimPatio3
   Noventa e Um: De onde é que eu conheço isso?
   Treze: A tampa tinha furos.
   > Devagar, como se fosse frágil, o homem mais azarado do mundo puxa o filho para cima. Nada quebra.
+  quadro fim
   espera 1
   > Nos alto-falantes, uma agulha de crochê cai no chão.
   Madrinha Noventa e Sete: …
