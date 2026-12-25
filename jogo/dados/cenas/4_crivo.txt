@@ -1372,31 +1372,22 @@ cena madrinhaZerada
 
 # ---------- para baixo ----------
 cena buracoPatio
-  se missao.una != "menos"
+  se missao.una != "menos" e !noAbaixo
     > O Pátio. Sobraram vinte e seis casas e muito escuro. A rede balança sozinha, lá embaixo. Vocês ainda têm o que fazer aqui em cima.
     fim
+  se noAbaixo
+    > O buraco. A corda de crochê ainda está lá, e continua acabando antes dele.
+    fim
+  se fimEtapa4
+    > Lá embaixo pararam de cavar. Dá para ouvir que pararam.
   escolha : O escuro no meio do Pátio desce até onde a luz não vai. Alguém já amarrou uma corda de crochê.
     - Descer
-      cena fimEtapaQuatro
+      cena quedaComeco
     - Ainda não
 
+# Quem guardou o jogo no fim da versão 0.4 parou aqui, antes de existir o resto da descida.
 cena fimEtapaQuatro
-  se fimEtapa4
-    > Lá embaixo ainda estão cavando.
-    fim
-  marca fimEtapa4
-  Treze: A corda aguenta?
-  Meia: Foi ela que fez.
-  Treze: Então aguenta.
-  > Vocês descem. Os números na parede vão diminuindo. *Três. Dois. Um.* Ninguém falou nada, mas todo mundo parou de respirar no mesmo degrau.
-  Una: Depois do um tem o quê?
-  > Uma lanterna se acende lá embaixo, e ela é *escura*.
-  > Fim do terceiro ato. O resto da descida ainda está sendo cavado.
-  Una: Por quem?
-  eu: Pelo mesmo cara do facão.
-  Una: Ele trocou de ferramenta. Já é alguma coisa.
-  > O jogo foi salvo. Quando a próxima parte sair, você continua deste ponto.
-  vai patioVazio c:b
+  cena quedaComeco
 
 # ---------- miudezas ----------
 cena barracoFechado

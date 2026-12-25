@@ -128,7 +128,7 @@ const PESSOAS := {
 	"Menos Um Terço": { "valor": "-1/3", "cor": "cor3", "veste": "martelinho gravata" },
 	"Menos Vinte": { "valor": "-20", "cor": "cor3", "veste": "toucaSorvete avental" },
 	"Dona Menos Trinta e Seis": { "valor": "-36", "cor": "cor1", "veste": "veu" },
-	"Vinte e Sete": { "valor": "27", "cor": "#e9edf7", "veste": "gravata" },
+	"Vinte e Sete da Nevasca": { "valor": "27", "cor": "#e9edf7", "veste": "gravata", "chama": "Vinte e Sete" },
 	"Menos Zero": { "valor": "0", "cor": "cor3", "veste": "chapeu" },
 	"Menos Dois": { "valor": "-2", "cor": "cor1", "veste": "lenco laco" },
 	"Menos Três": { "valor": "-3", "cor": "cor2", "veste": "gorro" },

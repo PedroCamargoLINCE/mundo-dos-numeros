@@ -37,22 +37,22 @@ ln(22,"%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%.%%%%%%%")
 ln(23,"%%............................f....,.%")
 ln(24,"%%......-------..................l...%")
 ln(25,"%%......---i---.......m..............%")
-ln(26,"%%......-------....p.................%")
+ln(26,"%%......-------..p...................%")
 ln(27,"%%%%%%%%%%%%%%%%%%%G%%%%%%%%%%%%%%%%%%")
 ln(28,"%%%%%%%%%%%%%%%%%.....%%%%%%%%%%%%%%%%")
 ln(29,"%%%%%%%%%%%%%%%%%%%S%%%%%%%%%%%%%%%%%%")
 g=[list(l) for l in L]
-for (x,y),c in {(6,18):'A',(19,17):'B',(31,12):'C',(12,14):'D',(26,19):'E',(9,21):'F',(33,16):'H',(22,13):'I',(3,15):'J',(28,15):'K',(15,20):'M'}.items(): g[y][x]=c
+for (x,y),c in {(6,18):'A',(19,17):'B',(31,12):'C',(12,14):'D',(26,19):'E',(9,21):'F',(33,16):'H',(18,13):'I',(3,15):'J',(28,15):'K',(15,20):'M'}.items(): g[y][x]=c
 mapa(["lagoZero","nome Lago Zero","regiao abaixo","musica lago","entrar chegadaLago","base ."],["".join(l) for l in g],'''
 q marca
 S porta vermelho N:b trilha
-4 npc "Menos Quatro" cena=quatroChegada parado=1 dir=b se="!visto.lagoDesce e !tem.menosQuatro"
-5 npc "Menos Quatro" cena=quatroMargem parado=1 dir=b se="visto.lagoDesce e !tem.menosQuatro"
+4 npc "Menos Quatro" cena=quatroChegada parado=1 dir=b se="!quatroDesceu"
+5 npc "Menos Quatro" cena=quatroMargem parado=1 dir=b se="quatroDesceu e !tem.menosQuatro"
 g gatilho cena=lagoVista se="!visto.lagoVista"
 f gatilho cena=primeiraBaixa se="!visto.primeiraBaixa"
 L objeto posteEscuro
 l objeto posteEscuro
-c item cinza cena=cinzaPega texto="Cinza de carta, com um pedaço de palavra ainda inteiro: “…*querida*…”."
+c item cinza item=cinza texto="Cinza de carta, com um pedaço de palavra ainda inteiro: “…*querida*…”."
 i item vestigio vestigio=9 texto="Um vestígio de *9*, preso no gelo pela metade. Alguém deixou cair, ou alguém deixou aqui."
 m mesa
 p placa cena=placaVermelho
@@ -107,7 +107,7 @@ E porta nevasca W:d trilha trancada=nevascaAinda chao=;
 P casa 11x6 cor1 placa="PENHORES E LEILÕES"
 p porta casaPenhor s:c
 H casa 7x5 cor3 placa=PENSÃO
-h porta pensao s:c
+h porta pensaoVermelho s:c
 F casa 7x5 cor2 placa=SORVETE
 f porta frigorifico s:c trancada=frigorificoAinda
 V casa 6x4 cor3 placa=-36
@@ -141,7 +141,7 @@ x bicho boleto@-30 bolaNeve@-6 raio=3
 y bicho frenteFria@-20 cobrador@-12 raio=3
 z bicho fiador@-40 devedor@-18 raio=3
 u bicho avaliador@-25 avesso@-5 raio=3
-i item cinza cena=cinzaPega texto="Cinza de carta: “…*não esquece o casaco*…”."
+i item cinza item=cinza texto="Cinza de carta: “…*não esquece o casaco*…”."
 o item vestigio vestigio=12 texto="Um vestígio de *12*, dentro de um envelope de cobrança que ninguém abriu."
 r item vestigio virgulas=-7 texto="Uma conta de *sete vírgulas* no chão, em nome de ninguém. Você pegou. Agora é sua. Aqui funciona assim."
 ''')
@@ -195,7 +195,7 @@ e objeto pilhaPapel cena=lote5
 ''')
 
 # ---------- Pensão ----------
-mapa(["pensao","nome Pensão Saldo Devedor","regiao vermelho_dentro","musica pensao","dentro","abrigo","base _","refugio s:c"],[
+mapa(["pensaoVermelho","nome Pensão Saldo Devedor","regiao vermelho_dentro","musica pensao","dentro","abrigo","base _","refugio s:c"],[
 "!!!!!!!!!!!!!!!!!!!!!",
 "!@C_c_!@_8_R_o_@!@D_!",
 "!_____!____R____!___!",
@@ -283,11 +283,11 @@ e objeto posteEscuro escuro=3
 f objeto posteEscuro escuro=3
 h objeto posteEscuro escuro=3
 Z gatilho cena=aConta se="!cobrou3"
-7 npc "Vinte e Sete" cena=vinteSete parado=1 dir=e
+7 npc "Vinte e Sete da Nevasca" cena=vinteSete parado=1 dir=e
 u bicho bolaNeve@-6 bolaNeve@-3 raio=3
 x bicho frenteFria@-20 raio=3
 y bicho cobrador@-15 boleto@-30 raio=3
-v item cinza cena=cinzaPega texto="Cinza de carta: “…*três vírgulas*…”. O resto queimou."
+v item cinza item=cinza texto="Cinza de carta: “…*três vírgulas*…”. O resto queimou."
 i item vestigio vestigio=27 texto="Um vestígio de *27*, sem sombra nenhuma embaixo."
 ''', gelo={"portas":"W","segura":"WZ","passa":"WZ","prova":[("W",(35,3))]})
 
@@ -327,7 +327,7 @@ w objeto corda cena=pocoAvesso
 2 npc "Menos Dois" cena=menosDois
 3 npc "Menos Três" cena=menosTres
 P cartaz texto="“CADA FALTA NO SEU LUGAR.” Embaixo, um retrato: um oito deitado, de olhos *abertos*. Alguém escreveu a lápis: “dorme, homem”."
-i item cinza cena=cinzaPega texto="Cinza de carta: “…*sua, sempre,*…”. A assinatura queimou primeiro."
+i item cinza item=cinza texto="Cinza de carta: “…*sua, sempre,*…”. A assinatura queimou primeiro."
 ''')
 
 # ---------- Casa do Menos Nove ----------

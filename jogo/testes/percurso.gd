@@ -1,7 +1,7 @@
 class_name Percurso
 ## O caminho da história, trecho por trecho, para o robô. Cada trecho começa onde o anterior termina.
 
-const TRECHOS := ["prologo", "desparelha", "porao", "torre", "parelha", "avulsos", "palacio", "baixa", "cidade", "patio", "agulha"]
+const TRECHOS := ["prologo", "desparelha", "porao", "torre", "parelha", "avulsos", "palacio", "baixa", "cidade", "patio", "agulha", "lago"]
 
 static func trecho(r, qual: String) -> void:
 	match qual:
@@ -16,6 +16,7 @@ static func trecho(r, qual: String) -> void:
 		"cidade": await cidade(r)
 		"patio": await patio(r)
 		"agulha": await agulha(r)
+		"lago": await lago(r)
 
 static func prologo(r) -> void:
 	await r.comecar()
@@ -99,4 +100,9 @@ static func agulha(r) -> void:
 	await r.ir("7 9 d e г n e l x s δ")
 	await r.ir("p 1 V i V s")
 	await r.ir("а z z k i k g s s s д")
-	await r.ir("c")
+
+# ---------- ato 4: Abaixo de Zero ----------
+static func lago(r) -> void:
+	await r.ir("c") # o buraco do Pátio: a queda
+	await r.ir("g A B C F f")
+	await r.ir("i G m[base,-9] p S")

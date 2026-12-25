@@ -142,7 +142,12 @@ static var TODOS := {
 const FUGA := [
 	{ "nome": "Fiscais Doze e Dezoito", "valor": "30", "quem": ["Fiscal Doze", "Fiscal Dezoito"] },
 	{ "nome": "Inspetora Cem", "valor": "100", "quem": ["Inspetora Cem"] },
-	{ "nome": "Fiscal Oito", "valor": "8", "quem": ["Fiscal Oito"], "tempo": 14.0 },
+	{ "nome": "Fiscal Oito", "valor": "8", "quem": ["Fiscal Oito"], "tempo": 14.0, "erra": true },
+]
+## Quem vem atrás do carrinho de sorvete no Lago Zero, no fim do ato 4.
+const LAGO := [
+	{ "nome": "Fiscais Doze e Dezoito", "valor": "30", "quem": ["Fiscal Doze", "Fiscal Dezoito"] },
+	{ "nome": "Inspetora Cem e a máquina", "valor": "100", "quem": ["Inspetora Cem"], "tempo": 26.0 },
 ]
 
 static var LOGICA := {

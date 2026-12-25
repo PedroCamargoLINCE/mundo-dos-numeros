@@ -1,0 +1,194 @@
+# Ato 4: Abaixo de Zero. Desenho em docs/atos/4_abaixo.md. Como escrever: docs/ROTEIRO.md. Em que tom: docs/TOM.md
+# Regra do ato: com você negativo, a Una fala tudo ao contrário (`se unaMente`). Ninguém explica. Só se nota.
+
+# ---------- 1. a queda ----------
+cena quedaComeco
+  marca fimEtapa4
+  Treze: A corda aguenta?
+  Meia: Foi ela que fez.
+  Treze: Então aguenta.
+  > Vocês descem. Os números na parede vão diminuindo. *Três. Dois. Um.* Ninguém falou nada, mas todo mundo parou de respirar no mesmo degrau.
+  Una: Depois do um tem o quê?
+  > A corda acaba. O buraco não.
+  Meia: Ela fez até onde a linha deu.
+  Cinco: E daqui para baixo?
+  > Lá em cima alguma coisa grande range, pensa melhor e resolve descer também. É o que sobrou do Pátio.
+  Treze: Desculpa. Acho que fui eu que perguntei se aguentava.
+  marca noAbaixo
+  marca noVermelho
+  musica queda
+  corrida queda
+  > Em algum ponto o fundo passa por vocês. Não tem outro jeito de dizer. O que era cair vira subir, com a mesma pressa e a mesma falta de educação.
+  > Depois vem o chão. Ele é branco, duro, frio, e fica do lado errado.
+  vai lagoZero q
+
+# ---------- 2. o Lago Zero ----------
+cena chegadaLago
+  se chegouLago
+    fim
+  marca chegouLago
+  missao una lago
+  > Neve. Ela cai devagar, e é cinza.
+  Cinco: Todo mundo inteiro?
+  Meia: Metade. O de sempre.
+  Treze: Eu caí em cima de alguém?
+  > Caiu em cima da viola. A viola está bem. O Cinco confere três vezes, e uma quarta por educação.
+  Una: Que frio do caralho.
+  > Um floco pousa na sua manga. Tem um pedaço de palavra escrito nele: “…*uerid*…”. Ele não derrete. Desmancha.
+  > Mais adiante, uma lanterna. Ela não ilumina nada: em volta dela o branco fica *escuro*, e é só ali que dá para enxergar alguma coisa. Tem um homem segurando.
+  anda 4 -1 0
+  olha 4 e
+  > Chapéu-coco, sobretudo abotoado até em cima, um carnê debaixo do braço. Ele olha o relógio antes de olhar para vocês.
+  Menos Quatro: Sete minutos de queda. O normal é nove.
+  Meia: A gente teve ajuda.
+  Menos Quatro: Menos Quatro. Cobrador. Aposentado.
+  > Ele abre o carnê. A página já estava marcada.
+  Menos Quatro: Consta aqui: *{zerados}* zerados.
+  se igualados > 0
+    Menos Quatro: E *{igualados}* que vocês deixaram ir embora inteiros. Isso abate. Pouco, mas eu anoto.
+  Menos Quatro: Uma cama de motel, com as rodas. Uma viola tocada em praça pública depois das dez, e isso nem é dívida, é multa.
+  Cinco: Era uma serenata.
+  Menos Quatro: Está anotado como barulho.
+  se caderneta
+    Menos Quatro: E uma caderneta de capa preta, com elástico. Conheço o modelo. Fui eu que distribuí.
+  Menos Quatro: O Pátio eu anoto agora.
+  > Ele anota. A letra é bonita, e não treme.
+  eu: A gente está procurando o *Menos*.
+  Menos Quatro: Nunca ouvi falar.
+  > Ele fecha o carnê.
+  Menos Quatro: Aqui embaixo todo mundo é menos alguma coisa. Vão ter de ser mais específicos. Eu recomendo que não sejam.
+  Menos Quatro: A cidade fica depois do lago. Eu levo. Pisem onde eu pisar, e não parem onde eu não parar.
+  olha 4 b
+  anda 4 -1 1
+  > Ele dá um passo para o gelo e vai embora de pé, reto, sem mexer uma perna. Não olha para trás.
+  anda 4 some
+  Cinco: Ele fez isso de propósito?
+  Meia: Ninguém faz isso de propósito.
+  marca quatroDesceu
+  efeito conferir
+
+cena quatroChegada
+  Menos Quatro: Eu já me apresentei. Não me apresento duas vezes, a menos que cobrem.
+
+cena quatroMargem
+  Menos Quatro: Sem parar. É a única regra que o gelo tem.
+
+cena lagoVista
+  camera 0 7 1.8
+  > O lago.
+  > Tem gente dentro dele. De pé, no gelo, até onde a lanterna escura deixa ver. Nem em cima, nem embaixo. Parados no meio de alguma coisa que estavam fazendo.
+  espera 1.2
+  camera 0 0 1.2
+  Treze: Eles estão…
+  Menos Quatro: Estão *aqui*. É o que se pode dizer.
+  Menos Quatro: Lá em cima sobra a pessoa, andando, sem saber quem é. O que tiraram dela para aqui. Isto é o zero. Vocês chamam de fundo. A gente chama de *teto*.
+  Una: Todo mundo?
+  Menos Quatro: Todo mundo que alguém zerou. Eu tenho a lista. Ninguém nunca pediu para ver.
+  > Alguém tirou a neve do rosto deles. De todos. Devia dar trabalho.
+  Menos Quatro: O Vermelho é do outro lado, e atravessa-se pelo meio deles. Com respeito e sem parar.
+  Menos Quatro: O gelo aguenta quatro. Cinco afunda. Eu sei o caminho, então eu vou. Um de vocês dá a volta pela margem e encontra a gente na cidade.
+  escolha : Quem dá a volta pela margem?
+    - O Cinco
+      descansa cinco
+      Cinco: Eu levo a viola pelo seco. Ela agradece.
+    - A Meia
+      descansa meia
+      Meia: Ótimo. Para atravessar aquilo eu ia cobrar.
+    - O Treze
+      descansa treze
+      Treze: Eu ia pedir. Obrigado por não me deixar pedir.
+  entra menosQuatro
+  frente menosQuatro
+  > Quem ficou para a margem pode trocar de lugar com outro a qualquer hora, no caderno. O Menos Quatro só pede que sejam quatro.
+  Menos Quatro: Uma coisa. Lá no meio, se alguém reconhecer alguém, olhe. Dá tempo. Olhar não é parar.
+  efeito conferir
+
+# quem está no gelo
+cena zeradoSobrante
+  se visto.zeradoSobrante > 1
+    > O Sobrante. A mão no bolso, o sorriso de quem ia pagar a parte dos outros.
+    fim
+  > Este vocês conhecem.
+  > O *Sobrante*. Uma mão no bolso e a outra aberta, do jeito de quem diz “pode deixar que essa é minha”. Ele estava sorrindo. O gelo guardou o sorriso também.
+  se nogrupo.cinco
+    > O Cinco tira o chapéu. Fica com ele na mão, sem saber onde pôr.
+    Cinco: Ele me deu de comer três anos. Nunca anotou.
+    Menos Quatro: Anotou. Está comigo. Ele pediu para rasgar, e eu disse que não podia.
+    Menos Quatro: Rasguei depois.
+  senao
+    Menos Quatro: Este pagava a sobra de uma cidade inteira. Era a conta mais limpa que eu já vi. Não devia nada, e chegou aqui.
+
+cena zeradoDividido
+  se visto.zeradoDividido > 1
+    > O Dividido, com meio pão em cada mão.
+    fim
+  > O *Dividido*. Meio pão em cada mão, estendendo um dos dois para alguém que não está no gelo.
+  se nogrupo.meia
+    Meia: Ele ofereceu metade para a máquina. Eu vi. Ele perguntou se ela queria.
+    > A Meia olha o pão por um tempo comprido demais para quem não liga.
+    Meia: Vamos. Isso aqui não rende.
+  senao
+    Una: Ele ainda está oferecendo.
+
+cena zeradoMadrinha
+  se visto.zeradoMadrinha > 1
+    > A Madrinha. A agulha parada no meio do ponto.
+    fim
+  > A *Madrinha*. Sentada, que ela não ia cair de pé na frente de ninguém. A agulha de crochê parou no meio de um ponto.
+  > Lá em cima as mãos dela não param. Aqui embaixo estão quietas pela primeira vez.
+  se nogrupo.treze
+    > O Treze se abaixa e tira a neve dos pés dela com a mão. Dezenove anos de calçada. Perto dela, ele não sabe fazer outra coisa.
+    Treze: Ela não gosta de pé molhado.
+    Menos Quatro: Ela não sente.
+    Treze: Ela não gosta.
+  senao
+    Menos Quatro: Noventa e sete. Devia muito e para muita gente. Eu ia gostar de ter cobrado.
+
+cena zeradoCama
+  > Um fiscal, com o apito ainda na boca e o braço esticado para a frente. Ele estava mirando.
+  Menos Quatro: Parelha, ladeira abaixo. Consta que foi uma penteadeira.
+  Una: A gente não ia parar para perguntar.
+  Menos Quatro: Ninguém para. Por isso tem tanta gente aqui.
+
+cena zeradoQualquer
+  rodizio
+    - > Um Resto. Pequeno, de boca aberta. Alguém tirou dele tudo o que ele tinha, e o que ele tinha era *um*.
+      eu: Este foi o primeiro.
+      Menos Quatro: É. Costumam lembrar do primeiro. Do décimo quinto, ninguém.
+    - > Uma moça com um lenço na mão. O lenço tem um nome bordado, e o gelo cobriu bem em cima do nome.
+    - > Dois, de mãos dadas. O gelo não separou. Deve ter tentado.
+    - > Um senhor de pijama, com um pé de chinelo só. O outro pé de chinelo ainda deve estar lá em cima, do lado de uma cama.
+    - > Em volta deste a neve foi tirada há pouco. As pegadas de quem tirou são *redondas*, e não vão para lugar nenhum.
+      Menos Quatro: Toda noite alguém limpa o rosto deles. Ninguém nunca viu quem.
+      Menos Quatro: Eu fiquei acordado uma vez, para ver. Dormi. Nunca durmo em serviço.
+
+# ---------- a primeira baixa ----------
+cena primeiraBaixa
+  > Uma bola de neve do tamanho de um punho vem rolando pelo gelo, cata um papel de cobrança no caminho e para na frente de vocês. Ela tem olhos. E pressa.
+  Menos Quatro: Dívida pequena. Aqui elas andam soltas. Se ninguém olha, crescem.
+  luta bolaNeve@-3 fuga=nao
+  Menos Quatro: De quatro para baixo eu não anoto. Nunca anotei. Dá mais trabalho cobrar do que perdoar.
+  Meia: Isso é jeito de cobrador falar?
+  Menos Quatro: É jeito de aposentado.
+
+# ---------- 3. a porta do Vermelho ----------
+cena placaVermelho
+  > “VERMELHO, logo ali. Traga o que deve. Se não deve nada, a gente dá um jeito.”
+
+cena portaoVermelho
+  > No portão: “SÓ ENTRA QUEM DEVE.” Ele lê você, *{valor}*, e não se mexe.
+  se !sabeNegativo
+    marca sabeNegativo
+    missao una vermelhoPorta
+    Menos Quatro: Positivo não passa. Não é maldade. É contabilidade.
+    eu: E como é que eu fico negativo?
+    Menos Quatro: Do jeito que todo mundo fica. Perdendo mais do que tem.
+    > Ele aponta com o carnê. Na margem tem uma *mesa de conta*. No laguinho, preso no gelo pela metade, tem um *vestígio*.
+    Menos Quatro: Só não pare no zero.
+    > Ninguém pergunta por quê. Dá para ver daqui.
+    fim
+  se vestigio.9 = 0
+    Menos Quatro: Faltou com o que tirar? Toma. Fica me devendo, e eu não cobro.
+    vestigio 9
+    fim
+  Menos Quatro: A mesa é ali. Mais do que você tem, e de uma vez só.
