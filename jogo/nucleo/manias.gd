@@ -14,6 +14,7 @@ const TODAS := {
 	"escudo": { "nome": "Costas largas", "vezes": 4, "sobre": "Quando o Treze entra na frente de alguém, dói um terço a menos.", "falas": [["treze", "Pode ser em mim. Eu já estou acostumado. Desculpa."]] },
 	"liso": { "nome": "Corpo mole", "vezes": 8, "sobre": "Sair ileso de uma rodada devolve 2 de tinta, e não 1.", "falas": [["una", "Eu danço. Você só vem junto."], ["voce", "Eu estava pensando em outra coisa. Acho que é assim que se faz."]] },
 	"corte": { "nome": "Preço de atacado", "vezes": 8, "sobre": "Dividir custa 1 de tinta a menos para a Meia.", "falas": [["meia", "Para mim sai mais barato. Eu conheço quem corta."]] },
+	"baixa": { "nome": "Carimbo próprio", "vezes": 6, "sobre": "Cada baixa do Menos Quatro devolve 1 de tinta.", "falas": [["menosQuatro", "Mandei fazer um carimbo. Economiza caneta."]] },
 }
 
 ## Conta mais uma vez. Se a mania nasceu agora, põe o evento na fila e devolve true.

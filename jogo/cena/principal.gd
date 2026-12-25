@@ -206,13 +206,13 @@ func mesa() -> void: await abrir(Balcao.mesa(self))
 func loja(c: Dictionary) -> void: await abrir(Balcao.loja(self, c))
 func mudou_mapa() -> void:
 	palco.montar(m); placa.ks = []
-	Som.musica(m.mapa().musica)
+	Som.musica(Som.do_lugar(m))
 	painel.lugar(m.mapa().nome)
 
 func batalha(b: Batalha, op: Dictionary) -> void:
 	var antes := Som.atual
 	Som.toque("encontro")
-	Som.musica(op.get("musica", "luta"), 0.25)
+	Som.musica(op.get("musica", Som.briga(m.mapa())), 0.25)
 	await _piscar()
 	placa.visible = false
 	luta = Luta.new(); luta.b = b; luta.op = op.merged({ "regiao": m.mapa().regiao, "dentro": m.mapa().dentro }); luta.p = palco.p; luta.casa = self

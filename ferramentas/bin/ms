@@ -1,0 +1,5 @@
+#!/bin/bash
+# ms : a trilha inteira (arquivos, camadas do mesmo tamanho) e a música reagindo ao jogo
+A=$(cd "$(dirname "$(readlink -f "$0")")" && pwd); cd "$A/../../jogo"; G=/tmp/ms.log
+"$A/_vigia" $G ${T:-55} godot --headless --fixed-fps 60 --path . -s testes/musica.gd; r=$?
+grep -E "FALHOU|SCRIPT ERROR|  at: |certas" $G | grep -vE "object.cpp|resource.cpp" | head -20; echo "saida $r"; exit $r

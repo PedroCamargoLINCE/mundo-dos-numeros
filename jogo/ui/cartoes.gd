@@ -62,7 +62,7 @@ static func mudou(casa: Principal, d: Dictionary) -> void:
 	await _toque(casa); c.queue_free()
 
 static func memoria(casa: Principal, id: String) -> void:
-	Som.toque("memoria")
+	var antes := Som.atual; Som.musica("lembranca", 0.6); Som.toque("memoria")
 	var c := _fundo(casa, Color("#f7a8b8"))
 	var f := Panel.new(); f.add_theme_stylebox_override("panel", Estilo.caixa(Estilo.PAPEL, 6, 9, 5)); c.add_child(f)
 	f.set_anchors_and_offsets_preset(Control.PRESET_CENTER); f.offset_left = -370; f.offset_right = 370; f.offset_top = -190; f.offset_bottom = 190; f.pivot_offset = Vector2(370, 190); f.rotation = -0.025
@@ -70,7 +70,7 @@ static func memoria(casa: Principal, id: String) -> void:
 	var a := Estilo.rotulo("Memória da Una", 20, Color("#c02a4a"), Estilo.texto(700)); f.add_child(a); a.position = Vector2(40, 30)
 	var b := Estilo.rotulo(m.titulo, 40, Estilo.TINTA, Estilo.titulo()); f.add_child(b); b.position = Vector2(40, 58)
 	var t := Estilo.rico(m.texto, 26); f.add_child(t); t.position = Vector2(40, 134); t.size = Vector2(660, 210)
-	await _toque(casa); c.queue_free()
+	await _toque(casa); c.queue_free(); Som.musica(antes, 1.6)
 
 static func caiu(casa: Principal, perde: int) -> void:
 	var c := _fundo(casa, Color("#3a4a8c"))

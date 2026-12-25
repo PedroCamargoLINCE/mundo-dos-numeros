@@ -1,0 +1,88 @@
+# Conteúdo paralelo do Crivo. Desenho em docs/PARALELO.md. Tom: docs/TOM.md.
+# O Lote 1, a Madrinha, o 291 e a contagem da praça são da história: aqui ninguém toca neles.
+
+# ---------- a cortina amarela: Dona Oitenta e Três e o filho ----------
+cena c166Baixa
+  rodizio
+    - Cento e Sessenta e Seis: Daqui, pelo vão do portão, dá para ver uma janela. Lote oitenta e três. A luz fica acesa até tarde.
+    - Cento e Sessenta e Seis: Eu não tenho raiva. Raiva precisa de espaço, e eu moro num quarto com seis.
+    - > Ele está olhando para o portão. Quando você olha junto, ele disfarça e olha para o próprio sapato.
+
+cena c166
+  se missao.cortina = "feita"
+    rodizio
+      - Cento e Sessenta e Seis: Hoje a cortina já estava aberta quando eu cheguei. Eu não vou comentar. Ela também não.
+      - Cento e Sessenta e Seis: Venho no mesmo horário. Ela gosta de horário. Qualquer dia eu erro por cinco minutos, só para ver se ela reclama lá de cima.
+    fim
+  se missao.cortina = "cor"
+    eu: Ela quer saber de quem foi a ideia da cortina amarela.
+    Cento e Sessenta e Seis: Minha. Eu tinha seis anos. Disseram que o sol era amarelo, e eu quis um em casa.
+    > Ele olha para a faixa de luz no chão da rua, a primeira que esta cidade viu. Compara.
+    Cento e Sessenta e Seis: Errei por pouco.
+    som portao
+    > Lá em cima a janela abre inteira. Ninguém acena. O vento leva a cortina para fora, para o lado dele.
+    Cento e Sessenta e Seis: Amanhã eu passo de novo. No mesmo horário.
+    missao cortina feita
+    fim
+  se missao.cortina = "janela"
+    Cento e Sessenta e Seis: Ela está na janela? Não me diz. Diz.
+    fim
+  > Um homem parado no lote vazio, ao lado do oitenta e três. O risco vermelho atravessa o peito dele de fora a fora.
+  Cento e Sessenta e Seis: Eu não vou bater. Só vim ver se a janela ainda era aquela.
+  eu: É a sua mãe?
+  Cento e Sessenta e Seis: Eu sou duas vezes ela. Todo mundo sempre viu. Foi por isso que foi fácil.
+  Cento e Sessenta e Seis: Ela passou o risco com a régua de costura. Reto, sem tremer. Eu fiquei orgulhoso. Olha a besteira.
+  missao cortina janela
+
+cena ladoOitentaTres
+  cena oitentaTres
+  se !amanheceu
+    fim
+  se missao.cortina = "janela"
+    Dona Oitenta e Três: Tem um homem no lote do lado.
+    eu: Tem.
+    Dona Oitenta e Três: Está agasalhado?
+    eu: Não muito.
+    > Ela puxa a cortina amarela até fechar. Depois abre de novo, só a metade.
+    Dona Oitenta e Três: Pergunta se ele lembra de quem foi a ideia desta cor. Eu não lembro. Eu não sou obrigada a lembrar de tudo.
+    missao cortina cor
+    fim
+  se missao.cortina = "feita" e !cortinaDisse
+    marca cortinaDisse
+    Dona Oitenta e Três: Seis anos. Ele queria um sol dentro de casa.
+    Dona Oitenta e Três: Eu lembrava. Eu disse que não lembrava.
+    > Ela ajeita a cortina, que já estava ajeitada.
+
+# ---------- gente de volta aos lotes, depois do amanhecer ----------
+cena cinquentaDois
+  rodizio
+    - Cinquenta e Dois: Fui pedir açúcar na casa branca. Ele não tinha. Entrei mesmo assim, porque o açúcar era desculpa.
+    - Cinquenta e Dois: Voltei lá com açúcar daqui. Alguém precisa começar a despensa daquele homem.
+    - > Ele mede o próprio lote com passos. Dá o mesmo que dava. Ele mede de novo, por gosto.
+
+cena quatroLote
+  rodizio
+    - Quatro do Lote: Parede eu sei fazer. Tenho quatro de nascença. O telhado eu vou ter de pedir a um Três, e eles vão cobrar.
+    - Quatro do Lote: Olha aí a marca da porta, no chão. Era virada para o nascente. Ninguém aqui sabia o que era nascente. Agora eu sei que acertaram.
+
+cena novinha
+  rodizio
+    - Novinha: Lá dentro eles contam dois, três, cinco, sete. Eu grito “*nove*!” da calçada. Hoje responderam “presente”.
+    - Novinha: O meu lote é este. Não tem casa, mas tem eco. Quer ouvir? NOVE!
+      > Nove. Nove. Nove.
+    - > Ela pisa na faixa de sol, tira o pé e pisa de novo. Está conferindo se esquenta nas duas vezes.
+
+cena oitentaUm
+  se !sombraVista
+    marca sombraVista
+    > Um velho numa cadeira, no meio do lote. Ele pôs a cadeira no sol e está olhando para o chão, do lado dele.
+    Oitenta e Um: Quarenta anos sem ver essa aí.
+    > É a sombra dele.
+    Oitenta e Um: Emagreceu.
+    fim
+  rodizio
+    - Oitenta e Um: De tarde ela estica. Vai até o lote do vizinho. Eu já avisei a ele que não é invasão.
+    - Oitenta e Um: Nove vezes nove. Riscaram a gente duas vezes pelo mesmo motivo. Eu achava exagero. Hoje eu acho que foi medo.
+
+cena cadeiraSol
+  > Uma cadeira de cozinha no meio de um lote. Não tem cozinha. Ainda.

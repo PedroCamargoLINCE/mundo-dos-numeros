@@ -114,6 +114,7 @@ static func sinal(s: String, cor: String, tinta: String) -> Texture2D:
 # ---------- roupas ----------
 ## Cada peça: [âncora, desenho]. A âncora é o topo da cabeça, o rosto (entre os olhos) ou o corpo.
 static func veste(nome: String, t: String) -> Array:
+	if nome.begins_with("colcha"): return ["rosto", g("rotate(16 -20 22)", _retalho(0, -34, 15, 26, 17, t)) + g("rotate(-16 20 22)", _retalho(1, 8, 15, 26, 17, t)) + ci(0, 28, 6.5, "#ffd23f", t, 3.6)] # as pontas, presas com um botão
 	var v := "#e8213a"
 	match nome:
 		"laco": return ["cabeca", fo("M0 0 L-21 -13 L-19 12 Z M0 0 L21 -13 L19 12 Z", v, t) + ci(0, 0, 6, v, t)]
@@ -181,6 +182,7 @@ static func veste(nome: String, t: String) -> Array:
 		"bandoleira": return ["rosto", fo("M-25 13 L-13 8 L29 60 L18 69 Z", "#6b4a2a", t) + "".join(range(4).map(func(i): return g("translate(%s %s) rotate(-40)" % [-12 + i * 10.6, 21 + i * 13.2], re(-3, -8, 6, 16, 1.5, "#fffdf2", t, 2.4))))]
 	return []
 static func veste_atras(nome: String, t: String) -> String:
+	if nome.begins_with("colcha"): return _colcha(int(nome.substr(6)), t)
 	match nome:
 		"vassoura": return g("translate(40 58) rotate(8)", li("M0 56 V-70", t, 9) + li("M0 54 V-68", "#c08a3a", 4) + fo("M-9 34 H9 L17 62 H-17 Z", "#ffd98a", t) + li("M-9 60 L-6 42 M0 60 V42 M9 60 L6 42", t, 2.6) + re(-10, 28, 20, 8, 2, "#e8213a", t, 3))
 		"xale": return fo("M-24 14 Q-52 50 -46 92 Q0 104 46 92 Q52 50 24 14 Z", "#f7ecd8", t)
@@ -195,6 +197,20 @@ static func veste_atras(nome: String, t: String) -> String:
 		"papelada": return re(-34, -14, 68, 126, 3, "#ffffff", t, 6) + li("M-22 98 H22 M-22 88 H10", "#9aa5c8", 4) + ci(20, 96, 9, "#e8213a", t, 3)
 		"capa": return fo("M-18 22 Q-46 60 -40 104 Q0 92 40 104 Q46 60 18 22 Z", "#263a7a", t)
 	return ""
+
+const RETALHOS := ["#5b7bd5", "#ffd23f", "#8fd14f", "#ff9fb8", "#fffdf2", "#2a9d8f", "#e8213a", "#c9a6f2", "#f2a93b", "#263a7a", "#8fd6f2", "#c08a3a"]
+static func _retalho(i: int, x: float, y: float, w: float, h: float, t: String) -> String:
+	return re(x, y, w, h, 2, RETALHOS[i % RETALHOS.size()], t, 4) + (ci(x + w / 2, y + h / 2, 3.4, "#ffffff") if i % 3 == 1 else li("M%s %s h%s" % [x + 6, y + h / 2, w - 12], "#ffffff", 3, 'stroke-dasharray="3 4"'))
+## A colcha nas costas, como capa: quatro retalhos por fileira, abrindo para baixo. Cresce com quem foi embora inteiro.
+static func _colcha(q: int, t: String) -> String:
+	var no := func(c: int, l: int) -> Vector2: return Vector2((c / 2.0 - 1) * (36 + l * 11), 20 + l * 25 + absf(c - 2) * -2.5) # canto da costura: coluna, fileira
+	var s := ""
+	for i in q:
+		var l := i / 4; var c: int = [1, 2, 0, 3][i % 4]
+		var k := [no.call(c, l), no.call(c + 1, l), no.call(c + 1, l + 1), no.call(c, l + 1)]; var m: Vector2 = (k[0] + k[2]) / 2
+		s += fo("M%s %s L%s %s L%s %s L%s %s Z" % [k[0].x, k[0].y, k[1].x, k[1].y, k[2].x, k[2].y, k[3].x, k[3].y], RETALHOS[i % RETALHOS.size()], t, 4)
+		s += ci(m.x, m.y, 3.2, "#ffffff") if i % 3 == 1 else li("M%s %s h12" % [m.x - 6, m.y], "#ffffff", 3, 'stroke-dasharray="3 4"')
+	return s
 
 # ---------- chão, árvores e paredes (casas de 64) ----------
 static func _pts(q: int, r: float, raio: float, cor: String) -> String:
@@ -367,6 +383,8 @@ static func objeto(nome: String, p: Dictionary, op_ := {}) -> Dictionary:
 		"caixaSapato":
 			s = el(0, -1, 28, 6, t).replace("/>", ' opacity="0.2"/>') + re(-26, -24, 52, 22, 3, p.cor2, t, 4.5) + re(-20, -46, 40, 22, 2, "#b8743a", t, 4.5) + re(-23, -54, 46, 11, 2, "#d99a55", t, 4.5) + "".join([-14, -5, 5, 14].map(func(x): return ci(x, -48.5, 2, t)))
 			s += op(0.28, fo("M-27 -24 V-52 Q-27 -80 0 -80 Q27 -80 27 -52 V-24 Z", "#e6f8ff")) + li("M-27 -24 V-52 Q-27 -80 0 -80 Q27 -80 27 -52 V-24", t, 4) + li("M-18 -52 Q-17 -68 -6 -72", "#ffffff", 4)
+		"retratoAntigo": # alguém de coque, pequeno demais para se ler o número
+			s = re(-22, -70, 44, 54, 2, p.cor2, t, 4.5) + re(-16, -64, 32, 42, 1, "#efe6d2", t, 3) + ci(0, -54, 5, "#e3e6f2", t, 2.6) + fora("M-9 -24 V-40 Q-9 -50 0 -50 Q9 -50 9 -40 V-24 Z", "#cdb9a0", t, 2.6) + ci(-3.5, -41, 1.6, t) + ci(3.5, -41, 1.6, t) + li("M0 -78 V-70", t, 3)
 		"retrato91":
 			s = re(-22, -70, 44, 54, 2, p.cor2, t, 4.5) + re(-16, -64, 32, 42, 1, "#e6f0fb", t, 3) + g("translate(-12 -61) scale(0.2)", li(GLIFOS["9"][0], t, 24) + g("translate(62 0)", li(GLIFOS["1"][0], t, 24))) + ci(-9, -30, 4.5, "#ffffff", t, 2.6) + ci(9, -30, 4.5, "#ffffff", t, 2.6) + li("M0 -78 V-70", t, 3)
 		"retratoVirado": s = re(-22, -66, 44, 50, 2, "#a5764a", t, 4.5) + li("M-22 -66 L22 -16 M22 -66 L-22 -16", t, 2.6) + fora("M-6 -40 H6 L12 -14 H-12 Z", "#c98a4b", t, 3.4)

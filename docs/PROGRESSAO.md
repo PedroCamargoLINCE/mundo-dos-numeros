@@ -8,7 +8,7 @@ Como o jogador e o grupo crescem. Tudo aqui é [Claude], para o pedido do Pedro:
 A Una e você se mediam na porta uma vez por ano: dois riscos na mesma altura, que é o desenho do sinal de igual. Depois da soma, a Vó abraça você, sente a altura errada e risca um só. Ela pede: “onde você dormir, risca”.
 
 - Cada nível dá **um risco**. Ao dormir, quem encosta na madeira fica com ele: +5 de integridade máxima (`Batente.VIDA`). O nível sozinho dá +3 para cada um.
-- No **terceiro risco** a pessoa mostra a que veio (`Batente.DONS`): você começa a luta com mais tinta, a viola do Cinco devolve integridade depois da vitória, a Meia cobra hora extra, o gato do Treze aumenta o azar dos outros.
+- No **terceiro risco** a pessoa mostra a que veio (`Batente.DONS`): você começa a luta com mais tinta, a viola do Cinco devolve integridade depois da vitória, a Meia cobra hora extra, o gato do Treze aumenta o azar dos outros, o Menos Quatro dá baixa em dívida de até seis.
 - O dom só vale com a pessoa no grupo.
 - Quem joga desde uma versão antiga recebe todos os riscos atrasados na próxima noite, com a opção de medir todo mundo em fila.
 - Personagem novo: uma entrada em `DONS` e duas cenas, `medir_<id>` e `dom_<id>`, em `dados/cenas/x_progressao_batente.txt`. O teste acusa se faltar.
@@ -17,7 +17,7 @@ A Una e você se mediam na porta uma vez por ano: dois riscos na mesma altura, q
 ## 2. Manias (pronto)
 Habilidades passivas que nascem da repetição (`nucleo/manias.gd`). A luta conta o que você faz. Na vez em que passa do limite, a mania entra **já valendo**, no meio da luta, e alguém repara em voz alta: a Una, o Cinco, você mesmo. O que ela faz aparece num aviso depois da luta e fica anotado no caderno.
 
-- Uma por luta, no máximo, e só depois da primeira soma.
+- São onze. Uma por luta, no máximo, e só depois da primeira soma.
 - Não há lista do que falta, nem contador à vista. No caderno só aparece o que já é seu.
 - Algumas dizem quem você está virando. “Mão pesada” nasce de zerar gente, funciona muito bem, e ninguém do grupo comenta.
 - “A mão que vai antes” pode nascer no ato 1, antes de a Una falar: é pista de que ela está ali.
@@ -59,6 +59,15 @@ Um adereço é de uma pessoa. Quando ele chega (comprado, dado ou achado), o jog
 | Guarda-chuva sem pano | Banca | 280 | uma vez por luta, não cai |
 | Compacto do Quinteto | o baile | | +2 de tinta no começo |
 | Novelo branco | a Madrinha | | +24 de vida |
+
+## 5. A colcha de retalhos (pronto)
+Quem vocês deixam ir embora inteiro manda um quadrado de pano. Ele aparece dobrado na beirada da cama, na noite seguinte. Cada retalho conta alguma coisa de quem mandou. No terceiro alguém costura, e a colcha vira um adereço (lugar `costas`) que cresce no desenho a cada tipo novo de gente (`nucleo/colcha.gd`, textos em `x_progressao_colcha.txt`).
+
+- Conta quem saiu igualado, confessado ou com baixa. Uma vez por tipo de inimigo, no máximo dois retalhos por noite (três depois de pronta). Quem poupa todo mundo costura a colcha em Parelha.
+- +3 de vida por retalho para quem usa, até doze.
+- É o contrário da mania “Mão pesada”: o jogo não diz qual dos dois caminhos é o certo.
+- **Ninguém diz como o pano chega ali.**
+- Inimigo novo: uma cena `retalho_<tipo>`. Sem ela, aquele tipo não manda nada. Chefes e gente da história ficam de fora de propósito.
 
 ## Curva
 Medida com `eq`, com os riscos repartidos por igual. Jogador distraído perde de 5% a 30% da vida nas lutas comuns e de 15% a 40% nos chefes.
