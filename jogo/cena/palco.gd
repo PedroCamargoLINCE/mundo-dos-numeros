@@ -85,7 +85,7 @@ func montar(mundo: Mundo) -> void:
 	atras = []; rastro = []; vidro = null
 	if m.reflexo != null:
 		vidro = Pessoa.criar(Gente.HEROIS.una, p); vidro.position = pe(m.reflexo.x, m.reflexo.y); vidro.modulate = Color(0.86, 0.96, 1.0, 0.92); pilha.add_child(vidro)
-	grupo(); _espalhar()
+	grupo(); _espalhar(); pilha.add_child(Fontes.new(self))
 	virar(m.e.dir)
 	var tam := Vector2(g[0].length(), g.size()) * T
 	# lugar pequeno aparece de perto, para não sobrar tela vazia em volta
