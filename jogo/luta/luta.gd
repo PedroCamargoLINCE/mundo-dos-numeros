@@ -352,6 +352,11 @@ func _animar(ev: Array) -> void:
 				var l: Lugar = inim[e.uid]; l.tremer(); Som.toque("vestigio")
 				_conta_na_faixa("%s − %s = %s" % [N.texto(e.antes), par(e.com), N.texto(e.depois)]); await l.trocar(e.depois)
 				if e.texto != "": await l.dizer(e.texto, robo)
+			"viu":
+				var l: Lugar = inim[e.uid]; l.gente.humor = "bravo" if e.animo == "raiva" else "triste"
+				if e.animo == "raiva": Som.toque("tremor", 1.6, 0.5); l.tremer()
+				await l.dizer(e.texto, robo)
+			"escapou": Som.toque("foge"); await inim[e.uid].ir_embora(); _arrumar()
 			"resto":
 				var i = b.inimigo(e.uid); _por_inimigo(i); inim[e.uid].position = inim[e.de].position; _arrumar()
 				Som.toque("resto"); inim[e.uid].avisar("Sobrou!", Estilo.CORAL); await casa.espera(0.5)
