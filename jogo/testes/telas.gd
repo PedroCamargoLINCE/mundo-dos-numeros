@@ -66,6 +66,26 @@ func _ir() -> void:
 			for h in pr.luta.b.herois: h.agiu = true
 			for i in pr.luta.b.inimigos: i.perde_vez = false; if i.intencao.t != "atacar": i.intencao = { "t": "atacar", "alvo": "voce" }
 			pr.luta.escolheu.emit({ "t": "passar" }); await seg(1.75); await foto("q_%s_0" % a[4]); await seg(0.95); await foto("q_%s_1" % a[4])
+		"caixa": # caixa <aula|igual|una|muda|avesso|bicho@v,…> <tempos em segundos, separados por vírgula>: a esquiva parada, fotografada nesses instantes (ou em triz, grito, solto)
+			var como: String = a[1]; var bs := { "acordou": 1, "somou": 1, "sabeDesviar": 1 }
+			if como != "igual": bs.conheceIgual = 1
+			if como not in ["muda", "igual"]: bs.unaVoz = 1
+			if como not in ["aula", "muda", "igual"]: bs.sabeSoltar = 1
+			await jogar(estado("vila", "8:b", { "valor": "2", "sinais": ["+", "−"], "pode_igualar": true, "grupo": ["voce"], "bandeiras": bs }))
+			pr.m.batalhar({ "aula": ["grude@14", "grude@21"], "igual": ["oito"], "una": ["umUm@17"], "muda": ["umUm@17"], "avesso": ["juros@-12"] }.get(como, Array(como.split(","))), {}); await seg(1.2)
+			for i in pr.luta.b.inimigos: i.intencao = { "t": "atacar", "alvo": "voce" }
+			var cx: Caixa = null
+			for q in 900:
+				if pr.luta.modo == "acao": pr.luta.escolheu.emit({ "t": "passar" })
+				await process_frame
+				for f in pr.luta.get_children(): if f is Caixa: cx = f
+				if cx != null: break
+			if cx == null: print(">> a caixa não abriu"); quit(1); return
+			for s in a[2].split(","):
+				# em vez de um tempo: triz (a grade em cima de você), grito (a Una falando), solto (vocês separados)
+				while is_instance_valid(cx) and not (cx.g.tempo >= float(s) if s.is_valid_float() else { "triz": cx.dentro._triz >= 1, "grito": cx.dentro._t < 0.3, "solto": cx.g.abertura > 80 }[s]): await process_frame
+				await foto("x_%s_%s" % [como.replace("@", ""), s])
+				if como == "aula" and is_instance_valid(cx) and cx.g.por_um_triz(): cx.g.passo(0.01, Vector2.ZERO, false, true)
 		"fuga": # fuga <estado.json>: os becos, com fiscais no rastro
 			var es := Estado.de_dados(JSON.parse_string(FileAccess.get_file_as_string(a[1])).estado); es.mapa = "fundos"; es.missoes.una = "torre"; es.bandeiras.entrouFundos = 1
 			Mundo.new(null, es).por("b:c"); await jogar(es); await foto("fuga0")
