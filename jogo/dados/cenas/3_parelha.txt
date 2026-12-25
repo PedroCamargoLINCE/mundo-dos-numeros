@@ -810,6 +810,7 @@ cena reencontro
   marca dividoEntrou
   efeito conferir
   camera 2 -2 0.8
+  quadro reencontro
   > O Dividido entra. Ele tirou o chapéu que não tem. A Vezes está contando toalhas.
   Vezes: …quarenta e cinco, quarenta e seis, quarenta e sete.
   > Ela não levanta a cabeça.
@@ -821,6 +822,7 @@ cena reencontro
   > Silêncio. No corredor, a plaquinha de um quarto balança.
   Dividido: Você foi lá?
   Vezes: Quarenta e oito.
+  quadro fim
   > Ela põe a última toalha na pilha. Dá a volta no balcão. São poucos passos. Ele conta com a boca, sem som.
   anda Vezes -4 0
   anda Vezes 0 2

@@ -1111,10 +1111,12 @@ cena novelos
 
 cena madrinha
   musica silencio
+  quadro quartoMadrinha
   > Um quarto pequeno e quente. Uma cadeira de balanço, um abajur, uma velhinha. Ela está contando pontos e levanta um dedo, pedindo um minuto. Vocês esperam o minuto.
   Madrinha Noventa e Sete: Noventa e cinco. Noventa e seis. Noventa e sete. Pronto. Sentem. Tem bolo.
   Cinco: Eu aceito um…
   Meia: Não aceita.
+  quadro fim
   Madrinha Noventa e Sete: Quantas pessoas estavam no Pátio esta noite?
   eu: Todo mundo ouviu.
   Madrinha Noventa e Sete: Ouvir não é ver. A gente conserta o que ouviram. Foi defeito no chão. Eu mando trocar a casa noventa e um. Eu troquei a de *cinquenta e sete* em mil novecentos e pouco, e ninguém notou.
@@ -1131,6 +1133,7 @@ cena madrinha
   luta madrinha chefe=1 musica=madrinha
   marca venceuMadrinha
   musica silencio
+  quadro quartoMadrinha
   > Ela não caiu. Ela só parou de puxar a linha. O crochê inteiro escorrega do colo dela para o chão.
   Madrinha Noventa e Sete: Eu tive um filho.
   > Ela diz isso como quem diz as horas.
@@ -1140,6 +1143,7 @@ cena madrinha
   Treze: A senhora disse que parecia primo.
   Madrinha Noventa e Sete: E parece. Olhe bem para ele. Se eu pusesse ele *na frente* de todo mundo, no lugar mais alto, com o terno mais branco, quem é que ia ter coragem de testar?
   > Ninguém responde. Embaixo da janela, um motor para. Depois outro.
+  quadro fim
   som sirene
   Meia: É a Régua.
   Madrinha Noventa e Sete: Ah, meu Deus. Os cinco nomes. Eu fiquei devendo os *cinco nomes*.
