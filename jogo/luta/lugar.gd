@@ -70,7 +70,8 @@ func _draw() -> void:
 	elif luta.b.leva_baixa(dados, dados.valor): _texto("leva baixa", Vector2(0, 80), 18, Color.WHITE, Estilo.VERDE)
 	if previsao != "":
 		var t := previsao if perto or cheio or curta == "" else curta
-		if previsao_ok: _texto(t, Vector2(0, -alto - 78), 30 if perto or cheio else 26, Color.WHITE, Estilo.TINTA if not has_focus() else Estilo.CORAL, Estilo.titulo())
+		if t == "-": pass
+		elif previsao_ok: _texto(t, Vector2(0, -alto - 78), 30 if perto or cheio else 26, Color.WHITE, Estilo.TINTA if not has_focus() else Estilo.CORAL, Estilo.titulo())
 		else: _texto(t, Vector2(0, -alto - 78), 19, Color("#5a6390"), Color("#e4e8f4"), null, Color("#9aa5c8"))
 	if has_focus():
 		var y := 62 + sin(Time.get_ticks_msec() / 150.0) * 4

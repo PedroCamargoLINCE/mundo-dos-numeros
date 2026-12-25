@@ -325,6 +325,7 @@ func _prever(s: String) -> void:
 		if s == "=":
 			l.previsao_ok = b.iguais(uid).size() > 0
 			l.previsao = "%s = %s" % [N.texto(l.dados.valor), N.texto(b.iguais(uid)[0].valor)] if l.previsao_ok else "%s não é igual a ninguém" % N.texto(l.dados.valor)
+			l.curta = "" if l.previsao_ok else "-" # com a tela cheia, quem não é igual a ninguém fica calado
 			continue
 		var r := b.prever(conta.merged({ "sinal": s, "alvo": uid }))
 		l.previsao_ok = r.ok
