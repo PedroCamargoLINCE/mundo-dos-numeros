@@ -404,7 +404,7 @@ func historia() -> void:
 		for f in r.falhas: e(false, f)
 		ig(r.m.e.mapa, "estradaPares", "saiu pelo sul"); e(bool(r.m.v("derivou")) and "cinco" in r.m.e.grupo, "ato completo"); ig(r.m.e.memorias.size(), 6, "memórias")
 		for q in ["quarenta", "meia", "racha"]: ig(r.m.e.missoes.get(q), "feita", "missão " + q)
-		ig([r.m.v("violaSolta"), r.m.v("visto.violaEstreia")], [1, 1], "a viola do Cinco: estreou na praça")
+		ig([r.m.v("violaSolta"), r.m.v("visto.violaEstreia"), r.m.v("violas")], [1, 1, 1], "a viola do Cinco: estreou na praça e tocou de novo com um estalo"); e(r.m.v("chapeu") > 0, "e a praça pôs vírgula no chapéu")
 		for l in r.lutas: e(l.fim == "vitoria", str(l))
 		teste("Parelha, semente %d" % semente)
 		r.lutas = []

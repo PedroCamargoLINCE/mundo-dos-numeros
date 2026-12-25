@@ -34,8 +34,26 @@ Para a prova de cada sala: `m.resolver_gelo(casa)` devolve as teclas para parar 
 ## Clarão (`nucleo/clarao.gd`, `cena/clarao_no.gd`)
 Pedido da história para o ato 4. Com `clarao` no cabeçalho do mapa, a neve deixa tudo branco. Só se enxerga dentro das sombras: em volta de qualquer coisa com `escuro=<raio em casas>` (um poste, alguém parado, alguém que anda) e em volta de você, se tiver o item `lanternaEscura` (raio de 2,6 casas). Sem a lanterna sobra meia casa, o bastante para ver o próprio lenço e não se perder de si. Quem está fora da sombra não aparece, mas está lá: bicho pega do mesmo jeito. `Clarao.na_sombra(m, casa)` diz se uma casa está à vista.
 
+## A viola do Cinco (`nucleo/viola.gd`, `dados/plateia.gd`, `cena/viola_no.gd`)
+Com ninguém ao alcance da mão esquerda, o X estala os dedos: o Cinco para na casa atrás de você e toca uns sete segundos. Outro estalo e ele para. Depois precisa de um fôlego curto para tocar de novo.
+
+Enquanto a música dura:
+- **Gente até 6,5 casas vira para ele.** Quem ouve não vê: o leque de visão da mão esquerda usa o lado para onde a pessoa está virada, então a música abre bolsos e tira testemunhas. `parado=1` não vira.
+- **Fiscal e conta até 8,5 casas largam a ronda e vêm escutar**, e param em roda dele. Quem está ouvindo não começa luta, nem esbarrando. Quando a música acaba eles levam um instante para acordar, depois voltam a ser o que eram, e voltam para a ronda. Perseguição de cena (`corre=1`) não ouve nada.
+- **Quem ouviu uma música inteira pela primeira vez deixa uma vírgula no chapéu.** Uma por pessoa no jogo inteiro. Música interrompida não paga.
+- **Alguns têm o que dizer** (`dados/plateia.gd`: nome → cena, uma vez só). É por onde a história e o conteúdo paralelo penduram segredo em quem ouve.
+- Luta começou, o Cinco larga a viola. Trocou de mapa, a música ficou para trás.
+
+Como entra (as quatro batidas de `docs/FRENTES.md`):
+1. *O mundo mostra antes.* Na praça de Desparelha o Cinco já toca (`toca=1` no mapa): os números da música sobem dele, e as crianças e o Dezessete estão de costas para você, virados para ele.
+2. *Segura.* No fim de `cincoEntra`, a mão esquerda estala os dedos sozinha (`violaEstreia`). Ele toca do lugar dele, a praça vira, e o narrador só diz: "Ninguém está olhando para você." A única instrução é dele, em voz de personagem: "Estalou, eu toco."
+3. *Paga.* A música da estreia acaba sozinha uns segundos depois: caem as vírgulas da praça no chapéu e alguém comenta.
+4. *Sozinho.* Nas três primeiras vezes, com ronda por perto e ninguém ao lado, aparece em cima do Cinco o selo da luva estalando com a tecla. Depois nunca mais.
+5. *Misturada.* Com a mão esquerda (vira a testemunha, abre o bolso) e com as rondas (planta a música de um lado, passa pelo outro).
+
+Nada fica fixo na tela. Marcas: `violaSolta`, `violas` (quantos estalos), `chapeu` (vírgulas ganhas tocando), `ouviu.Nome`. Jogo salvo de antes, com o Cinco no grupo, já vem com `violaSolta`.
+
 ## Na fila
-- **A viola do Cinco** fora da luta: quem ouve vira para a música.
 - **A Meia em frestas** e **o Treze derrubando coisa**.
 - **Caixotes numerados**: empurrou um contra o outro, somou.
 - **Procurado pelo número**: o cartaz procura um valor, e você pode deixar de ser ele.

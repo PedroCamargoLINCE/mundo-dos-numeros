@@ -27,7 +27,7 @@ cena seuSete
 O recuo diz o que está dentro do quê. `*palavra*` sai colorida. `{valor}` vira o seu nome atual, e `{qualquer coisa}` das condições também funciona. `eu:` fala como o protagonista. `escolha : texto` pergunta sem ninguém falando. Depois da primeira soma, `Una:` aparece na caixa escura, como voz de dentro. Leia `docs/TOM.md` antes de escrever: o teste reprova narrador que xinga e cena com mais de duas falas com palavrão. Quem fala precisa existir em `dados/gente.gd`.
 
 ### Condições
-`e`, `ou`, `nao`, `=`, `!=`, `<`, `>`, contas e parênteses. Palavras: `valor par impar primo quadrado negativo partido virgulas vigilancia nivel zerados igualados contas memorias venceu igualou`, `missao.x` (texto do passo), `item.x`, `vestigio.7`, `tem.cinco`, `memoria.x`, `sinal.mais/menos/vezes/dividir/potencia/raiz`, `visto.cena` (quantas vezes rodou) e qualquer marca criada com `marca`. Da mão esquerda: `afanados`, `devolvidos`, `deixados`, `maoSolta` e `afanou.SeuSete` (o nome da pessoa sem espaços; 1 se a mão tirou, 2 se você devolveu).
+`e`, `ou`, `nao`, `=`, `!=`, `<`, `>`, contas e parênteses. Palavras: `valor par impar primo quadrado negativo partido virgulas vigilancia nivel zerados igualados contas memorias venceu igualou`, `missao.x` (texto do passo), `item.x`, `vestigio.7`, `tem.cinco`, `memoria.x`, `sinal.mais/menos/vezes/dividir/potencia/raiz`, `visto.cena` (quantas vezes rodou) e qualquer marca criada com `marca`. Da mão esquerda: `afanados`, `devolvidos`, `deixados`, `maoSolta` e `afanou.SeuSete` (o nome da pessoa sem espaços; 1 se a mão tirou, 2 se você devolveu). Da viola do Cinco: `violaSolta`, `violas` (estalos), `chapeu` (vírgulas ganhas tocando) e `ouviu.SeuSete`.
 
 ### Comandos
 | Comando | Faz |
@@ -47,6 +47,7 @@ O recuo diz o que está dentro do quê. `*palavra*` sai colorida. `{valor}` vira
 | `musica x` · `som x` · `espera 0.5` · `efeito tremor` | clima. Efeitos: tremor, soma, derivar; `conferir` atualiza quem aparece no mapa |
 | `corrida fuga` | a fuga em faixas (`nucleo/corrida.gd`); as ondas ficam em `Bichos.FUGA` |
 | `espelho` | põe o reflexo de volta onde começou |
+| `viola [raio] [tiques]` | o Cinco toca na casa da sua frente (ou atrás, se a da frente estiver ocupada); quem está até `raio` casas vira para ouvir. A música segue depois da cena e acaba sozinha (`docs/MECANICAS.md`) |
 | `risca id` · `batente "no poste"` | risca alguém no batente na hora (mesmo sem nível sobrando) · faz a noite de medir, se houver risco para gastar (veja `docs/PROGRESSAO.md`) |
 | `vigia n` · `cura` · `mesa` · `salva` · `cena outra` · `fim` | o que o nome diz |
 
@@ -96,7 +97,7 @@ Um chão de 10×10 com números de 1 a 100. `patio x y chamadas…` diz onde fic
 | `gatilho cena=x` · `marca` | roda ao pisar · ponto de chegada |
 | `bicho resto@2 resto@1 [manso=1] [raio=3]` | passeia e persegue; todos os nomes entram na mesma luta. `corre=1` acha o caminho até você e corre (perseguição) |
 
-Qualquer coisa aceita `se="condição"` e `chao=:`. Num mapa com `clarao`, `escuro=3` faz a coisa abrir uma sombra de três casas em volta dela, parada ou andando.
+Qualquer coisa aceita `se="condição"` e `chao=:`. `toca=1` numa pessoa faz dela um músico de rua: sobem números dela, e quem está até oito casas já aparece virado para ouvir. Num mapa com `clarao`, `escuro=3` faz a coisa abrir uma sombra de três casas em volta dela, parada ou andando.
 
 ## O resto
-O que cada pessoa leva no bolso, para a mão esquerda, fica em `bolsos.gd`, e as regras em `docs/MECANICAS.md`. Gente e heróis em `gente.gd` (`chama` é o nome que aparece quando a mesma pessoa tem duas roupas), inimigos em `bichos.gd`, missões em `missoes.gd`, itens em `itens.gd`, memórias da Una em `memorias.gd`. Músicas em `ferramentas/musicas.py`; depois de mexer, `python3 ferramentas/som.py nome`.
+O que cada pessoa leva no bolso, para a mão esquerda, fica em `bolsos.gd`, quem tem o que dizer depois de ouvir a viola do Cinco fica em `plateia.gd` (nome → cena), e as regras das duas em `docs/MECANICAS.md`. Gente e heróis em `gente.gd` (`chama` é o nome que aparece quando a mesma pessoa tem duas roupas), inimigos em `bichos.gd`, missões em `missoes.gd`, itens em `itens.gd`, memórias da Una em `memorias.gd`. Músicas em `ferramentas/musicas.py`; depois de mexer, `python3 ferramentas/som.py nome`.

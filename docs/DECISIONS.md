@@ -49,3 +49,6 @@
 | 2026-12-25 | Cada versão sai numa página aberta de downloads, em Releases (autorizado pelo Pedro) | "pode publicar numa pagina aberta sim" |
 | 2026-12-25 | Dividir por um número maior que o inimigo é recusado: "Não cabe nem uma vez." | 48 ÷ 65 dava zero e deixava um Resto 48: derrubava qualquer não primo de uma vez, e a luta podia não acabar |
 | 2026-12-25 | Jogo salvo até a 0.4.0 mantém a vida de antes até a primeira medida no batente | Sem isso, quem parou logo depois da ponte perdia todas as lutas da estrada |
+| 2026-12-25 | A viola do Cinco fora da luta sai no mesmo X da mão esquerda, quando não há ninguém ao alcance | Uma tecla só para a mão: com alguém do lado ela mexe no bolso, sem ninguém ela estala os dedos. Nada novo para decorar |
+| 2026-12-25 | Bicho que ouve a viola não começa luta nem esbarrando, e o perigo volta quando a música acaba | Se o toque continuasse valendo, a música só servia em rua larga. Assim ela serve em qualquer lugar e o risco é o relógio |
+| 2026-12-25 | Cada pessoa paga a viola uma vez só no jogo (uma vírgula) | Recompensa por tocar em lugar novo sem virar máquina de dinheiro |

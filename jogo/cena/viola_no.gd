@@ -58,18 +58,17 @@ func _process(d: float) -> void:
 func _nota(de: Vector2) -> void:
 	_k += 1
 	if _k % 2 == 0 and _k % 10 != 0: return # cinco por quatro: nem todo meio tempo tem nota
-	_notas.append({ "p": de + Vector2(randf_range(-16, 16), -96), "v": Vector2(randf_range(-26, 26), -46), "t": 0.0, "s": TEMA[(_k / 2) % TEMA.length()] })
+	_notas.append({ "p": de + Vector2((-24 if _k % 4 < 2 else 12) + randf_range(-6, 6), -100), "v": Vector2((-30 if _k % 4 < 2 else 30) + randf_range(-10, 10), -52), "t": 0.0, "s": TEMA[(_k / 2) % TEMA.length()] })
 
 func _ligar(sim: bool) -> void:
 	if _abafa != null: _abafa.kill()
-	_abafa = create_tween()
 	if sim:
 		var arq := "res://som/m_ponteio.ogg"
 		if ResourceLoader.exists(arq) and Som.no != null:
 			var s = load(arq); s.loop = true; _som.stream = s; _som.volume_db = Som.db(Som.volume_musica); _som.play()
 		Som.abafar(0.3)
 	else:
-		_abafa.tween_property(_som, "volume_db", -60.0, 0.5); _abafa.tween_callback(_som.stop)
+		_abafa = create_tween(); _abafa.tween_property(_som, "volume_db", -60.0, 0.5); _abafa.tween_callback(_som.stop)
 		Som.abafar(1.0)
 
 ## O selo: só enquanto a mão ainda não pegou o costume, e só quando serviria.
@@ -85,7 +84,9 @@ func _draw() -> void:
 		var tam := 30
 		draw_string_outline(f, q.p, q.s, HORIZONTAL_ALIGNMENT_LEFT, -1, tam, 9, Color(1, 1, 1, a)); draw_string(f, q.p, q.s, HORIZONTAL_ALIGNMENT_LEFT, -1, tam, Color(tinta, a))
 	if not selo: return
-	var o: Vector2 = palco.eu.position + Vector2(-50, -104 + sin(Time.get_ticks_msec() / 220.0 + 2.1) * 3.0)
+	var n = cinco()
+	if n == null: return
+	var o: Vector2 = n.position + Vector2(0, -126 + sin(Time.get_ticks_msec() / 220.0 + 2.1) * 3.0) # em cima dele: é ele que vai tocar
 	draw_circle(o, 19, tinta, true, -1, true); draw_circle(o, 15.5, Color("#fff6da"), true, -1, true)
 	estalo(self, o + Vector2(-2, 3), tinta, 0.5)
 	var q := o + Vector2(15, 13)

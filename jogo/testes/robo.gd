@@ -100,6 +100,11 @@ func mao(id: String) -> void:
 	for p in m.caminho(q[0]): m.e.dir = _lado(p - m.aqui()); await m.pisar(p)
 	m.e.dir = q[1]
 	if not await m.mao_esquerda(): falhas.append("a mão não quis %s em %s" % [id, m.e.mapa])
+## O estalo: o Cinco toca, e a música vai até o fim (aqui o mundo não tem relógio: o aplauso vem na hora).
+func viola() -> void:
+	m.viola.parar(m); m.viola.folego = 0
+	if not await m.mao_esquerda() or not m.viola.tocando(): falhas.append("o estalo não chamou a viola em %s (ao lado: %s)" % [m.e.mapa, m.ao_lado()]); return
+	await m.viola.aplauso(m, m.viola.parar(m))
 ## [casa onde ficar, lado para olhar], ou null se de todo lado alguém vê.
 static func lugar_da_mao(m: Mundo, id: String):
 	for c in m.coisas:
@@ -128,12 +133,13 @@ func esperar_patio() -> void:
 		m.passar_patio(0.05)
 	falhas.append("o Pátio não acabou")
 
-## "=" resolve o espelho da sala, "~" espera a última noite do Pátio, "9!" usa a mão esquerda em quem tem o símbolo 9. "a b M[+3,-1] L[pao,v3]": vai até cada símbolo; entre colchetes, as contas da mesa ou as compras. "x*3" vai três vezes.
+## "=" resolve o espelho da sala, "~" espera a última noite do Pátio, "9!" usa a mão esquerda em quem tem o símbolo 9, "#" estala os dedos para a viola do Cinco. "a b M[+3,-1] L[pao,v3]": vai até cada símbolo; entre colchetes, as contas da mesa ou as compras. "x*3" vai três vezes.
 func ir(ids: String) -> void:
 	for id in ids.split(" ", false):
 		if falhas.size() > 5: return
 		if id == "=": await espelho(); continue
 		if id == "~": esperar_patio(); continue
+		if id == "#": await viola(); continue
 		if id.ends_with("!"): await mao(id[0]); continue
 		if id.contains("["): pedidos = Array(id.get_slice("[", 1).trim_suffix("]").split(","))
 		for i in (int(id.substr(2)) if id.length() > 2 and id[1] == "*" else 1): await ate(id[0])

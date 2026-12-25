@@ -190,11 +190,28 @@ func mao(id: String) -> void:
 	await sossegar()
 	if m.v("afanados") + m.v("devolvidos") + m.v("deixados") != feitos + 1: falhas.append("a mão não fez nada com %s em %s" % [id, m.e.mapa])
 
+## O estalo, pela tecla: espera a música acabar e o aplauso passar.
+func viola() -> void:
+	await sossegar()
+	for i in 60 * 12: if m.viola.tocando() or m.viola.folego > 0: await um()
+	await sossegar()
+	if m.ao_lado() != null: falhas.append("tem alguém ao alcance da mão em %s: o estalo não sai" % m.e.mapa); return
+	var antes: int = m.v("violas")
+	tecla(KEY_X)
+	for i in 30: await um()
+	if not m.viola.tocando() or m.v("violas") != antes + 1: falhas.append("o estalo não chamou a viola em %s" % m.e.mapa); return
+	var n = pr.palco.viola.cinco()
+	if n == null or n.position.distance_to(Palco.pe(m.viola.onde.x, m.viola.onde.y)) > 40: falhas.append("o Cinco não foi tocar onde o estalo pegou")
+	for i in 60 * 14: if m.viola.tocando(): await um()
+	if m.viola.tocando(): falhas.append("a música não acabou em %s" % m.e.mapa)
+	await sossegar()
+
 func ir(ids: String) -> void:
 	for id in ids.split(" ", false):
 		if falhas.size() > 3: return
 		if id == "=": await espelho(); continue
 		if id == "~": await esperar_patio(); continue
+		if id == "#": await viola(); continue
 		if id.ends_with("!"): await mao(id[0]); continue
 		if id.contains("["): pedidos = Array(id.get_slice("[", 1).trim_suffix("]").split(","))
 		for i in (int(id.substr(2)) if id.length() > 2 and id[1] == "*" else 1): await ate(id[0])
