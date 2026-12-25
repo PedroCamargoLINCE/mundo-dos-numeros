@@ -20,6 +20,7 @@ func _paginas() -> Array: return [
 	{ "nome": "Memórias", "pagina": _memorias, "quando": func(e: Estado) -> bool: return e.memorias.size() > 0 },
 	{ "nome": "Encontros", "pagina": _encontros, "quando": func(e: Estado) -> bool: return e.codice.size() > 0 },
 	{ "nome": "Ajustes", "pagina": _ajustes, "fim": true },
+	{ "nome": "Costumes", "pagina": _costumes, "quando": _tem_costumes },
 ]
 
 func _ready() -> void:
@@ -124,15 +125,26 @@ func _grupo() -> void:
 		h.add_child(Estilo.faccoes(q.valor))
 		var cresceu := Batente.resumo(e, id)
 		if cresceu != "": var r := Estilo.rotulo(cresceu, 19, Estilo.TINTA_FRACA); v.add_child(r); v.move_child(r, 2)
+
+## O que o grupo pegou pelo caminho e não é coisa de bolso: duplas, receitas, manias. Cada bloco só existe depois que a história trouxe o primeiro.
+static func _tem_costumes(e: Estado) -> bool: return Duplas.de(e).size() > 0 or bool(e.bandeiras.get("receitas", 0)) or not e.manias.is_empty()
+func _costumes() -> void:
+	var e := casa.m.e
 	var duplas := Duplas.de(e)
 	if duplas.size():
-		_txt("Duplas", 26, Estilo.TINTA, Estilo.titulo()); _txt(" · ".join(duplas.map(func(p): return Duplas.NOMES[p])), 20, Estilo.TINTA_FRACA)
+		_sec("Duplas"); _txt("A primeira conta de cada dupla, em cada luta, não gasta tinta com o conluio.", 19, Estilo.TINTA_FRACA)
+		for p in duplas:
+			var par: Array = Array(p.split("_")).map(func(id): return N.nome(e.valor) if id == "voce" else str(Vestir.heroi(e, id).nome))
+			var v := _linha(null, Duplas.NOMES[p], ""); var nome := v.get_child(0); v.remove_child(nome) # nome e quem são na mesma linha: com dez duplas, a página não vira rolo
+			var h := HBoxContainer.new(); h.add_theme_constant_override("separation", 16); v.add_child(h); h.add_child(nome)
+			var quem := Estilo.rotulo(" e ".join(par), 20, Estilo.TINTA_FRACA); quem.size_flags_vertical = SIZE_SHRINK_END; h.add_child(quem)
 	if e.bandeiras.get("receitas", 0):
-		_txt("Receitas da Vó", 26, Estilo.TINTA, Estilo.titulo())
+		_sec("Receitas da Vó")
 		for r in Receitas.TODAS: if Receitas.tem(e, r.id): _linha(null, r.nome, r.sobre)
-	if e.manias.is_empty(): return
-	_txt("Manias", 26, Estilo.TINTA, Estilo.titulo())
-	for id in e.manias: _linha(null, Manias.TODAS[id].nome, Manias.TODAS[id].sobre)
+	if not e.manias.is_empty():
+		_sec("Manias")
+		for id in e.manias: _linha(null, Manias.TODAS[id].nome, Manias.TODAS[id].sobre)
+
 func _trocar(id: String) -> void:
 	var e := casa.m.e
 	if id in e.grupo: e.grupo.erase(id); e.reserva.append(id)
@@ -214,6 +226,7 @@ func _memorias() -> void:
 func _encontros() -> void:
 	var e := casa.m.e
 	_txt("Igualados: %d · zerados: %d · contas feitas: %d" % [e.igualados, e.zerados, e.contas], 20, Estilo.TINTA_FRACA)
+	for x in Boato.sabem(e): _txt(x, 20, Estilo.TINTA_FRACA)
 	for t in e.codice: if Bichos.TODOS.has(t): _linha(Bichos.TODOS[t], Bichos.TODOS[t].nome, Bichos.TODOS[t].get("sobre", ""))
 
 func _ajustes() -> void:

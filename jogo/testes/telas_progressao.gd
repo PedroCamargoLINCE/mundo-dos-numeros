@@ -48,5 +48,5 @@ func _ir() -> void:
 		"padaria": await jogar(estado("padaria", "k:b", { "bandeiras": { "acordou": 1 } })); await seg(0.8); await foto("padaria")
 		"caderno":
 			op.bandeiras.receitas = 6; op.manias = ["respiro", "dueto"]; for d in Duplas.NOMES: op.bandeiras["dupla:" + d] = 1
-			await jogar(estado("casaVo", "9:b", op)); pr.abrir_caderno(); await seg(0.6); await foto("caderno_grupo"); pr.aberto.rolagem.scroll_vertical = 9999; await seg(0.2); await foto("caderno_manias")
+			await jogar(estado("casaVo", "9:b", op)); pr.abrir_caderno(); await seg(0.6); await foto("caderno_grupo"); pr.aberto.botoes[6].grab_focus(); await seg(0.4); await foto("caderno_costumes"); pr.aberto.rolagem.scroll_vertical = 9999; await seg(0.2); await foto("caderno_manias")
 	quit()

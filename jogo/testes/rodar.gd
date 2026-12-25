@@ -458,10 +458,10 @@ func noites() -> void:
 	teste("noites")
 	var a := Estado.new(); a.bandeiras = { "somou": 1, "mediu": 1, "mediuJunto": 1, "vale": 1 }; a.grupo = ["voce", "cinco", "meia"]; a.virgulas = 900; a.zerados = 1; a.poupados = ["dado", "relogio", "grude", "juros", "capanga"]
 	a.habitos = { "dupla:voce_cinco": 3, "dupla:cinco_meia": 4 }; var r := Robo.new(1, a); var m := r.m; r.respostas = { "Com quem fica": 0 }
-	await Noite.passar(m); ig([m.v("receitas"), Duplas.de(a).size(), a.retalhos, m.v("noitesDeBotao")], [1, 0, 0, 0], "a carta, e só")
-	a.bandeiras.vale = 1; await Noite.passar(m); ig([m.v("receitas"), Duplas.de(a), a.retalhos], [1, ["cinco_meia"], 0], "agora a dupla"); await Noite.passar(m); ig([m.v("receitas"), Duplas.de(a).size()], [2, 1], "e a carta de novo")
-	await Noite.passar(m); await Noite.passar(m); ig([a.retalhos, m.v("noitesDeBotao")], [2, 0], "o primeiro pano veio numa noite sem conversa")
-	await Noite.passar(m); ig([a.itens.has("colcha"), m.v("noitesDeBotao")], [true, 0], "a colcha pronta também é estreia"); await Noite.passar(m); ig(m.v("noitesDeBotao"), 1, "e só então o botão")
+	await Noite.passar(m); ig([m.v("receitas"), Duplas.de(a).size(), a.retalhos, m.v("noitesDeBotao")], [0, 0, 2, 0], "o primeiro pano, e só")
+	await Noite.passar(m); ig([m.v("receitas"), Duplas.de(a).size(), a.itens.has("colcha")], [1, 0, true], "a carta, e a colcha fica pronta")
+	a.bandeiras.vale = 1; await Noite.passar(m); ig([m.v("receitas"), Duplas.de(a)], [1, ["cinco_meia"]], "agora a dupla"); await Noite.passar(m); ig([m.v("receitas"), Duplas.de(a).size()], [2, 1], "e a carta de novo")
+	await Noite.passar(m); ig([Duplas.de(a).size(), m.v("noitesDeBotao")], [2, 0]); await Noite.passar(m); ig(m.v("noitesDeBotao"), 1, "e só então o botão")
 
 func salvar() -> void:
 	teste("salvar")

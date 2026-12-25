@@ -12,7 +12,7 @@ func espera(q: int) -> void: for i in q: await process_frame
 func chegou() -> void: ## a leitura é de verdade, os quadros do teste não
 	while not Som.maestro._vem.is_empty(): OS.delay_msec(2); await process_frame
 func _ir() -> void:
-	arquivos()
+	SomSeguro.ligar(self); arquivos()
 	var pr: Principal = load("res://cena/principal.tscn").instantiate(); root.add_child(pr); await process_frame
 	var r := Robo.new(5); await Percurso.trecho(r, Percurso.TRECHOS[0]); await pr.jogar(3, r.m.e); await chegou(); await espera(30)
 	var x := Som.maestro; var m := pr.m
@@ -37,6 +37,9 @@ func _ir() -> void:
 	pr.palco.eu.position = Palco.pe(fogo[0].x, fogo[0].y) + Vector2(40, 0); await chegou(); await espera(60)
 	e(fontes[0].tocam.has("fogueira") and fontes[0].tocam.fogueira.get_meta("agora") > 0.5, "a fogueira não estala de perto")
 	pr.palco.eu.position += Vector2(900, 0); await chegou(); await espera(90); e(fontes[0].tocam.fogueira.get_meta("agora") < 0.01, "a fogueira se ouve do outro lado do mapa")
+	# as pegadas assobiam dentro da escala da música
+	Som.musica("vila", 0.05); await chegou(); var fv: Dictionary = Maestro.partituras.vila
+	for g in Pegadas.TEMA: e((roundi(12.0 * log(x.grau(g)) / log(2.0)) - int(fv.tom) % 12 + 24) % 12 in fv.escala.map(func(q): return int(q)), "a pegada do grau %d desafina" % g)
 	# o vidro de botões chacoalha em quem anda, menos no Treze
 	var ve := Estado.new(); ve.itens.vidroBotoes = 1; ve.zerados = 20; var kk := Som._k
 	ve.vestidos.vidroBotoes = "treze"; Som.vidro(ve); e(Som._k == kk, "o Treze segura o vidro com as duas mãos")
@@ -57,7 +60,7 @@ func _ir() -> void:
 	e(x.agora.niveis[x.agora.camadas.find("cinco")] < 0.05, "a viola não sumiu da mistura")
 	e(x.alvo("virada") == 0.0, "a virada começa cedo demais"); pr.luta.b.inimigos[0].valor = N.de(2); e(x.alvo("virada") == 1.0, "o chefe pela metade e a música não vira")
 	pr.luta.b.fim = "vitoria"; await chegou(); await espera(20); e(x.agora == null, "a luta acabou e a música continua")
-	print("%d conferências certas, %d erradas" % [certas, erradas]); quit(1 if erradas else 0)
+	print("%d conferências certas, %d erradas" % [certas, erradas]); SomSeguro.soltar(self); quit(1 if erradas else 0)
 
 func arquivos() -> void:
 	var esperados := {}
