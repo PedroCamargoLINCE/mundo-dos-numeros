@@ -29,5 +29,10 @@ const TODOS := {
 	"baqueta": { "nome": "Baqueta do menino", "chave": true, "sobre": "Mordida numa ponta. Voou muito bem." },
 	"dentro": { "nome": "O que está dentro", "chave": true, "sobre": "Peça da Integral. Muda de forma conforme quem está perto. Passou catorze anos abafando um bumbo." },
 	"cachimbo": { "nome": "Cachimbo da Vó", "chave": true, "sobre": "Apagado, mordido na ponta. Não é seu. A mão esquerda acha que é dela." },
+	"lanternaEscura": { "nome": "Lanterna escura", "chave": true, "sobre": "Em vez de luz, joga sombra. No branco da nevasca é a única coisa que deixa ver. Foi do Menos Quatro por onze anos." },
+	"promessa": { "nome": "Promessa de circo", "chave": true, "sobre": "“Domingo eu te levo.” Sem data. Foi empenhada há onze anos por um pai que achou que voltava." },
+	"contrato": { "nome": "Contrato da Una", "chave": true, "sobre": "Um nome em troca de duas passagens. O nome é o dela. A letra é a boa, a de quando ela queria ser levada a sério." },
+	"diferenca": { "nome": "A diferença", "chave": true, "sobre": "Peça da Integral: o fim menos o começo. Menos não tira. Menos mede." },
+	"sorveteCafe": { "nome": "Sorvete que desistiu", "tinta": 6, "preco": 9, "sobre": "É café. O Menos Vinte jura que é sorvete de café que perdeu a vontade. Na luta, devolve 6 de tinta." },
 	"canhoto": { "nome": "Canhoto do correio", "chave": true, "sobre": "Está no bolso de trás. Toda vez que você vai pegar para ler, a mão esquerda arranja outra coisa para fazer." },
 }
