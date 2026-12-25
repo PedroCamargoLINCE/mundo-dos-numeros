@@ -140,6 +140,7 @@ func _mesa(sim: bool) -> void:
 		_prever("")
 
 func _vez_do_grupo() -> void:
+	_abriu = _relogio; _surda = _abriu + SOBE
 	while b.fim == "" and not b.todos_agiram():
 		var h = b.heroi(atual)
 		if h == null or h.agiu or h.vida <= 0: atual = b.de_pe().filter(func(x): return not x.agiu)[0].id
@@ -264,7 +265,19 @@ func vivos_com_fala() -> Array:
 
 func _pedir() -> Dictionary:
 	if robo: return await _pedir_robo()
-	return await escolheu
+	var r: Dictionary = await escolheu
+	while _sem_querer(): r = await escolheu
+	return r
+
+## A mesa volta depois da vez deles, e quem ainda aperta para desviar ou passar uma fala não gasta a rodada: só vale depois que ela subiu.
+const SOBE := 0.26
+var _abriu := 0.0; var _surda := 0.0; var _relogio := 0.0
+func _process(d: float) -> void: _relogio += d
+func _sem_querer() -> bool:
+	var t := _relogio
+	if t >= _surda or t - _abriu > 1.5: return false
+	if not ["confirmar", "ui_accept"].any(func(a): return Input.is_action_pressed(a) or Input.is_action_just_released(a)): return false # número ou mouse é escolha
+	_surda = t + SOBE; return true
 func _pedir_robo() -> Dictionary:
 	await casa.espera(0.05)
 	if piloto.is_valid(): b.apego = 60.0

@@ -77,3 +77,4 @@
 | 2026-12-25 | Par que faz conluio junto ganha uma conversa à noite e um nome de dupla sertaneja | A relação entre os companheiros cresce pelo que o jogador faz com eles na luta, e não por escolha em menu |
 | 2026-12-25 | A primeira vez que dois ponteiros fecham em você, o mundo para com a tecla de atravessar (`TempoDela.fecha`, `sabeFecha`) | Entre dois ponteiros só se sai por dentro, e quem não lembrava do pulo apanhava sem saber por quê |
 | 2026-12-25 | Uma escolha só aceita a tecla depois que a mão descansa 0,28 s (`Dialogo._mao_parar`) | Quem passa falas depressa escolhia a primeira resposta sem ler, e há resposta que vira luta |
+| 2026-12-25 | A mesa da luta só aceita a tecla depois de subir (0,26 s, `Luta._sem_querer`); número e mouse valem na hora | Quem ainda apertava para desviar gastava a rodada sem ver a mesa |
