@@ -33,6 +33,8 @@ RPG para Windows, em português, feito na Godot 4.7.2. Não é de navegador, a p
 - **Quem está abaixo de zero ataca do avesso.** Qualquer jeito vira de cabeça para baixo sozinho, e a caixa gira. Jeito que não deve virar entra em `Golpes.DIREITO`. Fração joga pedaços menores e mais rápidos.
 - **A Una grita para onde ir** (`nucleo/pressente.gd`). No ato 1 os gritos já estão na tela, como rabiscos que não dá para ler. Quando ela enfim fala, no fim do ato, ficam legíveis. As marcas `unaCalada` e `unaMente` deixam a história calar a Una ou fazer ela apontar o lado errado.
 - **Desfazer a soma por um instante** (X, só com você na caixa e depois de a Una falar): vocês viram dois, e uma grade de dois furos deixa de ser parede. Quem é par e vale 10 ou mais usa a grade.
+- **Segundo ataque** (`Golpes.SEGUNDO`): quem bate mais de uma vez na mesma luta alterna entre dois jeitos. O primeiro é sempre o conhecido.
+- **Quem viu reage** (`dados/testemunhas.gd`), uma vez por luta e só entre gente do mesmo bando. Zerar alguém faz o menor querer ir embora (deixe, e ele vai; a marca `fugiram` conta quantos) e enfurece o maior. Igualar alguém tira a vez de quem estava olhando. Resto não conhece ninguém.
 - Acertar no tempo e sair ileso devolvem tinta. A nota de estilo rende vírgulas a mais.
 - Alvo de equilíbrio: jogador distraído vence as lutas comuns perdendo de 5% a 30% da vida, e o chefe perdendo de 15% a 40%.
 

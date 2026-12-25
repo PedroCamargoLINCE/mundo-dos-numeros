@@ -32,6 +32,9 @@
 | 2026-12-25 | Quem cai pode refazer a luta na hora, sem custo; perder vírgulas só acontece a quem desiste | O castigo de repetir a luta já basta. Lutas com `perder=pode` continuam como eram |
 | 2026-12-25 | A ajuda de dificuldade é a Una: depois de cada queda na mesma luta ela segura o tempo na hora do golpe, até três vezes por rodada | Dificuldade que se ajusta sem menu e com motivo na história. Dá para desligar ou deixar sempre ligada em Ajustes |
 | 2026-12-25 | Z no mapa alcança quem está perto, mesmo sem encarar; use `palco.na_mao` em vez de `m.na_frente()` na tela | A mira de quem joga erra por meia casa, e o jogo não deve cobrar por isso |
+| 2026-12-25 | X no mapa é a mão esquerda, que é da Una | Dois botões, duas pessoas: você fala, ela afana. A mecânica conta a história de quem está dentro de você sem uma linha de explicação. Ver `docs/MECANICAS.md` |
+| 2026-12-25 | A mão não tem dado nem castigo: ou ninguém está vendo, ou ela não vai | O jogo é de pensar. O risco fica na vigilância, que sobe a cada bolso, e na conta de afanados que a história pode cobrar |
+| 2026-12-25 | Quem olha para o fundo do mapa aparece sem olhos | Era preciso dar para ler quem está de costas. Vale para todo mundo, você também |
 | 2026-12-25 | **Frente de arte e animação** (aberta com a liberdade que o Pedro deu: "abra quantas frentes quiser") | Desenho pedido por nome aparece rosa até chegar, e ninguém espera ninguém. Guia em `docs/ARTE.md` |
 | 2026-12-25 | Abaixo de zero a luz é escura: a `cor2` da paleta `abaixo` é quase preta | Todo objeto que acende (poste, fogueira, janela) passa a jogar sombra sem ninguém redesenhar nada |
 | 2026-12-25 | Subir de nível dá um risco no batente, gasto ao dormir, em vez de só somar vida para todos | Retoma a memória “A marca na porta” e faz o crescimento ser uma cena de família. O nível baixou de +4 para +3 de vida por pessoa e cada risco dá +5 a uma só |
@@ -40,3 +43,6 @@
 | 2026-12-25 | Na fuga da cama, soltar a tecla no meio do caminho termina de entrar na faixa | Parar entre duas faixas era apanhar das duas |
 | 2026-12-25 | Perseguição se sente no corpo: coração, borda e câmera (`cena/rastro.gd`), sem barra nem aviso | Perigo que se ouve não precisa de medidor |
 | 2026-12-25 | Na aula da esquiva, a seta que afunda é a do lado que escapa | Com as quatro piscando à toa, quem ia para o lado errado apanhava em 83 de 600 aulas simuladas; seguindo a seta, em 4 |
+| 2026-12-25 | Cada versão sai numa página aberta de downloads, em Releases (autorizado pelo Pedro) | "pode publicar numa pagina aberta sim" |
+| 2026-12-25 | Dividir por um número maior que o inimigo é recusado: "Não cabe nem uma vez." | 48 ÷ 65 dava zero e deixava um Resto 48: derrubava qualquer não primo de uma vez, e a luta podia não acabar |
+| 2026-12-25 | Jogo salvo até a 0.4.0 mantém a vida de antes até a primeira medida no batente | Sem isso, quem parou logo depois da ponte perdia todas as lutas da estrada |

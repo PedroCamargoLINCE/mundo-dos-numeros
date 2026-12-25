@@ -17,7 +17,15 @@ const JEITO := {
 	"resto": "mordidas", "restao": "mordidas", "fiscalTres": "reguas", "fiscalSeis": "reguas", "fiscalNove": "reguas",
 	"oito": "infinito", "dado": "dados", "relogio": "ponteiros", "onze": "colunas", "umDez": "colunas", "umUm": "chuva",
 	"grude": "dupla", "duplaA": "dupla", "duplaB": "reguas", "juros": "juros", "reflexo": "cacos", "intimacao": "papeis", "cupido": "flechas", "carcereiro": "grades", "cadeado": "chaveiros", "prefeito": "divisao", "prefeitoVidro": "cacos",
+	"cobrador": "gancho", "boleto": "boletos", "bolaNeve": "bolaNeve", "frenteFria": "frio", "avaliador": "martelo", "fiador": "papeis", "avesso": "sombra", "conta": "extrato", "parcela": "papeis", "caderneta": "papeis", "menosCem": "perolas",
 	"capanga": "navalhas", "gemeo": "tiroteio", "testador": "crivo", "riscado": "riscos", "crupie": "cartas", "seguranca": "soco", "falsoPrimo": "divisao", "noventaUm": "lista", "madrinha": "agulhas",
+}
+
+## O segundo ataque de cada um. Quem bate mais de uma vez na mesma luta alterna entre os dois.
+const SEGUNDO := {
+	"resto": "corrente", "restao": "corrente", "fiscalTres": "trena", "fiscalSeis": "trena", "fiscalNove": "carimbada", "duplaA": "trena", "duplaB": "carimbada",
+	"dado": "estilhaco", "relogio": "sinos", "grude": "abraco", "juros": "parcelas", "intimacao": "carimbada", "cupido": "abraco",
+	"capanga": "cerco", "gemeo": "corredor", "crupie": "roleta", "seguranca": "encontrao", "falsoPrimo": "cerco", "riscado": "corrente",
 }
 
 var eu := TAM / 2
@@ -55,7 +63,7 @@ func _init(atacantes: Array, semente := 0, op := {}) -> void:
 	for a in atacantes:
 		var v := absf(N.real(a.valor))
 		var k := clampf(0.6 + sqrt(v) * 0.22, 0.7, 2.0) / pow(atacantes.size(), 0.55)
-		var j: String = a.get("jeito", JEITO.get(a.tipo, "chuva"))
+		var j: String = a.get("jeito", SEGUNDO[a.tipo] if int(a.get("vez", 0)) % 2 and SEGUNDO.has(a.tipo) else JEITO.get(a.tipo, "chuva"))
 		fontes.append({ "uid": a.uid, "v": v, "k": k, "jeito": j, "t": espera + fontes.size() * 0.35, "i": 0, "texto": N.texto(a.valor), "novo": true, "tipo": a.get("tipo", ""), "avesso": N.negativo(a.valor) and not j in DIREITO, "partido": not N.inteiro(a.valor) })
 		if fontes[-1].partido: fontes[-1].k *= 1.3 # quem é pedaço joga pedaços: menores e mais depressa
 		acertos[a.uid] = 0
@@ -96,13 +104,18 @@ func passo(d: float, mexe: Vector2, pular := false, soltar := false) -> Array:
 		if b.has("cai"): b.v.y += b.cai * d
 		if b.has("acel"): b.v += b.acel * d
 		if b.has("mira"): _mirar(b)
+		if b.has("pendulo"): _pendurar(b, d)
 		b.p += b.v * d
-		if b.has("quica"): _quicar(b)
+		if b.has("onda"): b.p.y = b.onda[0] + sin(b.idade * 3.2 + b.onda[2]) * b.onda[1]
+		if b.has("quica"):
+			_quicar(b)
+			if b.has("solta") and b.get("bateu", -1.0) == b.idade and absf(b.v.y) > 60: _estilhacar(b)
 		if b.has("balanca"): b.p.x = b.x0 + sin(b.idade * 2.6 + b.balanca) * 46
 		if b.has("cresce"): b.r = minf(b.r + b.cresce * d, 46)
+		if b.has("rola"): b.p.y = b.r if b.has("avesso") != b.has("teto") else TAM.y - b.r
 		if b.has("parte") and b.idade > b.parte: _partir(b)
 	balas.append_array(novas); novas = []
-	balas = balas.filter(func(b): return b.idade < 9.0 and Rect2(-Vector2(90, 90), TAM + Vector2(180, 180)).has_point(b.p))
+	balas = balas.filter(func(b): return b.idade < b.get("dura", 9.0) and (b.has("larga") or Rect2(-Vector2(90, 90), TAM + Vector2(180, 180)).has_point(b.p)))
 	for l in linhas:
 		if l.avisa > 0: l.avisa -= d
 		else: l.ativa -= d
@@ -168,6 +181,7 @@ func _atacar(f: Dictionary, d: float) -> void:
 			b.p.y = TAM.y - b.p.y; b.v.y *= -1; b.avesso = true
 			if b.has("cai"): b.cai *= -1
 			if b.has("acel"): b.acel.y *= -1
+			if b.has("onda"): b.onda[0] = TAM.y - b.onda[0]; b.onda[1] *= -1
 		for l in linhas.slice(nl):
 			l.a.y = TAM.y - l.a.y; l.b.y = TAM.y - l.b.y
 			if l.has("gira"): l.gira *= -1; l.ang *= -1
@@ -350,6 +364,101 @@ func _divisao(f: Dictionary, d: float) -> void:
 	if f.tipo == "falsoPrimo" and fs.size() > 1: b.fatores = [fs[0], v / fs[0]]; b.vezes = 1 # o falso primo se abre no que ele é
 	balas.append(b)
 
+# ---------- os segundos ataques ----------
+## Restos de mãos dadas: uma fila que atravessa ondulando. Ninguém ali combinou a direção, mas ninguém solta.
+func _corrente(f: Dictionary, d: float) -> void:
+	if not _hora(f, 1.75, d): return
+	var lado := 1 if f.i % 2 else -1; var y := clampf(eu.y, 70, TAM.y - 70)
+	var fase := dado.randf() * TAU; var n := roundi(4 + 1.6 * f.k); var v: float = lado * (150 + 28 * f.k)
+	for i in n: balas.append({ "p": Vector2(TAM.x / 2 - lado * (TAM.x / 2 + 16 + i * 25), y), "v": Vector2(v, 0), "onda": [y, 58.0, fase], "idade": -i * 0.13, "r": 11.0, "forma": "boca", "uid": f.uid })
+
+## A trena: duas paredes fecham em volta de uma faixa, medem você e abrem. Lá dentro ainda cai carimbo.
+func _trena(f: Dictionary, d: float) -> void:
+	if not _hora(f, 2.7, d): return
+	var x := clampf(eu.x + dado.randf_range(-120, 120), 150, TAM.x - 150); var meia := maxf(66.0, 96.0 - 12 * f.k)
+	# entram freando e voltam: chegam na faixa em 1,1 s
+	for q in [[-TAM.x / 2 - 8, x - meia - TAM.x / 2], [TAM.x * 1.5 + 8, x + meia + TAM.x / 2]]:
+		var a: float = q[1] - q[0]; balas.append({ "p": Vector2(q[0], TAM.y / 2), "v": Vector2(2 * a / 1.1, 0), "acel": Vector2(-2 * a / 1.21, 0), "r": 0.0, "caixa": Vector2(TAM.x, TAM.y + 20), "forma": "barra", "larga": true, "dura": 2.25, "uid": f.uid })
+	linhas.append({ "a": Vector2(x, TAM.y / 2), "b": Vector2(x, TAM.y / 2), "larg": 78.0, "avisa": 1.25, "ativa": 0.16, "uid": f.uid, "forma": "carimbo" })
+
+## Carimbada: a página inteira de uma vez, com um campo em branco.
+func _carimbada(f: Dictionary, d: float) -> void:
+	if not _hora(f, 1.55, d): return
+	var livre: int = f.get("livre", 0); livre = (livre + 1 + dado.randi() % 2) % 4; f.livre = livre
+	var meio: int = f.i % 2 # uma página sim, outra não, as colunas andam meia casa: nenhum canto é seguro para sempre
+	for i in 4 + meio:
+		if i == livre + meio: continue
+		for y in [0.28, 0.72]: var o := Vector2(TAM.x * (i + 0.5 - meio * 0.5) / 4, TAM.y * y); linhas.append({ "a": o, "b": o, "larg": 154.0, "avisa": 0.98, "ativa": 0.18, "uid": f.uid, "forma": "carimbo" })
+
+## O dado grande: cada vez que bate no chão, espalha tantas fichas quantas a face mandar.
+func _estilhaco(f: Dictionary, _d: float) -> void:
+	if not f.novo: return
+	f.novo = false
+	var lado := 1 if dado.randf() < 0.5 else -1
+	balas.append({ "p": Vector2(TAM.x / 2 - lado * 250, 0), "v": Vector2(lado * (110 + 20 * f.k), 40), "r": 30.0, "cai": 330.0, "quica": true, "solta": true, "forma": "dado", "face": dado.randi_range(1, 6), "uid": f.uid })
+func _estilhacar(b: Dictionary) -> void:
+	var cima := -1 if not b.has("avesso") else 1
+	for i in b.face: novas.append({ "p": b.p + Vector2(0, cima * 14), "v": Vector2.from_angle(cima * (PI / 2) + (i - (b.face - 1) / 2.0) * 0.36) * 190, "cai": -cima * 120.0, "r": 6.0, "forma": "tiro", "uid": b.uid, "idade": 0.0 })
+
+## Sinos: pesos de relógio que balançam de um lado ao outro. Depois das dez, dois.
+func _sinos(f: Dictionary, _d: float) -> void:
+	if not f.novo: return
+	f.novo = false
+	var n := 2 if f.v >= 10 else 1; var meio := TAM.x / 2 + (0 if fontes.size() == 1 else (-110 if fontes.find(f) % 2 else 110))
+	for i in n: balas.append({ "p": Vector2(meio, -60), "v": Vector2.ZERO, "pendulo": [Vector2(meio, -70), 215.0 - i * 78, 1.12, 1.3 + 0.25 * f.k, PI * i], "r": 23.0 - i * 5, "forma": "sino", "dura": 99.0, "uid": f.uid })
+func _pendurar(b: Dictionary, d: float) -> void:
+	var q: Array = b.pendulo; var a: float = sin(b.idade * q[3] + q[4] - PI / 2) * q[2]; var o: Vector2 = q[0] + Vector2(sin(a), cos(a)) * q[1] * smoothstep(0.0, 0.6, b.idade)
+	if b.has("avesso"): o.y = TAM.y - o.y
+	b.v = (o - b.p) / d if b.idade > 0.05 else Vector2.ZERO
+	if b.idade <= 0.05: b.p = o
+
+## Abraço: um vem de cada lado, na sua altura, e se encontram onde você estava.
+func _abraco(f: Dictionary, d: float) -> void:
+	if not _hora(f, 0.95, d): return
+	var o := Vector2(clampf(eu.x, 60, TAM.x - 60), clampf(eu.y, 20, TAM.y - 20)); var t := maxf(0.95, 1.5 - 0.2 * f.k); var pe: bool = f.i % 3 == 0
+	for s in [-1, 1]:
+		var p := o + (Vector2(0, s * (TAM.y / 2 + 90)) if pe else Vector2(s * TAM.x * 0.55, 0))
+		balas.append({ "p": p, "v": (o - p) / t, "r": 15.0, "forma": "coracao", "dura": t + 0.12, "uid": f.uid })
+
+## Doze parcelas: uma escada de boletos, cada um caindo um pouco depois do outro. A última é maior.
+func _parcelas(f: Dictionary, d: float) -> void:
+	if f.get("faltam", 0) > 0:
+		f.ate -= d
+		if f.ate <= 0:
+			f.ate += 0.15; f.faltam -= 1; var i: int = 11 - f.faltam
+			if i == f.carencia: return # a que o banco deixa você pular
+			balas.append({ "p": Vector2(f.x + f.lado * i * 53, -24), "balanca": 0.0, "x0": f.x + f.lado * i * 53, "v": Vector2(0, 120 + 9 * i + 16 * f.k), "r": 13.0 if i < 11 else 22.0, "forma": "papel", "uid": f.uid })
+	if not _hora(f, 2.5, d): return
+	f.lado = 1 if f.i % 2 else -1; f.x = 28.0 if f.lado > 0 else TAM.x - 28; f.faltam = 12; f.ate = 0.0; f.carencia = dado.randi_range(2, 8)
+
+## Cerco: fazem uma roda em volta de você e entram um por um.
+func _cerco(f: Dictionary, d: float) -> void:
+	if not _hora(f, 2.1, d): return
+	var n := roundi(3 + 1.2 * f.k); var gira := dado.randf() * TAU; var c := Vector2(clampf(eu.x, 100, TAM.x - 100), TAM.y / 2)
+	for i in n: balas.append({ "p": c + Vector2.from_angle(gira + TAU * i / n) * Vector2(150, 104), "v": Vector2.ZERO, "mira": [0.0, 0.62 + i * 0.24, 0.84 + i * 0.24, 330 + 20 * f.k], "r": 12.0, "nasce": true, "forma": "navalha", "uid": f.uid })
+
+## Corredor: tiro cerrado em cima e embaixo, com um vão que sobe e desce. É andar junto ou levar.
+func _corredor(f: Dictionary, d: float) -> void:
+	if not _hora(f, 0.17, d): return
+	var c := TAM.y / 2 + sin(f.i * 0.17 * (0.8 + 0.12 * f.k) + (0.0 if f.uid % 2 else 0.4)) * 62; var vai := -1 if fontes.find(f) == 0 else 1
+	# com dois gêmeos, cada um cuida de um lado do vão
+	for s in ([-1, 1] if fontes.size() == 1 else [vai]):
+		for i in 3: balas.append({ "p": Vector2(TAM.x + 12, c + s * (50 + i * 34)), "v": Vector2(-250, 0), "r": 7.0, "forma": "tiro", "uid": f.uid })
+
+## Roleta: gira no meio da mesa e solta fichas em espiral.
+func _roleta(f: Dictionary, d: float) -> void:
+	if f.novo: # a mesa avisa antes de rodar
+		f.novo = false; f.sentido = 1 if dado.randf() < 0.5 else -1; f.t = 1.0
+		linhas.append({ "a": TAM / 2, "b": TAM / 2, "larg": 64.0, "avisa": 0.95, "ativa": dura - 1.2, "uid": f.uid, "forma": "roleta" })
+	if not _hora(f, 0.24, d): return
+	for s in 2: balas.append({ "p": TAM / 2, "v": Vector2.from_angle(f.i * 0.33 * f.sentido + PI * s) * (120 + 16 * f.k), "r": 9.0, "forma": "ficha", "cor": f.i % 2, "uid": f.uid })
+
+## Encontrão: o ombro do segurança toma metade da caixa. Ele sempre avisa de que lado, porque é educado.
+func _encontrao(f: Dictionary, d: float) -> void:
+	if not _hora(f, 1.7, d): return
+	var alto: float = TAM.y * 0.56; var y := alto / 2 if eu.y < TAM.y / 2 else TAM.y - alto / 2; var lado := 1 if f.i % 2 else -1
+	linhas.append({ "a": Vector2(-6, y), "b": Vector2(TAM.x + 6, y), "larg": alto - 22, "avisa": 0.85, "ativa": 0.32, "inteira": 0.32, "lado": lado, "uid": f.uid, "forma": "ombro" })
+
 # ---------- o Crivo ----------
 ## A bola para no ar, olha para você e só então vai.
 func _mirar(b: Dictionary) -> void:
@@ -433,3 +542,84 @@ func _agulhas(f: Dictionary, d: float) -> void:
 	if absf(para.x - f.de.x) < 60: para.x = clampf(para.x + (130 if para.x < TAM.x / 2 else -130), 20, TAM.x - 20)
 	linhas.append({ "a": f.de, "b": para, "larg": 13.0, "avisa": 0.66, "ativa": 1.9, "uid": f.uid, "forma": "costura", "inteira": 1.9 })
 	f.de = para
+
+# ---------- Abaixo de Zero ----------
+## Cobrador: o gancho desce reto e, perto de você, puxa para o lado. A curva é sempre a mesma: um jota.
+func _gancho(f: Dictionary, d: float) -> void:
+	if not _hora(f, 0.95, d): return
+	var lado := 1.0 if f.i % 2 else -1.0
+	var x := clampf(eu.x - lado * 70 + dado.randf_range(-24, 24), 20, TAM.x - 20)
+	balas.append({ "p": Vector2(x, -16), "v": Vector2(0, 250 + 30 * f.k), "acel": Vector2(lado * (380 + 60 * f.k), -200), "r": 12.0, "forma": "gancho", "lado": lado, "uid": f.uid })
+
+## Boleto: o código de barras desce inteiro. Uma das barras falta.
+func _boletos(f: Dictionary, d: float) -> void:
+	if not _hora(f, 1.7, d): return
+	var vao := clampf(eu.x + dado.randf_range(-90, 90), 50, TAM.x - 50); var x := 6.0
+	while x < TAM.x:
+		var w := dado.randf_range(7, 20)
+		if absf(x + w / 2 - vao) > 36 + w / 2: balas.append({ "p": Vector2(x + w / 2, -30), "v": Vector2(0, 100 + 20 * f.k), "r": 9.0, "caixa": Vector2(w, 44), "forma": "codigo", "uid": f.uid })
+		x += w + dado.randf_range(5, 12)
+
+## Bola de Neve: uma rola pelo chão, outra pelo teto, e as duas engordam no caminho. Sobra o corredor do meio, onde caem os flocos.
+func _bolaNeve(f: Dictionary, d: float) -> void:
+	f.floco = f.get("floco", 0.5) - d * f.k
+	if f.floco <= 0: f.floco += 0.6; balas.append({ "p": Vector2(eu.x + (dado.randf_range(-12, 12) if dado.randf() < 0.5 else dado.randf_range(-220, 220)), -12), "v": Vector2(dado.randf_range(-16, 16), 84 + 18 * f.k), "r": 6.0, "forma": "floco", "uid": f.uid })
+	if not _hora(f, 2.0 * f.k, d): return
+	var lado := 1 if f.i % 2 else -1
+	for k in [1, -1]:
+		var b := { "p": Vector2(TAM.x / 2 - k * lado * (TAM.x / 2 + 16), TAM.y - 14), "v": Vector2(k * lado * (140 + 26 * f.k), 0), "r": 14.0, "cresce": 8.0 + 2 * f.k, "rola": true, "forma": "neve", "uid": f.uid }
+		if k < 0: b.teto = true; b.p.y = 14
+		balas.append(b)
+
+
+## Frente Fria: o teto congela em fila e os pingentes caem um atrás do outro, na ordem em que o vento passou. Numa coluna o gelo não pegou.
+func _frio(f: Dictionary, d: float) -> void:
+	if not _hora(f, 2.3, d): return
+	var n := 7; var vai: bool = eu.x > TAM.x / 2; var falta := clampi(int(eu.x / (TAM.x / n)) + (1 if dado.randf() < 0.5 else -1), 0, n - 1) # o vento vem do lado em que você não está
+	for i in n:
+		if i == falta: continue
+		var x := (i + 0.5) * TAM.x / n
+		linhas.append({ "a": Vector2(x, -6), "b": Vector2(x, TAM.y + 6), "larg": 74.0, "avisa": 0.65 + (i if vai else n - 1 - i) * 0.15 / maxf(1.0, f.k * 0.8), "ativa": 0.2, "uid": f.uid, "forma": "pingente" })
+
+## Avaliador: dou-lhe uma, dou-lhe duas, vendido. A terceira é maior e vem mais depressa.
+func _martelo(f: Dictionary, d: float) -> void:
+	if not _hora(f, 0.62, d): return
+	var vez: int = (f.i - 1) % 4
+	if vez == 3: return
+	linhas.append({ "a": eu, "b": eu, "larg": [70.0, 70.0, 112.0][vez], "avisa": [0.75, 0.65, 0.55][vez], "ativa": 0.2, "uid": f.uid, "forma": "martelo" })
+
+## Avesso: ele atira de onde você não está. O tiro nasce no seu lugar ao contrário, olha para você e vem.
+func _sombra(f: Dictionary, d: float) -> void:
+	if not _hora(f, 0.8, d): return
+	var o := TAM - eu
+	if o.distance_to(eu) < 150: o = Vector2(TAM.x - 20 if eu.x < TAM.x / 2 else 20.0, TAM.y - eu.y)
+	balas.append({ "p": o, "v": Vector2.ZERO, "mira": [0.0, 0.36, 0.5, 200 + 24 * f.k], "r": 11.0, "forma": "sombra", "uid": f.uid })
+
+## A Conta: o extrato sobe linha por linha. Em cada linha faltam dois lançamentos, e o que falta anda uma casa por vez.
+func _extrato(f: Dictionary, d: float) -> void:
+	if not _hora(f, 0.5 * f.k, d): return
+	var n := 8
+	if not f.has("vao"): f.vao = clampi(int(eu.x / (TAM.x / n) - 0.5), 1, n - 3); f.vai = 1 if dado.randf() < 0.5 else -1
+	if f.i % 6 == 0: f.t += 0.45; return
+	if f.i % 4 == 2: linhas.append({ "a": eu, "b": eu, "larg": 70.0, "avisa": 0.8, "ativa": 0.16, "uid": f.uid, "forma": "carimbo" })
+	for i in n:
+		if i != f.vao and i != f.vao + 1: balas.append({ "p": Vector2((i + 0.5) * TAM.x / n, TAM.y + 16), "v": Vector2(0, -(95 + 20 * f.k)), "r": 10.0, "caixa": Vector2(66, 22), "forma": "lancamento", "texto": "−%d" % dado.randi_range(1, 99), "uid": f.uid })
+	f.vao = clampi(f.vao + f.vai * (2 if f.i % 3 == 0 else 1), 0, n - 2) # de três em três linhas, pula uma casa
+	if f.vao <= 0 or f.vao >= n - 2: f.vai *= -1
+
+## Menos Cem: o colar arrebenta e as pérolas vêm quicando em fila, todas pelo mesmo caminho.
+func _perolas(f: Dictionary, d: float) -> void:
+	if f.get("fila", 0) > 0:
+		f.resta -= d
+		if f.resta <= 0: f.resta += 0.085; f.fila -= 1; balas.append({ "p": Vector2(TAM.x / 2 - f.de * (TAM.x / 2 + 10), 30), "v": Vector2(f.de * f.vel, 60), "cai": 520.0, "quica": true, "r": 8.0, "forma": "perola", "uid": f.uid })
+	if not _hora(f, 2.0, d): return
+	f.fila = 9; f.resta = 0.0; f.de = 1 if f.i % 2 else -1; f.vel = dado.randf_range(150, 215)
+
+## Menos Cem: o abraço dela. Dois braços de pérola fecham dos lados, na sua altura. Sobra o chão ou o teto.
+func _bracos(f: Dictionary, d: float) -> void:
+	if not _hora(f, 1.9, d): return
+	var cy := clampf(eu.y, 70, TAM.y - 70)
+	for lado in [-1, 1]:
+		for i in 7:
+			var a := (i - 3) * 0.33
+			balas.append({ "p": Vector2(TAM.x / 2 + lado * (TAM.x / 2 + 34) - lado * 62 * (1 - cos(a)), cy + 62 * sin(a)), "v": Vector2(-lado * (170 + 16 * f.k), 0), "r": 9.0, "forma": "perola", "uid": f.uid })

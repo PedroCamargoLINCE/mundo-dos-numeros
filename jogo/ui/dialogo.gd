@@ -7,6 +7,7 @@ var caixa := Panel.new()
 var texto := Estilo.rico("", 27)
 var nome := Label.new()
 var faccao := Label.new()
+var _cores: HBoxContainer
 var seta := Label.new()
 var ops := VBoxContainer.new()
 var retrato: Pessoa
@@ -58,6 +59,7 @@ func _montar(q, t: String) -> void:
 	texto.text = Estilo.realce(t); texto.visible_ratio = 0; seta.visible = false
 	if retrato != null: retrato.queue_free(); retrato = null
 	nome.visible = q != null; faccao.visible = q != null and q.has("valor")
+	if _cores != null: _cores.visible = false
 	_voz = 0
 	# quem fala de dentro da sua cabeça fala no escuro
 	var dentro: bool = q != null and q.get("dentro", false)
@@ -74,6 +76,10 @@ func _montar(q, t: String) -> void:
 		retrato.position = Vector2(104, alto - 16); caixa.add_child(retrato)
 		if retrato._f.larg * retrato.escala() > 176: retrato.scale = Vector2.ONE * 176 / (retrato._f.larg * retrato.escala())
 		faccao.text = "dentro de você" if dentro else Estilo.faccao(q.valor); faccao.reset_size(); faccao.position = Vector2(nome.position.x + nome.size.x + 10, -19)
+		# as facções de quem fala, cada uma na sua cor (a mesma do caderno)
+		if _cores != null: _cores.queue_free(); _cores = null
+		faccao.visible = dentro
+		if not dentro: _cores = Estilo.faccoes(q.valor, 3); caixa.add_child(_cores); _cores.position = Vector2(nome.position.x + nome.size.x + 10, -17)
 		_voz = int(absf(N.real(q.valor)) if not q.valor is String or q.valor != "∞" else 0) + 1
 
 func _escrever() -> void:

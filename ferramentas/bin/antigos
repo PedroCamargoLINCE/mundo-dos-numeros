@@ -1,0 +1,5 @@
+#!/bin/bash
+# antigos : jogo salvo de cada versão lançada abre e vai até o fim da história de hoje, uma versão por processo. Uns 30 segundos
+A=$(cd "$(dirname "$(readlink -f "$0")")" && pwd); export A; cd "$A/../../jogo"
+um() { "$A/_vigia" /tmp/antigos_$1.log ${T:-110} godot --headless --path . -s testes/antigos.gd -- $1; r=$?; grep -E "FALHOU|SCRIPT ERROR|Parse Error|conferências" -A1 /tmp/antigos_$1.log | grep -vE "leaked|cleanup|^--" | cut -c1-900; echo "$1 saida $r"; return $r; }; export -f um
+ls testes/salvos/*.jsonl | xargs -n1 basename -s .jsonl | xargs -P${P:-4} -I{} bash -c 'um {}'
