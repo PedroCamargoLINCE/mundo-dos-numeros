@@ -231,19 +231,32 @@ func _conferir(i: Dictionary, antes: Vector3i, ev: Array) -> void:
 		if not i.crise and N.negativo(antes) and N.real(i.valor) > 0:
 			i.crise = true; i.perde_vez = true
 			ev.append({ "t": "crise", "uid": i.uid, "para": "positivo" })
+			_cobrir(i, ev)
 	elif i.regras.get("pureza", false):
 		if not i.crise and N.primo(antes) and not N.primo(i.valor):
 			i.crise = true; i.perde_vez = true
 			ev.append({ "t": "crise", "uid": i.uid, "para": "composto" })
+			_cobrir(i, ev)
 	elif not i.crise and not i.resto and N.inteiro(antes) and N.inteiro(i.valor) and N.par(antes) != N.par(i.valor):
 		i.crise = true
 		if not i.regras.get("sem_crise", false):
 			i.perde_vez = true
 			ev.append({ "t": "crise", "uid": i.uid, "para": "par" if N.par(i.valor) else "ímpar" })
+			_cobrir(i, ev)
 	if i.has("ao_mudar"): i.ao_mudar.call(self, i, antes, ev)
 
+## Colega em crise, colega na frente: um do mesmo bando que ia fazer outra coisa larga tudo e bate no lugar dele. Uma vez por luta para cada um.
+func _cobrir(quem: Dictionary, ev: Array) -> void:
+	var bando := Testemunhas.bando(quem)
+	if not Testemunhas.COBRE.has(bando) or de_pe().is_empty(): return
+	for w in vivos():
+		if w.uid == quem.uid or w.perde_vez or w.memoria.has("cobriu") or quem.regras.has("elo") and w.regras.get("elo", "") == quem.regras.elo or Testemunhas.bando(w) != bando or w.intencao.get("t", "") in ["atacar", "fugir"]: continue
+		w.memoria.cobriu = true; w.fechado = ""; w.intencao = { "t": "atacar", "alvo": de_pe()[dado.randi() % de_pe().size()].id }
+		ev.append({ "t": "viu", "uid": w.uid, "animo": "raiva", "texto": Testemunhas.COBRE[bando][dado.randi() % Testemunhas.COBRE[bando].size()] })
+		return
+
 ## Quem é do mesmo bando vê o que vocês fizeram com o colega, e reage uma vez só (dados/testemunhas.gd).
-## Zerar assusta quem é menor do que o zerado, que tenta ir embora no fim da rodada, e enfurece quem é maior ou igual. Igualar tira a vez de quem viu.
+## Zerar assusta quem é menor do que o zerado, que tenta ir embora no fim da rodada, e enfurece quem é maior ou igual. Igualar deixa quem viu na dúvida: continua batendo, sem convicção, com metade da força e metade dos golpes.
 func _testemunhar(quem: Dictionary, como: String, ev: Array) -> void:
 	var bando := Testemunhas.bando(quem)
 	if bando == "" or quem.resto: return
@@ -253,11 +266,12 @@ func _testemunhar(quem: Dictionary, como: String, ev: Array) -> void:
 		w.memoria.viu = true
 		var animo := "duvida" if como == "igualou" else "medo" if absf(N.real(w.valor)) < absf(N.real(quem.original)) else "raiva"
 		match animo:
-			"duvida": w.perde_vez = true; w.memoria.azar = "olha para as próprias mãos: perde a vez"
+			"duvida": w.memoria.animo = "duvida"; w.forca *= 0.5
 			"medo": w.memoria.animo = "medo"; w.intencao = { "t": "fugir" }; w.fechado = ""
 			"raiva":
 				w.memoria.animo = "raiva"; w.forca *= 1.25
-				if w.intencao.get("t", "") != "atacar" and de_pe().size(): w.intencao = { "t": "atacar", "alvo": de_pe()[dado.randi() % de_pe().size()].id }; w.fechado = ""
+		if animo != "medo": # sem saber o que pensar, ou sabendo demais: bate
+			if w.intencao.get("t", "") != "atacar" and de_pe().size(): w.intencao = { "t": "atacar", "alvo": de_pe()[dado.randi() % de_pe().size()].id }; w.fechado = ""
 		var falas: Array = Testemunhas.FALAS[bando][animo]
 		ev.append({ "t": "viu", "uid": w.uid, "animo": animo, "texto": falas[dado.randi() % falas.size()] })
 
@@ -430,7 +444,60 @@ func sortear() -> Array:
 
 ## Quem vai bater nesta rodada, para a esquiva em tempo real.
 func atacantes() -> Array:
-	return vivos().filter(func(i): return not i.perde_vez and i.intencao.get("t", "") == "atacar").map(func(i): return { "uid": i.uid, "tipo": i.get("tipo", ""), "valor": i.valor, "alvo": i.intencao.get("alvo", ""), "golpe": golpe(i), "vez": i.memoria.get("golpes", 0) }.merged({ "jeito": i.intencao.jeito } if i.intencao.has("jeito") else {}))
+	return vivos().filter(func(i): return not i.perde_vez and i.intencao.get("t", "") == "atacar" and corre(i)).map(func(i): return { "uid": i.uid, "tipo": i.get("tipo", ""), "valor": i.valor, "alvo": i.intencao.get("alvo", ""), "golpe": golpe(i), "vez": i.memoria.get("golpes", 0), "animo": i.memoria.get("animo", "") }.merged(i.intencao.keys().filter(func(k): return k in ["jeito", "moldura"]).reduce(func(d, k): d[k] = i.intencao[k]; return d, {})))
+## Dois do mesmo bando que atacam na mesma rodada, e já bateram antes, podem juntar os números numa conta só: [um, outro], ou [].
+func dupla() -> Array:
+	var vao := vivos().filter(func(i): return not i.perde_vez and i.intencao.get("t", "") == "atacar" and i.memoria.get("golpes", 0) > 0 and i.memoria.get("animo", "") != "duvida" and N.inteiro(i.valor)) if correndo.is_empty() else []
+	for i in vao:
+		for o in vao: if o.uid > i.uid and Testemunhas.bando(i) != "" and Testemunhas.bando(i) == Testemunhas.bando(o): return [i, o]
+	return []
+
+# ---------- quem chega batendo ----------
+## Alguns têm pressa (`pressa` em dados/bichos.gd): batem uma vez, mais fraco, antes da primeira conta. Depois a luta segue como estava combinada.
+## Só com companhia: na estrada, sozinho, você ainda está aprendendo a desviar.
+var correndo := {} ## uid -> o que ele ia fazer nesta rodada
+func corre(i: Dictionary) -> bool: return correndo.is_empty() or correndo.has(i.uid)
+func largar() -> bool:
+	if rodada != 1 or herois.size() < 2 or fim != "" or not correndo.is_empty() or de_pe().is_empty(): return false
+	for i in vivos():
+		if correndo.size() >= 2 or i.get("pressa", "") == "" or i.perde_vez or i.memoria.has("correu"): continue
+		i.memoria.correu = true; correndo[i.uid] = i.intencao
+		i.intencao = { "t": "atacar", "alvo": de_pe()[dado.randi() % de_pe().size()].id, "vezes": 0.5 }
+	return not correndo.is_empty()
+func chegada(pancadas = null, pegos := {}) -> Array:
+	var ev := []
+	_contar_esquiva(pancadas, ev)
+	for i in vivos(): if fim == "" and correndo.has(i.uid): _bater(i, pancadas, ev); _conferir_fim(ev)
+	for uid in correndo: inimigo(uid).intencao = correndo[uid]
+	correndo = {}
+	if fim == "": _guardar(pegos, ev)
+	return ev
+func _contar_esquiva(pancadas, ev: Array) -> void:
+	if pancadas == null or pancadas.is_empty(): return
+	conta.esquivas += 1
+	if pancadas.values().all(func(n): return n == 0): conta.ilesas += 1; Manias.contar(self, "liso", ev); tinta = mini(tinta_max, tinta + (2 if "liso" in manias else 1)); ev.append({ "t": "ileso" })
+func _bater(i: Dictionary, pancadas, ev: Array) -> void:
+	var p: Dictionary = i.intencao; var alvos := []
+	if p.get("todos", false): alvos = de_pe()
+	else:
+		var h = heroi(p.alvo)
+		alvos = [h if h != null and h.vida > 0 else de_pe()[0]]
+	i.memoria.golpes = i.memoria.get("golpes", 0) + 1
+	ev.append({ "t": "atacou", "uid": i.uid, "alvos": alvos.map(func(a): return a.id) })
+	var na_frente: bool = p.has("guarda") and alvos[0].id == p.alvo
+	if na_frente and (pancadas == null or pancadas.get(i.uid, 1) > 0): Manias.contar(self, "escudo", ev)
+	var alivio := 2 / 3.0 if na_frente and "escudo" in manias else 1.0
+	var doeu := 0
+	for a in alvos:
+		var d := ceili(dano(i) * alivio) if pancadas == null or not pancadas.has(i.uid) else ceili(golpe(i) * pancadas[i.uid] * alivio)
+		if d > 0: doeu += mini(d, a.vida); ferir(a, d, ev)
+	# dívida: o que ele tira de vocês é parcela paga, e sai do valor dele
+	doeu = mini(doeu, absi(i.valor.x) - 1) if i.regras.get("amortiza", false) and N.inteiro(i.valor) else 0
+	if doeu > 0:
+		var antes: Vector3i = i.valor; var sinal := "+" if N.negativo(antes) else "−"; i.valor = N.operar(antes, sinal, doeu, true).valor
+		ev.append({ "t": "cresceu", "uid": i.uid, "sinal": sinal, "com": N.de(doeu), "antes": antes, "depois": i.valor })
+		if not i.memoria.has("recebeu"): i.memoria.recebeu = true; ev.append({ "t": "disse", "uid": i.uid, "texto": i.get("ao_receber", "") })
+
 ## Quanto dói cada pancada levada na esquiva. Desviar mal sai mais caro do que o automático.
 func golpe(i: Dictionary) -> int: return ceili(dano(i) * 1.2)
 
@@ -441,7 +508,7 @@ func tem_parente(i: Dictionary, h: Dictionary) -> bool:
 	return N.inteiro(i.valor) and N.inteiro(h.valor) and N.negativo(i.valor) == N.negativo(h.valor) and absi(i.valor.x) > absi(h.valor.x)
 ## De quem vem o pedaço nesta rodada, entre os que atacam, ou {} se de ninguém.
 func parente(h: Dictionary) -> Dictionary:
-	var de := vivos().filter(func(i): return not i.perde_vez and i.intencao.get("t", "") == "atacar" and tem_parente(i, h))
+	var de := vivos().filter(func(i): return not i.perde_vez and i.intencao.get("t", "") == "atacar" and corre(i) and tem_parente(i, h))
 	return {} if de.is_empty() else { "uid": de[dado.randi() % de.size()].uid, "valor": h.valor }
 ## O que alguém guardou não volta para quem jogou: é uma conta de menos.
 func _guardar(pegos: Dictionary, ev: Array) -> void:
@@ -458,6 +525,11 @@ func _guardar(pegos: Dictionary, ev: Array) -> void:
 		_conferir_fim(ev)
 
 ## Apertar na hora em que a conta chega devolve tinta.
+var metades := 0 ## acerto pela metade (a Meia) junta com outro e vira um inteiro
+func meia_mosca() -> bool:
+	metades += 1
+	if metades < 2: return false
+	metades = 0; na_mosca(); return true
 func na_mosca() -> void: tinta = mini(tinta_max, tinta + 1); conta.moscas += 1
 func pingo() -> void: tinta = mini(tinta_max, tinta + 1)
 
@@ -475,9 +547,7 @@ func passar(pancadas = null, pegos := {}) -> Array:
 	if fim != "": return []
 	var ev := sortear()
 	var ks := crivos()
-	if pancadas != null and not pancadas.is_empty():
-		conta.esquivas += 1
-		if pancadas.values().all(func(n): return n == 0): conta.ilesas += 1; Manias.contar(self, "liso", ev); tinta = mini(tinta_max, tinta + (2 if "liso" in manias else 1)); ev.append({ "t": "ileso" })
+	_contar_esquiva(pancadas, ev)
 	for i in vivos():
 		if fim != "" or not i.vivo: continue
 		if i.perde_vez:
@@ -487,19 +557,7 @@ func passar(pancadas = null, pegos := {}) -> Array:
 		if p.get("fala", "") != "": ev.append({ "t": "disse", "uid": i.uid, "texto": p.fala, "golpe": p.t == "atacar" })
 		match p.t:
 			"atacar":
-				var alvos := []
-				if p.get("todos", false): alvos = de_pe()
-				else:
-					var h = heroi(p.alvo)
-					alvos = [h if h != null and h.vida > 0 else de_pe()[0]]
-				i.memoria.golpes = i.memoria.get("golpes", 0) + 1
-				ev.append({ "t": "atacou", "uid": i.uid, "alvos": alvos.map(func(a): return a.id) })
-				var na_frente: bool = p.has("guarda") and alvos[0].id == p.alvo
-				if na_frente and (pancadas == null or pancadas.get(i.uid, 1) > 0): Manias.contar(self, "escudo", ev)
-				var alivio := 2 / 3.0 if na_frente and "escudo" in manias else 1.0
-				for a in alvos:
-					if pancadas == null or not pancadas.has(i.uid): ferir(a, ceili(dano(i) * alivio), ev)
-					elif pancadas[i.uid] > 0: ferir(a, ceili(golpe(i) * pancadas[i.uid] * alivio), ev)
+				_bater(i, pancadas, ev)
 				if N.negativo(i.valor) and not N.negativo(i.original) and tinta > 0: # quem foi empurrado para baixo de zero bebe tinta; quem nasceu lá, não
 					tinta -= 1
 					ev.append({ "t": "sugou", "uid": i.uid, "tinta": 1 })
