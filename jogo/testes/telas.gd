@@ -70,6 +70,12 @@ func _ir() -> void:
 			for i in 3:
 				var alvo: Vector2i = [Vector2i(14, 15), Vector2i(19, 9), Vector2i(31, 5)][i]; pr.palco.rota = pr.m.caminho(alvo) if pr.m.caminho(alvo) != null else []
 				await seg(1.5); await foto("fuga%d" % (i * 2 + 1)); await seg(1.1); await foto("fuga%d" % (i * 2 + 2))
+		"ajustes":
+			await jogar(estado("vila", "8:b", {})); pr.abrir_caderno(); await seg(0.6); pr.aberto._abrir(5); await seg(0.6); await foto("ajustes")
+		"longa": # a fala mais comprida do jogo tem de caber na caixa
+			await jogar(estado("vila", "8:b", {})); var maior := ""
+			for n in Roteiro.cenas: maior = _maior(Roteiro.cenas[n], maior)
+			pr.fala_.dizer(pr.m.quem("Dona Vinte e Cinco"), maior); await seg(9.0); await foto("longa")
 		"mira":
 			await jogar(estado("vila", "8:b", { "valor": "2", "sinais": ["+", "−"], "pode_igualar": true })); pr.m.batalhar(["resto@3"], {}); await seg(1.6)
 			pr.luta.escolheu.emit({ "t": "operar", "sinal": "−" }); await seg(0.42); await foto("mira")
@@ -96,3 +102,10 @@ func _ir() -> void:
 			pr.aberto.fechou.emit(); await seg(0.2); pr.mesa(); await seg(0.5); await foto("mesa"); pr.aberto.fechou.emit(); await seg(0.2)
 			pr.loja({ "nome": "Um da Padaria", "vende": "pao,cafe" }); await seg(0.5); await foto("loja")
 	quit()
+
+func _maior(b: Array, m: String) -> String:
+	for x in b:
+		if x.t == "se": for r in x.ramos: m = _maior(r[1], m)
+		if x.t in ["escolha", "rodizio"]: for o in x.opcoes: m = _maior(o.bloco, m)
+		if x.t == "fala" and x.texto.length() > m.length(): m = x.texto
+	return m

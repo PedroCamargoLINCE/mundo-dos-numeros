@@ -24,7 +24,7 @@ cena seuSete
     - Seu Sete: Na primeira conversa.
     - Seu Sete: Na segunda. Depois volta à primeira.
 ```
-O recuo diz o que está dentro do quê. `*palavra*` sai colorida. `{valor}` vira o seu nome atual, e `{qualquer coisa}` das condições também funciona. `eu:` fala como o protagonista. Quem fala precisa existir em `dados/gente.gd`.
+O recuo diz o que está dentro do quê. `*palavra*` sai colorida. `{valor}` vira o seu nome atual, e `{qualquer coisa}` das condições também funciona. `eu:` fala como o protagonista. `escolha : texto` pergunta sem ninguém falando. Depois da primeira soma, `Una:` aparece na caixa escura, como voz de dentro. Leia `docs/TOM.md` antes de escrever: o teste reprova narrador que xinga e cena com mais de duas falas com palavrão. Quem fala precisa existir em `dados/gente.gd`.
 
 ### Condições
 `e`, `ou`, `nao`, `=`, `!=`, `<`, `>`, contas e parênteses. Palavras: `valor par impar primo quadrado negativo partido virgulas vigilancia nivel zerados igualados contas memorias venceu igualou`, `missao.x` (texto do passo), `item.x`, `vestigio.7`, `tem.cinco`, `memoria.x`, `sinal.mais/menos/vezes/dividir/potencia/raiz`, `visto.cena` (quantas vezes rodou) e qualquer marca criada com `marca`.
@@ -42,8 +42,9 @@ O recuo diz o que está dentro do quê. `*palavra*` sai colorida. `{valor}` vira
 | `memoria id` | mostra uma memória da Una |
 | `vai mapa marca:lado` | leva a outro mapa |
 | `anda Nome dx dy` · `anda Nome some` · `olha Nome c/b/e/d` | mexe com quem está no mapa |
+| `anda eu dx dy` · `camera dx dy [segundos]` · `danca sim/nao` | leva você, desvia a câmera (0 0 volta), põe todo mundo para dançar |
 | `abre mapa:símbolo` | abre porta trancada ou portão |
-| `musica x` · `som x` · `espera 0.5` · `efeito tremor` | clima |
+| `musica x` · `som x` · `espera 0.5` · `efeito tremor` | clima. Efeitos: tremor, soma, derivar; `conferir` atualiza quem aparece no mapa |
 | `vigia n` · `cura` · `mesa` · `salva` · `cena outra` · `fim` | o que o nome diz |
 
 ## Mapas (`dados/mapas/*.txt`)
@@ -53,6 +54,7 @@ nome Vila da Unidade
 regiao vila          cores, em cena/paletas.gd
 musica vila
 dentro               só para interiores
+abrigo               quem cair em luta volta para a entrada deste mapa
 base .               chão debaixo das coisas
 entrar acordar       cena que roda sempre ao entrar
 tapete 3 3 5 2 cor1  x y largura altura cor, em casas
@@ -70,15 +72,16 @@ s porta casa b:c trilha
 ### Coisas
 | Tipo | Escreve assim |
 |---|---|
-| `casa 5x4 cor1 placa=PÃO [velha=1]` | o símbolo marca o canto de cima; ponha a porta na última linha |
+| `casa 5x4 cor1 placa=PÃO [velha=1] [torta=7]` | `torta` inclina a casa; o símbolo marca o canto de cima; ponha a porta na última linha |
 | `porta mapa marca:lado [trilha/saida] [trancada=cena]` | `s:c` quer dizer "uma casa acima do s de lá" |
 | `npc Nome cena=x [dir=e] [parado=1]` | |
 | `loja Nome vende=pao,cafe` · `mesa` · `cama [preco=5]` | |
 | `objeto desenho cena=x` · `placa cena=x` · `cartaz texto="…"` | desenhos em `cena/arte.gd` |
 | `item desenho vestigio=3` ou `item=pao` ou `virgulas=5` ou `memoria=x` | some depois de pego |
 | `portao par` | `impar primo quadrado inteiro negativo partido m3 =7 >5 <5` |
+| `goteira 2` | dá um vestígio de 2 a quem não tem nenhum; ocupa a casa, não ponha na frente de porta |
 | `gatilho cena=x` · `marca` | roda ao pisar · ponto de chegada |
-| `bicho resto@2 resto@1 [manso=1] [raio=3]` | passeia e persegue; todos os nomes entram na mesma luta |
+| `bicho resto@2 resto@1 [manso=1] [raio=3]` | passeia e persegue; todos os nomes entram na mesma luta. `corre=1` acha o caminho até você e corre (perseguição) |
 
 Qualquer coisa aceita `se="condição"` e `chao=:`.
 

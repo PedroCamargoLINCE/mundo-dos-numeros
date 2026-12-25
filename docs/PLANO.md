@@ -3,12 +3,13 @@
 RPG para Windows, em português, feito na Godot 4.7.2. Não é de navegador, a pedido do Pedro. Sem servidor, sem internet, sem gastos.
 
 ## Como retomar sem conversa anterior
-1. Leia `docs/STATUS.md` (onde parou), este plano, `docs/MUNDO.md` (enredo), `docs/ROTEIRO.md` (formato dos dados) e `docs/DECISIONS.md`.
+1. Leia `docs/STATUS.md` (onde parou), este plano, `docs/MUNDO.md` (enredo), `docs/TOM.md` (humor e voz, leia antes de escrever qualquer fala), `docs/ROTEIRO.md` (formato dos dados) e `docs/DECISIONS.md`.
 2. Tenha a Godot 4.7.2 no caminho com o nome `godot`: https://github.com/godotengine/godot-builds/releases/tag/4.7.2-stable. Para exportar, os modelos (`export_templates`) vão em `~/.local/share/godot/export_templates/4.7.2.stable/`.
 3. Dentro de `jogo/`:
    - `godot --headless --path . --import` depois de criar arquivos novos
    - `godot --headless --path . -s testes/rodar.gd` confere regras, mapas, cenas e joga a história sem tela
    - `godot --headless --fixed-fps 60 --path . -s testes/jogada.gd` joga a história pela tela de verdade
+   - `godot --headless --path . -s testes/equilibrio.gd [-- trecho [mao]]` mede a dificuldade; `testes/esquiva.gd` mede cada ataque em tempo real
    - `xvfb-run -a -s "-screen 0 1280x720x24" godot --path . --audio-driver Dummy -s testes/telas.gd -- mapa vila 8:b` fotografa (os casos estão no arquivo)
 4. `ferramentas/exportar.sh` gera o `.zip` de Windows em `exportado/`.
 5. Continue da primeira etapa que não esteja marcada como feita. Ao fim de cada uma: testes, jogada inteira pela tela, fotos de cada mapa e luta nova, `docs/STATUS.md`, commit, push, versão nova.
@@ -23,14 +24,19 @@ RPG para Windows, em português, feito na Godot 4.7.2. Não é de navegador, a p
 - Na primeira vez que o inimigo troca de paridade, perde a vez: crise de identidade. É a troca de facção do cânone virando tática.
 - Conluio: dois heróis juntam os valores numa conta e usam o resultado como um operando só.
 
+- **A vez do inimigo é em tempo real** (`nucleo/golpes.gd`): uma caixa, você dentro, e cada tipo de inimigo com o seu ataque. O tamanho do número manda na quantidade e na pressa, então baixar o valor de alguém também esvazia a tela. Cada região traz ataques novos. O desvio automático usa o dano cheio, sem reflexo.
+- Acertar no tempo e sair ileso devolvem tinta. A nota de estilo rende vírgulas a mais.
+- Alvo de equilíbrio: jogador distraído vence as lutas comuns perdendo de 5% a 30% da vida, e o chefe perdendo de 15% a 40%.
+
 ## Regras do mundo
 - Portões leem o seu valor: só ímpares, só pares, só primos, só múltiplos de 3.
 - Mesa de conta: gasta um vestígio para mudar o seu valor. Como as contas são de verdade, com dois pares nunca se chega a um ímpar, e isso é o quebra-cabeça.
+- Em cada ato, uma cena de ação fora da luta: perseguição (`corre=1` nos bichos), fuga, assalto.
 - Vigilância sobe com operações e desce com descanso, cartazes arrancados e inimigos igualados. Alta demais, vem blitz.
 
 ## Etapas
 - [x] **1. Motor e prólogo.** Aritmética, combate, mapa, diálogo, som, salvar; Vila da Unidade até a fuga.
-- [ ] **2. Desparelha (ímpares).** Cinco entra; mesas de conta; portões; missões; chefe.
+- [x] **2. Desparelha (ímpares).** Cinco entra; mesas de conta; portões; missões; chefe; ação nas lutas; perseguição.
 - [ ] **3. Parelha (pares).** Meia entra; × e ÷ em tudo; quebra-cabeças de simetria; chefe.
 - [ ] **4. O Crivo (primos).** Treze entra; labirinto do crivo; o impostor 91; chefe 97.
 - [ ] **5. Abaixo de Zero (negativos).** Menos Quatro entra; dívidas; chefe.

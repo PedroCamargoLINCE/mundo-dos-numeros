@@ -55,16 +55,21 @@ func _montar(q, t: String) -> void:
 	if retrato != null: retrato.queue_free(); retrato = null
 	nome.visible = q != null; faccao.visible = q != null and q.has("valor")
 	_voz = 0
-	if q == null:
-		texto.offset_left = 38; texto.add_theme_color_override("default_color", Color("#4a5388"))
-		return
-	texto.offset_left = 204; texto.add_theme_color_override("default_color", Estilo.TINTA)
+	# quem fala de dentro da sua cabeça fala no escuro
+	var dentro: bool = q != null and q.get("dentro", false)
+	caixa.add_theme_stylebox_override("panel", Estilo.caixa(Color("#1b2350") if dentro else Estilo.PAPEL, 18, 8, 5))
+	texto.offset_left = 38 if q == null else 204
+	texto.add_theme_color_override("default_color", Color("#4a5388") if q == null else Color("#fff6dc") if dentro else Estilo.TINTA)
+	# a caixa cresce para cima quando a fala é comprida
+	var alto := maxf(170, texto.get_content_height() + 60)
+	caixa.offset_top = -30 - alto; ops.offset_top = caixa.offset_top - 22; ops.offset_bottom = ops.offset_top
+	if q == null: return
 	nome.text = q.nome; nome.reset_size()
 	if q.has("valor"):
 		retrato = Pessoa.criar(q, paleta, 176); retrato.sombra = false
-		retrato.position = Vector2(104, 154); caixa.add_child(retrato)
+		retrato.position = Vector2(104, alto - 16); caixa.add_child(retrato)
 		if retrato._f.larg * retrato.escala() > 176: retrato.scale = Vector2.ONE * 176 / (retrato._f.larg * retrato.escala())
-		faccao.text = Estilo.faccao(q.valor); faccao.reset_size(); faccao.position = Vector2(nome.position.x + nome.size.x + 10, -19)
+		faccao.text = "dentro de você" if dentro else Estilo.faccao(q.valor); faccao.reset_size(); faccao.position = Vector2(nome.position.x + nome.size.x + 10, -19)
 		_voz = int(absf(N.real(q.valor)) if not q.valor is String or q.valor != "∞" else 0) + 1
 
 func _escrever() -> void:

@@ -63,6 +63,11 @@ Um número pode ser de mais de uma facção. O 2 é par e é primo, o único ass
 - **Noventa e Um (91).** Braço direito do chefe dos primos. O segredo: 7 × 13.
 - **Noventa e Sete (97).** Chefe dos primos.
 - **A Derivada.** A arma do Regime. A derivada de qualquer número sozinho é zero.
+- **Sobrante (1).** O que sobra em toda conta de Desparelha, dono de graça de uma taverna que construíram em volta dele. É zerado pela Derivada no fim do ato 1.
+- **Dona Vinte e Cinco (25).** Dona da taverna, avó de Cinco. Codinome Mais.
+- **Presidente Onze (11).** Dois Uns que passaram trinta anos lado a lado sem se olhar.
+- **Dezesseis (16).** A Conselheira Quinze e um relojoeiro Um, somados por vontade própria.
+- **Os emprestados.** Viciados em vestígio que já não lembram o próprio número.
 - **A Integral.** O caminho de volta. Traz quem foi zerado, mas com um "+ C": volta alguém, com uma parte que ninguém sabe. O C se descobre pela memória de quem conheceu a pessoa.
 
 ## 7. Os atos [Claude]
@@ -78,7 +83,25 @@ Um número pode ser de mais de uma facção. O 2 é par e é primo, o único ass
 | 7 | Capital da Reta | derivada e integral | O que resta quando tiram tudo? |
 | Fim | Ponta da Reta | ∞ × 0 | O que você faz com quem está dentro de você? |
 
+### As seis peças (não contar antes)
+A Integral se monta com seis coisas, uma por ato, cada uma guardada por um líder dos Sinais. Em cada ato a Derivada zera alguém de quem se aprendeu a gostar.
+| Ato | Guardião | Peça | Quem é zerado |
+|---|---|---|---|
+| 1 | Mais, a Dona Vinte e Cinco | o S comprido | Sobrante |
+| 2 | Vezes e Dividido | os dois limites, de onde até onde | a decidir |
+| 3 | nos primos | o que está dentro | a decidir |
+| 4 | Menos | o direito de fazer F(b) − F(a) | a decidir |
+| 5 | em Entremeio | o pedacinho, dx | a decidir |
+| 6 | no mar | a continuidade | a decidir |
+| 7 | você | o + C, feito das memórias da Una | |
+
+**A Una por dentro.** Do fim do ato 1 em diante ela fala dentro de você e comenta tudo. No ato 4 se descobre que foi ela quem chamou o fiscal para a escola: queria sair da vila de qualquer jeito, e escreveu à Régua oferecendo um nome em troca de duas passagens. O nome era o dela. As pistas começam no prólogo, com as cartas que o Um do Correio menciona.
+
+**O Fiscal Oito** muda aos poucos: no ato 1 ele mente por você pela primeira vez.
+
 ### O fim (não contar antes)
+O Infinito e o Zero eram dois Uns que se amavam. Ele quis ir embora e fez a única conta que sabia: tirou-se dela. Um menos um. Ela virou Zero. Para voltar, ele tentou se dividir por ela, e isso foi o Rasgo. Ele cresceu até não caber em ninguém e pôs o retrato dela em todos os cartazes, como culpada.
+
 Nada diminui o Infinito: tirar dele não muda nada. Só com o Zero ao lado se consegue ∞ × 0, uma conta que pode dar qualquer coisa, e quem escolhe o resultado é quem conhece a história dele: 1. Ele volta a ser um. Aí o sinal de igual funciona.
 
 Una volta pela Integral. O "+ C" é preenchido com as **memórias** dela, achadas ao longo do jogo. Quantas você achou, e quantos números você zerou no caminho, decidem quem volta.

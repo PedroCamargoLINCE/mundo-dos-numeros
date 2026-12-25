@@ -2,7 +2,7 @@
 
 **Pedido do Pedro (25/12/2026):** o jogo tem de ser *bem divertido*, com piada pra caralho, palavrão e ação. Ser sobre números não faz dele um jogo educativo. O público inclui gente madura, e a trama e a fantasia são adultas onde cabe.
 
-**Ajuste do Pedro (mesmo dia):** ele teve medo de ficar *muito forçado*. Tinha razão: a primeira versão tinha palavrão em uma fala a cada seis, piada de banheiro e um remate engraçadinho no fim de quase toda linha. Cortamos quatro de cada cinco palavrões. As regras em "Contra o forçado" valem para tudo que vier.
+**Ajuste do Pedro (mesmo dia):** ele teve medo de ficar *muito forçado*. Tinha razão: a primeira versão tinha palavrão em uma fala a cada seis, piada de banheiro e um remate engraçadinho no fim de quase toda linha. Cortamos três de cada quatro (de 67 falas com palavrão para 17). As regras em "Contra o forçado" valem para tudo que vier.
 
 Tudo abaixo é [Claude], para cumprir isso.
 

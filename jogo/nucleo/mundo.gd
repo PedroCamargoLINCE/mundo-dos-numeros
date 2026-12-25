@@ -24,6 +24,13 @@ func _init(interface, estado: Estado = null, semente := 0) -> void:
 	if semente: dado.seed = semente
 	else: dado.randomize()
 
+## Um jogo salvo em versão antiga pode estar num lugar que não existe mais. Põe a pessoa no mais perto.
+func acertar() -> void:
+	var perdido := not Mapas.todos.has(e.mapa)
+	if perdido:
+		e.mapa = "estrada" if v("venceuOito") else "vila"; por("N:b")
+	if not Mapas.todos.has(e.descanso.get("mapa", "")): montar(); marcar_descanso()
+
 # ---------- mapa ----------
 func mapa() -> Dictionary: return Mapas.todos[e.mapa]
 func valor() -> Vector3i: return N.de(e.valor)
@@ -247,11 +254,8 @@ func _campo(ate: int) -> Dictionary:
 			if livre(b, true) or c != null and c.tipo == "bicho": r[b] = r[a] + 1; fila.append(b)
 	return r
 
-## Caminho mais curto até p, sem pisar em goteira se der para evitar. Se não dá para pisar lá, para ao lado. Devolve null se não há.
+## Caminho mais curto até p. Se não dá para pisar lá, para ao lado. Devolve null se não há.
 func caminho(p: Vector2i):
-	var r = _caminho(p, ["porta", "bicho", "goteira"])
-	return r if r != null else _caminho(p, ["porta", "bicho"])
-func _caminho(p: Vector2i, evita: Array):
 	var alvo = coisa_em(p)
 	var pisa: bool = livre(p) and (alvo == null or alvo.tipo != "bicho")
 	var porta: bool = alvo != null and alvo.tipo == "porta"
@@ -271,7 +275,7 @@ func _caminho(p: Vector2i, evita: Array):
 			var b: Vector2i = a + d
 			if veio.has(b): continue
 			var c = coisa_em(b)
-			var ok: bool = livre(b) and (b == p or c == null or not c.tipo in evita)
+			var ok: bool = livre(b) and (b == p or c == null or not c.tipo in ["porta", "bicho"])
 			if ok or (porta and b == p):
 				veio[b] = a; fila.append(b)
 	return null
@@ -307,7 +311,10 @@ func quem(q: String):
 	if Gente.PESSOAS.has(q): return Gente.PESSOAS[q].merged({ "nome": q })
 	return { "nome": q }
 
-func falar(q: String, texto: String) -> void: await ui.fala(quem(q), preencher(texto))
+func falar(q: String, texto: String) -> void:
+	var p = quem(q)
+	if q == "Una" and v("somou"): p = p.merged({ "dentro": true })
+	await ui.fala(p, preencher(texto))
 func escolher(q: String, texto: String, ops: Array) -> int: return await ui.escolha(quem(q), preencher(texto), ops.map(preencher))
 func narrar(texto: String) -> void: await ui.fala(null, texto)
 

@@ -164,6 +164,9 @@ func salvar() -> void:
 	var a := Estado.new(); a.guardar_vestigio(3, 2); a.missoes = { "una": "ponte" }; a.descanso = { "mapa": "vila", "x": 3 }; a.nivel = 4
 	var b := Estado.de_dados(JSON.parse_string(JSON.stringify(a.para_dados())))
 	ig(b.para_dados(), a.para_dados()); e(b.nivel is int and b.descanso.x is int, "inteiros voltam inteiros"); e(Estado.de_dados({ "a": 1 }) == null, "lixo recusado")
+	a.mapa = "fimPrologo"; a.bandeiras.venceuOito = 1; a.descanso = { "mapa": "fimPrologo" }
+	var m := Mundo.new(Robo.new(), a); m.acertar(); m.montar()
+	ig([a.mapa, a.descanso.mapa], ["estrada", "estrada"], "jogo salvo na 0.1.0 continua na estrada"); e(m.livre(m.aqui()), "e num lugar livre")
 
 func historia() -> void:
 	for semente in [1, 7, 42]:

@@ -3,7 +3,7 @@ config_version=5
 [application]
 config/name="O Crime de Somar"
 config/description="RPG num mundo habitado por números, onde toda operação é crime."
-config/version="0.1.0"
+config/version="0.2.0"
 run/main_scene="res://cena/principal.tscn"
 config/features=PackedStringArray("4.7", "GL Compatibility")
 config/icon="res://icone.svg"

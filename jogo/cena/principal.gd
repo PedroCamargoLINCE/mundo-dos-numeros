@@ -74,6 +74,7 @@ func jogar(qual: int, e: Estado = null) -> void:
 	m = Mundo.new(self, e)
 	palco.visible = true; painel.visible = true
 	if e == null: m.por("i")
+	else: m.acertar()
 	m.montar(); mudou_mapa()
 	if e == null: m.marcar_descanso()
 	await efeito("entrar", {})

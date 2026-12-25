@@ -12,3 +12,7 @@
 | 2026-12-25 | Mapas e cenas em texto simples | Pedro muda história e lugares sem programar |
 | 2026-12-25 | Música e efeitos sintetizados por `ferramentas/som.py` | Partituras são filas de números, combinam com o mundo, e nada depende de som de terceiros |
 | 2026-12-25 | Tema da Una: graus 1 1 2 3 5 8 | 1 + 1 e daí em diante. Cada região toca o tema do seu jeito |
+| 2026-12-25 | **Para gente grande, com piada, palavrão e ação** (pedido do Pedro) | "nao quero que so pq seja sobre números ele deveria ser um jogo educativo". Ver `docs/TOM.md` |
+| 2026-12-25 | Podar o que soa forçado (preocupação do Pedro) | Palavrão só como reação, narrador sério, um remate por conversa. Um teste confere o limite por cena |
+| 2026-12-25 | Turnos para atacar, tempo real para se defender | Pensar na conta continua sendo o jogo, e a ação entra onde antes só se assistia. Desvio automático para quem precisa |
+| 2026-12-25 | Quem cai volta para a última entrada de lugar perigoso, não para a vila | Andar tudo de novo não é difícil, é chato |

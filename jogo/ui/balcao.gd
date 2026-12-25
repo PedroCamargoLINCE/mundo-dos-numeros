@@ -28,7 +28,7 @@ func _ready() -> void:
 func _input(ev: InputEvent) -> void:
 	if ev.is_action_pressed("voltar"): get_viewport().set_input_as_handled(); fechou.emit()
 func _limpar() -> void: for x in corpo.get_children(): corpo.remove_child(x); x.queue_free()
-func _focar(b: Control) -> void: await get_tree().process_frame; if is_instance_valid(b): b.grab_focus()
+func _focar(b: Control) -> void: await get_tree().process_frame; if is_instance_valid(b) and b.is_inside_tree(): b.grab_focus()
 
 func _mesa() -> void:
 	_limpar()
