@@ -33,4 +33,6 @@ const TODOS := {
 	"atestado": { "nome": "Atestado de primo", "chave": true, "sobre": "“Segundo a opinião de um gênio.” Firma reconhecida pela própria firma." },
 	"baqueta": { "nome": "Baqueta do menino", "chave": true, "sobre": "Mordida numa ponta. Voou muito bem." },
 	"dentro": { "nome": "O que está dentro", "chave": true, "sobre": "Peça da Integral. Muda de forma conforme quem está perto. Passou catorze anos abafando um bumbo." },
+	"cachimbo": { "nome": "Cachimbo da Vó", "chave": true, "sobre": "Apagado, mordido na ponta. Não é seu. A mão esquerda acha que é dela." },
+	"canhoto": { "nome": "Canhoto do correio", "chave": true, "sobre": "Está no bolso de trás. Toda vez que você vai pegar para ler, a mão esquerda arranja outra coisa para fazer." },
 }
