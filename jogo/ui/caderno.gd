@@ -78,7 +78,7 @@ func _grupo() -> void:
 		var b: Button = null
 		if e.reserva.size() and id != "voce":
 			b = Estilo.botao("Descansar" if id in e.grupo else "Chamar", 20); b.pressed.connect(func(): _trocar(id))
-		_linha(q, "%s%s" % [N.nome(e.valor) if id == "voce" else g.nome, "" if id in e.grupo else "  (na reserva)"], "Integridade %d de %d · %s\n%s" % [e.vida.get(id, 0), e.vida_max(id), Estilo.faccao(q.valor), g.get("sobre", "Já foi: " + ", ".join(e.valores.map(func(x): return N.nome(x))))], b)
+		_linha(q, "%s%s" % [N.nome(e.valor) if id == "voce" else g.nome, "" if id in e.grupo else "  (na reserva)"], "Integridade %d de %d · %s%s\n%s" % [e.vida.get(id, 0), e.vida_max(id), Estilo.faccao(q.valor), Batente.resumo(e, id), g.get("sobre", "Já foi: " + ", ".join(e.valores.map(func(x): return N.nome(x))))], b)
 func _trocar(id: String) -> void:
 	var e := casa.m.e
 	if id in e.grupo: e.grupo.erase(id); e.reserva.append(id)

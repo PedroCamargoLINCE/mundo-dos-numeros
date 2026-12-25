@@ -17,7 +17,7 @@ grade
 !!!!!!s!!!!!!
 coisas
 i marca
-C cama cama cor=cor1
+C cama cama cor=cor1 batente="no batente do quarto de vocês"
 c objeto cama cor=cor2 cena=camaUna
 D objeto escrivaninha cena=escrivaninha
 m objeto batente cena=batente
@@ -99,7 +99,7 @@ coisas
 s porta vila b:b saida
 K objeto fogao cena=fogaoVo
 t objeto mesa cena=mesaVo
-l cama poltrona
+l cama poltrona batente="no batente da cozinha da Vó"
 9 npc "Vó Nove" cena=voNove
 
 mapa padaria

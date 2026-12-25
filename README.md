@@ -23,6 +23,7 @@ Abra a pasta `jogo/` na Godot 4.7.2 e aperte F5. Mapas, falas e cenas são arqui
 | [`docs/STATUS.md`](docs/STATUS.md) | Onde o trabalho está agora |
 | [`docs/FRENTES.md`](docs/FRENTES.md) | As frentes de trabalho, como testar e como não pisar no pé dos outros |
 | [`docs/DECISIONS.md`](docs/DECISIONS.md) | Decisões e motivos |
+| [`docs/PROGRESSAO.md`](docs/PROGRESSAO.md) | Como o grupo cresce: riscos, manias, fiado, adereços |
 | [`docs/ROTEIRO.md`](docs/ROTEIRO.md) | Como escrever mapas, cenas, missões e inimigos |
 | [`jogo/dados/`](jogo/dados/) | O conteúdo: mapas, cenas, gente, bichos, itens |
 | [`jogo/nucleo/`](jogo/nucleo/) | As regras, sem tela: números, luta, mundo, cenas |
