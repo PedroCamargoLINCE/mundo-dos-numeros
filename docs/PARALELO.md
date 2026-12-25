@@ -67,6 +67,24 @@ O primeiro lugar opcional inteiro: quatro mapas, inimigos, um quebra-cabeça de 
 
 **Cuidados.** Ninguém ali explica por que 89 serve: ela diz “eu fiz a conta, não digo qual”, e depois “primo, ninguém divide”. O que se diz sobre os dois continuarem dentro do resultado não passa do que a Dezesseis já conta no ato 1. O livro de assentos não tem nenhum “Um e Um”. Os Casais Grudentos da estrada ganham uma origem possível (“os da fila”), sem que ninguém afirme.
 
+## O Depósito dos Riscados (`lado_deposito.txt`, missão `deposito`)
+O segundo lugar opcional inteiro, na Baixa. Usa os caixotes de empurrar da frente de mecânicas (`docs/MECANICAS.md`) no passo que ela deixou em aberto: balança que quer primo. Quem nunca desceu ao fundo falso do Vinte aprende aqui do mesmo jeito: a primeira sala tem dois caixotes, uma balança, a regra pregada na parede e nenhum perigo.
+
+**Como se acha.** É o barraco do canto de cima, à direita (porta `d` do mapa `baixa`). Na primeira vez a porta só mostra a placa do Crivo; na segunda, entra. De manhã, o Quatro conta no lote dele onde ficou o que ele tinha (`quatroSemCaixote`).
+
+**A ideia.** Quem é riscado deixa o que tem num caixote com o próprio número, e a balança só libera caixote primo. Como nenhum riscado é primo, ninguém nunca retirou nada (“então nunca”, a lápis, embaixo da regra). Só que caixote encostado em caixote soma, e os números da Baixa, juntos, dão primo. Ninguém diz isso.
+
+| Sala | Caixotes | O que pesa | Para quem é |
+|---|---|---|---|
+| `deposito1` | 4, 9 | 13 | o Quatro e a Novinha |
+| `deposito2` | 18, 38, 81 | 137 (qualquer par falha) | o Dezoito, a Trinta e Oito, o Oitenta e Um |
+| `deposito3` | 63 e 20 de um lado, 99 e 52 do outro | 83 solta a grade do meio (`depositoMeio`), 151 abre o fundo | a Sessenta e Três, o Noventa e Nove, o Cinquenta e Dois |
+| `deposito4` | o balcão | o Conferente (121) carimba e não pergunta (`depositoLivre`); prêmio: a viseira de reserva (adereço `viseiraConferente`, cabeça, +1 de tinta no começo) | |
+
+**Depois.** De manhã, nos lotes do Crivo, o Quatro, a Novinha e a Trinta e Oito contam que o caixote chegou misturado com o do vizinho (`quatroCaixote`, `novinhaCaixote`, `trintaOitoCaixote`). O livro do balcão já dizia o que havia em cada um: a cadeira do Oitenta e Um, o feijão da Trinta e Oito.
+
+**Para mexer.** Sala nova com balança pede a solução escrita em `SAIDAS`, em `testes/caixote.gd`. O robô da história esbarra em todas as portas de barraco da Baixa, e por isso a primeira batida não pode levar para dentro.
+
 ## Gente que atravessa os atos (`lado_caminho.txt`)
 | Quem | Onde | Marcas | Notas |
 |---|---|---|---|

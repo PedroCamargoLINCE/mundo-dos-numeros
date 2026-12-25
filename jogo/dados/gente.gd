@@ -63,6 +63,7 @@ const PESSOAS := {
 	"Dona Noventa e Cinco": { "valor": "95", "cor": "cor1", "veste": "coque" },
 	# Gente que aparece em mais de um ato (conteúdo paralelo)
 	"Colador": { "valor": "243", "cor": "regua", "veste": "boina" },
+	"Conferente Cento e Vinte e Um": { "chama": "Conferente", "valor": "121", "cor": "cor2", "veste": "viseira gravata" },
 	"Fiscal Quarenta e Quatro": { "valor": "44", "cor": "regua", "veste": "quepe flor" },
 	"Quarenta e Cinco": { "valor": "45", "cor": "cor1", "veste": "veuNoiva" },
 	"Dona Sessenta e Cinco": { "valor": "65", "cor": "cor3", "veste": "coque xale" },

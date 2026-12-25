@@ -1,0 +1,98 @@
+// Conteúdo paralelo: o Depósito dos Riscados, na Baixa. Três salas de caixote e um balcão (docs/PARALELO.md).
+
+mapa deposito1
+nome Depósito dos Riscados
+regiao baixa
+musica baixa
+dentro
+base _
+grade
+!!!!!!!g!!!!!!!
+!_____________!
+!___K_________!
+!_____________!
+!__a____b_____!
+!_____________!
+!__________P_r!
+!!s!!!!!!!!!!!!
+coisas
+s porta baixa d:b saida
+g porta deposito2 s:c trancada=gradeDeposito
+P placa cena=regraDeposito
+r objeto vassouras arruma=1 cena=arrumaDeposito
+a objeto caixote caixote=4
+b objeto caixote caixote=9
+K objeto balanca balanca=primo abre=g atravessa=1 cena=balancaDeposito1
+
+mapa deposito2
+nome Depósito dos Riscados, o corredor do meio
+regiao baixa
+musica baixa
+dentro
+base _
+grade
+!!!!!!!h!!!!!!!
+!_____________!
+!__a_______K__!
+!_____________!
+!______b______!
+!_____________!
+!__c__________!
+!____________r!
+!!!!!!!s!!!!!!!
+coisas
+s porta deposito1 g:b saida
+h porta deposito3 s:c trancada=gradeDeposito
+r objeto vassouras arruma=1 cena=arrumaDeposito
+a objeto caixote caixote=18
+b objeto caixote caixote=38
+c objeto caixote caixote=81
+K objeto balanca balanca=primo abre=h atravessa=1 cena=balancaDeposito2
+
+mapa deposito3
+nome Depósito dos Riscados, o fundo
+regiao baixa
+musica baixa
+dentro
+base _
+grade
+!!!!!!!!!!!!!g!!!
+!_______!_______!
+!_a___A_!__c__B_!
+!_______Z_______!
+!___b___!___d___!
+!_______!_______!
+!______r!_______!
+!!!s!!!!!!!!!!!!!
+coisas
+s porta deposito2 h:b saida
+g porta deposito4 s:c trancada=gradeDeposito
+Z portao inteiro fechado="!depositoMeio" cena=gradeMeioDeposito
+r objeto vassouras arruma=1 cena=arrumaDeposito
+a objeto caixote caixote=63
+b objeto caixote caixote=20
+c objeto caixote caixote=99
+d objeto caixote caixote=52
+A objeto balanca balanca=primo marca=depositoMeio atravessa=1 cena=balancaDepositoMeio
+B objeto balanca balanca=primo abre=g atravessa=1 cena=balancaDeposito3
+
+mapa deposito4
+nome Depósito dos Riscados, a retirada
+regiao baixa
+musica baixa
+dentro
+base _
+grade
+!!!!!!!!!!!
+!@__n___L_!
+!_&&&&&___!
+!_________!
+!_________!
+!!!!!s!!!!!
+coisas
+s porta deposito3 g:b saida
+n npc "Conferente Cento e Vinte e Um" cena=conferente parado=1
+L objeto livrao cena=registroDeposito
+
+em baixa
+d trancada=depositoPorta
