@@ -32,3 +32,5 @@
 | 2026-12-25 | Quem cai pode refazer a luta na hora, sem custo; perder vírgulas só acontece a quem desiste | O castigo de repetir a luta já basta. Lutas com `perder=pode` continuam como eram |
 | 2026-12-25 | A ajuda de dificuldade é a Una: depois de cada queda na mesma luta ela segura o tempo na hora do golpe, até três vezes por rodada | Dificuldade que se ajusta sem menu e com motivo na história. Dá para desligar ou deixar sempre ligada em Ajustes |
 | 2026-12-25 | Z no mapa alcança quem está perto, mesmo sem encarar; use `palco.na_mao` em vez de `m.na_frente()` na tela | A mira de quem joga erra por meia casa, e o jogo não deve cobrar por isso |
+| 2026-12-25 | Subir de nível dá um risco no batente, gasto ao dormir, em vez de só somar vida para todos | Retoma a memória “A marca na porta” e faz o crescimento ser uma cena de família. O nível baixou de +4 para +3 de vida por pessoa e cada risco dá +5 a uma só |
+| 2026-12-25 | Progressão não tem tela própria nem mostra o que falta desbloquear | A tela não enche, e descobrir vira história em vez de lista |

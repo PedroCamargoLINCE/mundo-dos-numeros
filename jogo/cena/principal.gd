@@ -271,9 +271,13 @@ func efeito(nome: String, d: Dictionary) -> void:
 			var g := ["+%d de experiência" % d.xp]
 			if d.virgulas: g.append("+%d vírgulas" % d.virgulas)
 			for v in d.vestigios: g.append("vestígio de %s" % N.texto(v))
+			if d.subiu and m.v("mediu"): g.append("dá para riscar mais alto")
 			if d.get("esquivas", 0): g.append("estilo: %s" % ["meia-boca", "decente", "FODA", "PUTA QUE PARIU"][d.estilo])
 			aviso("Subiu para o nível %d" % d.nivel if d.subiu else "Fim da luta", Estilo.SOL if d.subiu else Estilo.PAPEL, ", ".join(g))
 			if d.subiu: Som.toque("nivel")
+		"risco" when d.id == "": Som.toque("agulha"); aviso("Todo mundo cresceu", Estilo.PAPEL)
+		"risco": Som.toque("agulha"); aviso("%s: %s" % ["Você" if d.id == "voce" else Gente.HEROIS[d.id].nome, "um risco" if d.quantos == 1 else "%d riscos" % d.quantos], Estilo.PAPEL, "Integridade máxima: %d" % d.vida)
+		"dom": Som.toque("nivel"); aviso(d.nome, Estilo.SOL, d.sobre)
 		"memoria": await Cartoes.memoria(self, d.id)
 		"aprendeu": await Cartoes.aprendeu(self, d.sinal)
 		"mudou": palco.eu.valor = d.depois; await Cartoes.mudou(self, d); palco.conferir()
