@@ -17,6 +17,7 @@ cena camaUna
     > A cama da Una. Você põe a mão no travesseiro, e a mão sabe onde ficava o rosto dela.
   senao
     > A cama da Una. Arrumada. Em vinte e três anos a Una nunca arrumou a cama.
+    > Em cima do travesseiro, dobrado, o bilhete de terça. A letra dela: “Me empresta três vírgulas? Devolvo.” A sua, embaixo: “Não tenho.”
 
 cena escrivaninha
   rodizio
@@ -117,6 +118,7 @@ cena donaQuatro
     rodizio
       - Dona Quatro: Endireita essas costas. Na Contagem, quem fica torto conta como sete, e já temos um. Um já é demais.
       - Dona Quatro: E se ouvir alguém dizendo “o caralho a quatro”, me avisa quem foi. Eu quero saber de onde tiraram essa história.
+      - Dona Quatro: Viu o fiscal da ponte? É o meu menino. Está magro. A Régua dá farda e não dá almoço.
 
 cena seis
   se somou
@@ -178,6 +180,8 @@ cena voNove
     se !falouVo
       marca falouVo
       abre vila:N
+      > A Vó está de vassoura na mão. Antes de olhar para você, vira o cabo para baixo e bate no assoalho. Três vezes. Fica escutando.
+      Vó Nove: Rato.
       Vó Nove: Olha a cara dele. Bebeu até a tinta da parede. Cadê a outra?
       eu: Achei que estivesse aqui.
       Vó Nove: Achou. Quem acha não procura. A Contagem é ao meio-dia, e se faltar um Um a Régua revira esta vila casa por casa.

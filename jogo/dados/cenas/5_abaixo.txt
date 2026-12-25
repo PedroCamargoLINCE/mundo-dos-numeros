@@ -83,7 +83,7 @@ cena lagoVista
   camera 0 0 1.2
   Treze: Eles estão…
   Menos Quatro: Estão *aqui*. É o que se pode dizer.
-  Menos Quatro: Lá em cima sobra a pessoa, andando, sem saber quem é. O que tiraram dela para aqui. Isto é o zero. Vocês chamam de fundo. A gente chama de *teto*.
+  Menos Quatro: Lá em cima sobra a pessoa, andando, sem saber quem é. O que tiraram dela vem parar aqui. Isto é o zero. Vocês chamam de fundo. A gente chama de *teto*.
   Una: Todo mundo?
   Menos Quatro: Todo mundo que alguém zerou. Eu tenho a lista. Ninguém nunca pediu para ver.
   > Alguém tirou a neve do rosto deles. De todos. As pegadas em volta são *redondas*, e não vão para lugar nenhum.
@@ -103,7 +103,7 @@ cena lagoVista
       Treze: Eu ia pedir. Obrigado por não me deixar pedir.
   entra menosQuatro
   frente menosQuatro
-  > Quem ficou para a margem pode trocar de lugar com outro a qualquer hora, no caderno. O Menos Quatro só pede que sejam quatro.
+  > Quem foi pela margem troca de lugar com outro quando vocês quiserem, no caderno. O gelo só conta até quatro.
   Menos Quatro: Uma coisa. Lá no meio, se alguém reconhecer alguém, olhe. Dá tempo. Olhar não é parar.
   efeito conferir
 
@@ -683,7 +683,7 @@ cena entrarLeilao
     fim
   > Cadeira de palhinha, lote em cima de caixote, e um púlpito com um homenzinho que não para de mexer no martelo.
   > A Menos Cem está na primeira fila. Guardou lugar para vocês com a bolsa, o casaco e um olhar.
-  > Dá para ver os lotes de perto antes de começar. O leiloeiro só começa quando falarem com ele.
+  > Os lotes estão à mostra, cada um no seu caixote. O leiloeiro olha para vocês, para o martelo e para vocês de novo. Pelo jeito, só começa quando alguém lhe der bom-dia.
 cena lote1
   > *Lote 1.* “Um casamento, pouco uso, com defeito de fábrica. Acompanha a caixa. Não acompanha o motivo.”
 cena lote2
@@ -1015,7 +1015,7 @@ cena menosNove
   quadro fim
   > Ele volta para a cola.
   eu: É a Vó.
-  Menos Nove: É a Nove. Toda noite. Ela bate para saber se eu ainda estou. Eu bato para ela saber que sim. Depois ela diz que é rato, que é para não ter de dizer outra coisa.
+  Menos Nove: É a Nove. Toda noite, e de dia quando a casa fica quieta demais. Ela bate para saber se eu ainda estou. Eu bato para ela saber que sim. Depois ela diz que é rato, que é para não ter de dizer outra coisa.
   se nogrupo.treze
     Treze: Dá para chamar ela daqui?
     Menos Nove: Daqui para lá só passa batida. Voz, não. Eu tentei quarenta anos.
@@ -1230,7 +1230,7 @@ cena reguaDesce
   se unaMente
     Una: Fica. Ela só quer conversar.
   senao
-    Una: CORRE.
+    Una: CORRE, PORRA.
   > Um carrinho de sorvete entra na praça de lado, com um homem de touca pendurado nele.
   Menos Vinte: SOBE! O lago é liso, e de liso eu entendo! Morei três dias num!
   marca fugiuLago
@@ -1256,7 +1256,8 @@ cena linhaGiz
   > O menino olha o risco. Olha a máquina. Olha o pai, na margem, de chapéu na mão.
   > E pisa em cima da linha.
   Menos Quatro: Filho. Os dois. Não.
-  > O Oito podia dar um passo para trás. Tem regulamento para isso. Ele abre os braços.
+  Oito do Guichê: Puta que pariu, menino.
+  > Ele não pede desculpa pelo linguajar. Podia dar um passo para trás, que tem regulamento para isso. Abre os braços.
   musica abraco
   quadro abracoOito
   > Oito e menos oito.
