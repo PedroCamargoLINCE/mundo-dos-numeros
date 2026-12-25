@@ -24,7 +24,8 @@ var onda := -1
 var atras := {} ## quem persegue agora
 var descanso := 1.6 ## respiro entre um perseguidor e outro
 var fim := ""
-var conta := { "caixas": 0, "batidas": 0, "trocas": 0 }
+var conta := { "caixas": 0, "batidas": 0, "trocas": 0, "raspoes": 0 }
+var _rumo := 0.0 ## para que lado você ia na última vez que mexeu
 var dado := RandomNumberGenerator.new()
 var _fila := 0.8
 var _tiro := 2.0
@@ -40,7 +41,9 @@ func passo(d: float, mexe: Vector2) -> Array:
 	if fim != "": return ev
 	tempo += d; intocavel = maxf(0, intocavel - d)
 	vel = move_toward(vel, 400.0 + 45.0 * maxi(onda, 0), 30 * d)
-	y = clampf(y + mexe.y * 5.4 * d, 0, FAIXAS - 1); x = clampf(x + mexe.x * 260 * d, 230, 620)
+	if mexe.y != 0: _rumo = signf(mexe.y); y = clampf(y + mexe.y * 5.4 * d, 0, FAIXAS - 1)
+	else: y = move_toward(y, encaixe(), 5.4 * d)
+	x = clampf(x + mexe.x * 260 * d, 230, 620)
 	if atras.is_empty():
 		descanso -= d
 		if descanso <= 0:
@@ -62,6 +65,10 @@ func passo(d: float, mexe: Vector2) -> Array:
 			"caixa": c.foi = true; _jogar(c, ev)
 			"roda": c.foi = true; rodas = mini(RODAS, rodas + 1); ev.append(["roda"])
 			_: if intocavel <= 0: c.foi = true; _bater(ev)
+	for c in coisas: # passou rente: conta como raspão
+		if c.has("foi") or c.has("viu") or c.tipo in ["caixa", "roda"] or c.x > x - 72: continue
+		c.viu = true
+		if intocavel <= 0 and absf(c.f - y) < 0.85: conta.raspoes += 1; ev.append(["raspou", c.f])
 	coisas = coisas.filter(func(c): return c.x > -140 and not (c.has("foi") and c.tipo in ["caixa", "roda"]))
 	for t in tiros:
 		if t.avisa > 0:
@@ -71,6 +78,13 @@ func passo(d: float, mexe: Vector2) -> Array:
 		if t.avisa <= 0 and t.ativa > 0 and intocavel <= 0 and absf(t.f - y) < 0.5: _bater(ev)
 	tiros = tiros.filter(func(t): return t.ativa > 0)
 	return ev
+
+## Soltou a tecla no meio do caminho: a cama termina de entrar na faixa para onde você ia.
+func encaixe() -> float:
+	if _rumo == 0: return y # ainda nem pegou no volante
+	var perto := roundf(y)
+	if absf(y - perto) < 0.22: return perto
+	return clampf(ceilf(y) if _rumo > 0 else floorf(y), 0, FAIXAS - 1)
 
 func _bater(ev: Array) -> void:
 	intocavel = 1.3; rodas -= 1; conta.batidas += 1; ev.append(["bateu"])
