@@ -93,7 +93,8 @@ Onde gastar o que sobra do ato 2 em diante. Desparelha, Parelha e a Baixa têm u
 - São 860 vírgulas, perto do que sobra para quem não gasta até o fim do ato 3. Não dá para ter tudo e as roupas também.
 - Um envelope de cada vez. Quase tudo ajuda fora da luta, porque a luta já não precisa de ajuda.
 - Na noite em que chega carta, conversa de dupla fica para a seguinte.
-- Onde o correio não chega, a história põe a marca `semCorreio`, e a carta espera.
+- Com a marca `semCorreio`, que a história põe na queda do ato 4, nenhuma carta sai nem chega. **O motivo só se conta no ato 8**: não escrever resposta da Vó depois da marca `deuNove` nem explicar o silêncio.
+- Fala da Una em cena de progressão: sempre com `se unaVoz e !unaCalada e !unaMente`.
 
 ## Curva
 Medida com `eq`, com os riscos repartidos por igual. Jogador distraído perde de 5% a 30% da vida nas lutas comuns e de 15% a 40% nos chefes.

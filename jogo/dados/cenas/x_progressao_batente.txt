@@ -29,7 +29,7 @@ cena medirFila
   > Faz-se uma fila. Tem empurrão, tem ponta de pé e tem quem confira o risco do outro com os olhos apertados.
 
 cena medir_voce
-  se unaVoz
+  se unaVoz e !unaCalada e !unaMente
     rodizio
       - Una: Tira o pé do chão. Isso é ponta. Eu estou *sentindo* que é ponta.
       - Una: Se você cresceu, eu cresci. Risca dois.
@@ -58,7 +58,7 @@ cena medir_treze
 
 cena dom_voce
   > São três riscos seus agora. O primeiro ficou lá embaixo, e parece coisa de outra pessoa.
-  se unaVoz
+  se unaVoz e !unaCalada e !unaMente
     Una: Olha a altura daquele. A gente tinha medo de tudo.
     eu: Eu ainda tenho.
     Una: Tem. Mas agora sai de casa com a mão já suja de tinta.

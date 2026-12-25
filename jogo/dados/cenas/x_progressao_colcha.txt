@@ -15,7 +15,7 @@ cena colchaPronta
     > Ele costura torto e cantando. De manhã é uma colcha, do tamanho de um guardanapo.
   senao
     > Você costura com a linha da própria manga. Fica torto. Fica junto.
-  se unaVoz
+  se unaVoz e !unaCalada e !unaMente
     Una: Deixa sobrando na ponta. Vai que vem mais gente.
 
 # ---------- Desparelha e a estrada ----------

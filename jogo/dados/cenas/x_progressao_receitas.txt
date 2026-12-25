@@ -6,7 +6,7 @@ cena valePrimeira
   > Um sujeito enfia três vírgulas na fenda da caixa, uma por uma. Depois dá dois tapinhas na tampa, como se faz com cachorro.
   > Na tampa: “VALE POSTAL. MANDE PARA CASA O QUE A CASA NÃO PEDE.”
   eu: A Vó não pede nada.
-  se unaVoz
+  se unaVoz e !unaCalada e !unaMente
     Una: Não pede. Ela *reclama*. É outro serviço.
 
 cena valeMandou
@@ -14,6 +14,10 @@ cena valeMandou
 
 cena valeACaminho
   > A fenda está vazia. O seu envelope já foi. Agora é dormir.
+
+# Com `semCorreio`. O motivo é da história (ato 8): aqui não se explica.
+cena valeFechado
+  > Um lacre de papel na fenda. “LINHA SUSPENSA. MOTIVO: LINHA SUSPENSA.”
 
 cena valeNaoMande
   > Você passa a mão na tampa. Ela disse para não mandar mais. Você dá dois tapinhas e vai embora.
@@ -30,7 +34,7 @@ cena receita_bolo
   Vó Nove: “BOLO DE AR. Rende duas pessoas. Mando em receita porque o fiscal que abre as minhas cartas não sabe nem fritar ovo.”
   Vó Nove: “Vá sempre pelo lado da parede em que o sol não bate. Não corra. Quem corre está assando. Se alguém olhar, olhe para o forno.”
   Vó Nove: “Com o dinheiro paguei o homem do gás, que eu devia desde a Tabuada. Ele chorou. Eu disse que era a cebola.”
-  se unaVoz
+  se unaVoz e !unaCalada e !unaMente
     Una: Tem bolo nessa receita?
     eu: Não tem nem farinha.
 

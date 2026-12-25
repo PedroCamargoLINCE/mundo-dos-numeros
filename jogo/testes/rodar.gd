@@ -419,7 +419,7 @@ func receitas() -> void:
 	await m.comando("vale", [], {}); ig([a.virgulas, m.v("vale")], [20, 0], "sem dinheiro, não manda")
 	a.virgulas = 1000; r.respostas = { "para a Vó": 1 }; await m.comando("vale", [], {}); ig(a.virgulas, 1000, "dá para não mandar"); r.respostas = { "para a Vó": 0 }
 	a.vigiar(30); ig(a.vigilancia, 30); await m.comando("vale", [], {}); await m.comando("vale", [], {}); ig([a.virgulas, m.v("vale"), m.v("receitas")], [970, 1, 0], "um envelope de cada vez")
-	a.bandeiras.semCorreio = 1; e(not await Receitas.noite(m), "lá embaixo a carta espera"); a.bandeiras.erase("semCorreio")
+	a.bandeiras.semCorreio = 1; await m.comando("vale", [], {}); e(not await Receitas.noite(m) and a.virgulas == 970, "sem correio, nada sai nem chega"); a.bandeiras.erase("semCorreio")
 	e(await Receitas.noite(m) and Receitas.tem(a, "bolo") and not Receitas.tem(a, "caldo"), "chegou a primeira"); e(not await Receitas.noite(m), "sem vale, sem carta")
 	a.vigiar(30); ig(a.vigilancia, 50, "um terço a menos"); a.vigiar(-20); ig(a.vigilancia, 30, "baixar é igual")
 	for i in 5: await m.comando("vale", [], {}); await Receitas.noite(m)

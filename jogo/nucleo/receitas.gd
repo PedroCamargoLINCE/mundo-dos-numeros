@@ -20,6 +20,7 @@ static func tem(e: Estado, id: String) -> bool:
 static func caixa(m: Mundo) -> void:
 	var e := m.e; var n: int = m.v("receitas")
 	if not m.v("somou"): return
+	if m.v("semCorreio"): await Roteiro.rodar("valeFechado", m); return
 	if m.v("vale"): await Roteiro.rodar("valeACaminho", m); return
 	if n >= TODAS.size(): await Roteiro.rodar("valeNaoMande", m); return
 	if not m.v("valePrimeira"): e.bandeiras.valePrimeira = 1; await Roteiro.rodar("valePrimeira", m)
@@ -30,7 +31,7 @@ static func caixa(m: Mundo) -> void:
 	await m.comando("virgulas", [str(-custa)], {})
 	await Roteiro.rodar("valeMandou", m)
 
-## Ao dormir. Devolve se chegou carta. Onde o correio não chega, a história põe a marca `semCorreio`, e a carta espera.
+## Ao dormir. Devolve se chegou carta. Com a marca `semCorreio`, que é da história, nenhuma carta sai nem chega, e ninguém diz por quê.
 static func noite(m: Mundo) -> bool:
 	var e := m.e
 	if tem(e, "cafe"): e.bandeiras.cafe = 1
