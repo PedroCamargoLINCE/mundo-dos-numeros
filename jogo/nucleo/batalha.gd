@@ -444,14 +444,15 @@ func atacantes() -> Array:
 	return vivos().filter(func(i): return not i.perde_vez and i.intencao.get("t", "") == "atacar" and corre(i)).map(func(i): return { "uid": i.uid, "tipo": i.get("tipo", ""), "valor": i.valor, "alvo": i.intencao.get("alvo", ""), "golpe": golpe(i), "vez": i.memoria.get("golpes", 0), "animo": i.memoria.get("animo", "") }.merged({ "jeito": i.intencao.jeito } if i.intencao.has("jeito") else {}))
 # ---------- quem chega batendo ----------
 ## Alguns têm pressa (`pressa` em dados/bichos.gd): batem uma vez, mais fraco, antes da primeira conta. Depois a luta segue como estava combinada.
+## Só com companhia: na estrada, sozinho, você ainda está aprendendo a desviar.
 var correndo := {} ## uid -> o que ele ia fazer nesta rodada
 func corre(i: Dictionary) -> bool: return correndo.is_empty() or correndo.has(i.uid)
 func largar() -> bool:
-	if rodada != 1 or fim != "" or not correndo.is_empty() or de_pe().is_empty(): return false
+	if rodada != 1 or herois.size() < 2 or fim != "" or not correndo.is_empty() or de_pe().is_empty(): return false
 	for i in vivos():
 		if correndo.size() >= 2 or i.get("pressa", "") == "" or i.perde_vez or i.memoria.has("correu"): continue
 		i.memoria.correu = true; correndo[i.uid] = i.intencao
-		i.intencao = { "t": "atacar", "alvo": de_pe()[dado.randi() % de_pe().size()].id, "vezes": 0.6 }
+		i.intencao = { "t": "atacar", "alvo": de_pe()[dado.randi() % de_pe().size()].id, "vezes": 0.5 }
 	return not correndo.is_empty()
 func chegada(pancadas = null, pegos := {}) -> Array:
 	var ev := []

@@ -19,7 +19,7 @@ static var TODOS := {
 		"ao_guardar": "Isso é meu. Caiu de mim. Por que é que ficou tão… à vontade com você?",
 		"sobre": "Correto, orgulhoso, passa a própria meia. Dorme de lado e sonha que é outra coisa." },
 	# Desparelha
-	"fiscalTres": { "nome": "Fiscal Três", "valor": "3", "veste": "quepe", "cor": "regua", "forca": 1.7, "xp": 6, "padrao": ["atacar", { "t": "operar", "sinal": "+", "com": "1" }],
+	"fiscalTres": { "nome": "Fiscal Três", "valor": "3", "veste": "quepe", "cor": "regua", "forca": 1.4, "xp": 6, "padrao": ["atacar", { "t": "operar", "sinal": "+", "com": "1" }],
 		"sobre": "Estagiário da Régua. Quando ninguém olha, soma um. Depois se arrepende e escreve para a mãe." },
 	"fiscalNove": { "nome": "Fiscal Nove", "valor": "9", "veste": "quepe", "cor": "regua", "forca": 1.4, "xp": 11, "regras": { "sem_crise": true }, "padrao": [{ "t": "fechar", "sinal": "−" }, "atacar", { "t": "fechar", "sinal": "+" }, "atacar"],
 		"sobre": "Fecha um sinal por vez e foi treinado para não ter crises. É dele a caligrafia dos cartazes, e ele aceita elogios." },

@@ -76,11 +76,14 @@ static func _testemunhas(t) -> void:
 
 static func _pressa(t) -> void:
 	t.teste("quem chega batendo")
-	var b := _luta([{ "valor": "6", "tipo": "juros", "pressa": "já", "padrao": [{ "t": "operar", "sinal": "×", "com": "2" }] }, { "valor": "9" }])
+	var junto := func(ins: Array) -> Batalha: var q := _luta([]); return Batalha.new([q.herois[0], q.herois[0].merged({ "id": "cinco" }, true)], ins, { "sinais": ["+", "−"], "semente": 4 })
+	var b: Batalha = junto.call([{ "valor": "6", "tipo": "juros", "pressa": "já", "padrao": [{ "t": "operar", "sinal": "×", "com": "2" }] }, { "valor": "9" }])
 	t.ig([b.largar(), b.atacantes().map(func(a): return a.uid)], [true, [1]], "só quem tem pressa")
-	b.chegada({ 1: 0 }); t.ig([b.herois[0].vida, b.inimigo(1).intencao.t, b.rodada, b.largar()], [30, "operar", 1, false], "desviou, e a luta segue como estava combinada")
-	b = _luta([{ "valor": "6", "pressa": "já" }]); b.largar(); var d := b.dano(b.inimigo(1)); b.chegada(); t.ig(b.herois[0].vida, 30 - d); t.e(d < b.dano(b.inimigo(1)), "bate mais fraco do que na vez dele")
-	t.e(not _luta([{ "valor": "9" }]).largar(), "sem pressa ninguém larga na frente")
+	b.chegada({ 1: 0 }); t.ig([_vidas(b), b.inimigo(1).intencao.t, b.rodada, b.largar()], [60, "operar", 1, false], "desviou, e a luta segue como estava combinada")
+	b = junto.call([{ "valor": "6", "pressa": "já" }]); b.largar(); var d := b.dano(b.inimigo(1)); b.chegada(); t.ig(_vidas(b), 60 - d); t.e(d < b.dano(b.inimigo(1)), "bate mais fraco do que na vez dele")
+	t.e(not junto.call([{ "valor": "9" }]).largar(), "sem pressa ninguém larga na frente"); t.e(not _luta([{ "valor": "6", "pressa": "já" }]).largar(), "nem contra quem está sozinho")
+
+static func _vidas(b: Batalha) -> int: return b.herois.reduce(func(s, h): return s + h.vida, 0)
 
 static func _miras(t) -> void:
 	t.teste("cada um no seu tempo")
