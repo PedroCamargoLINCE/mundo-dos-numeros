@@ -15,11 +15,13 @@ public static class W {
 }
 "@
 [W]::SetProcessDPIAware() | Out-Null
-try { Set-DisplayResolution -Width 1920 -Height 1080 -Force } catch { "resolução: $_" }
+if ($env:CI) { try { Set-DisplayResolution -Width 1920 -Height 1080 -Force } catch { "resolução: $_" } }
 $falhas = @()
 New-Item -ItemType Directory -Force fotos | Out-Null
+# O jogo grava dentro de APPDATA. Aqui ele recebe uma pasta só do teste: os jogos salvos de quem usa o computador ficam intocados.
+$env:APPDATA = Join-Path ([IO.Path]::GetTempPath()) "crime-de-somar-teste-$PID"
+New-Item -ItemType Directory -Force $env:APPDATA | Out-Null
 $dados = Join-Path $env:APPDATA "Godot\app_userdata\O Crime de Somar"
-Remove-Item -Recurse -Force $dados -ErrorAction SilentlyContinue
 $zip = Get-ChildItem $Pasta -Filter *.zip | Select-Object -First 1
 Expand-Archive $zip.FullName -DestinationPath programa -Force
 $exe = Get-ChildItem programa -Recurse -Filter *.exe | Select-Object -First 1
