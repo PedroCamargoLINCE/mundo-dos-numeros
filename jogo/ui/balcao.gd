@@ -141,7 +141,7 @@ func _loja() -> void:
 			else: Som.toque("nao"))
 	var notas := []
 	if c.has("dobro") and Roteiro.vale(c.dobro, casa.m): notas.append("Para gente da sua facção, aqui tudo custa o dobro.")
-	if e.vigilancia >= 60: notas.append("Com tanta vigilância em cima de você, tudo fica mais caro.")
+	if Procurado.caro(casa.m): notas.append("Com tanta vigilância em cima de você, tudo fica mais caro.")
 	if notas.size(): corpo.add_child(Estilo.rotulo(" ".join(notas), 20, Color("#c02a1c")))
 	var s := Estilo.botao("Sair", 23, Color("#ffd2c4")); s.pressed.connect(func(): fechou.emit()); corpo.add_child(s)
 	_focar(linhas[clampi(_item, 0, linhas.size() - 1)] if linhas.size() else s)

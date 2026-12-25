@@ -149,6 +149,7 @@ func _coisa(i: int, c: Dictionary) -> void:
 			if v == "lousa": op.v = c.x
 			if v == "goteira": n = Goteira.new(); n.valor = c.valor; n.cor = Color(p.cor3); n.tinta = Color(p.tinta); n.position = onde; pilha.add_child(n); nos[i] = n; return
 			n = _obj(v, onde + (Vector2(0, 6) if c.tipo == "portao" else Vector2.ZERO), op)
+			if c.has("procurado"): n.add_child(_placa("", Vector2(0, -36), 22, false)); _procurado(n) # o número que a Régua procura (nucleo/procurado.gd)
 			if c.has("caixote"): n.add_child(_placa(c.caixote, Vector2(0, -19), 23)) # o número numa etiqueta colada na tábua
 			if c.has("balanca"): n.z_index = -1; n.add_child(_placa(Mundo.regra(c.balanca)[0].trim_prefix("só o ").trim_prefix("só "), Vector2(0, -5), 17, false))
 			if c.has("numero"):
@@ -231,6 +232,7 @@ func conferir() -> void:
 		if c.has("ligado"): n.texture = Arte.objeto(c.visual, p, { "acesa": Roteiro.vale(c.ligado, m) }).tex
 		if c.tipo == "porta" and n is Sprite2D: n.visible = not m.v("aberta:%s:%s" % [m.e.mapa, c.id])
 		if c.tipo == "portao": n.texture = Arte.objeto("portao", p, { "aberto": m.portao_aberto(c) }).tex
+		if c.has("procurado"): _procurado(n)
 	chao.queue_redraw()
 
 func _process(d: float) -> void:
@@ -278,6 +280,7 @@ func _bichos(d: float) -> void:
 		n.andando = dist > 2
 		n.position = n.position.move_toward(para, (330.0 if c.has("corre") else 170.0 if c.tipo == "bicho" else 130.0) * d)
 		if c.has("corre") and c.get("viu", false) != n.has_meta("viu"): _exclama(n, c.viu)
+		elif c.has("fiscal") and c.get("viu", false) != n.has_meta("viu"): _reconhece(n, c)
 		if n.andando: n.olhar = (para - n.position).normalized()
 		elif m.viola.tocando() and (m.viola.ouvindo(i) or c.has("ouve")): n.olhar = (pe(m.viola.onde.x, m.viola.onde.y) - n.position).normalized() # quem ouve a viola olha para ela, não para você
 		elif c.tipo != "bicho" and n.position.distance_to(eu.position) < 150 and MaoNo.de_frente(c, eu.position - n.position): n.olhar = (eu.position - n.position).normalized()
@@ -439,7 +442,24 @@ func caixotes() -> void:
 		if c.has("caixote"): nos[i].position = pe(c.x, c.y); _numero(nos[i], c.caixote)
 	conferir()
 func _numero(n: Node2D, texto: String) -> void:
-	for f in n.get_children(): if f is Placa: f.texto = texto; f.queue_redraw()
+	for f in n.get_children(): if f is Placa and f.texto != texto: f.texto = texto; f.queue_redraw()
+
+func _procurado(n: Node2D) -> void:
+	var texto := Procurado.no_cartaz(m)
+	for f in n.get_children(): if f is Placa and f.texto != texto: f.texto = texto; f.tam = 22 if texto.length() < 3 else 16 if texto.length() < 6 else 12; f.queue_redraw()
+## Procurado (nucleo/procurado.gd): o fiscal mostra o número que procura. “5!” quando é você, “5?” quando você virou outro.
+func procura(c: Dictionary, numero: String, achou: bool) -> void:
+	var n = nos.get(m.coisas.find(c))
+	if n == null: return
+	if achou: Som.toque("apito", 1.0, 0.6)
+	else: n.olhar = (eu.position - n.position).normalized()
+	var l := Estilo.rotulo(N.texto(numero) + ("!" if achou else "?"), 44, Estilo.CORAL if achou else Color.WHITE, Estilo.titulo())
+	l.add_theme_constant_override("outline_size", 18); l.add_theme_color_override("font_outline_color", Estilo.TINTA); l.position = Vector2(-22, -140); l.z_index = 20; n.add_child(l)
+	var t := create_tween(); t.tween_property(l, "position:y", -172.0, 0.18).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT); t.tween_interval(0.9); t.tween_property(l, "modulate:a", 0.0, 0.25); t.tween_callback(l.queue_free)
+func _reconhece(n: Pessoa, c: Dictionary) -> void:
+	if not c.get("viu", false): n.remove_meta("viu"); return
+	n.set_meta("viu", true)
+	if Procurado.sou(m): procura(c, N.chave(m.valor()), true)
 
 func _chegou() -> void:
 	var c = alvo; parar()

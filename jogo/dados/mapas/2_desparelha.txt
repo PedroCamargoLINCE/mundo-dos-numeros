@@ -186,7 +186,7 @@ grade
 ^^^^..:.......:.U.......:..........:........:..^^^
 ^^^...:..d....:.........:.........,:.....f.,:...^^
 ^^....:::::::::::::::::::::::::::::::::::::::...^^
-^^^..........(..........:...........(.....*.,.*.^^
+^^^..........(.........p:...........(.....*.,.*.^^
 ^^^.....*.2..*..,....,..:,.......V....8,W,.....^^^
 ^^^..,..,.......H.......J...I...........,.......^^
 ^^....................,.:.......................^^
@@ -236,6 +236,7 @@ W bicho fiscalTres fiscal=1 raio=8
 2 bicho fiscalTres resto@3 valor=3 cor=regua veste=quepe fiscal=1 raio=8
 8 bicho fiscalNove fiscal=1 raio=6
 L placa placa cena=placaSul
+p objeto procurado procurado=1
 m item memoria memoria=danca
 x item vestigio vestigio=4 texto="Um vestígio de *4*, escondido atrás da moita. Alguém par passou por aqui com pressa e sem calça. A calça também está atrás da moita."
 y item vestigio virgulas=11 texto="Onze vírgulas num saquinho com a letra do presidente. Tem um bilhete: “caixinha da festa da posse”. Não vai ter posse, vai?"

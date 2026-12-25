@@ -221,6 +221,8 @@ func interagir(c = null) -> bool:
 		await entrar_porta(c); return true
 	if c.has("caixote") or c.has("balanca") or c.has("arruma"): # caixotes de empurrar (nucleo/caixote.gd)
 		await rodar(func(): await Caixote.olhar(self, c)); return true
+	if c.has("procurado"): # o cartaz com o número que a Régua procura (nucleo/procurado.gd)
+		await rodar(func(): await Procurado.ler(self)); return true
 	if c.has("jeito"): # fresta para a Meia, coisa bamba para o Treze (nucleo/jeito.gd)
 		await rodar(func(): await Jeito.usar(self, c)); return true
 	if c.tipo in ["npc", "loja"] and not c.has("parado"): c.dir = OPOSTA[e.dir]
@@ -271,7 +273,7 @@ func ir(id: String, marca: String) -> void:
 	await ui.efeito("entrar", {})
 	if mapa().abrigo: marcar_descanso()
 	if mapa().entrar != "": await Roteiro.rodar(mapa().entrar, self)
-	elif e.vigilancia >= 80 and not mapa().dentro and Roteiro.cenas.has("blitz"): await Roteiro.rodar("blitz", self)
+	elif Procurado.blitz(self) and not mapa().dentro and Roteiro.cenas.has("blitz"): await Roteiro.rodar("blitz", self)
 	ui.salvar()
 
 func encontrar(c: Dictionary) -> void:
@@ -289,13 +291,18 @@ func encontrar(c: Dictionary) -> void:
 ## De tempos em tempos os bichos passeiam e, se virem você, perseguem.
 func tique() -> void:
 	if ocupado: return
+	if Procurado.conferir(self) and not v("visto.procuradoEstreia") and not mapa().dentro and Roteiro.cenas.has("procuradoEstreia"): await rodar(func(): await Roteiro.rodar("procuradoEstreia", self)); return
 	await viola.passar(self)
 	for c in coisas:
 		if c.tipo != "bicho" or c.has("corre") or not ativa(c): continue
 		if c.pausa > 0:
 			c.pausa -= 1; continue
 		var d := aqui() - Vector2i(c.x, c.y)
-		var bravo := 0 if c.has("manso") else 4 + (3 if e.vigilancia >= 50 and c.has("fiscal") else 0)
+		var bravo := Procurado.alcance(self, c) # fiscal vê de longe quem está no cartaz, e não vê quem virou outro número (nucleo/procurado.gd)
+		if Procurado.duvida(self, c, absi(d.x) + absi(d.y)): 
+			await ui.efeito("duvida", { "coisa": c, "numero": Procurado.lista(self)[-1] })
+			if not v("visto.procuradoPassou") and Roteiro.cenas.has("procuradoPassou"): await rodar(func(): await Roteiro.rodar("procuradoPassou", self)); return
+			continue
 		var lado := viola.isca(self, c)
 		var ouve := lado != ""
 		c.viu = not ouve and absi(d.x) + absi(d.y) <= bravo
@@ -462,6 +469,7 @@ func narrar(texto: String) -> void: await ui.fala(null, texto)
 func preencher(t: String) -> String:
 	if not t.contains("{"): return t
 	t = t.replace("{valor}", N.nome(e.valor))
+	t = t.replace("{procurado}", Procurado.nomes(self))
 	for m in RegEx.create_from_string("\\{([^}]+)\\}").search_all(t): t = t.replace(m.get_string(), str(v(m.get_string(1))))
 	return t
 
@@ -582,7 +590,7 @@ func pingar(c: Dictionary) -> void:
 func preco(c: Dictionary, base: int) -> int:
 	var p := base
 	if c.has("dobro") and Roteiro.vale(c.dobro, self): p *= 2
-	return p + (p / 2 if e.vigilancia >= 60 else 0)
+	return p + (p / 2 if Procurado.caro(self) else 0)
 ## O que se vende: id de item ou "v7" para um vestígio de 7. Devolve { nome, sobre, preco, tem }.
 func mercadoria(c: Dictionary, id: String) -> Dictionary:
 	if Itens.TODOS.has(id):
@@ -638,6 +646,7 @@ func batalhar(lista: Array, op := {}) -> String:
 		if b.conta.fugiram: e.bandeiras.fugiram = e.bandeiras.get("fugiram", 0) + b.conta.fugiram # gente que vocês deixaram ir
 		e.zerados += b.conta.zerados; e.igualados += b.conta.igualados
 		e.vigiar(b.conta.operacoes / 2 + 4 * b.conta.zerados - 5 * b.conta.igualados)
+		Procurado.viram(self, b.inimigos.any(func(i): return str(i.nome).begins_with("Fiscal")))
 		b.conta.estilo = b.estilo()
 		b.conta.virgulas += int(b.conta.virgulas * [0.0, 0.1, 0.25, 0.5][b.conta.estilo])
 		if e.dom("meia"): b.conta.virgulas += ceili(b.conta.virgulas * Batente.COBRA)

@@ -88,6 +88,21 @@ Sala nova com balança precisa da solução escrita em `SAIDAS`, em `testes/caix
 
 Marcas: `pesou:mapa:símbolo`, `aberta:mapa:porta`, `somasDeCaixote`, `desceuFundo`.
 
+## Procurado pelo número (`nucleo/procurado.gd`)
+A Régua não procura gente, procura número. A vigilância (o olho do painel) já existia; agora ela tem alvo.
+
+- Passou de 50 de vigilância, o número que você é vai para o cartaz. Enquanto você for um número do cartaz, vale o que já valia com vigilância alta: fiscal vê de sete casas, a blitz acha (80), a loja cobra mais (60).
+- **Virou outro número numa mesa, é outro cidadão.** Fiscal nenhum vem atrás (esbarrar nele ainda dá luta), a blitz passa, o preço volta. Conta de rua não lê cartaz: continua igual.
+- Ganhou de um fiscal sendo o número novo, ele conta, e esse número entra no cartaz também. Cabem três; o mais velho sai, e dá para voltar a ser ele.
+- A vigilância baixou de 50 (rasgando cartaz, pagando a blitz, dormindo), o cartaz fica em branco.
+
+Como entra:
+1. *O mundo mostra antes.* Há um cartaz de procurado em branco em Desparelha e outro em Parelha (`objeto procurado procurado=1`), e Parelha já tinha o “PROCURA-SE: VEZES”.
+2. *A primeira vez.* Na rua, um apito e um pincel de cola: o cartaz aparece com o seu número (`procuradoEstreia`). A letra miúda é a instrução, escrita como ordem: “quem for, queira deixar de ser”.
+3. *Sem palavra.* Fiscal que acha você mostra o número em cima da cabeça, “5!”. Fiscal que olha e não acha mostra “5?”, para um instante e não vem.
+4. *Paga.* Na primeira dúvida o fiscal pergunta se você viu o procurado passar (`procuradoPassou`). Apontar para o outro lado baixa um pouco a vigilância.
+
+Nada novo no jogo salvo: mora em bandeiras `procurado:<número>`, `procurando`, `procurados`, `duvidas`. Numa cena, `{procurado}` vira “o *5*” ou “o *5* e o *12*”.
+
 ## Na fila
-- **Procurado pelo número**: o cartaz procura um valor, e você pode deixar de ser ele.
 - **Par ou ímpar** nos bares.

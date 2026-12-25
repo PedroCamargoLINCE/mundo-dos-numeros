@@ -22,6 +22,7 @@ func _tudo() -> void:
 	await TesteViola.conferir(self)
 	await TesteJeito.conferir(self)
 	await TesteCaixote.conferir(self)
+	await TesteProcurado.conferir(self)
 	TesteGelo.conferir(self)
 	rumo()
 	if not "regras" in OS.get_cmdline_user_args(): await historia()

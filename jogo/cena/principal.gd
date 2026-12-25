@@ -345,6 +345,7 @@ func efeito(nome: String, d: Dictionary) -> void:
 		"conferir": palco.conferir()
 		"jeito": await palco.jeito.fazer(d.coisa, d.quem)
 		"caixote": await palco.caixote(d)
+		"duvida": palco.procura(d.coisa, d.numero, false); await espera(0.7)
 		"balanca": Som.toque("porta"); palco.conferir()
 		"arruma": Som.toque("pagina"); palco.caixotes()
 		"azar": palco.jeito.tombo(d.coisa)
