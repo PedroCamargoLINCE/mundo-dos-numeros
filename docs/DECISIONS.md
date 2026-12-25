@@ -34,3 +34,6 @@
 | 2026-12-25 | Habilidade passiva nasce do que o jogador repete, e já aparece funcionando | Em vez de ensinar uma regra, o jogo repara num hábito que já é da pessoa. Não há nada para escolher nem tela para abrir |
 | 2026-12-25 | As vírgulas podem ficar abaixo de zero, com uma caderneta que é a mesma em toda loja | Quem joga vive um número negativo no bolso três atos antes de descer ao Abaixo de Zero. Pagar aumenta a página, então dever também é um jeito de crescer |
 | 2026-12-25 | Adereço é de uma pessoa e aparece no desenho dela | Dar um presente e ver o Treze de gorro diz mais do que um número no bolso. A pergunta “com quem fica?” é a única coisa nova na tela, e só na hora em que chega |
+| 2026-12-25 | Cada versão sai numa página aberta de downloads, em Releases (autorizado pelo Pedro) | "pode publicar numa pagina aberta sim" |
+| 2026-12-25 | Dividir por um número maior que o inimigo é recusado: "Não cabe nem uma vez." | 48 ÷ 65 dava zero e deixava um Resto 48: derrubava qualquer não primo de uma vez, e a luta podia não acabar |
+| 2026-12-25 | Jogo salvo até a 0.4.0 mantém a vida de antes até a primeira medida no batente | Sem isso, quem parou logo depois da ponte perdia todas as lutas da estrada |

@@ -92,11 +92,12 @@ static func faccao(v) -> String:
 const COR_FACCAO := { "primos": "#8a2be2", "pares": "#1f9e6d", "impares": "#e8552d", "quadrados": "#c08a00", "negativos": "#2456c9", "partidos": "#d6338a", "irracionais": "#00807a", "zero": "#555a70", "inteiros": "#17246b" }
 
 ## As facções de um valor, cada uma com a sua cor.
-static func faccoes(v) -> HBoxContainer:
+static func faccoes(v, borda := 0) -> HBoxContainer:
 	var h := HBoxContainer.new(); h.add_theme_constant_override("separation", 6); h.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	for f in N.faccoes(v).filter(func(x): return x != "inteiros"):
 		var l := rotulo(N.NOME_FACCAO[f], 17, Color.WHITE, texto(750)); l.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		var s := StyleBoxFlat.new(); s.bg_color = Color(COR_FACCAO.get(f, "#17246b")); s.set_corner_radius_all(9); s.content_margin_left = 9; s.content_margin_right = 9; s.content_margin_top = 0; s.content_margin_bottom = 1
+		if borda: s.border_color = TINTA; s.set_border_width_all(borda); s.content_margin_top = 2; s.content_margin_bottom = 3
 		l.add_theme_stylebox_override("normal", s); h.add_child(l)
 	return h
 

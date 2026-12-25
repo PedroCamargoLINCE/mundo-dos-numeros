@@ -106,7 +106,7 @@ func _rodar() -> void:
 ## Fora da sua vez a mesa desce e deixa só a beirada, com a tinta: quem pede atenção é a cena.
 var mesa_baixa := 0.0: set = _baixar
 func _baixar(v: float) -> void:
-	mesa_baixa = v; var d: float = v * maxf(0.0, mesa.size.y - 54)
+	mesa_baixa = v; var d: float = v * maxf(0.0, mesa.size.y - 34)
 	mesa.offset_top = -218 + d; mesa.offset_bottom = -22 + d
 	for x in [quem, linha_op]: x.modulate.a = 1.0 - v
 func _mesa(sim: bool) -> void:
@@ -325,6 +325,7 @@ func _prever(s: String) -> void:
 		if s == "=":
 			l.previsao_ok = b.iguais(uid).size() > 0
 			l.previsao = "%s = %s" % [N.texto(l.dados.valor), N.texto(b.iguais(uid)[0].valor)] if l.previsao_ok else "%s não é igual a ninguém" % N.texto(l.dados.valor)
+			l.curta = "" if l.previsao_ok else "-" # com a tela cheia, quem não é igual a ninguém fica calado
 			continue
 		var r := b.prever(conta.merged({ "sinal": s, "alvo": uid }))
 		l.previsao_ok = r.ok
