@@ -72,3 +72,16 @@ Quando o seu valor é negativo, **a Una fala tudo ao contrário**. Ninguém expl
 - Missões paralelas: o circo; um sabor que venda; cartas queimadas; o traço do Menos Zero.
 - Memórias da Una: três.
 - Músicas: a da vila de trás para a frente, brega do Vermelho, pensão a duas vozes (a marcha do Oito e o avesso dela), leilão que acelera, nevasca, A Conta, valsa da Menos Cem, o lago, o abraço.
+
+## Pedidos às frentes
+O que o ato usa e outra frente constrói. Quem muda o formato avisa a história.
+
+| Frente | O quê | Como o ato usa |
+|---|---|---|
+| Mecânicas | **Gelo**: chão novo `-`. Pisou, desliza na mesma direção até bater em algo sólido, numa coisa, ou sair do gelo. Vale para o clique e para o robô. Um `resolver_gelo`, como o `resolver_espelho`, para o teste provar cada sala. Bicho não entra no gelo. | Apresentado no Lago Zero: um corredor reto atrás do Menos Quatro, sem como errar. Depois o frigorífico do sorveteiro (quebra-cabeça), depois a nevasca (com o clarão), depois o cofre (com gente atrás). |
+| Mecânicas | **Clarão**: cabeçalho de mapa `clarao`. Tudo branco, menos círculos de sombra: em volta de você se `item.lanternaEscura`, e de qualquer coisa com `escuro=<raio em casas>` (um poste, ou alguém andando). Bicho fora do círculo não aparece, mas pega. | O Menos Quatro apresenta andando na frente com a lanterna. Depois ele entrega a lanterna, e a nevasca do Vinte e Sete é sozinho. |
+| Mecânicas | **A mão esquerda** (ideia da frente): X é a mão da Una. O item `canhoto` e a marca `temCanhoto` vêm do bolso do Um do Correio, sem texto legível. | A história paga na escola do avesso: o canhoto tem dois registros. As cartas eram três. |
+| Progressão | **Fiado** (ideia da frente): `virgulas` pode ficar negativo, com `fiado`, `maiorDivida` e `divida` nas condições. A caderneta é da Casa Menos Cem, e quem cobrava era o Menos Quatro, que nunca cobrou na Vila da Unidade. | O Menos Quatro lê a sua caderneta no primeiro encontro. No Vermelho, dever é posição. O leilão afunda as vírgulas, e a chefe perdoa tudo. |
+| Conteúdo paralelo | **Carta para Um** (ideia da frente): item `cartaUm`, com uma marca redonda de copo no lugar da assinatura. Ninguém diz de quem é. | Casa com as pegadas redondas do Lago Zero. Paga no ato 8. |
+
+A história faz ela mesma: a queda e o lago que quebra (cenas de ação), os inimigos, os ataques e os dois chefes do ato, os juros e a baixa do Menos Quatro na luta, mapas, falas e música.
