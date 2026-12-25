@@ -176,3 +176,51 @@ def cartaLeilao():
         x = TELA[0] + 40 + i * 122 + r.uniform(-16, 16); h = r.uniform(70, 130); plateia += el(x, 800 - h, 44, 56, t) + fo(f"M{n(x - 70)} 800 Q{n(x - 60)} {n(800 - h + 60)} {n(x)} {n(800 - h + 56)} Q{n(x + 60)} {n(800 - h + 60)} {n(x + 70)} 800 Z", t)
         if i % 4 == 1: plateia += re_(x + 40, 800 - h - 60, 40, 30, 3, "#fffdf2", t, 4) + li(f"M{n(x + 60)} {n(800 - h - 30)} V{n(800 - h + 30)}", t, 7)
     return [fundo, chao, pulp, frente_carta, plateia]
+
+def _predio(x, y, w, h, cor, t, r, letreiro=""):
+    """Prédio de Vermelho: alto, apertado, de janela apagada e neve em cima."""
+    s = op(0.22, el(x + w / 2, y + 4, w * 0.6, 12, t)) + fora(retangulo(x, y - h, w, h), cor, t, 6, 5, 5) + recorte(retangulo(x, y - h, w, h), pontos(retangulo(x + w * 0.6, y - h, w, h), escuro(cor, 0.24), 9, 2.2))
+    cols = max(2, int(w / 54)); lin = max(2, int((h - 90) / 62))
+    for i in range(cols):
+        for k in range(lin):
+            X = x + 16 + i * (w - 32) / cols; Y = y - h + 26 + k * 62; ww = (w - 32) / cols - 12
+            s += re_(X, Y, ww, 40, 3, "#f2c14e" if r.random() < 0.14 else "#1a0a14", t, 4) + li(f"M{n(X + ww / 2)} {n(Y)} v40", t, 3) + fo(f"M{n(X - 4)} {n(Y + 40)} h{n(ww + 8)} v6 q{n(-ww / 2 - 4)} 8 {n(-ww - 8)} 0 Z", "#ffffff", t, 2.6)
+    s += fo(f"M{n(x + w * 0.4)} {n(y)} v-56 q{n(w * 0.1)} -16 {n(w * 0.2)} 0 v56 Z", "#1a0a14", t, 4)
+    s += fo(f"M{n(x - 8)} {n(y - h)} q{n(w * 0.2)} -22 {n(w * 0.42)} -8 q{n(w * 0.3)} -20 {n(w * 0.58 + 16)} 8 v12 q{n(-w * 0.25)} 10 {n(-w * 0.5)} 2 q{n(-w * 0.3)} 12 {n(-w * 0.5 - 16)} -2 Z", "#ffffff", t, 5)
+    if letreiro:      # letreiro que apaga em vez de acender
+        lw = 26 * len(letreiro) + 54
+        s += g(f"translate({n(x + w / 2 - lw / 2)} {n(y - h * 0.46)})", op(0.34, el(lw / 2, 22, lw * 0.7, 44, "#05070f")) + re_(0, 0, lw, 44, 6, "#1a0a14", t, 5) + li("M12 22 h16", "#5a2030", 6) + glifo(letreiro, 36, 8, 28, "#5a2030", 5) + "".join(ci(8 + i * (lw - 16) / 6, -6, 3.4, "#05070f") for i in range(7)))
+    return s
+
+def _lampiao_escuro(x, y, e, t):
+    s = op(0.32, ci(0, -150, 70, "#05070f")) + op(0.34, ci(0, -150, 44, "#05070f")) + op(0.2, el(0, 0, 24, 6, t)) + li("M0 0 V-128", t, 9) + li("M0 -4 V-126", "#8fa0c6", 3.4) + re_(-12, -8, 24, 10, 3, t)
+    s += fora("M-16 -130 L-11 -168 H11 L16 -130 Z", "#0b0f24", t, 5, 2, 2) + li("M-16 -170 H16 M0 -170 V-180", t, 5) + fo("M-18 -172 q18 -14 36 0 Z", "#ffffff", t, 3)
+    return em(x, y, s, e)
+
+def vermelhoVista():
+    """Vermelho. Lampião que escurece, letreiro que apaga, e gente com pressa de chegar atrasada."""
+    p = PALETAS["vermelho"]; t = p["tinta"]; r = random.Random(100); H = 352.0
+    ceu, c = _ceu(p, r, (1040, 130))
+    b = mistura(c, p["parede"], 0.3); longe = ""
+    x = TELA[0] - 20
+    while x < TELA[0] + TELA[2] + 40:
+        w = r.uniform(70, 120); h = r.uniform(120, 260)
+        longe += re_(x, H + 34 - h, w, h, 0, b) + fo(f"M{n(x - 4)} {n(H + 34 - h)} q{n(w / 2)} -16 {n(w + 8)} 0 v8 h{n(-w - 8)} Z", mistura("#ffffff", c, 0.5))
+        longe += "".join(re_(x + 12 + (i % 3) * 26, H + 34 - h + 24 + (i // 3) * 40, 12, 18, 1, mistura(b, "#05070f", 0.5)) for i in range(int(h / 40) * 3 - 3))
+        x += w + r.uniform(2, 16)
+    longe += re_(TELA[0], H + 26, TELA[2], 40, 0, b)
+    meio = re_(TELA[0], H + 24, TELA[2], TELA[3], 0, p["chao"]) + caderno(H + 24, p["grade"])
+    rua = "M-140 446 H1420 V800 H-140 Z"
+    meio += fo(rua, p["caminho"], t, 5) + recorte(rua, pontos(retangulo(TELA[0], 600, TELA[2], 220), escuro(p["caminho"], 0.14), 11, 2.4))
+    for x, w, h, cor, let in [(-60, 230, 330, p["parede"], ""), (190, 200, 390, mistura(p["cor1"], t, 0.25), "100"), (410, 170, 300, p["parede"], ""), (800, 190, 360, mistura(p["cor1"], t, 0.15), "60"), (1010, 220, 310, p["parede"], ""), (1250, 200, 380, mistura(p["cor1"], t, 0.3), "")]:
+        meio += _predio(x, 438, w, h, cor, t, r, let)
+    for x in (150, 620, 780, 1220): meio += _lampiao_escuro(x, 448, 1.0, t)
+    # montinhos de neve, e o carrinho de sorvete (aqui embaixo, vende bem)
+    for x, e in [(60, 1.2), (400, 0.9), (720, 1.4), (1000, 1.0), (1340, 1.3)]: meio += em(x, 452, fo("M-40 0 Q-30 -22 0 -18 Q30 -26 44 0 Z", "#ffffff", t, 3.4), e)
+    car = op(0.2, el(0, 4, 70, 10, t)) + ci(-30, -14, 16, t) + ci(-30, -14, 7, "#c6d2ea") + ci(34, -14, 16, t) + ci(34, -14, 7, "#c6d2ea") + fora("M-56 -18 V-70 H56 V-18 Z", "#fffdf2", t, 5, 3, 3) + re_(-56, -52, 112, 10, 0, p["cor1"])
+    car += li("M0 -70 V-150", t, 6) + fora("M-70 -150 Q0 -200 70 -150 Z", p["cor1"], t, 5, 3, 3) + li("M-36 -150 Q-30 -180 0 -186 M36 -150 Q30 -180 0 -186", "#ffffff", 5) + fora("M-10 -84 l10 22 l10 -22 Z", "#d99a55", t, 3, 1.5, 1.5) + ci(0, -90, 10, "#ffb0cc", t, 3)
+    meio += em(940, 486, car, 1.0)
+    frente = ""
+    for x, v, e in [(90, "13", 1.6), (330, "5", 1.5), (1090, "60", 1.6), (1300, "7", 1.9)]:
+        frente += em(x, 800, li(f"M{-30 * len(v) - 46} -74 h30", t, 22) + glifo(v, -30 * len(v), -150, 150, t, 30) + fo("M-40 -150 H40 L28 -160 Q22 -190 0 -190 Q-22 -190 -28 -160 Z", t), e)
+    return [ceu, longe, meio, frente]

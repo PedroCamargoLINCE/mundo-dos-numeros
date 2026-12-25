@@ -23,6 +23,33 @@ const JUNTOS := {
 	"juros": "Somos *compostos*, afinal.",
 }
 
+## Como o caderno chama cada bando.
+const QUEM := { "regua": "a Régua", "familia": "a Família", "casal": "a turma dos casais", "riscados": "a gente riscada", "juros": "a firma de cobrança" }
+
+## O que um deles diz no começo da luta, quando a fama de vocês chegou antes (nucleo/boato.gd). "engano" é de quem se preparou para a conta errada.
+const BOATO := {
+	"regua": {
+		"contou": "O colega que correu fez um relatório. Vocês gostam de *{verbo}*.", "engano": "Isso não estava no relatório.",
+		"medo": "São *eles*? Ninguém me disse que eram eles.", "duvida": "O pessoal que vocês pegaram voltou cantando. O que vocês fizeram com o pessoal?",
+	},
+	"familia": {
+		"contou": "Meu primo saiu correndo, mas chegou em casa. Disse que vocês só sabem *{verbo}*.", "engano": "Eu vou *matar* aquele primo.",
+		"medo": "Primo. São os do velório. De *todos* os velórios.", "duvida": "Tem três primos meus que não atendem mais o telefone. Estão felizes. É isso que me assusta.",
+	},
+	"casal": {
+		"contou": "Uma amiga separou por causa de vocês. Falou que o negócio de vocês é *{verbo}*.", "engano": "Ela também mentia para o marido.",
+		"medo": "São os que desfazem casal. Me larga. Não, não me larga.", "duvida": "Dizem que com vocês dá para ficar sozinho e não doer.",
+	},
+	"riscados": {
+		"contou": "Um de nós escapou de vocês. Lembrava de uma palavra só: *{verbo}*.", "engano": "Ele nunca lembrou direito de nada.",
+		"medo": "Vocês apagam o que sobrou. Eu tenho pouco.", "duvida": "Dizem que vocês devolvem o nome da gente.",
+	},
+	"juros": {
+		"contou": "Consta no seu histórico: *{verbo}*, *{verbo}*, *{verbo}*.", "engano": "Movimentação atípica.",
+		"medo": "Vocês são o motivo da inadimplência.", "duvida": "Soube de colegas quitados. Eles mandam cartão no Natal.",
+	},
+}
+
 const FALAS := {
 	"regua": {
 		"medo": ["Eu sou *estagiário*. Isso não estava no edital.", "Vou ali conferir uma coisa. Em outra cidade.", "Tem formulário para isso? Eu vou buscar o formulário."],

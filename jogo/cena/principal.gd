@@ -349,6 +349,10 @@ func efeito(nome: String, d: Dictionary) -> void:
 			var t := create_tween(); palco.eu.andando = true; t.tween_property(palco.eu, "position", Palco.pe(m.e.x, m.e.y), 0.35); await t.finished; palco.eu.andando = false
 		"conferir": palco.conferir()
 		"jeito": await palco.jeito.fazer(d.coisa, d.quem)
+		"caixote": await palco.caixote(d)
+		"duvida": palco.procura(d.coisa, d.numero, false); await espera(0.7)
+		"balanca": Som.toque("porta"); palco.conferir()
+		"arruma": Som.toque("pagina"); palco.caixotes()
 		"azar": palco.jeito.tombo(d.coisa)
 		"espelho": if palco.vidro != null: palco.vidro.position = Palco.pe(m.reflexo.x, m.reflexo.y)
 		"buraco": # o chão sumiu debaixo de você

@@ -10,6 +10,7 @@ var p: Dictionary
 var casa: Principal
 var inim := {} ## uid → Lugar
 var her := {} ## id → Lugar
+var preso: Lugar = null ## quem está sendo arrastado para fora (dados/empreitadas.gd)
 var fundo := Fundo.new()
 var arena := Control.new()
 var mesa := PanelContainer.new()
@@ -48,6 +49,9 @@ func _ready() -> void:
 		var l := Lugar.new(); l.dados = h; l.heroi = true; l.luta = self
 		l.gente = Pessoa.criar(g, p, 168); l.gente.olhar = Vector2(-1, 0); her[h.id] = l; arena.add_child(l)
 	for i in b.inimigos: _por_inimigo(i)
+	if b.empreitada.has("preso"):
+		preso = Lugar.new(); preso.dados = Gente.PESSOAS[b.empreitada.preso].merged({ "vivo": false, "valor": N.de(Gente.PESSOAS[b.empreitada.preso].valor) }, true); preso.luta = self; preso.disabled = true
+		preso.gente = Pessoa.criar(preso.dados, p, 136); preso.gente.olhar = Vector2(1, 0); preso.gente.humor = "triste"; arena.add_child(preso)
 	var elo := Elo.new(); elo.luta = self; arena.add_child(elo)
 	_arrumar(false)
 	resized.connect(func(): _arrumar(false))
@@ -111,6 +115,9 @@ func _arrumar(anima := true) -> void:
 	var hs := her.values()
 	var hx: Array = [[0.76], [0.69, 0.86], [0.63, 0.77, 0.91], [0.56, 0.68, 0.8, 0.92]][hs.size() - 1]
 	for k in hs.size(): hs[k].mover(Vector2(w * hx[k], base - (28 if k % 2 else 0)), anima)
+	if preso != null: # do meio da sala até a porta, um passo por vez
+		var passo: float = [[0.5, 0.4, 0.12, -0.2], [0.513, 0.29, 0.07, -0.2], [0.54, 0.36, 0.03, -0.2]][clampi(v.size() - 1, 0, 2)][mini(b.puxado, 3)]
+		preso.mover(Vector2(w * passo, base + 6), anima)
 	# tela cheia de gente: cada um encolhe até caber no seu pedaço de chão
 	for q in [[v, xs], [hs, hx]]:
 		var vao: float = w * (q[1][1] - q[1][0] if q[1].size() > 1 else 0.3) * 1.0
@@ -119,6 +126,8 @@ func _arrumar(anima := true) -> void:
 # ---------- a vez do grupo ----------
 func _rodar() -> void:
 	await casa.espera(0.55)
+	if b.empreitada.has("falas"): await _recado(b.empreitada.falas[0])
+	if b.boato.size(): await inim[b.boato.uid].dizer(b.boato.texto, robo)
 	await _chegar_batendo()
 	while b.fim == "":
 		await _vez_do_grupo()
@@ -192,6 +201,12 @@ func _vez_do_grupo() -> void:
 		_mesa(false)
 		await _animar(res.eventos)
 
+## O que se passa fora da briga: diz quem está preso, ou o primeiro de vocês que estiver de pé.
+func _recado(texto: String) -> void:
+	if preso != null: await preso.dizer(texto, robo); return
+	for id in b.empreitada.quem:
+		if her.has(id) and b.heroi(id).vida > 0: await her[id].dizer(texto, robo); return
+
 ## Tem gente que não espera a vez: antes da primeira conta, uma esquiva curta só com quem tem pressa.
 func _chegar_batendo() -> void:
 	if not casa.m.v("sabeDesviar") or not b.largar(): return
@@ -216,6 +231,8 @@ func _esquivar():
 	if not _dizem_juntos.is_empty():
 		var bando := Testemunhas.bando(_dizem_juntos); casa.m.e.bandeiras["juntos_" + bando] = 1
 		await inim[_dizem_juntos.uid].dizer(Testemunhas.JUNTOS[bando], robo); _dizem_juntos = {}
+	elif c.g.caido != null and not casa.m.v("chao_" + c.g.caido.id):
+		casa.m.e.bandeiras["chao_" + c.g.caido.id] = 1; await her[c.g.caido.id].dizer(Corpo.CHAO[c.g.caido.id], robo)
 	elif calado and Corpo.FALA.has(alvo.id) and not casa.m.v("corpo_" + alvo.id): # uma novidade de cada vez
 		casa.m.e.bandeiras["corpo_" + alvo.id] = 1; await her[alvo.id].dizer(Corpo.FALA[alvo.id], robo)
 	c.quem = Vestir.heroi(casa.m.e, alvo.id).merged({ "valor": alvo.valor }, true)
@@ -223,6 +240,7 @@ func _esquivar():
 	c.ensina = not casa.m.v("sabeDesviar"); c.casa = casa
 	c.ajuda = [0, mini(3, op.get("caiu", 0)), 3][casa.ajustes.una]
 	if "una" in casa.m.e.grupo or casa.m.v("somou") and not casa.m.v("unaCalada"): c.una_cara = Gente.HEROIS.una
+	if c.g.caido != null: c.caido = Vestir.heroi(casa.m.e, c.g.caido.id).merged({ "valor": b.heroi(c.g.caido.id).valor }, true)
 	add_child(c); c.position = Vector2((size.x - c.size.x) / 2, size.y - c.size.y - 34)
 	await c.fim
 	if c.dela.acabou(): casa.m.e.bandeiras["sabeDesviar"] = 1
@@ -230,6 +248,7 @@ func _esquivar():
 	if c.dela.aprendeu.has("vidro"): casa.m.e.bandeiras["sabeVidro"] = 1
 	c.queue_free(); mesa.visible = true; em_caixa = false; _arrumar()
 	pegos = c.g.pegos
+	if c.g.ergueu != "": await _animar(b.erguer(c.g.ergueu, alvo.id))
 	if pegos.size(): casa.m.e.bandeiras["conheceIgual"] = 1
 	if c.g.pegou_gota: b.pingo(); tinta.tem = b.tinta
 	return c.g.acertos
@@ -252,6 +271,7 @@ func _dentro_da_caixa(alvo: Dictionary, c: Caixa) -> Dictionary:
 	c.dentro.mente = bool(m.v("unaMente"))
 	q.soltar = c.una == 2 and bool(m.v("sabeSoltar"))
 	if q.moldura != "": return q # um aperto de cada vez
+	if b.no_chao() != "" and b.correndo.is_empty(): q.caido = b.no_chao(); return q
 	if c.una == 2 and not m.v("sabeSoltar"):
 		m.e.bandeiras["sabeSoltar"] = 1; q.soltar = true; q.porta = "aula"
 	elif q.soltar and b.dado.randf() < 0.5 and b.atacantes().any(func(a): return N.par(a.valor) and absi(a.valor.x) >= 10): q.porta = "sim"
@@ -469,12 +489,14 @@ func cabe_tudo() -> bool: return b.vivos().size() <= 1
 static func par(v) -> String: return "(%s)" % N.texto(v) if N.negativo(v) else N.texto(v)
 
 # ---------- animações ----------
+## Por cima de vocês, e não deles: ali não há cabeça nem letreiro de ninguém.
 func _conta_na_faixa(t: String, tempo := 1.0) -> void:
 	dica.visible = false
-	faixa.text = t; faixa.reset_size(); faixa.position.x = (size.x - faixa.size.x) / 2; faixa.pivot_offset = faixa.size / 2; faixa.scale = Vector2(0.6, 0.6)
+	faixa.text = t; faixa.reset_size(); faixa.position.x = size.x * 0.66 - faixa.size.x / 2; faixa.pivot_offset = faixa.size / 2; faixa.scale = Vector2(0.6, 0.6)
 	var w := create_tween(); w.tween_property(faixa, "modulate:a", 1.0, 0.1); w.parallel().tween_property(faixa, "scale", Vector2.ONE, 0.35).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	w.tween_interval(tempo); w.tween_property(faixa, "modulate:a", 0.0, 0.25)
 
+var crises := 0 ## nesta luta: só a primeira é dita por extenso
 var em_caixa := false
 var em_acao := false ## a esquiva já mostrou os ataques
 func _animar(ev: Array) -> void:
@@ -498,7 +520,7 @@ func _animar(ev: Array) -> void:
 				var i = b.inimigo(e.uid); _por_inimigo(i); inim[e.uid].position = inim[e.de].position; _arrumar()
 				Som.toque("resto"); inim[e.uid].avisar("Sobrou!", Estilo.CORAL); await casa.espera(0.5)
 			"crise":
-				var l: Lugar = inim[e.uid]; Som.toque("crise"); l.avisar("Crise de identidade: virou %s!" % e.para, Color("#8a2be2")); await l.girar()
+				var l: Lugar = inim[e.uid]; Som.toque("crise"); l.avisar(("Virou %s!" if crises else "Crise de identidade: virou %s!") % e.para, Color("#8a2be2")); crises += 1; await l.girar()
 			"zerou":
 				var l: Lugar = inim[e.uid]; Som.toque("zerou"); l.avisar("Zerou", Estilo.TINTA); Efeitos.zerou(arena, l, Color(p.tinta)); await l.zerar(); _arrumar()
 			"igualou":
@@ -527,13 +549,13 @@ func _animar(ev: Array) -> void:
 			"atacou":
 				var l: Lugar = inim[e.uid]
 				if not em_acao: await l.investir(her[e.alvos[0]].position)
-			"ileso": _conta_na_faixa(["NEM ENCOSTOU!", "LISO!", "ERROU, TROUXA!", "CADÊ? CADÊ?"].pick_random(), 0.7); tinta.tem = b.tinta; await casa.espera(0.5)
+			"ileso": Som.toque("ileso"); _conta_na_faixa(["NEM ENCOSTOU!", "LISO!", "ERROU, TROUXA!", "CADÊ? CADÊ?"].pick_random(), 0.7); tinta.tem = b.tinta; await casa.espera(0.5)
 			"feriu":
 				var l: Lugar = her[e.heroi]; Som.toque("dano"); l.avisar(("%s: −%d" % [e.texto, e.dano]) if e.texto != "" else "−%d" % e.dano, Estilo.CORAL); Efeitos.dano(arena, l, Color(p.tinta)); l.tremer(); await casa.espera(0.4)
 			"caiu": her[e.heroi].gente.humor = "dorme"; Som.toque("caiu"); her[e.heroi].avisar("Sem forças", Estilo.TINTA); await casa.espera(0.5)
 			"sugou": tinta.tem = b.tinta; Som.toque("suga"); inim[e.uid].avisar("Bebeu %d de tinta" % e.tinta, Color("#2456c9")); await casa.espera(0.5)
 			"disse": if not (em_acao and e.get("golpe", false)): await inim[e.uid].dizer(e.texto, robo)
-			"perdeu_vez": if not inim[e.uid].dados.memoria.has("azar"): inim[e.uid].avisar("Ainda não sabe quem é", Color("#8a2be2")); await casa.espera(0.7)
+			"perdeu_vez": if not inim[e.uid].dados.memoria.has("azar"): inim[e.uid].avisar("?", Color("#8a2be2")); await casa.espera(0.4)
 			"azar": Som.toque("nao"); _conta_na_faixa("QUE AZAR", 0.9); inim[e.uid].tremer(); await inim[e.uid].dizer("*" + e.texto + "*", robo)
 			"crivo": placa.passa = 1.0; _conta_na_faixa("CRIVO DO %d" % e.k, 0.8); Som.toque("crivo"); await casa.espera(0.75)
 			"baixa":
@@ -563,6 +585,11 @@ func _animar(ev: Array) -> void:
 			"usou": Som.toque("pega"); her[e.heroi].avisar("+%d" % e.cura if e.cura else "+%d de tinta" % e.tinta, Estilo.VERDE); tinta.tem = b.tinta; await casa.espera(0.4)
 			"chamou": _por_inimigo(b.inimigo(e.novo)); inim[e.novo].position = Vector2(-200, 300); _arrumar(); Som.toque("resto"); await casa.espera(0.5)
 			"esperou": await casa.espera(0.25)
+			"recado": await _recado(e.texto)
+			"largou": Som.toque("foge"); inim[e.uid].tremer(); if e.texto != "": await inim[e.uid].dizer(e.texto, robo)
+			"puxou":
+				Som.toque("tremor", 1.4, 0.5); preso.gente.andando = true; _arrumar(); await casa.espera(0.45)
+				preso.gente.andando = false; await preso.dizer(e.texto, robo)
 			"rodada": tinta.tem = b.tinta; Som.toque("rodada")
 			"fugiu": Som.toque("foge"); for l in her.values(): l.mover(l.position + Vector2(700, 0)); await casa.espera(0.4)
 		for l in inim.values() + her.values(): l.queue_redraw()

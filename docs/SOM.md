@@ -33,6 +33,8 @@ Una: assobio, 1 1 2 3 5 8. Vó Nove: nove tempos, de três em três. Fiscal Oito
 
 A Derivada: cada frase é a diferença entre as notas da anterior, até sobrar uma nota só e depois nenhuma. O irmão do Prefeito: a música dele com os lugares da resposta vazios. A rua do Crivo se juntando (`faltaUm`): nove compassos de onze, noventa e nove tempos, e a melodia nunca chega na última nota. Duzentos e Vinte e Duzentos e Oitenta e Quatro: um começa a frase, o outro termina. Oitenta e Três e Cento e Sessenta e Seis: ele é o dobro dela, e o dobro é a mesma nota uma oitava acima.
 
+As pegadas que aparecem para quem se perde assobiam o tema da Una, uma nota por pé.
+
 O vidro de botões chacoalha a cada passo de quem o carrega, mais alto quanto mais cheio. Com o Treze, não. Menos Quatro: fagote, quatro notas que descem e um relógio. O circo do Menos Oito: a marcha do Fiscal Oito, solta. As três cartas: a terceira frase é quase toda buraco, e o assobio só volta quando a Una volta. O carrinho de sorvete: uma caixinha que escorrega.
 
 Corrida com música própria: `Som.CORRIDAS`. A da queda vira aos 18 segundos, junto com a passagem do zero.

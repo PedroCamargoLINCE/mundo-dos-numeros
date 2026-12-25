@@ -21,6 +21,8 @@ func _tudo() -> void:
 	await TesteMao.conferir(self)
 	await TesteViola.conferir(self)
 	await TesteJeito.conferir(self)
+	await TesteCaixote.conferir(self)
+	await TesteProcurado.conferir(self)
 	TesteGelo.conferir(self)
 	rumo()
 	if not "regras" in OS.get_cmdline_user_args(): await historia()
@@ -455,10 +457,10 @@ func noites() -> void:
 	teste("noites")
 	var a := Estado.new(); a.bandeiras = { "somou": 1, "mediu": 1, "mediuJunto": 1, "vale": 1 }; a.grupo = ["voce", "cinco", "meia"]; a.virgulas = 900; a.zerados = 1; a.poupados = ["dado", "relogio", "grude", "juros", "capanga"]
 	a.habitos = { "dupla:voce_cinco": 3, "dupla:cinco_meia": 4 }; var r := Robo.new(1, a); var m := r.m; r.respostas = { "Com quem fica": 0 }
-	await Noite.passar(m); ig([m.v("receitas"), Duplas.de(a).size(), a.retalhos, m.v("noitesDeBotao")], [1, 0, 0, 0], "a carta, e só")
-	a.bandeiras.vale = 1; await Noite.passar(m); ig([m.v("receitas"), Duplas.de(a), a.retalhos], [1, ["cinco_meia"], 0], "agora a dupla"); await Noite.passar(m); ig([m.v("receitas"), Duplas.de(a).size()], [2, 1], "e a carta de novo")
-	await Noite.passar(m); await Noite.passar(m); ig([a.retalhos, m.v("noitesDeBotao")], [2, 0], "o primeiro pano veio numa noite sem conversa")
-	await Noite.passar(m); ig([a.itens.has("colcha"), m.v("noitesDeBotao")], [true, 0], "a colcha pronta também é estreia"); await Noite.passar(m); ig(m.v("noitesDeBotao"), 1, "e só então o botão")
+	await Noite.passar(m); ig([m.v("receitas"), Duplas.de(a).size(), a.retalhos, m.v("noitesDeBotao")], [0, 0, 2, 0], "o primeiro pano, e só")
+	await Noite.passar(m); ig([m.v("receitas"), Duplas.de(a).size(), a.itens.has("colcha")], [1, 0, true], "a carta, e a colcha fica pronta")
+	a.bandeiras.vale = 1; await Noite.passar(m); ig([m.v("receitas"), Duplas.de(a)], [1, ["cinco_meia"]], "agora a dupla"); await Noite.passar(m); ig([m.v("receitas"), Duplas.de(a).size()], [2, 1], "e a carta de novo")
+	await Noite.passar(m); ig([Duplas.de(a).size(), m.v("noitesDeBotao")], [2, 0]); await Noite.passar(m); ig(m.v("noitesDeBotao"), 1, "e só então o botão")
 
 func salvar() -> void:
 	teste("salvar")
@@ -502,6 +504,7 @@ func historia() -> void:
 		ig(r.m.e.mapa, "estradaPares", "saiu pelo sul"); e(bool(r.m.v("derivou")) and "cinco" in r.m.e.grupo, "ato completo"); ig(r.m.e.memorias.size(), 6, "memórias")
 		for q in ["quarenta", "meia", "racha"]: ig(r.m.e.missoes.get(q), "feita", "missão " + q)
 		ig([r.m.v("violaSolta"), r.m.v("visto.violaEstreia"), r.m.v("violas")], [1, 1, 1], "a viola do Cinco: estreou na praça e tocou de novo com um estalo"); e(r.m.v("chapeu") > 0, "e a praça pôs vírgula no chapéu")
+		ig([r.m.v("pesou:fundoFalso:K"), r.m.v("pesou:fundoFalso2:L"), r.m.v("somasDeCaixote"), r.m.v("pegou:fundoFalso3:x"), r.m.v("visto.caixoteSoma")], [1, 1, 3, 1, 1], "os caixotes do Vinte: três somas, duas balanças e a lata do terceiro fundo")
 		for l in r.lutas: e(l.fim == "vitoria", str(l))
 		teste("Parelha, semente %d" % semente)
 		r.lutas = []

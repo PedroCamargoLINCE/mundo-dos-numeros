@@ -270,6 +270,9 @@ static func objeto(nome: String, p: Dictionary, op_ := {}) -> Dictionary:
 		"banco": s = el(0, -1, 30, 5, t).replace("/>", ' opacity="0.2"/>') + li("M-21 -14 V0 M21 -14 V0", t, 7) + re(-30, -40, 60, 10, 4, p.cor2, t, 4) + re(-31, -22, 62, 11, 4, p.cor2, t, 4)
 		"vaso": s = el(0, -1, 20, 5, t).replace("/>", ' opacity="0.2"/>') + fora("M0 -22 C-26 -26 -24 -50 -14 -46 C-14 -66 14 -66 14 -46 C24 -50 26 -26 0 -22 Z", p.arvores[0], t, 4.5) + fo("M-17 -25 H17 L12 0 H-12 Z", p.cor1, t, 4.5)
 		"caixote": s = el(0, -1, 27, 5, t).replace("/>", ' opacity="0.2"/>') + re(-25, -46, 50, 45, 3, p.cor2, t, 4.5) + li("M-25 -32 H25 M-25 -15 H25", t, 3.2) + li("M-10 -23.5 H10", t, 5)
+		"procurado": s = li("M0 -16 V0", t, 6) + re(-28, -74, 56, 58, 1, "#fffdf2", t, 3.6) + re(-28, -74, 56, 14, 1, "#e8213a", t, 3.6) + li("M-17 -67 H17", "#fffdf2", 3) + li("M-15 -25 H15", t, 2.2) # o número vem por cima, do palco (nucleo/procurado.gd)
+		"alcapao": s = re(-27, -31, 54, 30, 3, t) + re(-27, -34, 54, 30, 3, p.cor2, t, 4.5) + li("M-9 -34 V-4 M9 -34 V-4", t, 3) + el(17, -19, 4.5, 4.5, p.cor2, t, 3.4) # a tampa no assoalho da carroça do Vinte
+		"balanca": s = el(0, -5, 31, 16, t) + el(0, -10, 31, 16, "#a9b6d6", t, 4) + el(0, -10, 23, 11, "#fffdf2", t, 3) # o mostrador (o número) vem por cima, do palco
 		"fresta": s = fo("M-5 -70 L3 -56 L-3 -44 L6 -30 L0 -16 L4 -4 L-7 -4 L-9 -18 L-4 -30 L-11 -44 L-5 -58 L-10 -70 Z", t) + li("M3 -56 l8 -5 M-11 -44 l-9 -3 M6 -30 l7 3 M-9 -18 l-6 4", t, 2.6) # só a Meia passa (nucleo/jeito.gd)
 		"pilhaBamba": # caixotes empilhados por alguém sem imaginação para o pior: perto do Treze, caem (nucleo/jeito.gd)
 			c = Rect2(-46, -124, 92, 132)
