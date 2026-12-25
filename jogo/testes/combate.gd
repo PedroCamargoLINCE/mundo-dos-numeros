@@ -72,6 +72,8 @@ static func _testemunhas(t) -> void:
 	t.e(not b.inimigo(1).perde_vez, "tirar dois não muda ninguém de lado")
 	b = _luta([fiscal.call("4"), { "valor": "9", "tipo": "fiscalNove", "padrao": [{ "t": "fechar", "sinal": "+" }] }]); b.herois[0].valor = N.de(1); b.agir({ "heroi": "voce", "sinal": "−", "alvo": 1 })
 	t.ig([b.inimigo(1).perde_vez, b.inimigo(2).intencao.t, b.inimigo(2).fechado], [true, "atacar", ""], "colega em crise, colega na frente")
+	b = _luta([fiscal.call("12", "duplaA").merged({ "regras": { "elo": "dupla" } }), fiscal.call("18", "duplaB").merged({ "regras": { "elo": "dupla" }, "padrao": [{ "t": "fechar", "sinal": "÷" }] })]); b.herois[0].valor = N.de(1)
+	var ev: Array = b.agir({ "heroi": "voce", "sinal": "−", "alvo": 1 }).eventos; t.e(not ev.any(func(x): return x.t == "viu") and b.vivos().all(func(i): return i.perde_vez), "quem é ligado entra em crise junto, não cobre")
 	for x in Testemunhas.BANDO.values(): t.e(Testemunhas.FALAS.has(x), x)
 
 static func _pressa(t) -> void:

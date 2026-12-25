@@ -250,7 +250,7 @@ func _cobrir(quem: Dictionary, ev: Array) -> void:
 	var bando := Testemunhas.bando(quem)
 	if not Testemunhas.COBRE.has(bando) or de_pe().is_empty(): return
 	for w in vivos():
-		if w.uid == quem.uid or w.perde_vez or w.memoria.has("cobriu") or Testemunhas.bando(w) != bando or w.intencao.get("t", "") in ["atacar", "fugir"]: continue
+		if w.uid == quem.uid or w.perde_vez or w.memoria.has("cobriu") or quem.regras.has("elo") and w.regras.get("elo", "") == quem.regras.elo or Testemunhas.bando(w) != bando or w.intencao.get("t", "") in ["atacar", "fugir"]: continue
 		w.memoria.cobriu = true; w.fechado = ""; w.intencao = { "t": "atacar", "alvo": de_pe()[dado.randi() % de_pe().size()].id }
 		ev.append({ "t": "viu", "uid": w.uid, "animo": "raiva", "texto": Testemunhas.COBRE[bando][dado.randi() % Testemunhas.COBRE[bando].size()] })
 		return
