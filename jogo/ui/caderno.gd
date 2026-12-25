@@ -1,23 +1,40 @@
 class_name Caderno
 extends Control
-## O caderno da Una: grupo, bolso, missões, memórias, quem você já enfrentou e ajustes.
+## O caderno da Una: tudo o que não precisa estar na tela de jogo mora aqui (docs/INTERFACE.md).
+## Uma página só ganha aba quando o jogador tem motivo para abri-la.
 
 signal fechou
-const ABAS := ["Grupo", "Bolso", "Missões", "Memórias", "Encontros", "Ajustes"]
 var casa: Principal
 var aba := 0
+var paginas: Array = []
 var botoes := []
 var corpo := VBoxContainer.new()
 var rolagem := ScrollContainer.new()
+var _cartao := false ## uma memória aberta por cima
+
+## Página nova: uma linha aqui, sempre no fim (os números das páginas não mudam). "quando" diz se a aba já existe para quem joga.
+func _paginas() -> Array: return [
+	{ "nome": "Grupo", "pagina": _grupo },
+	{ "nome": "Bolso", "pagina": _bolso },
+	{ "nome": "Missões", "pagina": _missoes, "quando": func(e: Estado) -> bool: return e.ordem_missoes.size() > 0 },
+	{ "nome": "Memórias", "pagina": _memorias, "quando": func(e: Estado) -> bool: return e.memorias.size() > 0 },
+	{ "nome": "Encontros", "pagina": _encontros, "quando": func(e: Estado) -> bool: return e.codice.size() > 0 },
+	{ "nome": "Ajustes", "pagina": _ajustes, "fim": true },
+]
 
 func _ready() -> void:
 	set_anchors_and_offsets_preset(PRESET_FULL_RECT)
+	paginas = _paginas()
 	var f := ColorRect.new(); f.color = Color(Color(casa.palco.p.tinta), 0.72); f.set_anchors_and_offsets_preset(PRESET_FULL_RECT); add_child(f)
 	var folha := Folha.new(); add_child(folha); folha.set_anchors_and_offsets_preset(PRESET_CENTER); folha.offset_left = -560; folha.offset_right = 560; folha.offset_top = -315; folha.offset_bottom = 315
 	var ab := VBoxContainer.new(); ab.add_theme_constant_override("separation", 10); folha.add_child(ab); ab.position = Vector2(56, 44); ab.custom_minimum_size.x = 190
-	for i in ABAS.size():
-		var b := Estilo.botao(ABAS[i], 22); b.alignment = HORIZONTAL_ALIGNMENT_LEFT; b.custom_minimum_size = Vector2(190, 50); ab.add_child(b); botoes.append(b)
+	var fim := []
+	for i in paginas.size():
+		var b := Estilo.botao(paginas[i].nome, 22); b.alignment = HORIZONTAL_ALIGNMENT_LEFT; b.custom_minimum_size = Vector2(190, 50); ab.add_child(b); botoes.append(b)
+		b.visible = not paginas[i].has("quando") or paginas[i].quando.call(casa.m.e)
 		b.focus_entered.connect(func(): _abrir(i)); b.pressed.connect(func(): _entrar())
+		if paginas[i].get("fim", false): fim.append(b)
+	for b in fim: ab.move_child(b, -1) # ajustes ficam por último, por mais páginas que entrem
 	var s := Estilo.botao("Fechar", 22, Color("#ffd2c4")); s.alignment = HORIZONTAL_ALIGNMENT_LEFT; ab.add_child(s); s.pressed.connect(func(): fechou.emit())
 	folha.add_child(rolagem); rolagem.position = Vector2(292, 44); rolagem.size = Vector2(790, 545); rolagem.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED; rolagem.follow_focus = true
 	rolagem.add_child(corpo); corpo.size_flags_horizontal = SIZE_EXPAND_FILL; corpo.add_theme_constant_override("separation", 14)
@@ -25,6 +42,7 @@ func _ready() -> void:
 	botoes[0].grab_focus()
 
 func _input(ev: InputEvent) -> void:
+	if _cartao: return
 	if ev.is_action_pressed("voltar") or ev.is_action_pressed("caderno"): get_viewport().set_input_as_handled(); Som.toque("pagina"); fechou.emit()
 
 class Folha extends Control:
@@ -43,42 +61,64 @@ func _focaveis(n: Node) -> Array:
 		r.append_array(_focaveis(x))
 	return r
 
+# ---------- peças de página ----------
 func _txt(t: String, tam := 22, cor := Estilo.TINTA, fonte: Font = null) -> Label:
 	var l := Estilo.rotulo(t, tam, cor, fonte); l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; l.size_flags_horizontal = SIZE_EXPAND_FILL; corpo.add_child(l); return l
 func _tit(t: String) -> void: _txt(t, 32, Estilo.TINTA, Estilo.titulo())
+## Título de um bloco dentro da página.
+func _sec(t: String) -> void: _txt(t, 23, Estilo.TINTA, Estilo.titulo())
 
 func _abrir(i: int) -> void:
 	aba = i
-	for k in botoes.size(): botoes[k].add_theme_stylebox_override("normal", Estilo.caixa(Color("#bfe9fb") if k == i else Estilo.PAPEL, 11, 4, 4, 11))
+	for k in botoes.size(): botoes[k].add_theme_stylebox_override("normal", Estilo.caixa(Estilo.FOCO if k == i else Estilo.PAPEL, 11, 4, 4, 11))
 	for x in corpo.get_children(): corpo.remove_child(x); x.queue_free()
 	rolagem.scroll_vertical = 0
-	_tit(ABAS[i])
-	[_grupo, _bolso, _missoes, _memorias, _encontros, _ajustes][i].call()
+	_tit(paginas[i].nome)
+	paginas[i].pagina.call()
 
 func _retrato(q: Dictionary, tam := 84.0) -> Control:
 	var c := Control.new(); c.custom_minimum_size = Vector2(tam * 1.25, tam * 1.18)
 	var g := Pessoa.criar(q, casa.palco.p, tam); g.position = Vector2(tam * 0.62, tam * 1.1); g.sombra = false; c.add_child(g)
 	if g._f.larg * g.escala() > tam * 1.15: g.scale = Vector2.ONE * tam * 1.15 / (g._f.larg * g.escala())
 	return c
-func _linha(q, titulo: String, sub: String, botao: Button = null) -> void:
-	var h := HBoxContainer.new(); h.add_theme_constant_override("separation", 18); corpo.add_child(h)
+## Uma linha da página: retrato (ou nada), título, texto de apoio e, se houver, um botão. Devolve a coluna do meio, para quem quiser pôr mais coisa.
+## As linhas aceitam foco, para o teclado e o controle conseguirem rolar páginas compridas.
+func _linha(q, titulo: String, sub: String, botao: Button = null) -> VBoxContainer:
+	var p := PanelContainer.new(); p.add_theme_stylebox_override("panel", StyleBoxEmpty.new()); corpo.add_child(p)
+	if botao == null:
+		p.focus_mode = FOCUS_ALL; p.focus_neighbor_left = botoes[aba].get_path()
+		p.focus_entered.connect(func(): p.add_theme_stylebox_override("panel", Estilo.caixa(Color(Estilo.FOCO, 0.55), 10, 0, 0, 0)))
+		p.focus_exited.connect(func(): p.add_theme_stylebox_override("panel", StyleBoxEmpty.new()))
+	var h := HBoxContainer.new(); h.add_theme_constant_override("separation", 18); p.add_child(h)
 	if q != null: h.add_child(_retrato(q))
 	var v := VBoxContainer.new(); v.size_flags_horizontal = SIZE_EXPAND_FILL; v.size_flags_vertical = SIZE_SHRINK_CENTER; v.add_theme_constant_override("separation", 1); h.add_child(v)
 	v.add_child(Estilo.rotulo(titulo, 24, Estilo.TINTA, Estilo.texto(800)))
 	if sub != "":
-		var l := Estilo.rotulo(sub, 20, Color("#3d4a85")); l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; v.add_child(l)
-	if botao != null: botao.size_flags_vertical = SIZE_SHRINK_CENTER; h.add_child(botao)
+		var l := Estilo.rotulo(sub, 20, Estilo.TINTA_FRACA); l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; v.add_child(l)
+	if botao != null: botao.size_flags_vertical = SIZE_SHRINK_CENTER; botao.focus_neighbor_left = botoes[aba].get_path(); h.add_child(botao)
+	return v
 
+# ---------- páginas ----------
 func _grupo() -> void:
 	var e := casa.m.e
-	_txt("Nível %d · %d de %d de experiência · tinta %d · sinais: %s%s" % [e.nivel, e.xp, e.xp_para(), e.tinta_max(), " ".join(e.sinais) if e.sinais.size() else "nenhum", " =" if e.pode_igualar else ""], 20, Color("#3d4a85"))
+	# o que é do grupo inteiro: nível, tinta e os sinais que vocês sabem
+	var topo := HBoxContainer.new(); topo.add_theme_constant_override("separation", 22); corpo.add_child(topo)
+	var nv := Estilo.rotulo("Nível %d" % e.nivel, 22, Estilo.TINTA, Estilo.texto(800)); topo.add_child(nv)
+	var xp := Estilo.Barra.new(); xp.custom_minimum_size = Vector2(170, 30); xp.cheio = e.xp / float(e.xp_para()); xp.cor = Estilo.SOL; xp.texto = "%d de %d" % [e.xp, e.xp_para()]; xp.size_flags_vertical = SIZE_SHRINK_CENTER; topo.add_child(xp)
+	var t := Luta.Tinteiro.new(); t.max_ = e.tinta_max(); t.tem = e.tinta_max(); t.size_flags_vertical = SIZE_SHRINK_CENTER; topo.add_child(t)
+	var ss := HBoxContainer.new(); ss.add_theme_constant_override("separation", 2); ss.size_flags_vertical = SIZE_SHRINK_CENTER; topo.add_child(ss)
+	for s in e.sinais + (["="] if e.pode_igualar else []):
+		var i := TextureRect.new(); i.texture = Arte.sinal(s, "#ff5a47" if s != "=" else "#ffc21f", "#17246b"); i.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; i.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED; i.custom_minimum_size = Vector2(38, 38); ss.add_child(i)
 	for id in e.grupo + e.reserva:
 		var g: Dictionary = Gente.HEROIS[id]
 		var q := g.merged({ "valor": e.valor_de(id) }, true)
 		var b: Button = null
 		if e.reserva.size() and id != "voce":
 			b = Estilo.botao("Descansar" if id in e.grupo else "Chamar", 20); b.pressed.connect(func(): _trocar(id))
-		_linha(q, "%s%s" % [N.nome(e.valor) if id == "voce" else g.nome, "" if id in e.grupo else "  (na reserva)"], "Integridade %d de %d · %s\n%s" % [e.vida.get(id, 0), e.vida_max(id), Estilo.faccao(q.valor), g.get("sobre", "Já foi: " + ", ".join(e.valores.map(func(x): return N.nome(x))))], b)
+		var v := _linha(q, "%s%s" % [N.nome(e.valor) if id == "voce" else g.nome, "" if id in e.grupo else "  (na reserva)"], g.get("sobre", "Já foi: " + ", ".join(e.valores.map(func(x): return N.nome(x)))), b)
+		var h := HBoxContainer.new(); h.add_theme_constant_override("separation", 12); v.add_child(h); v.move_child(h, 1)
+		var vida := Estilo.Barra.new(); vida.custom_minimum_size = Vector2(170, 26); vida.cheio = e.vida.get(id, 0) / float(e.vida_max(id)); vida.texto = "%d de %d" % [e.vida.get(id, 0), e.vida_max(id)]; vida.size_flags_vertical = SIZE_SHRINK_CENTER; h.add_child(vida)
+		h.add_child(Estilo.faccoes(q.valor))
 func _trocar(id: String) -> void:
 	var e := casa.m.e
 	if id in e.grupo: e.grupo.erase(id); e.reserva.append(id)
@@ -89,20 +129,29 @@ func _trocar(id: String) -> void:
 
 func _bolso() -> void:
 	var e := casa.m.e
-	_txt("%d vírgulas" % e.virgulas, 22, Color("#3d4a85"), Estilo.texto(750))
+	var hv := HBoxContainer.new(); hv.add_theme_constant_override("separation", 8); corpo.add_child(hv)
+	hv.add_child(Painel.Moeda.new()); hv.add_child(Estilo.rotulo("%d vírgulas" % e.virgulas if e.virgulas != 1 else "1 vírgula", 22, Estilo.TINTA, Estilo.texto(750)))
+	# três gavetas: o que se gasta, o que se veste, o que é da história
+	var grupos := { "De comer e beber": [], "Para usar": [], "Da história": [] }
 	for id in e.itens:
-		var d: Dictionary = Itens.TODOS[id]; var b: Button = null
-		if d.has("cura"):
-			b = Estilo.botao("Dividir com o grupo" if e.grupo.size() > 1 else "Comer", 20); b.disabled = e.grupo.all(func(h): return e.vida[h] >= e.vida_max(h))
-			b.pressed.connect(func():
-				e.guardar_item(id, -1); Som.toque("respira")
-				for h in e.grupo: e.vida[h] = mini(e.vida_max(h), e.vida[h] + ceili(d.cura / float(e.grupo.size())))
-				_abrir(1); botoes[1].grab_focus())
-		_linha(null, "%s%s" % [d.nome, " ×%d" % e.itens[id] if e.itens[id] > 1 else ""], d.sobre, b)
-	_txt("Vestígios", 26, Estilo.TINTA, Estilo.titulo())
-	if e.vestigios.is_empty(): _txt("Nenhum. Eles ficam para trás quando alguém opera ou quando você iguala um inimigo.", 20)
+		var d: Dictionary = Itens.TODOS[id]
+		grupos["De comer e beber" if d.has("cura") or d.has("tinta") else "Da história" if d.get("chave", false) else "Para usar"].append(id)
+	for nome in grupos:
+		if grupos[nome].is_empty(): continue
+		_sec(nome)
+		for id in grupos[nome]:
+			var d: Dictionary = Itens.TODOS[id]; var b: Button = null
+			if d.has("cura"):
+				b = Estilo.botao("Dividir com o grupo" if e.grupo.size() > 1 else "Comer", 20); b.disabled = e.grupo.all(func(h): return e.vida[h] >= e.vida_max(h))
+				b.pressed.connect(func():
+					e.guardar_item(id, -1); Som.toque("respira")
+					for h in e.grupo: e.vida[h] = mini(e.vida_max(h), e.vida[h] + ceili(d.cura / float(e.grupo.size())))
+					_abrir(1); botoes[1].grab_focus())
+			_linha(null, "%s%s" % [d.nome, " ×%d" % e.itens[id] if e.itens[id] > 1 else ""], d.sobre.replace("*", ""), b)
+	_sec("Vestígios")
+	if e.vestigios.is_empty(): _txt("Nenhum. Eles ficam para trás quando alguém opera ou quando você iguala um inimigo.", 20, Estilo.TINTA_FRACA)
 	else:
-		_txt("Na luta, valem no lugar do seu número. Numa mesa de conta, mudam quem você é.", 20)
+		_txt("Na luta, valem no lugar do seu número. Numa mesa de conta, mudam quem você é.", 20, Estilo.TINTA_FRACA)
 		var f := HFlowContainer.new(); f.add_theme_constant_override("h_separation", 14); corpo.add_child(f)
 		var ks: Array = e.vestigios.keys(); ks.sort_custom(func(a, b): return N.real(a) < N.real(b))
 		for k in ks:
@@ -112,18 +161,33 @@ func _bolso() -> void:
 func _missoes() -> void:
 	var e := casa.m.e
 	if e.ordem_missoes.is_empty(): _txt("Nada anotado ainda.")
-	for feita in [false, true]:
-		for id in e.ordem_missoes:
-			if (e.missoes[id] == "feita") != feita: continue
-			var d: Dictionary = Missoes.TODAS[id]
-			_linha(null, ("✓ " if feita else "") + d.nome, "Feita." if feita else d.passos[e.missoes[id]])
+	var feitas := []; var fora := []
+	for id in e.ordem_missoes:
+		var d: Dictionary = Missoes.TODAS[id]
+		if e.missoes[id] == "feita": feitas.append(d.nome)
+		elif d.get("principal", false): # a de agora vai em destaque, no alto
+			var c := PanelContainer.new(); c.add_theme_stylebox_override("panel", Estilo.caixa(Estilo.AVISO, 10, 4, 4, 14)); corpo.add_child(c)
+			var v := VBoxContainer.new(); v.add_theme_constant_override("separation", 2); c.add_child(v)
+			v.add_child(Estilo.rotulo(d.nome, 24, Estilo.TINTA, Estilo.texto(800)))
+			var l := Estilo.rotulo(d.passos[e.missoes[id]], 21); l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; v.add_child(l)
+		else: fora.append(id)
+	if fora.size(): _sec("Por fora")
+	for id in fora: _linha(null, Missoes.TODAS[id].nome, Missoes.TODAS[id].passos.get(e.missoes[id], ""))
+	if feitas.size():
+		_sec("Feitas")
+		_txt(" · ".join(feitas.map(func(n): return "✓ " + n)), 20, Estilo.TINTA_FRACA)
 func _memorias() -> void:
 	var e := casa.m.e
-	_txt("O que você ainda sabe da Una: %d lembranças." % e.memorias.size() if e.memorias.size() != 1 else "O que você ainda sabe da Una: uma lembrança.", 20, Color("#3d4a85"))
-	for id in e.memorias: _linha(null, Memorias.TODAS[id].titulo, Memorias.TODAS[id].texto)
+	_txt("O que você ainda sabe da Una. Abra uma para lembrar de novo.", 20, Estilo.TINTA_FRACA)
+	var g := GridContainer.new(); g.columns = 2; g.add_theme_constant_override("h_separation", 14); g.add_theme_constant_override("v_separation", 12); corpo.add_child(g)
+	for id in e.memorias:
+		var b := Estilo.botao(Memorias.TODAS[id].titulo, 22, Color("#ffe3ea")); b.alignment = HORIZONTAL_ALIGNMENT_LEFT; b.custom_minimum_size = Vector2(370, 54); b.clip_text = true; g.add_child(b)
+		b.pressed.connect(func():
+			_cartao = true; await Cartoes.memoria(casa, id); _cartao = false
+			if is_instance_valid(b): b.grab_focus())
 func _encontros() -> void:
 	var e := casa.m.e
-	_txt("Igualados: %d · zerados: %d · contas feitas: %d" % [e.igualados, e.zerados, e.contas], 20, Color("#3d4a85"))
+	_txt("Igualados: %d · zerados: %d · contas feitas: %d" % [e.igualados, e.zerados, e.contas], 20, Estilo.TINTA_FRACA)
 	for t in e.codice: if Bichos.TODOS.has(t): _linha(Bichos.TODOS[t], Bichos.TODOS[t].nome, Bichos.TODOS[t].get("sobre", ""))
 
 func _ajustes() -> void:
