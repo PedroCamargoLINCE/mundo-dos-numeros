@@ -40,7 +40,7 @@ static func dano_de(v, forca := 1.0) -> int:
 func _init(hs: Array, ins: Array, op := {}) -> void:
 	if op.has("semente"): dado.seed = op.semente
 	else: dado.randomize()
-	for k in ["sinais", "pode_igualar", "pode_conluio", "pode_fugir", "pode_una", "tinta_max", "ganho", "crivo", "azar", "pode_mania", "una_fala", "juros"]:
+	for k in ["sinais", "pode_igualar", "pode_conluio", "pode_fugir", "pode_una", "tinta_max", "ganho", "crivo", "azar", "pode_mania", "una_fala", "juros", "baixa"]:
 		if op.has(k): set(k, op[k])
 	tinta = op.get("tinta", mini(tinta_max, ganho + 2 + op.get("inicio", 0)))
 	vestigios = op.get("vestigios", {}).duplicate()
@@ -394,6 +394,7 @@ func _saiu(i: Dictionary, como: String, ev: Array) -> void:
 
 # ---------- Abaixo de Zero: a baixa e os juros ----------
 const BAIXA := 4 ## até que distância do zero o Menos Quatro perdoa
+var baixa := BAIXA ## até quanto ele perdoa nesta luta
 var juros := 0 ## na arena com juros: no fim de cada rodada, todo inimigo se afasta do zero este tanto
 ## Há alguém de pé que sabe dar baixa?
 func tem_baixa() -> bool: return de_pe().any(func(h): return h.vocacao == "baixa")
@@ -401,7 +402,7 @@ func tem_baixa() -> bool: return de_pe().any(func(h): return h.vocacao == "baixa
 func leva_baixa(i: Dictionary, v: Vector3i) -> bool:
 	if not tem_baixa() or i.regras.get("sem_baixa", false) or i.regras.get("nao_zera", false) and not i.regras.get("com_baixa", false): return false
 	var na := na_hora_do_crivo(i, v)
-	return not N.zero(na) and absf(N.real(na)) <= BAIXA
+	return not N.zero(na) and absf(N.real(na)) <= baixa
 func _fechar_rodada(ev: Array) -> void:
 	for i in vivos():
 		if not leva_baixa(i, i.valor): continue
@@ -411,6 +412,8 @@ func _fechar_rodada(ev: Array) -> void:
 		if not i.resto: conta.igualados += 1
 		if guarda: conta.vestigios.append(i.valor)
 		ev.append({ "t": "baixa", "uid": i.uid, "heroi": de_pe().filter(func(h): return h.vocacao == "baixa")[0].id, "vestigio": i.valor if guarda else null })
+		if not i.resto: Manias.contar(self, "baixa", ev)
+		if "baixa" in manias: tinta = mini(tinta_max, tinta + 1)
 		_saiu(i, "baixa", ev)
 	_conferir_fim(ev)
 	if fim != "" or juros <= 0: return

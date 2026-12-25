@@ -24,9 +24,11 @@ static func saida(g: Golpes) -> Vector2:
 
 ## A menor distância até alguma coisa que machuca, indo nessa direção nos próximos instantes.
 static func _folga(g: Golpes, dir: Vector2) -> float:
+	return _folga_de(g, g.eu, dir) if not g.espelhada else minf(_folga_de(g, g.eu, dir), _folga_de(g, g.reflexo(), dir * Vector2(-1, 1)))
+static func _folga_de(g: Golpes, eu: Vector2, dir: Vector2) -> float:
 	var perto := 60.0; var r := Golpes.RAIO
 	for t in OLHA:
-		var o: Vector2 = g.grampo(g.eu + dir * Golpes.VEL * t)
+		var o: Vector2 = g.grampo(eu + dir * Golpes.VEL * t)
 		for b in g.balas:
 			var p: Vector2 = b.p + b.v * t
 			if b.has("caixa"): var q := Rect2(p - b.caixa / 2, b.caixa); perto = minf(perto, o.distance_to(o.clamp(q.position, q.end)) - r)

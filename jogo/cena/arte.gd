@@ -114,6 +114,7 @@ static func sinal(s: String, cor: String, tinta: String) -> Texture2D:
 # ---------- roupas ----------
 ## Cada peça: [âncora, desenho]. A âncora é o topo da cabeça, o rosto (entre os olhos) ou o corpo.
 static func veste(nome: String, t: String) -> Array:
+	if nome.begins_with("colcha"): return ["rosto", g("rotate(16 -20 22)", _retalho(0, -34, 15, 26, 17, t)) + g("rotate(-16 20 22)", _retalho(1, 8, 15, 26, 17, t)) + ci(0, 28, 6.5, "#ffd23f", t, 3.6)] # as pontas, presas com um botão
 	var v := "#e8213a"
 	match nome:
 		"laco": return ["cabeca", fo("M0 0 L-21 -13 L-19 12 Z M0 0 L21 -13 L19 12 Z", v, t) + ci(0, 0, 6, v, t)]
@@ -181,6 +182,7 @@ static func veste(nome: String, t: String) -> Array:
 		"bandoleira": return ["rosto", fo("M-25 13 L-13 8 L29 60 L18 69 Z", "#6b4a2a", t) + "".join(range(4).map(func(i): return g("translate(%s %s) rotate(-40)" % [-12 + i * 10.6, 21 + i * 13.2], re(-3, -8, 6, 16, 1.5, "#fffdf2", t, 2.4))))]
 	return []
 static func veste_atras(nome: String, t: String) -> String:
+	if nome.begins_with("colcha"): return _colcha(int(nome.substr(6)), t)
 	match nome:
 		"vassoura": return g("translate(40 58) rotate(8)", li("M0 56 V-70", t, 9) + li("M0 54 V-68", "#c08a3a", 4) + fo("M-9 34 H9 L17 62 H-17 Z", "#ffd98a", t) + li("M-9 60 L-6 42 M0 60 V42 M9 60 L6 42", t, 2.6) + re(-10, 28, 20, 8, 2, "#e8213a", t, 3))
 		"xale": return fo("M-24 14 Q-52 50 -46 92 Q0 104 46 92 Q52 50 24 14 Z", "#f7ecd8", t)
@@ -195,6 +197,20 @@ static func veste_atras(nome: String, t: String) -> String:
 		"papelada": return re(-34, -14, 68, 126, 3, "#ffffff", t, 6) + li("M-22 98 H22 M-22 88 H10", "#9aa5c8", 4) + ci(20, 96, 9, "#e8213a", t, 3)
 		"capa": return fo("M-18 22 Q-46 60 -40 104 Q0 92 40 104 Q46 60 18 22 Z", "#263a7a", t)
 	return ""
+
+const RETALHOS := ["#5b7bd5", "#ffd23f", "#8fd14f", "#ff9fb8", "#fffdf2", "#2a9d8f", "#e8213a", "#c9a6f2", "#f2a93b", "#263a7a", "#8fd6f2", "#c08a3a"]
+static func _retalho(i: int, x: float, y: float, w: float, h: float, t: String) -> String:
+	return re(x, y, w, h, 2, RETALHOS[i % RETALHOS.size()], t, 4) + (ci(x + w / 2, y + h / 2, 3.4, "#ffffff") if i % 3 == 1 else li("M%s %s h%s" % [x + 6, y + h / 2, w - 12], "#ffffff", 3, 'stroke-dasharray="3 4"'))
+## A colcha nas costas, como capa: quatro retalhos por fileira, abrindo para baixo. Cresce com quem foi embora inteiro.
+static func _colcha(q: int, t: String) -> String:
+	var no := func(c: int, l: int) -> Vector2: return Vector2((c / 2.0 - 1) * (36 + l * 11), 20 + l * 25 + absf(c - 2) * -2.5) # canto da costura: coluna, fileira
+	var s := ""
+	for i in q:
+		var l := i / 4; var c: int = [1, 2, 0, 3][i % 4]
+		var k := [no.call(c, l), no.call(c + 1, l), no.call(c + 1, l + 1), no.call(c, l + 1)]; var m: Vector2 = (k[0] + k[2]) / 2
+		s += fo("M%s %s L%s %s L%s %s L%s %s Z" % [k[0].x, k[0].y, k[1].x, k[1].y, k[2].x, k[2].y, k[3].x, k[3].y], RETALHOS[i % RETALHOS.size()], t, 4)
+		s += ci(m.x, m.y, 3.2, "#ffffff") if i % 3 == 1 else li("M%s %s h12" % [m.x - 6, m.y], "#ffffff", 3, 'stroke-dasharray="3 4"')
+	return s
 
 # ---------- chão, árvores e paredes (casas de 64) ----------
 static func _pts(q: int, r: float, raio: float, cor: String) -> String:

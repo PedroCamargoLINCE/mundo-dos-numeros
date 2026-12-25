@@ -46,10 +46,12 @@ func _ready() -> void:
 		var l := Lugar.new(); l.dados = h; l.heroi = true; l.luta = self
 		l.gente = Pessoa.criar(g, p, 168); l.gente.olhar = Vector2(-1, 0); her[h.id] = l; arena.add_child(l)
 	for i in b.inimigos: _por_inimigo(i)
+	var elo := Elo.new(); elo.luta = self; arena.add_child(elo)
 	_arrumar(false)
 	resized.connect(func(): _arrumar(false))
-	if op.get("tutorial", "") == "menos": _dizer_dica("O número é a vida dele, a força dele e o nome dele. Escolha *−* para tirar o seu valor do valor dele. Se chegar a *0*, acabou.")
-	elif op.get("tutorial", "") == "igual": _dizer_dica("Você é *2*. Ele é *8*. Tire de dois em dois até ele ficar igual a você, e então mostre o *=*.")
+	# só fala com quem ficou parado olhando para a mesa: o resto se descobre pelo que aparece em cima do inimigo
+	if op.get("tutorial", "") == "menos": _se_hesitar("O número é a vida dele, a força dele e o nome dele. Escolha *−* para tirar o seu valor do valor dele. Se chegar a *0*, acabou.")
+	elif op.get("tutorial", "") == "igual": _se_hesitar("Você é *2*. Ele é *8*. Tire de dois em dois até ele ficar igual a você, e então mostre o *=*.")
 	_rodar.call_deferred()
 
 ## Nada para apertar agora: só animação.
@@ -62,6 +64,15 @@ func focar() -> void:
 		for l in inim.values(): if l.focus_mode == FOCUS_ALL: l.grab_focus(); return
 	for x in linha_sinal.get_children(): if not x.disabled: x.grab_focus(); return
 
+const HESITA := 9.0
+func _se_hesitar(t: String) -> void:
+	if robo: return
+	var ha := 0.0
+	while is_inside_tree() and b.fim == "" and ha < HESITA:
+		await get_tree().process_frame
+		if not is_inside_tree(): return
+		ha = ha + get_process_delta_time() if modo == "acao" else 0.0
+	if is_inside_tree() and b.fim == "": _dizer_dica(t)
 func _dizer_dica(t: String) -> void: dica_t.text = Estilo.realce(t); dica.visible = true
 
 # ---------- montagem ----------
@@ -148,6 +159,7 @@ func _vez_do_grupo() -> void:
 					uid = await _escolher_alvo(alvos)
 					if uid < 0: continue
 				a.alvo = uid; res = b.agir(a)
+				if a.has("parceiro") and res.ok: casa.m.e.bandeiras["sabeConluio"] = 1
 			"igualar":
 				var u: Array = b.vivos().filter(func(i): return b.iguais(i.uid).size() > 0)
 				if u.is_empty(): continue
@@ -204,6 +216,7 @@ func _esquivar():
 	add_child(c); c.position = Vector2((size.x - c.size.x) / 2, size.y - c.size.y - 34)
 	await c.fim
 	if c.dela.acabou(): casa.m.e.bandeiras["sabeDesviar"] = 1
+	if c.dela.aprendeu.has("vidro"): casa.m.e.bandeiras["sabeVidro"] = 1
 	c.queue_free(); mesa.visible = true; em_caixa = false; _arrumar()
 	pegos = c.g.pegos
 	if pegos.size(): casa.m.e.bandeiras["conheceIgual"] = 1
@@ -288,6 +301,8 @@ func _encher() -> void:
 	var tantos := { "parceiro": todos.filter(func(o): return o.has("parceiro")).size(), "vestigio": todos.filter(func(o): return o.has("vestigio")).size() }
 	# quando há contas demais para caber, conluio e vestígios viram gavetas
 	var gavetas: bool = tantos.parceiro + tantos.vestigio > 4
+	var junto = _primeiro_conluio(todos)
+	if junto != null: gaveta = "parceiro"; foco_sinal = "−"
 	var viu := {}
 	for o in todos:
 		var g := "parceiro" if o.has("parceiro") else "vestigio" if o.has("vestigio") else ""
@@ -304,7 +319,7 @@ func _encher() -> void:
 		var bt := Estilo.botao("", 21)
 		bt.text = "%s = %s" % [o.rotulo, N.texto(o.valor)] if o.has("parceiro") else "a Una, 1" if o.has("una") else ("%s%s" % [N.texto(o.valor), " ×%d" % o.quantos if o.quantos > 1 else ""] if o.has("vestigio") else "com %s" % N.texto(o.valor))
 		bt.set_meta("conta", k)
-		bt.pressed.connect(func(): conta = k; Som.toque("confirma"); _marcar_conta(); _custos(); if linha_sinal.get_child_count(): linha_sinal.get_child(0).grab_focus())
+		bt.pressed.connect(func(): conta = k; Som.toque("confirma"); _marcar_conta(); _custos(); _focar_sinal())
 		bt.focus_entered.connect(func(): conta = k; _marcar_conta(); _custos(); _prever(foco_sinal if foco_sinal in b.sinais else b.sinais[0]))
 		linha_op.add_child(bt)
 	linha_op.visible = todos.size() > 1 # sem escolha a fazer, não há botão: o nome ao lado já diz com quanto
@@ -335,10 +350,28 @@ func _encher() -> void:
 	if aceso == null: for x in linha_sinal.get_children(): if x.sinal == foco_sinal and not x.disabled: aceso = x
 	if aceso == null and linha_sinal.get_child_count(): aceso = linha_sinal.get_child(0)
 	if not robo and aceso != null: aceso.grab_focus()
+	if junto != null:
+		for x in linha_op.get_children(): if x is Button and x.get_meta("conta", {}).get("parceiro", "") == junto.parceiro and x.get_meta("conta").interno == junto.interno: x.grab_focus()
 	_arrumar()
+
+## Nas três primeiras vezes em que dá para fazer conluio, a mesa já abre em cima do mais forte: você vê os dois ligados antes de escolher.
+func _primeiro_conluio(todos: Array):
+	if robo or not b.pode_conluio or casa.m.v("sabeConluio") or casa.m.v("viuConluio") >= 3: return null
+	var melhor = null; var nota := 0.0
+	for o in todos:
+		if not o.has("parceiro"): continue
+		for i in b.vivos():
+			if b.iguais(i.uid).size(): return null # há coisa melhor a fazer agora
+			var r := b.prever({ "heroi": atual, "parceiro": o.parceiro, "interno": o.interno, "sinal": "−", "alvo": i.uid })
+			if r.ok and N.real(i.valor) - absf(N.real(r.valor)) > nota: nota = N.real(i.valor) - absf(N.real(r.valor)); melhor = o
+	if melhor != null: casa.m.e.bandeiras["viuConluio"] = casa.m.v("viuConluio") + 1
+	return melhor
 
 var ks: Array = [] ## que primos o crivo vai chamar no fim desta rodada
 var gaveta := "" ## "parceiro" ou "vestigio" quando há contas demais para mostrar juntas
+func _focar_sinal() -> void:
+	for x in linha_sinal.get_children(): if x.sinal == foco_sinal and not x.disabled: x.grab_focus(); return
+	if linha_sinal.get_child_count(): linha_sinal.get_child(0).grab_focus()
 func _focar_gaveta(g: String) -> void:
 	for x in linha_op.get_children() + linha_mais.get_children(): if x is Button and x.get_meta("gaveta", "") == g: x.grab_focus()
 func _mais(t: String, sub: String, r: Dictionary) -> Button:
