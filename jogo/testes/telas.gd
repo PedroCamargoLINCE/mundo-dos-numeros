@@ -95,6 +95,10 @@ func _ir() -> void:
 			pr.luta.linha_sinal.get_child(1).grab_focus(); await seg(0.5); await foto("luta2")
 			pr.luta.escolheu.emit({ "t": "operar", "sinal": "−" }); await seg(0.3); pr.luta.escolheu.emit({ "t": "alvo", "uid": 1 }); await seg(0.55); await foto("luta3"); await seg(0.5); await foto("luta4"); await seg(1.2)
 			await foto("luta5")
+		"painel": # o painel do mapa: quieto ao chegar, inteiro depois de parar, e um aviso de ganho
+			await jogar(estado("vila", "8:b", { "vigilancia": 30, "virgulas": 12, "missoes": { "una": "procurar" }, "ordem_missoes": ["una"], "bandeiras": { "acordou": 1 } }))
+			await seg(11.0); await foto("painel_quieto"); pr.painel._parado = 9.0; await seg(0.6); await foto("painel_inteiro")
+			pr.m.e.virgulas += 5; pr.aviso("+5 vírgulas", Estilo.SOL); pr.aviso("Vestígio de 3", Estilo.FOCO); pr.aviso("Pão na chapa", Estilo.PAPEL, "Recupera 12 de integridade."); await seg(0.8); await foto("painel_ganho")
 		"primeira": # a primeira luta do jogo: a mesa só com o que já foi ensinado
 			await jogar(estado("vila", "8:b", { "valor": "1", "sinais": ["−"] })); pr.m.batalhar(["resto@3"], { "tutorial": "menos" }); await seg(2.2); await foto("primeira")
 		"cheia": # a luta mais cheia que o jogo consegue montar: quatro contra quatro, bolso gordo
@@ -117,7 +121,15 @@ func _ir() -> void:
 			await jogar(e); pr.abrir_caderno(); await seg(0.5); await foto("cad0")
 			for i in [1, 2, 3, 4, 5]: pr.aberto.botoes[i].grab_focus(); await seg(0.3); await foto("cad%d" % i)
 			pr.aberto.fechou.emit(); await seg(0.2); pr.mesa(); await seg(0.5); await foto("mesa"); pr.aberto.fechou.emit(); await seg(0.2)
-			pr.loja({ "nome": "Um da Padaria", "vende": "pao,cafe" }); await seg(0.5); await foto("loja")
+			pr.loja({ "nome": "Um da Padaria", "vende": "pao,cafe" }); await seg(0.5); await foto("loja"); pr.aberto.fechou.emit(); await seg(0.2)
+			pr.loja({ "nome": "Armazém do Dezessete", "vende": "pao,rapadura,cafe,documento,cachecol,colete,alianca,v7" }); await seg(0.5); await foto("loja_grande")
+		"vagas": # o título com cadernos já escritos
+			var criei := [] # nunca escreve por cima de um caderno de verdade
+			for i in [1, 2]:
+				if FileAccess.file_exists(Estado.caminho(i)): continue
+				estado("vila", "8:b", { "valor": ["8", "2"][i - 1], "tempo": [8300.0, 640.0][i - 1] }).salvar(i); criei.append(i)
+			pr.mostrar_titulo(); await seg(0.8); await foto("titulo2"); pr.titulo_.vagas(false); await seg(0.8); await foto("vagas")
+			for i in criei: DirAccess.remove_absolute(ProjectSettings.globalize_path(Estado.caminho(i)))
 	quit()
 
 func _maior(b: Array, m: String) -> String:
