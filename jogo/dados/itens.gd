@@ -39,6 +39,9 @@ const TODOS := {
 	"promessa": { "nome": "Promessa de circo", "chave": true, "sobre": "“Domingo eu te levo.” Sem data. Foi empenhada há onze anos por um pai que achou que voltava." },
 	"contrato": { "nome": "Contrato da Una", "chave": true, "sobre": "Um nome em troca de duas passagens. O nome é o dela. A letra é a boa, a de quando ela queria ser levada a sério." },
 	"diferenca": { "nome": "A diferença", "chave": true, "sobre": "Peça da Integral: o fim menos o começo. Menos não tira. Menos mede." },
+	"sorvetePassas": { "nome": "Sorvete de passas", "cura": 30, "sobre": "Recupera 30 de integridade. Ninguém nunca pediu este sabor. Ele sabe." },
+	"traco": { "nome": "Um traço", "chave": true, "sobre": "Deste tamanho. Vendido pelo dono para parecer positivo. Numa caixa de sapato, em papel de seda." },
+	"terceiraCarta": { "nome": "Terceira carta", "chave": true, "sobre": "Quase toda buraco. “Desisto. Risquem tudo.” No canto do selo não tem selo." },
 	"sorveteCafe": { "nome": "Sorvete que desistiu", "tinta": 6, "preco": 9, "sobre": "É café. O Menos Vinte jura que é sorvete de café que perdeu a vontade. Na luta, devolve 6 de tinta." },
 	"canhoto": { "nome": "Canhoto do correio", "chave": true, "sobre": "Está no bolso de trás. Toda vez que você vai pegar para ler, a mão esquerda arranja outra coisa para fazer." },
 }

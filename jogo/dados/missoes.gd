@@ -47,6 +47,7 @@ const TODAS := {
 		"pensaoNoite": "Você deu um lance com tudo que tinha e mais um pouco. Agora pertence à Casa. Vá dormir na pensão.",
 		"avesso": "O Menos mora na Vila do Avesso, ao sul do Vermelho, embaixo do assoalho de uma casa que você conhece.",
 		"escolaAvesso": "As cartas estão na escola do avesso. Para ouvir a Una direito, esteja acima de zero.",
+		"menosNove": "Você leu as três cartas. Volte à casa do nove, embaixo do assoalho.",
 		"cofre": "O contrato com o nome da Una está no cofre da Casa de Penhores.",
 		"geloFuga": "A Régua desceu com a máquina consertada. Corra para o lago.",
 		"dezoito": "Passe a noite na casa do Menos Nove.",
@@ -94,7 +95,7 @@ const TODAS := {
 	}, "premio": { "virgulas": 14, "vestigio": "7", "xp": 24 } },
 	"circo": { "nome": "Domingo eu te levo", "passos": {
 		"lote": "No leilão vai sair a promessa de um pai de levar o filho ao circo. Lance mínimo de quatro vírgulas, e ninguém nunca cobriu.",
-		"levar": "A promessa está no seu bolso. O dono dela anda com você, e o menino mora na Vila do Avesso.",
+		"levar": "A promessa está no seu bolso. O dono dela anda com você. O menino divide um quarto na pensão, com um risco de giz no meio.",
 	}, "premio": { "virgulas": 4, "vestigio": "4", "xp": 44 } },
 	"sabor": { "nome": "Um sabor que venda", "passos": {
 		"achar": "Ninguém compra sorvete abaixo de zero. O Menos Vinte precisa de um sabor que venda. Ele aceita sugestão de qualquer coisa de bolso.",

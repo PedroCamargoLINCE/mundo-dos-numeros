@@ -398,6 +398,7 @@ func v(nome: String):
 		"negativo": return N.negativo(e.valor)
 		"partido": return not N.inteiro(e.valor)
 		"virgulas", "vigilancia", "nivel", "zerados", "igualados", "contas": return e.get(nome)
+		"lanceTudo": return e.virgulas + 300 # o lance do leilão: tudo o que você tem e mais trezentas
 		"aConta": return -4 * clampi(2 + e.zerados / 2, 2, 24) # quanto vale a Conta que vem cobrar você no ato 4: tudo que você zerou
 		"unaMente": return e.bandeiras.get("unaMente", 0) != 0 or (N.negativo(e.valor) and e.bandeiras.get("noAbaixo", 0) != 0) # abaixo de zero, com você negativo, a Una fala tudo ao contrário
 		"devendo": return maxi(0, -e.virgulas)
@@ -649,6 +650,7 @@ func cair() -> void:
 func descansar(c: Dictionary) -> void:
 	var preco := int(c.get("preco", 0))
 	if c.has("cena"): await Roteiro.rodar(c.cena, self)
+	if v("naoDorme"): e.bandeiras.erase("naoDorme"); return # a cena da cama resolveu: ou já dormiram nela, ou não quiseram
 	if preco:
 		var fiado: bool = e.virgulas < preco and v("caderneta") and Fiado.cabe(self, preco)
 		if e.virgulas < preco and not fiado: await narrar("A diária custa %d vírgulas e você tem %d." % [preco, maxi(0, e.virgulas)]); return

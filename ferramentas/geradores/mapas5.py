@@ -34,7 +34,7 @@ ln(10,"%%....................,..............%")
 ln(11,"%%%%%%.%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%")
 for y in range(12,22): ln(y, "%%"+"-"*34+"%%")
 ln(22,"%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%.%%%%%%%")
-ln(23,"%%............................f....,.%")
+ln(23,"%%.......................r....f..O.,.%")
 ln(24,"%%......-------..................l...%")
 ln(25,"%%......---i---.......m..............%")
 ln(26,"%%......-------..p...................%")
@@ -42,9 +42,11 @@ ln(27,"%%%%%%%%%%%%%%%%%%%G%%%%%%%%%%%%%%%%%%")
 ln(28,"%%%%%%%%%%%%%%%%%.....%%%%%%%%%%%%%%%%")
 ln(29,"%%%%%%%%%%%%%%%%%%%S%%%%%%%%%%%%%%%%%%")
 g=[list(l) for l in L]
-for (x,y),c in {(6,18):'A',(19,17):'B',(31,12):'C',(12,14):'D',(26,19):'E',(9,21):'F',(33,16):'H',(18,13):'I',(3,15):'J',(28,15):'K',(15,20):'M'}.items(): g[y][x]=c
+for (x,y),c in {(6,18):'A',(19,17):'B',(31,12):'C',(12,14):'D',(26,21):'E',(9,21):'F',(32,16):'H',(18,13):'I',(3,15):'J',(28,14):'K',(15,21):'M'}.items(): g[y][x]=c
 mapa(["lagoZero","nome Lago Zero","regiao abaixo","musica lago","entrar chegadaLago","base ."],["".join(l) for l in g],'''
 q marca
+r marca
+O objeto zeradoGelo v=1 cena=zeradoOito se="abracou"
 S porta vermelho N:b trilha
 4 npc "Menos Quatro" cena=quatroChegada parado=1 dir=b se="!quatroDesceu"
 5 npc "Menos Quatro" cena=quatroMargem parado=1 dir=b se="quatroDesceu e !tem.menosQuatro"
@@ -60,14 +62,14 @@ G portao negativo cena=portaoVermelho
 A objeto zeradoGelo v=0 cena=zeradoSobrante
 B objeto zeradoGelo v=1 cena=zeradoDividido
 C objeto zeradoGelo v=2 cena=zeradoMadrinha
-D objeto zeradoGelo v=0 cena=zeradoQualquer
-E objeto zeradoGelo v=1 cena=zeradoQualquer
+D objeto zeradoGelo v=0
+E objeto zeradoGelo v=1
 F objeto zeradoGelo v=2 cena=zeradoQualquer
-H objeto zeradoGelo v=0 cena=zeradoQualquer
+H objeto zeradoGelo v=0
 I objeto zeradoGelo v=1 cena=zeradoCama
-J objeto zeradoGelo v=2 cena=zeradoQualquer
-K objeto zeradoGelo v=0 cena=zeradoQualquer
-M objeto zeradoGelo v=1 cena=zeradoQualquer
+J objeto zeradoGelo v=2
+K objeto zeradoGelo v=0
+M objeto zeradoGelo v=1
 ''', gelo={"portas":"gf","segura":"gfS","passa":"qgfS","prova":[((6,11),(30,22)),((7,25),(10,25))]})
 
 # ---------- Vermelho ----------
@@ -102,7 +104,7 @@ P(2,27,'i'); P(41,2,'o'); P(2,2,'r')
 P(23,1,'n')
 mapa(["vermelho","nome Vermelho","regiao vermelho","musica vermelho","entrar entrarVermelho","abrigo","juros 2","base ."],L,'''
 N porta lagoZero S:c trilha chao=:
-S porta vilaAvesso N:b trilha trancada=avessoAinda chao=:
+S porta vilaAvesso S:c trilha trancada=avessoAinda chao=:
 E porta nevasca W:d trilha trancada=nevascaAinda chao=;
 P casa 11x6 cor1 placa="PENHORES E LEILÕES"
 p porta casaPenhor s:c
@@ -113,7 +115,7 @@ f porta frigorifico s:c trancada=frigorificoAinda
 V casa 6x4 cor3 placa=-36
 v porta casaViuva s:c trancada=viuvaAinda
 A casa 6x4 cor2 placa=FIADO
-a loja "Menos Trinta do Armazém" cena=armazem vende=pao,cafe,rapadura,gorro parado=1 chao=:
+a loja "Menos Trinta do Armazém" cena=armazem vende=pao,cafe,rapadura,gorro fiado=fiadoVermelho parado=1 chao=:
 B casa 5x4 cor2 velha=1
 b porta vermelho b:b trancada=casaVermelho1
 C casa 5x4 cor1 velha=1
@@ -131,16 +133,16 @@ M objeto fonte cena=fonteVermelho chao=;
 6 npc "Menos Sessenta" cena=menosSessenta chao=;
 7 objeto banco chao=;
 8 objeto carrinhoSorvete cena=carrinho chao=;
-9 npc "Menos Vinte" cena=menosVinteRua chao=; parado=1 dir=b se="!cobrou1"
+9 npc "Menos Vinte" cena=menosVinteRua chao=; parado=1 dir=b se="cobrou1"
 0 cartaz texto="“DEVO, NÃO NEGO. NEGO É QUEM NÃO DEVE.” Associação Comercial do Vermelho." chao=;
 j cartaz texto="“PROCURA-SE QUEM PAGOU.” Embaixo, nenhum retrato. Ninguém nunca foi visto." chao=;
 k placa cena=placaNevasca
 n placa cena=placaLago chao=:
-w bicho cobrador@-9 raio=3
-x bicho boleto@-30 bolaNeve@-6 raio=3
-y bicho frenteFria@-20 cobrador@-12 raio=3
-z bicho fiador@-40 devedor@-18 raio=3
-u bicho avaliador@-25 avesso@-5 raio=3
+w bicho cobrador@-12 bolaNeve@-6 raio=3
+x bicho bolaNeve@-14 cobrador@-26 cobrador@-38 raio=3
+y bicho frenteFria@-34 cobrador@-38 cobrador@-26 raio=3
+z bicho fiador@-70 devedor@-45 devedor@-53 raio=3
+u bicho boleto@-58 avaliador@-66 cobrador@-47 raio=3
 i item cinza item=cinza texto="Cinza de carta: “…*não esquece o casaco*…”."
 o item vestigio vestigio=12 texto="Um vestígio de *12*, dentro de um envelope de cobrança que ninguém abriu."
 r item vestigio virgulas=-7 texto="Uma conta de *sete vírgulas* no chão, em nome de ninguém. Você pegou. Agora é sua. Aqui funciona assim."
@@ -166,7 +168,7 @@ O npc "Oito do Guichê" cena=oitoGuiche parado=1 dir=b
 e objeto senha cena=senha
 w objeto prego cena=pregoParede
 P objeto poltrona
-C npc "Menos Cem" cena=menosCem parado=1 dir=b se="!leilaoFeito"
+C npc "Menos Cem" cena=menosCem parado=1 dir=b se="!leilaoAberto ou venceuCem"
 T objeto mesa cena=chaMenosCem
 1 npc "Menos Quarenta e Dois" cena=filaPenhor1 parado=1 dir=c
 2 npc "Menos Dezessete" cena=filaPenhor2 parado=1 dir=c
@@ -200,17 +202,17 @@ mapa(["pensaoVermelho","nome Pensão Saldo Devedor","regiao vermelho_dentro","mu
 "!@C_c_!@_8_R_o_@!@D_!",
 "!_____!____R____!___!",
 "!_____!____R____!___!",
-"!!!_!!!!!!!_!!!!!!_!!",
+"!!!_!!!!!_!!!_!!!!_!!",
 "!___________________!",
 "!_&&&_______)__)____!",
 "!_6_&________5___m__!",
 "!!!!!!!!!!s!!!!!!!!!!",
 ],'''
 s porta vermelho h:b saida
-C cama cama cor=cor1 preco=6 batente="no batente do quarto da pensão"
+C cama cama cor=cor1 cena=camaPensao batente="no batente do quarto da pensão"
 c objeto cama cor=cor2
 D objeto cama cor=cor3 cena=camaDoAndar
-8 npc "Menos Oito" cena=menosOito dir=d se="!abracou"
+8 npc "Menos Oito" cena=menosOito parado=1 dir=d se="!abracou"
 o npc "Oito do Guichê" cena=oitoQuarto parado=1 dir=e se="pensaoNoite e !abracou"
 R objeto riscoGiz cena=riscoGiz
 6 npc "Dona Menos Sessenta e Seis" cena=donaPensao parado=1 dir=d
@@ -273,7 +275,7 @@ N=[
 "%............-%------%......-%-----....%",
 "%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%",
 ]
-mapa(["nevasca","nome A nevasca","regiao nevasca","musica nevasca","clarao","juros 2","base ."],N,'''
+mapa(["nevasca","nome A nevasca","regiao nevasca","musica nevasca","clarao","juros 2","entrar entrarNevasca","base ."],N,'''
 W porta vermelho E:e trilha
 a objeto posteEscuro escuro=3
 b objeto posteEscuro escuro=3
@@ -283,10 +285,10 @@ e objeto posteEscuro escuro=3
 f objeto posteEscuro escuro=3
 h objeto posteEscuro escuro=3
 Z gatilho cena=aConta se="!cobrou3"
-7 npc "Vinte e Sete da Nevasca" cena=vinteSete parado=1 dir=e
-u bicho bolaNeve@-6 bolaNeve@-3 raio=3
-x bicho frenteFria@-20 raio=3
-y bicho cobrador@-15 boleto@-30 raio=3
+7 npc "Vinte e Sete da Nevasca" cena=vinteSete parado=1 dir=e se="!tracoDevolvido"
+u bicho bolaNeve@-14 bolaNeve@-9 raio=3
+x bicho frenteFria@-34 cobrador@-26 raio=3
+y bicho cobrador@-47 boleto@-58 raio=3
 v item cinza item=cinza texto="Cinza de carta: “…*três vírgulas*…”. O resto queimou."
 i item vestigio vestigio=27 texto="Um vestígio de *27*, sem sombra nenhuma embaixo."
 ''', gelo={"portas":"W","segura":"WZ","passa":"WZ","prova":[("W",(35,3))]})
