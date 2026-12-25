@@ -7,6 +7,7 @@ func q(n: int) -> void: for i in n: await process_frame
 func aperta(k: int, sim: bool) -> void: var ev := InputEventKey.new(); ev.physical_keycode = k; ev.pressed = sim; Input.parse_input_event(ev)
 func _ir() -> void:
 	var a := OS.get_cmdline_user_args(); var lista := Array((a[0] if a.size() else "resto@3 resto@2").split(" "))
+	SomSeguro.ligar(self)
 	pr = load("res://cena/principal.tscn").instantiate(); root.add_child(pr); await q(5)
 	pr.ajustes = { "musica": 0.0, "efeitos": 0.0, "texto": 1.0, "cheia": false, "esquiva": true, "una": 0, "corre": false, "vibra": false, "painel": false, "treme": true, "ritmo": 1, "teclas": {} }
 	var s := Estado.new(); s.mapa = "vila"; s.valor = "3"; s.nivel = 6; s.sinais = ["+", "−", "×"]; s.pode_igualar = true; s.pode_conluio = true; s.grupo = Array(a[1].split(",")) if a.size() > 1 else ["voce", "cinco"]
@@ -39,5 +40,5 @@ func _ir() -> void:
 		else: conta.espera += 1; seguida += 1; maior = maxi(maior, seguida)
 		if l.modo != "": seguida = 0
 	print("ritmo %-26s %2d rodadas %5.1f s | escolhe %4.1f mira %4.1f desvia %4.1f espera %4.1f (%2d%%) | maior espera %.1f s" % [" ".join(lista), rod, n / 60.0, conta.escolhe / 60.0, conta.mira / 60.0, conta.desvia / 60.0, conta.espera / 60.0, 100 * conta.espera / n, maior / 60.0])
-	quit()
+	SomSeguro.soltar(self); quit()
 var _uid := 0

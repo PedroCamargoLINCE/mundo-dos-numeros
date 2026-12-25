@@ -524,7 +524,9 @@ func _animar(ev: Array) -> void:
 			"crise":
 				var l: Lugar = inim[e.uid]; Som.toque("crise"); l.avisar(("Virou %s!" if crises else "Crise de identidade: virou %s!") % e.para, Color("#8a2be2")); crises += 1; await l.girar()
 			"zerou":
-				var l: Lugar = inim[e.uid]; Som.toque("zerou"); l.avisar("Zerou", Estilo.TINTA); Efeitos.zerou(arena, l, Color(p.tinta)); await l.zerar(); _arrumar()
+				var l: Lugar = inim[e.uid]; var tipo: String = l.dados.get("tipo", "")
+				if casa.m.v("viuDerivada") and Testemunhas.ULTIMAS.has(tipo) and not casa.m.v("ultima_" + tipo): casa.m.e.bandeiras["ultima_" + tipo] = 1; l.gente.humor = "triste"; await l.dizer(Testemunhas.ULTIMAS[tipo], robo)
+				Som.toque("zerou"); l.avisar("Zerou", Estilo.TINTA); Efeitos.zerou(arena, l, Color(p.tinta)); await l.zerar(); _arrumar()
 			"igualou":
 				Som.toque("igualou"); _conta_na_faixa("%s = %s" % [N.texto(b.inimigo(e.uid).valor), N.texto(b.inimigo(e.uid).valor)], 1.2)
 				if e.gemeo: inim[e.gemeo].ir_embora(1.9); await inim[e.uid].reconhecer(inim[e.gemeo])

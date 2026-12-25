@@ -224,3 +224,65 @@ def vermelhoVista():
     for x, v, e in [(90, "13", 1.6), (330, "5", 1.5), (1090, "60", 1.6), (1300, "7", 1.9)]:
         frente += em(x, 800, li(f"M{-30 * len(v) - 46} -74 h30", t, 22) + glifo(v, -30 * len(v), -150, 150, t, 30) + fo("M-40 -150 H40 L28 -160 Q22 -190 0 -190 Q-22 -190 -28 -160 Z", t), e)
     return [ceu, longe, meio, frente]
+
+def _cama_pensao(x, y, p, t, e=1.0, feita=False, vira=1):
+    s = op(0.2, el(0, 6, 120, 14, t)) + li("M-100 0 V-40 M100 0 V-30", t, 10) + fora("M-108 -40 V-112 Q-108 -126 -94 -126 H-86 V-40 Z", "#c08a3a", t, 5, 3, 3)
+    s += fora("M-92 -34 H104 V-62 Q104 -72 94 -72 H-92 Z", "#fffdf2", t, 5, 3, 3) + fora("M-40 -72 H104 V-44 Q40 -34 -40 -46 Z", p["cor3"] if feita else p["cor1"], t, 4.4, 3, 3)
+    s += fora("M-88 -74 Q-88 -94 -64 -92 Q-44 -94 -44 -74 Z", "#ffffff", t, 4, 2, 2)
+    if not feita: s += li("M0 -60 q20 10 44 0 M30 -52 q16 8 40 2", t, 3)
+    return g(f"translate({n(x)} {n(y)}) scale({n(e * vira)} {n(e)})", s)
+
+def circoPensao():
+    """O quarto da pensão, com as camas afastadas. Aqui embaixo não tem circo. E daí?"""
+    p = PALETAS["vermelho_dentro"]; t = p["tinta"]; R = 350.0
+    fundo = parede(p["parede"], R, t, 18, 100, escuro(p["parede"], 0.18))
+    for i in range(11):
+        for k in range(2): fundo += op(0.35, em(TELA[0] + 60 + i * 130 + k * 65, 50 + k * 90, li("M-10 0 h20", claro(p["parede"], 0.35), 6)))     # papel de parede de tracinho
+    fundo += janela(540, 60, 200, 150, p, "#1c1430") + "".join(ci(560 + (i * 67 % 170), 76 + (i * 41 % 120), 2.6, "#d9c8c0") for i in range(9))
+    # a porta, entreaberta: alguém assiste de quepe na mão
+    fundo += re_(1040, 70, 160, R - 70, 6, t) + re_(1052, 82, 136, R - 84, 2, "#140a12") + fora(f"M1040 76 L990 96 V{n(R + 14)} L1040 {n(R)} Z", "#c08a3a", t, 6, 3, 3) + ci(1002, 226, 6, p["cor2"], t, 3)
+    fundo += em(260, 150, re_(-50, -40, 100, 80, 3, "#c08a3a", t, 5) + re_(-40, -30, 80, 60, 1, "#fffdf2", t, 3) + li("M-24 10 q24 -40 48 0", t, 3.4))
+    # o lençol pendurado de cortina de circo
+    fundo += li("M330 40 H980", t, 5) + fora("M340 40 H500 q-20 110 -70 190 q-60 -70 -90 -190 Z", p["cor1"], t, 5, 4, 4) + fora("M970 40 H810 q20 110 70 190 q60 -70 90 -190 Z", p["cor1"], t, 5, 4, 4)
+    for xx in (380, 430, 860, 910): fundo += li(f"M{xx} 44 q-4 60 {'-' if xx < 640 else ''}20 120", "#fffdf2", 6)
+    chao = piso(R + 2, p["chao"], p["grade"], 9)
+    # o risco de giz que divide o quarto, e a cama feita do lado de lá
+    chao += li(f"M930 {n(R + 4)} L1010 800", "#fffdf2", 9, 'stroke-dasharray="26 8"') + li(f"M930 {n(R + 4)} L1010 800", t, 2, 'stroke-dasharray="2 30"')
+    chao += _cama_pensao(1190, 452, p, t, 1.0, True, -1)
+    chao += _cama_pensao(120, 430, p, t, 0.9) + g("rotate(-8 150 500)", _cama_pensao(150, 500, p, t, 1.05))
+    chao += el(640, 478, 250, 44, mistura(p["cor2"], p["chao"], 0.5), t, 5) + el(640, 478, 200, 32, mistura(p["cor1"], p["chao"], 0.55))      # o picadeiro: um tapete
+    chao += em(350, 470, re_(-26, -30, 52, 30, 3, "#c08a3a", t, 4) + re_(-18, -22, 36, 10, 1, "#fffdf2", t, 2.6))      # a bilheteria: um caixote
+    # os três sapatos, no ar, na ordem
+    sap = lambda x, y, a: em(x, y, fora("M-18 4 V-10 H-4 V-2 Q12 -4 18 4 V10 H-18 Z", "#2a2f45", t, 3.4, 2, 2) + li("M-18 7 H18", "#fffdf2", 2.4), 1.0, a)
+    ar = sap(770, 190, -30) + sap(826, 150, 40) + sap(876, 206, 160) + li("M760 220 q-6 10 -2 20 M884 236 q6 10 2 20", "#fffdf2", 3)
+    frente = fo(f"M{n(TELA[0])} 800 V580 Q10 550 70 650 L110 800 Z", t) + lustre(640, 40, p, 0.9)
+    return [fundo, chao, ar, frente]
+
+def cofreRinque():
+    """O cofre da Casa é um rinque. No fim do gelo, uma mesinha, duas xícaras e ela servindo chá."""
+    p = PALETAS["penhor_dentro"]; t = p["tinta"]; R = 300.0; r = random.Random(4)
+    fundo = parede(p["parede"], R, t, 14, 0)
+    # a parede de gavetas: cada uma é uma dívida
+    for i in range(22):
+        for k in range(6):
+            x = TELA[0] + 10 + i * 64; y = 6 + k * 46
+            if 500 < x < 760 and k > 0: continue
+            fundo += re_(x, y, 58, 40, 3, mistura(p["parede"], t, 0.2 + (i + k) % 3 * 0.07), t, 3.4) + re_(x + 20, y + 16, 18, 8, 2, p["cor2"], t, 2.4)
+    # a porta do cofre, aberta
+    fundo += ci(640, 190, 132, t) + ci(640, 190, 116, "#140a12") + ci(640, 190, 116, "none", "#8fa0c6", 8)
+    fundo += g("translate(790 190)", el(0, 0, 44, 124, "#8fa0c6", t, 7) + el(6, 0, 30, 104, "#5a6a8e", t, 4) + ci(8, 0, 16, p["cor2"], t, 4) + li("M8 -16 V16 M-8 0 H24", t, 4))
+    fundo += re_(600, 150, 80, 64, 3, "#fffdf2", t, 4) + li("M612 168 H668 M612 182 H668 M612 196 H650", t, 3) + ci(662, 204, 6, p["cor1"], t, 2.4)      # o original
+    gelo = "#cfe6f2"
+    chao = re_(TELA[0], R + 2, TELA[2], TELA[3], 0, gelo) + li(f"M{n(TELA[0])} {n(R + 2)} H{n(TELA[0] + TELA[2])}", t, 6)
+    # o reflexo do cofre no chão encerado, e os riscos de patim de quem tentou chegar depressa
+    chao += op(0.3, el(640, R + 150, 110, 150, "#140a12")) + op(0.5, fo(f"M520 {n(R + 2)} H760 L900 800 H380 Z", "#ffffff"))
+    for i in range(12):
+        x = TELA[0] + 80 + r.random() * (TELA[2] - 160); y = R + 40 + r.random() * 380
+        chao += li(f"M{n(x)} {n(y)} q{n(r.uniform(30, 90))} {n(r.uniform(-14, 14))} {n(r.uniform(90, 200))} {n(r.uniform(-8, 20))}", "#ffffff", 3.4) + (li(f"M{n(x + 40)} {n(y + 12)} l14 6 l-8 10", mistura(gelo, t, 0.35), 2.6) if i % 3 == 0 else "")
+    # a mesinha, as duas xícaras, o bule
+    mesa = op(0.2, el(0, 6, 90, 12, t)) + li("M0 0 V-70", t, 12) + li("M0 -2 V-68", p["cor2"], 5) + el(0, 0, 36, 8, p["cor2"], t, 4) + fora("M-76 -70 Q0 -92 76 -70 Q0 -52 -76 -70 Z", "#fffdf2", t, 5, 3, 3)
+    xic = lambda x: em(x, -78, fora("M-12 -14 H12 Q12 2 0 2 Q-12 2 -12 -14 Z", "#fffdf2", t, 3.4, 1.5, 1.5) + li("M12 -10 q10 2 0 10", t, 3) + el(0, 4, 18, 4, "#fffdf2", t, 2.6) + li("M-4 -22 q-6 -8 0 -16 M4 -24 q6 -8 0 -14", "#ffffff", 3))
+    mesa += xic(-40) + xic(44) + em(0, -84, fora("M-16 0 Q-22 -26 0 -28 Q22 -26 16 0 Z", p["cor1"], t, 4, 2, 2) + li("M16 -18 q14 -4 16 -16 M-16 -8 q-12 -2 -10 -16", t, 4) + ci(0, -31, 4, p["cor2"], t, 2.4))
+    chao += em(700, 452, mesa, 1.15)
+    frente = fo(f"M{n(TELA[0])} 800 V600 Q0 580 60 660 L90 800 Z", t) + fo(f"M{n(TELA[0] + TELA[2])} 800 V610 Q1290 590 1250 670 L1230 800 Z", t)
+    return [fundo, chao, frente]
