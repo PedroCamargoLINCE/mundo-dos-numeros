@@ -85,7 +85,7 @@ func _arrumar(anima := true) -> void:
 	for k in hs.size(): hs[k].mover(Vector2(w * hx[k], base - (28 if k % 2 else 0)), anima)
 	# tela cheia de gente: cada um encolhe até caber no seu pedaço de chão
 	for q in [[v, xs], [hs, hx]]:
-		var vao: float = w * (q[1][1] - q[1][0] if q[1].size() > 1 else 0.3) * 1.08
+		var vao: float = w * (q[1][1] - q[1][0] if q[1].size() > 1 else 0.3) * 1.0
 		for l in q[0]: l.caber(minf(1.0, vao / maxf(1.0, l.gente._f.larg * l.gente.escala())), anima)
 
 # ---------- a vez do grupo ----------
