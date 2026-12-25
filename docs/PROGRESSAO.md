@@ -79,4 +79,6 @@ Medida com `eq`, com os riscos repartidos por igual. Jogador distraído perde de
 | 2, Parelha | 9 | 330 |
 | 3, O Crivo | 11 | 850 |
 
+**Ato 4, com cinco no grupo.** Duas pessoas pequenas contra cinco acabam na primeira rodada, sem ninguém apanhar. O tamanho que funciona (juros 3 na arena, nível 11 ou 12): três ou quatro inimigos entre −25 e −70. `eq -- "5"` mede as formações de exemplo.
+
 Hoje sobra dinheiro do ato 2 em diante, porque há pouco para comprar. É o que os adereços e o fiado vêm resolver.
