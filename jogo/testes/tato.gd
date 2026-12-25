@@ -4,7 +4,7 @@ extends SceneTree
 var pr: Principal
 var erros := 0
 var certas := 0
-const PARTES := ["andar", "conversa", "aula", "mira", "pausar", "refazer", "rastro", "cama", "sinais", "conluio", "mesa", "vidro", "patio", "dicas", "pegadas"]
+const PARTES := ["cama_", "andar", "conversa", "aula", "mira", "pausar", "refazer", "rastro", "cama", "sinais", "conluio", "mesa", "vidro", "ponteiros", "patio", "dicas", "pegadas"]
 func _init() -> void: _ir.call_deferred()
 func e(cond: bool, t: String) -> void:
 	if cond: certas += 1
@@ -181,6 +181,17 @@ func vidro() -> void:
 	while is_instance_valid(c): await q(1)
 	e(pr.m.v("sabeVidro") == 1, "não para de novo")
 
+## Dois ponteiros fecham em você: o mundo para com a tecla de atravessar, e quem aperta sai inteiro.
+func ponteiros() -> void:
+	await entrar("vila", "a:b", LUTA.merged({ "bandeiras": { "acordou": 1, "falouVo": 1, "sabeDesviar": 1, "somou": 1 } })); pr.m.batalhar(["relogio@9", "relogio@8"], {}); var c := await na_caixa(); var n := 0
+	e(c != null and c.dela.fecha, "os ponteiros ainda são novidade")
+	while is_instance_valid(c) and c.dela.pede == "" and n < 500: n += 1; await q(1)
+	e(is_instance_valid(c) and c.dela.pede == "confirmar" and c.g.ileso(), "o mundo para antes de pegar")
+	if not is_instance_valid(c): return
+	await q(40); await foto("ponteiros"); await toca("confirmar"); await q(30); e(c.dela.aprendeu.get("fecha", false) and c.g.ileso(), "atravessou inteiro")
+	while is_instance_valid(c): await q(1)
+	e(pr.m.v("sabeFecha") == 1, "e não para de novo")
+
 func patio() -> void:
 	await entrar("patio1", "a:b", { "bandeiras": { "acordou": 1, "falouVo": 1, "somou": 1 } }); var m := pr.m; var n := 0
 	while m.patio.fase != "avisa" and n < 600: n += 1; await q(1); if m.ocupado: await toca("confirmar")
@@ -205,3 +216,11 @@ func pegadas() -> void:
 	await entrar("vila", "a:b", { "missoes": { "una": "procurar" }, "ordem_missoes": ["una"] }); var g := pr.palco.pegadas
 	await q(20); e(g._pes.is_empty(), "quem acabou de chegar não vê nada"); g.perdido = Pegadas.PERDIDO; await q(75); e(g._pes.size() > 6, "quem se perdeu vê as pegadas"); await foto("pegadas")
 	pr.m.e.bandeiras.novidade = 1; await q(3); e(g._pes.is_empty() and g.perdido < 1, "e elas somem quando algo novo acontece")
+
+## O jogo novo começa na cama, e a primeira coisa que a mão faz é levantar.
+func cama_() -> void:
+	pr.mostrar_titulo(); pr.jogar(3); await q(90); e(pr.palco.deitado != null and pr.palco.eu.humor == "dorme", "começa dormindo"); await foto("cama1"); var n := 0
+	while pr.m.ocupado and n < 900: n += 1; await q(1); if n % 12 == 0: await toca("confirmar")
+	await q(200); e(pr.palco.deitado != null, "e dorme até alguém mexer"); await foto("cama2")
+	aperta("direita", true); await q(16); await foto("cama3"); await q(50); e(pr.palco.deitado == null and pr.palco.eu.scale == Vector2.ONE and pr.palco.eu.sombra, "o primeiro toque levanta"); aperta("direita", false)
+	await q(20); e(pr.m.e.passos > 0, "e já sai andando")

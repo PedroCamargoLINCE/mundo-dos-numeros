@@ -1,0 +1,10 @@
+// As caixas de correio que levam dinheiro para a Vó (nucleo/receitas.gd).
+
+em desparelha
++valePostal 16 23 objeto correio cena=valeCaixa se=somou
+
+em parelha
++valePostal 21 27 objeto correio cena=valeCaixa se=somou
+
+em baixa
+w cena=valeBaixa

@@ -87,7 +87,7 @@ func ganhar_xp(q: int) -> int:
 func curar() -> void:
 	for id in grupo + reserva: vida[id] = vida_max(id)
 
-func vigiar(q: int) -> void: vigilancia = clampi(vigilancia + q, 0, 100)
+func vigiar(q: int) -> void: vigilancia = clampi(vigilancia + Receitas.vigia(self, q), 0, 100)
 
 func para_dados() -> Dictionary:
 	var d := { "v": VERSAO }

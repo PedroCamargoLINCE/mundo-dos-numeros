@@ -2,7 +2,7 @@
 # veste_<item>_<quem>: a fala daquele encontro. Sem ela, roda vestir_<quem>.
 
 cena vestir_voce
-  se unaVoz
+  se unaVoz e !unaCalada e !unaMente
     rodizio
       - Una: Ficou bom. Ficou melhor em mim, que estou por dentro.
       - Una: Eu escolheria outra cor. Mas ninguém pergunta a quem mora aqui.
@@ -51,7 +51,7 @@ cena veste_cachecol_treze
   Treze: Agora eu tenho um para emprestar.
 
 cena veste_alianca_voce
-  se unaVoz
+  se unaVoz e !unaCalada e !unaMente
     Una: Com quem a gente se casou?
     eu: Com ninguém.
     Una: Que bom. Eu não ia gostar da pessoa.

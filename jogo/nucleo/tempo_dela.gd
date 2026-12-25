@@ -4,7 +4,8 @@ extends RefCounted
 ## 1. A primeira vez: quando o primeiro golpe vai pegar, o mundo quase para e só anda quando você se mexe.
 ##    Depois vem uma parede sem buraco, e o mundo só anda quando você atravessa. Quem já se vira sozinho nem percebe.
 ## 2. A primeira vez que o golpe vai pegar só o seu reflexo, o mundo para de novo, com a luz nele.
-## 3. Quando você já caiu nesta luta, a Una segura o tempo por um instante, algumas vezes por rodada.
+## 3. A primeira vez que dois ponteiros fecham em você, o mundo para com um deles encostando: só dá para sair por dentro.
+## 4. Quando você já caiu nesta luta, a Una segura o tempo por um instante, algumas vezes por rodada.
 
 const VE := 0.17 ## quantos segundos antes da pancada
 const ESPERA := 9.0 ## ninguém fica preso: depois disso o tempo volta sozinho
@@ -13,6 +14,8 @@ const SEGURA := 0.42
 var g: Golpes
 var ensina := false
 var vidro := false ## a caixa tem espelho e você ainda não apanhou por ele
+var fecha := false ## você ainda não saiu do meio de dois ponteiros
+var empurra := Vector2.ZERO ## quem só aperta, sem direção, atravessa para este lado
 var onde := Vector2.ZERO ## quem o golpe vai pegar: você, ou o reflexo
 var ajudas := 0 ## quantas vezes ela ainda pode segurar nesta rodada
 var pede := "" ## "andar" ou "confirmar": o que o mundo está esperando
@@ -33,6 +36,8 @@ func ritmo(d: float, mexe: Vector2, pular: bool) -> float:
 	onde = g.eu if pede == "" or not vidro else g.reflexo()
 	if ensina: _aula(d, mexe, pular)
 	elif vidro: _aula_do_vidro(d, mexe)
+	elif fecha: _aula_dos_ponteiros(d, pular)
+	if g.pulo <= 0 and g.recarga <= 0 and pede == "": empurra = Vector2.ZERO
 	if pede != "": return 0.0
 	if _folga > 0: _folga -= d; return 0.45
 	if segurando > 0: segurando -= d; return 0.25
@@ -47,6 +52,28 @@ func _aula_do_vidro(d: float, mexe: Vector2) -> void:
 		return
 	parado += d
 	if parado > ESPERA or parado > 0.35 and mexe != Vector2.ZERO: aprendeu.vidro = true; vidro = false; pede = ""; parado = 0.0; _folga = 0.3
+
+func _aula_dos_ponteiros(d: float, pular: bool) -> void:
+	if pede == "":
+		if g.intocavel > 0 or g.pulo > 0: return
+		empurra = _entre_ponteiros()
+		if empurra != Vector2.ZERO: pede = "confirmar"; saida = empurra; g.recarga = 0.0
+		return
+	parado += d
+	if parado > ESPERA or pular:
+		aprendeu.fecha = pular; fecha = false; pede = ""; parado = 0.0; _folga = 0.3
+		if pular: g.intocavel = 0.6 # na primeira vez, atravessar dá certo para qualquer lado
+
+## Um ponteiro encostando e outro vindo do outro lado: devolve para onde atravessar o primeiro, ou zero se ainda dá para andar.
+func _entre_ponteiros() -> Vector2:
+	var perto := Vector2.ZERO; var outros: Array[Vector2] = []
+	for l in g.linhas:
+		if not l.has("gira") or l.avisa > 0 or g.acertos.get(l.uid, 0) >= Golpes.MAX_ACERTOS: continue
+		var o: Vector2 = Geometry2D.get_closest_point_to_segment(g.eu, l.a, l.b) - g.eu
+		if signf((g.eu - l.a).angle_to(l.b - l.a)) == signf(l.gira): continue # já passou, está indo embora
+		if o.length() < l.larg / 2 + Golpes.RAIO + 5: perto = o
+		else: outros.append(o)
+	return perto.normalized() if perto.length() > 1 and outros.any(func(o): return o.length() < 150 and o.dot(perto) < 0) else Vector2.ZERO
 
 func _aula(d: float, mexe: Vector2, pular: bool) -> void:
 	if pede != "":
