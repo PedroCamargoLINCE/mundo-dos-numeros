@@ -44,3 +44,9 @@ O Lote 1, a Madrinha, o 291 e a contagem da praça são da história. Aqui ningu
 |---|---|---|---|
 | **A cortina amarela** (`cortina`) | depois do amanhecer, o Cento e Sessenta e Seis parado no lote ao lado do 83 | `cortinaDisse` | Ele é o filho que a Dona Oitenta e Três riscou (166 é duas vezes 83). Ela não pede desculpa e ele não bate: a janela abre, e só. Antes do amanhecer ele aparece na Baixa, olhando o portão |
 | Gente de volta aos lotes | depois do amanhecer | `sombraVista` | Cinquenta e Dois (o do açúcar), Quatro, Novinha e Oitenta e Um. Só conversa, para a cidade não amanhecer vazia. Lote n começa em x = 4 + 5·coluna, y = 5 + 4·linha |
+
+## Gente que atravessa os atos (`lado_caminho.txt`)
+| Quem | Onde | Marcas | Notas |
+|---|---|---|---|
+| **Madame Trinta e Seis** | portão de Parelha, ao lado da mesa da lona | `leuUm`, `leuDois`, `leuPrimo`, `leuQuadrado`, `leuPar`, `leuImpar`, `leuPartido`, `leuNegativo`, `madameTres`, `madameCinco` | Lê o seu número, uma leitura por tipo. Para ouvir outra é preciso ser outro, e a mesa está ao lado: é o jeito de convidar a mexer no próprio valor sem tutorial. Na terceira leitura diferente ela paga 12 vírgulas; na quinta dá a própria carta (um vestígio de 36). Para dar leitura a um tipo novo: uma cena `madameTipo`, uma marca `leuTipo` e uma linha em `madame` e nas duas somas de `madameConta` |
+| **O Colador** (243, cinco gerações de fiscal) | estrada, portão de Parelha, Baixa e, de manhã, o muro do Crivo | `coladorOi`, `coladorDeNovo`, `coladorFim`, `cartazBranco` | Cola os cartazes da Régua e para de ler. No Crivo amanhecido ele descola. Quem falou com ele nas três paradas vê o cartaz em branco. Para pôr em outra cidade: uma cena `coladorLugar` e uma linha `+colador` |

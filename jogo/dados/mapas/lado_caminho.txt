@@ -1,0 +1,14 @@
+// Conteúdo paralelo que atravessa os atos: só blocos “em” (docs/ROTEIRO.md).
+
+em estrada
++colador 14 6 npc "Colador" cena=coladorEstrada parado=1 dir=e
+
+em portaoParelha
++madame 29 12 npc "Madame Trinta e Seis" cena=madame parado=1 dir=e
++colador 14 5 npc "Colador" cena=coladorParelha parado=1 dir=e
+
+em baixa
++colador 27 23 npc "Colador" cena=coladorBaixa se="!amanheceu"
+
+em crivo
++colador 14 3 npc "Colador" cena=coladorManha parado=1 dir=c se=amanheceu
