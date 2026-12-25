@@ -116,6 +116,9 @@ def _regua_na_mesa(): return junta((0, _norm(som.mesa(0, 0)), 1.), (.01, inst("c
 def E_golpe_onda(): return junta((0, inst("timpano", [(0, 48, .5, 104)], .6), .9), (0, bate("prato", "o")[:int(.7 * SR)] * np.linspace(1, 0, int(.7 * SR)) ** 2, .2)), .5
 def E_golpe_quica(): return bate("bloco", "o")[:int(.12 * SR)], .3
 def E_desliza(): t = np.arange(int(.75 * SR)) / SR; return faixa(ruido(.75, 94), 2200, 9000) * np.sin(np.pi * t / .75) ** .6 * .6 + .2 * np.sin(6.2832 * np.cumsum(1500 - 700 * t / .75) / SR) * np.sin(np.pi * t / .75) ** 2, .3
+def E_pegada(): return molha(inst("assobio", [(0, 72, .11, 84)], .25), "rua", .35), .4 # uma nota do tema da Una para cada pé (cena/pegadas.gd)
+def E_elo(): return junta((0, inst("violao", [(0, 60, .5, 96)], .5), .8), (.08, inst("violao", [(0, 67, .6, 100)], .6), .8)), .4
+def E_ileso(): return junta((0, bate("bloco", "b"), .6), (.07, bate("bloco", "x"), .7), (.15, inst("assobio", [(0, 76, .07, 90), (.08, 84, .16, 96)], .25), .7)), .42
 # ---- os botões de quem foi zerado (nucleo/botoes.gd)
 def _botao(h, v=1.): t = np.arange(int(.09 * SR)) / SR; return v * (np.sin(6.2832 * h * t) + .5 * np.sin(6.2832 * h * 2.76 * t)) * np.exp(-62 * t) # um botão batendo no vidro
 def _vidro(s, quantos, dura): r = np.random.default_rng(s); return molha(junta(*[(abs(r.normal(0, dura / 3)), _botao(r.uniform(2300, 4300)), r.uniform(.3, 1)) for _ in range(quantos)]), "seca", .3)

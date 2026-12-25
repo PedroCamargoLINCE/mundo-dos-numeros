@@ -874,6 +874,7 @@ cena mais
 cena unaFala
   musica silencio
   espera 1.2
+  quadro unaFala
   > A praça vai esvaziando. Você olha para a sua mão esquerda. Ela está fechada com tanta força que dói. Você não fechou a mão.
   Una: Filhos da puta.
   eu: …
@@ -890,5 +891,6 @@ cena unaFala
   > Cinco olha para você, para o Sobrante e para a própria viola.
   Cinco: Diz que eu mandei um oi.
   Una: Diz que a valsa estava bonita.
+  quadro fim
   marca unaVoz
   musica lutoSobrante
