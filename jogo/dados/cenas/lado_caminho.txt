@@ -5,6 +5,7 @@
 cena madame
   se !madameOi
     marca madameOi
+    quadro madame
     > Uma senhora de turbante, sentada num caixote, com um baralho no colo. As cartas não têm figura. Só número.
     Madame Trinta e Seis: Senta. Não me dá a mão. Mão eu não leio, leio *número*. O seu está na cara, como o de todo mundo. É por isso que cartomante passa fome nesta terra.
   se valor = 1

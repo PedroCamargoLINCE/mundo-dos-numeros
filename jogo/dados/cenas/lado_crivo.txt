@@ -20,6 +20,7 @@ cena c166
     Cento e Sessenta e Seis: Minha. Eu tinha seis anos. Disseram que o sol era amarelo, e eu quis um em casa.
     > Ele olha para a faixa de luz no chão da rua, a primeira que esta cidade viu. Compara.
     Cento e Sessenta e Seis: Errei por pouco.
+    quadro cortinaAmarela
     som portao
     > Lá em cima a janela abre inteira. Ninguém acena. O vento leva a cortina para fora, para o lado dele.
     Cento e Sessenta e Seis: Amanhã eu passo de novo. No mesmo horário.
