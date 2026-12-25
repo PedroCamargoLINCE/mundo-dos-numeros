@@ -44,9 +44,26 @@ Os trechos do robô estão em `jogo/testes/percurso.gd`. `ferramentas/preparar.s
 6. Traga a `main` para o seu ramo com `git merge` e rode o `tj` de novo antes de juntar. Os dicionários de `jogo/dados/*.gd` juntam sozinhos as linhas dos dois lados (veja `.gitattributes`).
 
 ## O que roda sozinho em cada pull request
-O GitHub confere tudo em uns cinco minutos (`.github/workflows/testes.yml`): as regras e a história inteira em três partidas, os jogos salvos de todas as versões lançadas (`antigos`), o robô jogando todos os trechos pela tela, e o programa de Windows gerado e aberto num Windows de verdade. **Só junte na `main` com tudo verde.** Erro de script no registro reprova, mesmo que o robô tenha chegado ao fim. O programa de cada pull request fica sete dias para baixar na página da checagem, em "Artifacts". Trecho novo em `percurso.gd` entra na conferência sozinho. Se a `main` quebrar, a frente de testes conserta ou devolve a mudança, e avisa a dona.
+O GitHub confere tudo em uns cinco minutos (`.github/workflows/testes.yml`): as regras e a história inteira em três partidas, os jogos salvos de todas as versões lançadas (`antigos`), o robô jogando todos os trechos pela tela, e o programa de Windows gerado e aberto num Windows de verdade, numa tela de 1366x768. Erro de script no registro reprova, mesmo que o robô tenha chegado ao fim. O programa de cada pull request fica sete dias para baixar na página da checagem, em "Artifacts". Trecho novo em `percurso.gd` entra na conferência sozinho.
 
-Quando o número em `jogo/project.godot` muda na `main` e tudo passa, a versão sai sozinha em Releases, que é uma página aberta (o Pedro autorizou em 25/12/2026). Ao lançar uma versão: a nota em `docs/VERSOES.md`, e o jogo salvo dela com `godot --headless --path jogo -s testes/guardar_salvos.gd -- "$PWD/jogo/testes/salvos/X.Y.Z.jsonl"`.
+## A fila: como entrar na main
+**Ninguém junta à mão nem envia direto para a `main`.** Quando o pull request estiver pronto, ponha a etiqueta `fila` nele e siga para a próxima coisa:
+```
+gh api -X POST repos/PedroCamargoLINCE/mundo-dos-numeros/issues/NUMERO/labels -f 'labels[]=fila'
+```
+A fila (`.github/workflows/fila.yml`) pega todos os que estão esperando, põe um sobre o outro em cima da `main` de agora, confere o conjunto uma vez e envia. Você não precisa esperar a sua checagem terminar, nem trazer a `main` de novo porque outra frente entrou antes: a fila faz a junção com as regras do `.gitattributes`, que o botão do GitHub ignora.
+
+- **Entrou:** o pull request aparece como juntado.
+- **Saiu da fila:** a etiqueta some e um comentário diz o motivo. Se for conflito, ele lista os arquivos: rode `ferramentas/bin/junta`, resolva, envie e ponha a etiqueta de novo. Se forem os testes, o comentário traz o endereço da falha.
+- **O conjunto falhou:** a fila tenta um por um, e só sai quem falha sozinho.
+- **Um depende do outro:** ponha a etiqueta no segundo depois que o primeiro entrar.
+- **Enviou mais depois da etiqueta:** a fila leva o que viu quando montou o conjunto. O pull request continua aberto com o resto e entra na vez seguinte.
+- **Mudou `.github/workflows`:** a fila não tem permissão para isso. Peça à frente de testes.
+
+Conserto urgente de `main` quebrada também vai pela fila: fale com a frente de testes, que segura os outros.
+
+## Lançar uma versão
+Quando o número em `jogo/project.godot` muda na `main` e tudo passa, a versão sai sozinha em Releases, que é uma página aberta (o Pedro autorizou em 25/12/2026). Junto com o número vão a nota em `docs/VERSOES.md` e, depois de sair, o jogo salvo dela: `godot --headless --path jogo -s testes/guardar_salvos.gd -- "$PWD/jogo/testes/salvos/X.Y.Z.jsonl"`.
 
 ## Como não pisar no pé dos outros
 - **Arquivo novo ganha de arquivo dividido.** Mapas e cenas são lidos de todos os `.txt` das pastas: crie `dados/cenas/x_suafrente_assunto.txt` em vez de acrescentar no fim do arquivo de um ato. Mecânica nova vai num arquivo próprio em `nucleo/` (como `patio.gd` e `corrida.gd`), e `mundo.gd` e `palco.gd` ganham só o gancho.

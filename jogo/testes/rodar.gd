@@ -316,15 +316,16 @@ func salvar() -> void:
 	var a := Estado.new(); a.guardar_vestigio(3, 2); a.missoes = { "una": "ponte" }; a.descanso = { "mapa": "vila", "x": 3 }; a.nivel = 4
 	var b := Estado.de_dados(JSON.parse_string(JSON.stringify(a.para_dados())))
 	ig(b.para_dados(), a.para_dados()); e(b.nivel is int and b.descanso.x is int, "inteiros voltam inteiros"); e(Estado.de_dados({ "a": 1 }) == null, "lixo recusado")
-	for x in ["", ".antes", ".novo"]: if FileAccess.file_exists(Estado.caminho(9) + x): DirAccess.remove_absolute(Estado.caminho(9) + x)
-	ig(Estado.ler(9), {}, "vaga vazia"); a.virgulas = 10; e(a.salvar(9), "grava"); a.virgulas = 20; e(a.salvar(9), "grava por cima"); ig(Estado.carregar(9).virgulas, 20, "lê a última")
-	var inteiro := FileAccess.get_file_as_string(Estado.caminho(9))
+	var vaga := 1000 + OS.get_process_id() # uma por processo: várias partidas rodam ao mesmo tempo
+	for x in ["", ".antes", ".novo"]: if FileAccess.file_exists(Estado.caminho(vaga) + x): DirAccess.remove_absolute(Estado.caminho(vaga) + x)
+	ig(Estado.ler(vaga), {}, "vaga vazia"); a.virgulas = 10; e(a.salvar(vaga), "grava"); a.virgulas = 20; e(a.salvar(vaga), "grava por cima"); ig(Estado.carregar(vaga).virgulas, 20, "lê a última")
+	var inteiro := FileAccess.get_file_as_string(Estado.caminho(vaga))
 	for resto in [inteiro.left(inteiro.length() / 2), "", "null", "{}"]:
-		var f := FileAccess.open(Estado.caminho(9), FileAccess.WRITE); f.store_string(resto); f.close()
-		var volta := Estado.carregar(9); e(volta != null and volta.virgulas == 10, "arquivo cortado (%d letras): volta à gravação anterior" % resto.length())
-	a.virgulas = 30; e(a.salvar(9), "grava por cima do estragado"); ig(Estado.carregar(9).virgulas, 30)
-	DirAccess.remove_absolute(Estado.caminho(9)); ig(Estado.carregar(9).virgulas, 10, "a cópia boa não foi trocada pela estragada")
-	for x in ["", ".antes", ".novo"]: if FileAccess.file_exists(Estado.caminho(9) + x): DirAccess.remove_absolute(Estado.caminho(9) + x)
+		var f := FileAccess.open(Estado.caminho(vaga), FileAccess.WRITE); f.store_string(resto); f.close()
+		var volta := Estado.carregar(vaga); e(volta != null and volta.virgulas == 10, "arquivo cortado (%d letras): volta à gravação anterior" % resto.length())
+	a.virgulas = 30; e(a.salvar(vaga), "grava por cima do estragado"); ig(Estado.carregar(vaga).virgulas, 30)
+	DirAccess.remove_absolute(Estado.caminho(vaga)); ig(Estado.carregar(vaga).virgulas, 10, "a cópia boa não foi trocada pela estragada")
+	for x in ["", ".antes", ".novo"]: if FileAccess.file_exists(Estado.caminho(vaga) + x): DirAccess.remove_absolute(Estado.caminho(vaga) + x)
 	a.mapa = "fimPrologo"; a.bandeiras.venceuOito = 1; a.descanso = { "mapa": "fimPrologo" }
 	var m := Mundo.new(Robo.new(), a); m.acertar(); m.montar()
 	ig([a.mapa, a.descanso.mapa], ["estrada", "estrada"], "jogo salvo na 0.1.0 continua na estrada"); e(m.livre(m.aqui()), "e num lugar livre")
