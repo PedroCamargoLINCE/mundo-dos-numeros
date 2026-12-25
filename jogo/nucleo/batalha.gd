@@ -39,7 +39,7 @@ static func dano_de(v, forca := 1.0) -> int:
 ## hs: [{ id, nome, valor, vida, vida_max, vocacao }]; ins: [{ nome, valor, padrao, forca, regras… }]
 func _init(hs: Array, ins: Array, op := {}) -> void:
 	if op.has("semente"): dado.seed = op.semente
-	else: dado.randomize()
+	else: dado.seed = randi()
 	for k in ["sinais", "pode_igualar", "pode_conluio", "pode_fugir", "pode_una", "tinta_max", "ganho", "crivo", "azar", "pode_mania", "una_fala", "juros", "baixa"]:
 		if op.has(k): set(k, op[k])
 	tinta = op.get("tinta", mini(tinta_max, ganho + 2 + op.get("inicio", 0)))
