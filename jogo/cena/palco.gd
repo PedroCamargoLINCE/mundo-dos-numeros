@@ -6,6 +6,10 @@ const T := 64.0
 const PE := Vector2(32, 52) ## onde ficam os pés dentro de uma casa
 const VEL := 235.0
 const CORRE := 1.6
+const ARRANCA := 0.06 ## segundos até a velocidade cheia
+const FREIA := 0.08
+const GUARDA := 0.2 ## apertou Z um pouco antes de chegar perto: ainda vale
+const ALCANCE := 86.0 ## a que distância dá para falar com quem não está bem na sua frente
 
 var m: Mundo
 var p: Dictionary
@@ -24,6 +28,15 @@ var nos := {} ## índice da coisa → nó
 var rota: Array[Vector2i] = []
 var alvo = null ## coisa para mexer ao fim da rota
 var travado := false
+var corre_sempre := false
+var poeira := Poeira.new()
+var ensino := Ensino.new()
+var na_mao = null ## com o que Z mexe agora
+var _v := Vector2.ZERO ## a sua velocidade, com arranque e freio
+var _frente := Vector2.ZERO ## a câmera olha um pouco para onde você vai
+var _quer := 0.0
+var _livre_ha := 0.0 ## há quanto tempo você está solto
+var _arrasta := -1.0 ## botão do mouse seguro desde o chão: você segue a mão
 var _tique := 0.0
 var _passada := 0.0
 var _confere := 0.0
@@ -32,7 +45,7 @@ signal pisou
 signal mexer(c)
 
 func _ready() -> void:
-	add_child(chao); add_child(pedras); pedras.z_index = -1; add_child(pilha); add_child(camera); add_child(balao)
+	add_child(chao); add_child(pedras); pedras.z_index = -1; add_child(pilha); add_child(camera); add_child(balao); add_child(ensino); ensino.palco = self; ensino.z_index = 51; add_child(poeira); poeira.z_index = -1
 	pilha.y_sort_enabled = true
 	camera.position_smoothing_enabled = true; camera.position_smoothing_speed = 7.0
 	balao.z_index = 50; chao.z_index = -2 # tapetes de saída e chapas ficam em -1, entre o chão e os pés
@@ -43,7 +56,7 @@ func montar(mundo: Mundo) -> void:
 	m = mundo; p = Paletas.TODAS[m.mapa().regiao + "_noite"] if de_noite() else Paletas.de(m.mapa())
 	RenderingServer.set_default_clear_color(Color(p.fora))
 	for f in pilha.get_children(): f.queue_free()
-	nos = {}; rota = []; alvo = null; desvio = Vector2.ZERO; danca = false
+	nos = {}; rota = []; alvo = null; desvio = Vector2.ZERO; danca = false; _v = Vector2.ZERO; _frente = Vector2.ZERO; _quer = 0.0; na_mao = null; poeira.cor = Color(p.papel) if p.has("papel") else Color.WHITE
 	chao.preparar(m, p); pedras.m = m; pedras.p = p; pedras._pos = {}; pedras.visible = m.patio != null
 	var g: Array = m.mapa().grade
 	for y in g.size(): for x in g[y].length():
@@ -214,8 +227,10 @@ func _process(d: float) -> void:
 		_passada += d
 		if _passada > 0.2: _passada = 0.0; m.corrida()
 		if m.patio != null: _patio(m.passar_patio(d))
+	_livre_ha = 0.0 if m.ocupado or travado else _livre_ha + d
 	_andar(d)
-	camera.position = eu.position + Vector2(0, -24) + desvio
+	_olhar_adiante(d)
+	camera.position = eu.position + Vector2(0, -24) + desvio + _frente
 	if vidro != null: _refletir(d)
 	_dica()
 
@@ -263,9 +278,14 @@ func parar() -> void: rota = []; alvo = null
 
 func _andar(d: float) -> void:
 	var v := Vector2.ZERO
+	var na_mao_dele := false ## anda por tecla, alavanca ou mouse seguro, e não por uma rota
+	if _arrasta >= 0: _arrasta = _arrasta + d if Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT) and not m.ocupado and not travado else -1.0
 	if not m.ocupado and not travado:
 		v = Input.get_vector("esquerda", "direita", "cima", "baixo", 0.3)
-		if v != Vector2.ZERO: parar()
+		if v == Vector2.ZERO and _arrasta > 0.3:
+			var ate := get_global_mouse_position() - eu.position; v = ate.normalized() if ate.length() > 26 else Vector2.ZERO
+			parar()
+		if v != Vector2.ZERO: parar(); na_mao_dele = true
 		elif rota.size():
 			var para := pe(rota[0].x, rota[0].y)
 			if eu.position.distance_to(para) < 7:
@@ -273,19 +293,25 @@ func _andar(d: float) -> void:
 				if rota.is_empty() and alvo != null: _chegou()
 			if rota.size(): v = (pe(rota[0].x, rota[0].y) - eu.position).normalized()
 	eu.andando = v != Vector2.ZERO
-	if v == Vector2.ZERO: _seguir(d); return
-	var vel := VEL * (CORRE if Input.is_action_pressed("correr") or rota.size() > 7 else 1.0)
-	m.e.dir = ("d" if v.x > 0 else "e") if absf(v.x) > absf(v.y) else ("b" if v.y > 0 else "c")
-	eu.olhar = v
-	var q := v * vel * d
+	var aperta := Input.is_action_pressed("correr")
+	if aperta and na_mao_dele: ensino.aprendeu("Correr")
+	var corre: bool = aperta != corre_sempre if na_mao_dele else aperta or rota.size() > 7
+	var vel := VEL * (CORRE if corre else 1.0)
+	_sentir(v, vel, corre, na_mao_dele, d)
+	if v == Vector2.ZERO and _v.length() < 12.0: _v = Vector2.ZERO; _seguir(d); return
+	if v != Vector2.ZERO:
+		m.e.dir = ("d" if v.x > 0 else "e") if absf(v.x) > absf(v.y) else ("b" if v.y > 0 else "c")
+		eu.olhar = v
+	var q := _v * d
 	var antes := eu.position
 	if _cabe(eu.position + Vector2(q.x, 0)): eu.position.x += q.x
 	elif absf(q.y) < 0.5: _deslizar(Vector2(q.x, 0), vel * d)
 	if _cabe(eu.position + Vector2(0, q.y)): eu.position.y += q.y
 	elif absf(q.x) < 0.5: _deslizar(Vector2(0, q.y), vel * d)
-	if eu.position == antes and rota.is_empty(): _empurrar()
+	if eu.position == antes: _v = Vector2.ZERO
+	if eu.position == antes and rota.is_empty() and v != Vector2.ZERO: _empurrar()
 	_passo += eu.position.distance_to(antes)
-	if _passo > 46: _passo = 0; Som.passo(m.mapa().dentro)
+	if _passo > 46: _passo = 0; Som.passo(m.mapa().dentro); if _v.length() > VEL * 1.3: poeira.solta(eu.position, _v.normalized(), 2)
 	if eu.position != antes:
 		if rastro.is_empty() or rastro[0].distance_to(eu.position) > 6: rastro.push_front(eu.position)
 		if rastro.size() > 60: rastro.resize(60)
@@ -357,6 +383,7 @@ func _chegou() -> void:
 ## Clique do mouse: anda até lá e, se houver alguém, conversa.
 func clicar(onde: Vector2) -> void:
 	if m.ocupado or travado: return
+	_arrasta = 0.0
 	var c := Vector2i(floori(onde.x / T), floori(onde.y / T))
 	var x = m.coisa_em(c)
 	if x == null and m.coisa_em(c + Vector2i(0, 1)) != null and m.coisa_em(c + Vector2i(0, 1)).tipo in ["npc", "loja", "portao", "placa", "cartaz", "objeto"]: c.y += 1; x = m.coisa_em(c)
@@ -373,12 +400,57 @@ func clicar(onde: Vector2) -> void:
 		if rota.is_empty(): _chegou()
 
 func _dica() -> void:
-	var c = null if m.ocupado or travado else m.na_frente()
+	var c = null if m.ocupado or travado else ao_alcance()
+	na_mao = c
+	if _quer > 0:
+		_quer -= get_process_delta_time()
+		if c != null: _quer = 0.0; mexe_com(c); return
 	if c == null or c.tipo in ["bicho", "porta"] or (c.tipo == "portao" and m.portao_aberto(c)): balao.visible = false; return
 	balao.visible = true
 	balao.position = pe(c.x, c.y) + Vector2(0, -92 if c.tipo in ["npc", "loja", "portao"] else -76)
 	balao.tipo = "fala" if c.tipo in ["npc", "loja"] else "olho"
 	balao.tinta = Color(p.tinta)
+
+## Quem está na sua frente; se não há ninguém, quem está pertinho e mais ou menos para onde você olha.
+func ao_alcance():
+	var c = m.na_frente()
+	if c != null: return c
+	var olha := Vector2(Mundo.DIRS[m.e.dir]); var melhor = null; var nota := ALCANCE
+	for o in m.coisas:
+		if o.tipo in ["marca", "gatilho", "reflexo", "chapa", "casa", "porta", "bicho", "portao"] or not m.ativa(o): continue
+		var ate := pe(o.x, o.y) - eu.position
+		if ate.length() > ALCANCE or ate.normalized().dot(olha) < -0.2: continue
+		var n := ate.length() - 30.0 * ate.normalized().dot(olha)
+		if n < nota: nota = n; melhor = o
+	return melhor
+
+## Z no mapa. Logo depois de uma conversa espera um instante, para quem está passando as falas não puxar a mesma de novo.
+func agir() -> void:
+	if _livre_ha < 0.25: return
+	var c = ao_alcance()
+	if c == null: _quer = GUARDA
+	else: mexe_com(c)
+func mexe_com(c: Dictionary) -> void:
+	var q := Vector2i(c.x, c.y) - m.aqui()
+	if q != Vector2i.ZERO: m.e.dir = ("d" if q.x > 0 else "e") if absi(q.x) > absi(q.y) else ("b" if q.y > 0 else "c"); virar(m.e.dir)
+	ensino.aprendeu("Falar"); m.interagir(c)
+
+## Arranque, freio, inclinação e pó.
+func _sentir(v: Vector2, vel: float, corre: bool, na_mao_dele: bool, d: float) -> void:
+	var quer := v * vel; var antes := _v
+	if m.ocupado or travado or v != Vector2.ZERO and not na_mao_dele: _v = quer # em cena ou numa rota não há inércia
+	else: _v = _v.move_toward(quer, vel / (ARRANCA if v != Vector2.ZERO else FREIA) * d)
+	eu.rotation = lerpf(eu.rotation, clampf(_v.x / (VEL * CORRE), -1, 1) * (0.1 if corre else 0.035), 1.0 - exp(-12.0 * d)) if not m.ocupado else eu.rotation
+	if not corre or not na_mao_dele:
+		if v == Vector2.ZERO and antes.length() > VEL * 1.2 and _v.length() < VEL * 1.2 and not m.ocupado: poeira.solta(eu.position, -antes.normalized(), 5); _achata()
+		return
+	if antes.length() < 30 or antes.normalized().dot(v) < -0.3: poeira.solta(eu.position, v, 5)
+func _achata() -> void:
+	var t := create_tween(); t.tween_property(eu, "estica", Vector2(1.1, 0.91), 0.06); t.tween_property(eu, "estica", Vector2.ONE, 0.16).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+
+func _olhar_adiante(d: float) -> void:
+	var quer := _v / VEL * 46.0 if m.patio == null and not m.ocupado and desvio == Vector2.ZERO else Vector2.ZERO
+	_frente = _frente.lerp(quer, 1.0 - exp(-2.4 * d))
 
 class Balao extends Node2D:
 	var tipo := "fala"; var tinta := Color.BLACK

@@ -40,7 +40,11 @@ func _etiqueta(c: Color) -> StyleBoxFlat:
 	var s := Estilo.caixa(c, 9, 0, 4, 5); s.content_margin_left = 14; s.content_margin_right = 14
 	return s
 
-func _process(_d: float) -> void:
+## Segurar X passa as falas depressa. Para nas escolhas.
+var _preso := 0.0
+func _process(d: float) -> void:
+	_preso = _preso + d if visible and esperando and Input.is_action_pressed("voltar") else (_preso if visible and Input.is_action_pressed("voltar") else 0.0)
+	if _preso > 0.45: _preso -= 0.07; confirmou.emit()
 	if visible: seta.position.y = caixa.size.y - 44 + sin(Time.get_ticks_msec() / 160.0) * 4
 
 func _unhandled_input(ev: InputEvent) -> void:

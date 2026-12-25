@@ -85,7 +85,7 @@ func _evento(ev: Array) -> void:
 			for g in algoz_gente: g.brilho = 1.0; create_tween().tween_property(g, "brilho", 0.0, 0.35)
 			_efeitos.append({ "t": 0.0, "p": Vector2(algoz.position.x + 40, algoz.position.y - 130), "v": Vector2(0, -190), "texto": "%s%s" % [ev[1], ev[2]], "cor": Estilo.SOL if boa else Estilo.CORAL })
 			if c.dado.randf() < 0.45 or not _vez.has("boa" if boa else "ruim"): _diz("boa" if boa else "ruim", cama)
-		"bateu": Som.toque("dano"); _pancada = 1.0; _salto = 1.0; casa.tremer(7); if c.dado.randf() < 0.5: _diz("bateu", cama)
+		"bateu": Som.toque("dano"); Controle.vibrar(0.5, 1.0, 0.25); casa.golpe_seco(0.07 if not robo else 0.0); _pancada = 1.0; _salto = 1.0; casa.tremer(7); if c.dado.randf() < 0.5: _diz("bateu", cama)
 		"trocou": Som.toque("rasga"); _diz("trocou", cama)
 		"roda": Som.toque("pega")
 		"largou":

@@ -139,5 +139,9 @@ func _ajustes() -> void:
 	var d := Estilo.botao("Desviar dos golpes: %s" % ("você, na mão" if casa.ajustes.esquiva else "automático"), 22); l1.add_child(d); d.pressed.connect(func(): casa.ajustes.esquiva = not casa.ajustes.esquiva; casa.aplicar_ajustes(); _abrir(5); _entrar())
 	var s := Estilo.botao("Salvar agora", 22); l2.add_child(s); s.pressed.connect(func(): casa.salvar(); s.text = "Salvo"; Som.toque("confirma"))
 	var t := Estilo.botao("Salvar e voltar ao começo", 22); l2.add_child(t); t.pressed.connect(func(): casa.salvar(); fechou.emit(); casa.mostrar_titulo())
+	for par in [["una", "corre"], ["vibra"]]:
+		var l := HBoxContainer.new(); l.add_theme_constant_override("separation", 14); corpo.add_child(l)
+		for q in par:
+			var b := Estilo.botao(Pausa.rotulo(casa, q), 22); l.add_child(b); b.pressed.connect(func(): Pausa.girar(casa, q); b.text = Pausa.rotulo(casa, q))
 	_txt("O jogo salva sozinho toda vez que você troca de lugar ou descansa.", 19, Color("#3d4a85"))
-	_txt("Teclas: setas ou WASD andam, Z ou Enter confirma, X volta, C abre o caderno, Shift corre. Na luta, setas desviam e Z atravessa; aperte Z quando o anel fechar no inimigo. Mouse e controle também funcionam.", 19, Color("#3d4a85"))
+	_txt("Teclas: setas ou WASD andam, Z ou Enter confirma, X volta, C abre o caderno, Shift corre. Na luta, setas desviam e Z atravessa; aperte Z quando o anel fechar no inimigo e Esc para pausar. Nas conversas, segure X para passar depressa. Mouse e controle também funcionam.", 19, Color("#3d4a85"))
