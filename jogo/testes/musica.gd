@@ -26,6 +26,8 @@ func _ir() -> void:
 	e(x.mesas.size() == 1, "sobrou música tocando por baixo: %d" % x.mesas.size()); e(comp > 0.5, "compasso sem tamanho")
 	Som.musica("silencio", 0.05); await espera(10); e(x.agora == null and x.mesas.is_empty(), "o silêncio toca alguma coisa")
 	await espera(5)
+	Som.musica(Som.do_lugar(m), 0.05); await espera(3); x.agora.tempo = 1.0; e(x.alvo("melodia") == 1.0, "a melodia não toca na primeira volta")
+	x.agora.tempo = Maestro.partituras[x.agora.nome].dura * 2.5; e(x.alvo("melodia") == 0.0, "a melodia não descansa na terceira volta"); x.agora.tempo = 0.0
 	# a fogueira se ouve de perto e some de longe
 	m.e.mapa = "acampamento"; m.montar(); pr.mudou_mapa(); await espera(5)
 	var fontes: Array = pr.palco.pilha.get_children().filter(func(q): return q is Fontes and not q.is_queued_for_deletion()); e(fontes.size() == 1, "o mapa não tem as suas fontes de som")

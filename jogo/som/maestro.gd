@@ -21,6 +21,7 @@ class Mesa: ## uma música tocando, com as suas camadas
 	var volume := 0.0 ## 0 a 1
 	var rumo := 1.0
 	var pressa := 1.25 ## quanto o volume anda por segundo
+	var tempo := 0.0 ## há quantos segundos toca
 
 static var partituras: Dictionary = _ler()
 static func _ler() -> Dictionary: return JSON.parse_string(FileAccess.get_file_as_string("res://som/partituras.json")) if FileAccess.file_exists("res://som/partituras.json") else {}
@@ -85,6 +86,7 @@ func _process(d: float) -> void:
 		q.volume = move_toward(q.volume, q.rumo, q.pressa * d); q.tocador.volume_db = _db(q.volume * _abafa * _abafa)
 		if q.rumo == 0.0 and q.volume <= 0.0: mesas.erase(q); q.tocador.queue_free(); continue
 		if q != agora: continue
+		q.tempo += d
 		for i in q.camadas.size():
 			var a := alvo(q.camadas[i])
 			if absf(a - q.niveis[i]) > 0.002: q.niveis[i] = lerpf(q.niveis[i], a, 1.0 - exp(-d * (5.0 if a > q.niveis[i] else 2.2))); q.feixe.set_sync_stream_volume(i, _db(q.niveis[i]))
@@ -105,6 +107,11 @@ func abafar(q: float) -> void: _abafa_quer = clampf(q, 0.0, 1.0)
 func falando() -> bool: return casa != null and casa.fala_.visible
 func una() -> bool: return casa != null and casa.m != null and casa.m.v("somou") and not casa.m.v("unaCalada")
 
+## Andando muito tempo no mesmo lugar, a melodia tira folga: em cada três voltas da música, uma vai só com o acompanhamento.
+func descansa() -> bool:
+	if agora == null or casa.m == null or casa.luta != null or not casa.palco.visible or agora.nome != Som.do_lugar(casa.m): return false
+	return int(agora.tempo / maxf(1.0, partituras.get(agora.nome, {}).get("dura", 1.0))) % 3 == 2
+
 ## Quanto cada camada soa agora, de 0 a 1.
 func alvo(c: String) -> float:
 	if forcadas.has(c): return forcadas[c]
@@ -112,7 +119,7 @@ func alvo(c: String) -> float:
 	var b: Batalha = casa.luta.b if casa.luta != null else null
 	match c:
 		"", "base": return 1.0
-		"melodia": return 0.5 if falando() else 1.0
+		"melodia": return 0.5 if falando() else 0.0 if descansa() else 1.0
 		"ritmo": return (0.62 if casa.luta.modo in ["acao", "alvo"] and not casa.luta.op.has("chefe") else 1.0) if b != null else 1.0 if casa.m == null or not casa.palco.visible else 0.35 if falando() else lerpf(1.0, 0.45, smoothstep(4.0, 9.0, _parado))
 		"una": return 0.9 if una() else 0.0
 		"aperto":
