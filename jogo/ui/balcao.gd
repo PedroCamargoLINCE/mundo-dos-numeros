@@ -45,7 +45,7 @@ func _process(d: float) -> void:
 	_ok.queue_redraw()
 	if _segura:
 		_bate -= d
-		if _bate <= 0: _bate = lerpf(0.42, 0.2, _forca); Som.toque("e_coracao", 0.9 + 0.35 * _forca, 0.5 + 0.5 * _forca); Controle.vibrar(0.2, 0.5 * _forca, 0.08)
+		if _bate <= 0: _bate = lerpf(0.42, 0.2, _forca); Som.toque("coracao", 0.9 + 0.35 * _forca, 0.5 + 0.5 * _forca); Controle.vibrar(0.2, 0.5 * _forca, 0.08)
 	if _forca >= 1: _forca = 0.0; _segura = false; _fazer()
 func _fazer() -> void:
 	if _ok != null and _ok.disabled: return

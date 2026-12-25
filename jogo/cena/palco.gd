@@ -36,6 +36,9 @@ var travado := false
 var corre_sempre := false
 var poeira := Poeira.new()
 var ensino := Ensino.new()
+var deitado: Deitado
+var _na_cama := Vector2.ZERO ## onde a câmera fica enquanto você dorme
+func deitar(cama: String) -> void: _na_cama = eu.position + Vector2(0, -24); deitado = Deitado.criar(self, cama)
 var pegadas := Pegadas.new()
 var rastro_ := Rastro.new() ## o medo de quem está sendo perseguido
 var zoom_base := 1.0
@@ -69,7 +72,7 @@ func montar(mundo: Mundo) -> void:
 	m = mundo; p = Paletas.TODAS[m.mapa().regiao + "_noite"] if de_noite() else Paletas.de(m.mapa())
 	RenderingServer.set_default_clear_color(Color(p.fora))
 	for f in pilha.get_children(): f.queue_free()
-	nos = {}; rota = []; alvo = null; escorrega = null; desvio = Vector2.ZERO; danca = false; _v = Vector2.ZERO; _frente = Vector2.ZERO; _quer = 0.0; na_mao = null; poeira.cor = Color(p.papel) if p.has("papel") else Color.WHITE
+	deitado = null; nos = {}; rota = []; alvo = null; escorrega = null; desvio = Vector2.ZERO; danca = false; _v = Vector2.ZERO; _frente = Vector2.ZERO; _quer = 0.0; na_mao = null; poeira.cor = Color(p.papel) if p.has("papel") else Color.WHITE
 	chao.preparar(m, p); pedras.m = m; pedras.p = p; pedras._pos = {}; pedras.visible = m.patio != null
 	var g: Array = m.mapa().grade
 	for y in g.size(): for x in g[y].length():
@@ -149,9 +152,7 @@ func _coisa(i: int, c: Dictionary) -> void:
 			if v == "lousa": op.v = c.x
 			if v == "goteira": n = Goteira.new(); n.valor = c.valor; n.cor = Color(p.cor3); n.tinta = Color(p.tinta); n.position = onde; pilha.add_child(n); nos[i] = n; return
 			n = _obj(v, onde + (Vector2(0, 6) if c.tipo == "portao" else Vector2.ZERO), op)
-			if c.has("procurado"): n.add_child(_placa("", Vector2(0, -36), 22, false)); _procurado(n) # o número que a Régua procura (nucleo/procurado.gd)
-			if c.has("caixote"): n.add_child(_placa(c.caixote, Vector2(0, -19), 23)) # o número numa etiqueta colada na tábua
-			if c.has("balanca"): n.z_index = -1; n.add_child(_placa(Mundo.regra(c.balanca)[0].trim_prefix("só o ").trim_prefix("só "), Vector2(0, -5), 17, false))
+			if c.tipo == "cama": var z := Sono.new(); z.m = m; z.cor = Color(p.cor3); z.tinta = Color(p.tinta); z.scale = Vector2.ONE * Arte.ESC; z.z_index = 5; n.add_child(z)
 			if c.has("numero"):
 				var l := _placa(str(c.numero), Vector2(0, -36), 20, false); n.add_child(l)
 				var r := Line2D.new(); r.width = 4.5; r.default_color = Color("#e8213a", 0.9); r.points = [Vector2(-21, 7), Vector2(21, -15)]; l.add_child(r)
@@ -162,6 +163,7 @@ func _coisa(i: int, c: Dictionary) -> void:
 		"porta": if c.has("trancada") and m.mapa().dentro and c.visual != "saida": n = _obj("vidraca", onde + Vector2(0, 8))
 		elif c.visual == "saida": n = Saida.new(); n.tinta = Color(p.tinta); n.cor = Color(p.cor1); n.position = Vector2(c.x, c.y) * T; pilha.add_child(n); n.z_index = -1
 	if n != null: nos[i] = n
+	if n != null and c.tipo == "objeto": _etiquetas(n, c)
 
 ## A poça de luz de um poste, de noite.
 class Luz extends Node2D:
@@ -248,6 +250,8 @@ func _process(d: float) -> void:
 		if m.patio != null: _patio(m.passar_patio(d))
 	_livre_ha = 0.0 if m.ocupado or travado else _livre_ha + d
 	if m.ocupado and rota.size(): parar() # depois de uma luta ou conversa, ninguém sai andando sozinho
+	if deitado != null: # ainda na cama: nada anda, até alguém levantar
+		deitado.passo(d); camera.position = _na_cama; balao.visible = false; return
 	_andar(d)
 	_olhar_adiante(d)
 	camera.position = eu.position + Vector2(0, -24) + desvio + _frente
@@ -339,7 +343,7 @@ func _andar(d: float) -> void:
 	if eu.position == antes: _v = Vector2.ZERO
 	if eu.position == antes and rota.is_empty() and v != Vector2.ZERO: _empurrar()
 	_passo += eu.position.distance_to(antes)
-	if _passo > 46: _passo = 0; Som.passo(m.chao(m.aqui()), m.mapa().regiao); if _v.length() > VEL * 1.3: poeira.solta(eu.position, _v.normalized(), 2)
+	if _passo > 46: _passo = 0; Som.passo(m.chao(m.aqui()), m.mapa().regiao); Som.vidro(m.e); if _v.length() > VEL * 1.3: poeira.solta(eu.position, _v.normalized(), 2)
 	if eu.position != antes:
 		if rastro.is_empty() or rastro[0].distance_to(eu.position) > 6: rastro.push_front(eu.position)
 		if rastro.size() > 60: rastro.resize(60)
@@ -356,7 +360,7 @@ func _escorregar(casa: Vector2i, foi: Vector2i) -> void:
 	foi = Vector2i(signi(foi.x), 0) if absi(foi.x) >= absi(foi.y) else Vector2i(0, signi(foi.y))
 	var t := Gelo.deslize(m, casa, foi)
 	if t.is_empty(): rota = [casa] as Array[Vector2i]; alvo = null; escorrega = casa; return # bateu logo: para no meio da casa, para dar para ler onde está
-	if escorrega == null: Som.toque("passa", 0.6, 0.6)
+	if escorrega == null: Som.toque("desliza", randf_range(0.9, 1.1), 0.8)
 	var segue := rota.duplicate()
 	if segue.size() and segue[0] == casa: segue.pop_front()
 	if segue.slice(0, t.size()) != t: rota = t; alvo = null
@@ -444,6 +448,11 @@ func caixotes() -> void:
 func _numero(n: Node2D, texto: String) -> void:
 	for f in n.get_children(): if f is Placa and f.texto != texto: f.texto = texto; f.queue_redraw()
 
+## O que as mecânicas escrevem em cima de um objeto: o número do caixote, o que a balança quer, quem a Régua procura.
+func _etiquetas(n: Node2D, c: Dictionary) -> void:
+	if c.has("procurado"): n.add_child(_placa("", Vector2(0, -36), 22, false)); _procurado(n)
+	if c.has("caixote"): n.add_child(_placa(c.caixote, Vector2(0, -19), 23)) # numa etiqueta colada na tábua
+	if c.has("balanca"): n.z_index = -1; n.add_child(_placa(Mundo.regra(c.balanca)[0].trim_prefix("só o ").trim_prefix("só "), Vector2(0, -5), 17, false))
 func _procurado(n: Node2D) -> void:
 	var texto := Procurado.no_cartaz(m)
 	for f in n.get_children(): if f is Placa and f.texto != texto: f.texto = texto; f.tam = 22 if texto.length() < 3 else 16 if texto.length() < 6 else 12; f.queue_redraw()
@@ -471,6 +480,7 @@ func _chegou() -> void:
 
 ## Clique do mouse: anda até lá e, se houver alguém, conversa.
 func clicar(onde: Vector2) -> void:
+	if deitado != null: deitado.levantar(); return
 	if m.ocupado or travado or escorrega != null: return
 	_arrasta = 0.0
 	var c := Vector2i(floori(onde.x / T), floori(onde.y / T))
@@ -517,6 +527,7 @@ func ao_alcance():
 
 ## Z no mapa. Logo depois de uma conversa espera um instante, para quem está passando as falas não puxar a mesma de novo.
 func agir() -> void:
+	if deitado != null: deitado.levantar(); return
 	if _livre_ha < 0.25: return
 	var c = ao_alcance()
 	if c == null: _quer = GUARDA

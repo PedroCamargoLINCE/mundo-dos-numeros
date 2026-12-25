@@ -1,5 +1,5 @@
 #!/bin/bash
-# eq -- "4 torre" [mão] : dificuldade das lutas de um trecho. Sem o "--" roda tudo
+# eq -- "4 torre" [mão] : dificuldade das lutas de um trecho. Sem o "--" roda tudo, em um a dois minutos
 A=$(cd "$(dirname "$(readlink -f "$0")")" && pwd); cd "$A/../../jogo"; G=/tmp/eq$$.log
-"$A/_vigia" $G ${T:-50} godot --headless --path . -s testes/equilibrio.gd "$@"; r=$?
+"$A/_vigia" $G ${T:-150} godot --headless --path . -s testes/equilibrio.gd "$@"; r=$?
 grep -vE "^Godot|^$|backtrace|leaked|still in use|resource.cpp|object.cpp" $G | head -${L:-40}; echo "saida $r"; exit $r

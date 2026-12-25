@@ -28,7 +28,7 @@ cena fiadoBanca
 
 cena fiadoAssinar
   > A página está limpa. A caneta já vem aberta.
-  se unaVoz
+  se unaVoz e !unaCalada e !unaMente
     Una: Papel bom. Desconfia de papel bom.
   escolha : Assinar?
     - Assinar
@@ -48,7 +48,7 @@ cena fiadoOutra
 cena fiadoNoite
   > Quando você acorda, tem um papel dobrado em quatro do lado da sua cabeça.
   > É o que você devia ontem, riscado. Embaixo, na mesma letra bonita: *{devendo}*.
-  se unaVoz
+  se unaVoz e !unaCalada e !unaMente
     Una: Alguém entrou aqui de noite para fazer *isso*?
   senao
     eu: Cresceu.
@@ -59,7 +59,7 @@ cena fiadoPagou
   rodizio
     - > A caderneta já está aberta em cima do balcão. Um risco reto atravessa tudo o que você devia.
       > Embaixo alguém escreveu “volte sempre”. A página seguinte tem o seu nome no alto, e é maior.
-      se unaVoz
+      se unaVoz e !unaCalada e !unaMente
         Una: Do “sempre” eu não gostei.
     - > Outro risco reto, outra página limpa. Esta é maior ainda.
     - > Um risco reto. Do lado, a letra bonita anotou uma palavra só: “pontual”.

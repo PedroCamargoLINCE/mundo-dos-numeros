@@ -123,10 +123,12 @@ cena entrarParelha
       marca cobrancaEspera
   se !entrouParelha
     marca entrouParelha
+    quadro parelhaVista
     > Parelha tem dois de cada coisa, e um é igual ao outro. Duas padarias, dois barbeiros, dois cachorros que latem ao mesmo tempo. Ninguém anda sozinho.
     Una: É uma cidade inteira de gente de mãos dadas. Por que é que me dá arrepio?
     Cinco: Cadê o Basílio?
     > O Basílio está sentado na fonte, de pernas cruzadas, conversando com ninguém. Vocês não puseram ele ali.
+    quadro fim
     Cinco: Foi você?
     eu: Não.
     Cinco: Eu também não.
@@ -812,6 +814,7 @@ cena reencontro
   marca dividoEntrou
   efeito conferir
   camera 2 -2 0.8
+  quadro reencontro
   > O Dividido entra. Ele tirou o chapéu que não tem. A Vezes está contando toalhas.
   Vezes: …quarenta e cinco, quarenta e seis, quarenta e sete.
   > Ela não levanta a cabeça.
@@ -823,6 +826,7 @@ cena reencontro
   > Silêncio. No corredor, a plaquinha de um quarto balança.
   Dividido: Você foi lá?
   Vezes: Quarenta e oito.
+  quadro fim
   > Ela põe a última toalha na pilha. Dá a volta no balcão. São poucos passos. Ele conta com a boca, sem som.
   anda Vezes -4 0
   anda Vezes 0 2
@@ -952,6 +956,8 @@ cena gabinete
 
 cena irmao
   musica silencio
+  espera 0.8
+  musica irmao
   quadro irmao
   > Atrás do espelho não tem reflexo nenhum. Tem um quarto pequeno, limpo, com uma cadeira.
   > Na cadeira tem alguém de cartola e faixa. O cabelo foi penteado hoje de manhã. No rosto não tem nada escrito.
@@ -994,7 +1000,7 @@ cena execucao
   Dividido: Quer metade?
   som sirene
   efeito tremor
-  musica perigo
+  musica derivada
   marca derivadaPraca
   efeito conferir
   > A carroça sem cavalo entra pelo portão. Em cima dela, o cano e as duas letras. Atrás dela, alguém de luvas brancas, com uma prancheta.

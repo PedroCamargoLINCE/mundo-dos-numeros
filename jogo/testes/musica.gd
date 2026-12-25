@@ -37,6 +37,17 @@ func _ir() -> void:
 	pr.palco.eu.position = Palco.pe(fogo[0].x, fogo[0].y) + Vector2(40, 0); await chegou(); await espera(60)
 	e(fontes[0].tocam.has("fogueira") and fontes[0].tocam.fogueira.get_meta("agora") > 0.5, "a fogueira não estala de perto")
 	pr.palco.eu.position += Vector2(900, 0); await chegou(); await espera(90); e(fontes[0].tocam.fogueira.get_meta("agora") < 0.01, "a fogueira se ouve do outro lado do mapa")
+	# o vidro de botões chacoalha em quem anda, menos no Treze
+	var ve := Estado.new(); ve.itens.vidroBotoes = 1; ve.zerados = 20; var kk := Som._k
+	ve.vestidos.vidroBotoes = "treze"; Som.vidro(ve); e(Som._k == kk, "o Treze segura o vidro com as duas mãos")
+	ve.vestidos.vidroBotoes = "voce"; Som.vidro(ve); e(Som._k != kk, "o vidro anda calado")
+	# os golpes tocam junto: cada bala vira uma nota do acorde
+	Som.musica("lutaImpar", 0.05); await chegou(); await espera(2); var ac: Array = x.acorde().map(func(q): return int(q) % 12)
+	for i in 7: var nota := roundi(12.0 * log(GolpesSom._altura(i)) / log(2.0)); e(nota % 12 in ac, "o golpe %d sai do acorde: %d em %s" % [i, nota, ac])
+	Som.musica("silencio", 0.05); await espera(10)
+	var go := Golpes.new([{ "uid": 1, "tipo": "dado", "valor": 8 }, { "uid": 2, "tipo": "fiscalTres", "valor": 3 }], 3); var gs := GolpesSom.new(go); root.add_child(gs); var linha := false
+	for i in 200: go.passo(1.0 / 60.0, Vector2.ZERO); linha = linha or go.linhas.any(func(l): return l.get("desceu", false)); await process_frame
+	e(gs._i > 0, "as balas não tocam nada"); e(linha, "a régua desce calada"); gs.queue_free(); Som.musica(Som.do_lugar(m), 0.05)
 	# na luta, cada companheiro de pé toca o seu
 	await m.entrar_no_grupo("cinco")
 	m.batalhar(["oito"]); await chegou(); await espera(120)

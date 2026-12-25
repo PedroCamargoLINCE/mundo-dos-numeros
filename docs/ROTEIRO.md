@@ -51,6 +51,7 @@ O recuo diz o que está dentro do quê. `*palavra*` sai colorida. `{valor}` vira
 | `viola [raio] [tiques]` | o Cinco toca na casa da sua frente (ou atrás, se a da frente estiver ocupada); quem está até `raio` casas vira para ouvir. A música segue depois da cena e acaba sozinha (`docs/MECANICAS.md`) |
 | `jeito símbolo` | quem sabe mexe agora na coisa do mapa que tem `jeito=` (a Meia na fresta, o Treze na pilha) |
 | `risca id` · `batente "no poste"` | risca alguém no batente na hora (mesmo sem nível sobrando) · faz a noite de medir, se houver risco para gastar (veja `docs/PROGRESSAO.md`) |
+| `vale` | a caixa de correio que manda dinheiro para a Vó. Marcas: `receitas` (quantas cartas chegaram), `vale` (envelope a caminho), `semCorreio` (a história põe onde carta não chega) |
 | `vigia n` · `cura` · `mesa` · `salva` · `cena outra` · `fim` | o que o nome diz |
 
 ## Mapas (`dados/mapas/*.txt`)
@@ -68,7 +69,7 @@ noite noiteParelha   com essa condição, usa a paleta `<regiao>_noite`
 clarao               nevasca: tudo branco, menos em volta de quem tem escuro=<raio> e de você com a lanternaEscura
 tapete 3 3 5 2 cor1  x y largura altura cor, em casas
 lotes 1 2 10 10      x y largura altura: a placa de cada lote vazio mostra o número dele
-clima tique          o lugar também briga: tique, vento, lampada, holofote ou fio (nucleo/clima.gd)
+clima tique          o lugar também briga: tique, vento, lampada, holofote, fio ou gelo (nucleo/clima.gd)
 refugio s:c          onde quem cai em luta volta
 patio 6 6 2 3 2+3    canto x y da casa 1 e a ordem das chamadas (veja O Pátio)
 grade

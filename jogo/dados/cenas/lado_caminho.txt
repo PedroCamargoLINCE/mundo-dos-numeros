@@ -146,6 +146,19 @@ cena coladorParelha
     - Colador: Perguntei pelo segundo pagamento. Disseram que quem recebe é o meu par. Eu não tenho par. Eles sabem.
     - > Ele cola o segundo cartaz exatamente igual ao primeiro. Mede com o palmo. Descola, sobe um dedo, cola de novo.
 
+cena coladorBeira
+  se !coladorParou
+    marca coladorParou
+    > O homem do macacão está sentado na beira da estrada, com o balde entre os pés. Não está colando nada.
+    Colador: Eu estava em Parelha na véspera. Colei um aviso na praça, dos dois lados.
+    Colador: Não li. Faz tempo que eu não leio.
+    > Ele mexe a cola com o pincel, sem molhar o pincel.
+    Colador: Vou ter de voltar a ler.
+    fim
+  rodizio
+    - Colador: O próximo serviço é numa vila encostada num muro. Dizem que lá o cartaz é pequeno e a parede é grande.
+    - > Ele desenrola um cartaz e lê devagar, com o dedo. Enrola. Desenrola o seguinte.
+
 cena coladorBaixa
   rodizio
     - Colador: Mandaram colar por cima do risco das portas. “PRIMO É QUEM PODE.” Colei do lado. Falei que a cola tinha acabado.

@@ -167,7 +167,7 @@ static func _clima(t) -> void:
 		var q := Golpes.new([{ "uid": 1, "tipo": "resto", "valor": N.de(1) }], 5, { "clima": clima }); q.eu = Vector2(170, 118); for k in 15: q.passo(1 / 60.0, Vector2.UP); anda[clima] = 118 - q.eu.y
 	t.e(anda.fio < anda[""] * 0.9, "o fio prende o pé: %s" % anda)
 	t.e(Clima.na_luz("holofote", Vector2(Clima.facho(2.0), 100), 2.0) and not Clima.na_luz("holofote", Vector2(Clima.facho(2.0) + 100, 100), 2.0), "dentro e fora do facho")
-	for c in ["holofote", "fio"]: for tipo in ["capanga@17", "gemeo@59", "testador@23", "falsoPrimo@91"]:
+	for c in ["holofote", "fio", "gelo"]: for tipo in ["capanga@17", "gemeo@59", "testador@23", "falsoPrimo@91"]:
 		var ganhou := 0
 		for s in 8:
 			var q := Golpes.new([{ "uid": 1, "tipo": tipo.get_slice("@", 0), "valor": N.de(tipo.get_slice("@", 1)) }], s + 1, { "clima": c }); var r := [Vector2.ZERO, false]; var n := 0

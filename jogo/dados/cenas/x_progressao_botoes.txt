@@ -1,0 +1,38 @@
+# Os botões de quem foi zerado. Quem chama é nucleo/botoes.gd, em noite sem outra conversa.
+# Aqui ninguém julga, ninguém explica e ninguém consola. Acontece em qualquer cama.
+
+cena botao_1
+  > Você esvazia os bolsos para dormir. Tem um botão que não é de nenhuma roupa sua.
+  se unaVoz e !unaCalada e !unaMente
+    Una: De quem é?
+  > Você põe de volta no bolso.
+
+cena botao_2
+  > São {zerados} botões agora. Você põe em fila em cima do lençol, do menor para o maior.
+  > Fica reto demais. Você desmancha.
+
+cena botao_3
+  som botao_rola
+  > Os botões não cabem mais no bolso. Um cai, rola pelo chão e faz barulho por muito tempo. Todo mundo finge que dorme.
+  > De manhã tem um vidro de geleia vazio do lado do seu sapato. Está lavado. Ninguém diz quem foi.
+  item vidroBotoes
+
+cena botao_4
+  som vidro_sacode
+  > Você acorda no meio da noite. Alguém está sacudindo o vidro, bem de leve, do lado do seu ouvido.
+  > É você.
+
+cena veste_vidroBotoes_cinco
+  Cinco: Dá um bom chocalho.
+  > Ninguém ri. Ele também não.
+
+cena veste_vidroBotoes_meia
+  Meia: Isso vende.
+  > Ela olha para dentro do vidro.
+  Meia: Não. Não vende.
+
+cena veste_vidroBotoes_treze
+  > O Treze segura o vidro com as duas mãos e para de andar, para não fazer barulho.
+
+cena veste_vidroBotoes_menosQuatro
+  > O Menos Quatro conta os botões, um por um. Abre o carnê e não anota.

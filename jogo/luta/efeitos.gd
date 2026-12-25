@@ -14,6 +14,11 @@ static func cresceu(arena: Node, l: Lugar, cor: Color, tinta: Color) -> void: _p
 ## Um inimigo virou zero.
 static func zerou(arena: Node, l: Lugar, tinta: Color) -> void: _por(arena, l, "zero", Color("#c3cbdf"), tinta, 0.5, 0.55)
 
+## Luta de chefe: uma tira de papel rasgado atravessa o chão, atrás de quem luta, com o nome de quem chegou. Não espera nada e some em menos de um segundo.
+static func chefe(fundo: Control, nome: String, cor: Color, tinta: Color) -> void:
+	var f := Tira.new(); f.nome = nome; f.cor = cor; f.tinta = tinta; f.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT); f.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	fundo.add_child(f)
+
 static func _por(arena: Node, l: Lugar, tipo: String, cor: Color, tinta: Color, onde := 0.5, dura := 0.6) -> void:
 	var e := Recorte.new(); e.tipo = tipo; e.cor = cor; e.tinta = tinta; e.dura = dura
 	e.u = clampf(l.alto_() / 168.0, 0.55, 1.5); e.position = l.position + Vector2(0, -l.alto_() * onde); e.z_index = 3
@@ -100,3 +105,28 @@ class Recorte extends Node2D:
 				var n := PackedVector2Array(); for i in 16: n.append(Vector2.from_angle(_s + i * TAU / 16.0) * (30.0 if i % 2 == 0 else 15.0) * m * u)
 				draw_colored_polygon(n, Color.WHITE)
 				_lascas(3, 150.0)
+
+class Tira extends Control:
+	var nome := ""; var cor := Color.WHITE; var tinta := Color.BLACK; var t := -0.45 ## espera a tela da luta acabar de abrir
+	const DURA := 0.95
+	func _process(d: float) -> void:
+		t += d
+		if t >= DURA: queue_free(); return
+		queue_redraw()
+	func _draw() -> void:
+		if t < 0.0: return
+		# entra com mola pela esquerda, para, e sai seco pela direita
+		var k := clampf(t / 0.22, 0.0, 1.0); var entra := 1.0 + 2.70158 * pow(k - 1.0, 3) + 1.70158 * pow(k - 1.0, 2)
+		var sai := clampf((t - 0.8) / 0.15, 0.0, 1.0)
+		var x := -size.x * (1.0 - entra) + size.x * 1.1 * sai * sai
+		var y := size.y * 0.585; var h := size.y * 0.058
+		var pts := PackedVector2Array(); var n := 26
+		for i in n + 1: pts.append(Vector2(x - 40 + (size.x + 80) * i / n, y - h + (7.0 if i % 2 else -5.0) + sin(i * 2.3) * 4.0))
+		for i in n + 1: pts.append(Vector2(x - 40 + (size.x + 80) * (n - i) / n, y + h + (-6.0 if i % 2 else 6.0) + sin(i * 1.7) * 4.0))
+		var s := PackedVector2Array(); for q in pts: s.append(q + Vector2(0, 9))
+		draw_colored_polygon(s, Color(tinta, 0.35)); draw_colored_polygon(pts, cor)
+		var b := pts.duplicate(); b.append(pts[0]); draw_polyline(b, tinta, 5.0, true)
+		var f := Estilo.titulo(); var tam := int(h * 1.25); var w := f.get_string_size(nome, HORIZONTAL_ALIGNMENT_LEFT, -1, tam).x
+		var o := Vector2(x + (size.x - w) * 0.5, y + tam * 0.36)
+		draw_string_outline(f, o, nome, HORIZONTAL_ALIGNMENT_LEFT, -1, tam, 14, tinta); draw_string(f, o, nome, HORIZONTAL_ALIGNMENT_LEFT, -1, tam, Color.WHITE)
+
