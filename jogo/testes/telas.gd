@@ -125,6 +125,11 @@ func _ir() -> void:
 			await jogar(e); pr.m.coisa("b").pausa = 99.0; if "clarao" in a: pr.m.coisa("b").escuro = "2"
 			if "lanterna" in a: pr.m.e.itens.lanternaEscura = 1
 			await seg(1.6); await foto("gelo" + ("_clarao" if "clarao" in a else "") + ("_lanterna" if "lanterna" in a else ""))
+		"premio": # premio [subiu]: o aviso do fim da luta, com a experiência enchendo; com `subiu`, o aviso do nível novo junto
+			var e := estado("vila", "8:b", { "virgulas": 12, "nivel": 3, "xp": 20, "bandeiras": { "acordou": 1, "mediu": 1 } }); await jogar(e)
+			var sub := 1 if a.size() > 1 else 0; var ganho := 30 if sub else 14
+			sub = pr.m.e.ganhar_xp(ganho); pr.efeito("premio", { "xp": ganho, "virgulas": 6, "vestigios": [N.de(3)], "esquivas": 2, "estilo": 2, "subiu": sub, "nivel": pr.m.e.nivel })
+			await seg(0.4); await foto("premio0"); await seg(1.4); await foto("premio1")
 		"painel": # o painel do mapa: quieto ao chegar, inteiro depois de parar, e um aviso de ganho
 			await jogar(estado("vila", "8:b", { "vigilancia": 30, "virgulas": 12, "missoes": { "una": "procurar" }, "ordem_missoes": ["una"], "bandeiras": { "acordou": 1 } }))
 			await seg(11.0); await foto("painel_quieto"); pr.painel._parado = 9.0; await seg(0.6); await foto("painel_inteiro")
