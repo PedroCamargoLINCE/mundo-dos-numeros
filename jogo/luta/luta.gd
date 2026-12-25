@@ -106,7 +106,7 @@ func _rodar() -> void:
 ## Fora da sua vez a mesa desce e deixa só a beirada, com a tinta: quem pede atenção é a cena.
 var mesa_baixa := 0.0: set = _baixar
 func _baixar(v: float) -> void:
-	mesa_baixa = v; var d: float = v * maxf(0.0, mesa.size.y - 54)
+	mesa_baixa = v; var d: float = v * maxf(0.0, mesa.size.y - 34)
 	mesa.offset_top = -218 + d; mesa.offset_bottom = -22 + d
 	for x in [quem, linha_op]: x.modulate.a = 1.0 - v
 func _mesa(sim: bool) -> void:
