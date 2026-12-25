@@ -95,7 +95,10 @@ func _linha(q, titulo: String, sub: String, botao: Button = null) -> VBoxContain
 	v.add_child(Estilo.rotulo(titulo, 24, Estilo.TINTA, Estilo.texto(800)))
 	if sub != "":
 		var l := Estilo.rotulo(sub, 20, Estilo.TINTA_FRACA); l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; v.add_child(l)
-	if botao != null: botao.size_flags_vertical = SIZE_SHRINK_CENTER; botao.focus_neighbor_left = botoes[aba].get_path(); h.add_child(botao)
+	if botao != null:
+		botao.size_flags_vertical = SIZE_SHRINK_CENTER; botao.focus_neighbor_left = botoes[aba].get_path(); h.add_child(botao)
+		botao.custom_minimum_size.x = maxf(botao.custom_minimum_size.x, 150) # botões da mesma coluna com a mesma largura
+		var folga := Control.new(); folga.custom_minimum_size.x = 4; h.add_child(folga) # a sombra do botão não encosta na barra de rolar
 	return v
 
 # ---------- páginas ----------
