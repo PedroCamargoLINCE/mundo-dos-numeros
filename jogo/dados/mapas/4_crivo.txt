@@ -474,6 +474,7 @@ L objeto plateia
 
 mapa patio2
 nome Pátio, segunda noite
+clima holofote
 regiao patio_dentro
 musica patio
 dentro
@@ -585,6 +586,7 @@ l objeto microfonePe
 
 mapa agulha1
 nome Torre, primeiro andar
+clima fio
 regiao croche_dentro
 musica torre97
 dentro
@@ -617,6 +619,7 @@ v item vestigio vestigio=11 texto="Um vestígio de *11*, usado de marcador de po
 
 mapa agulha2
 nome Torre, segundo andar
+clima fio
 regiao croche_dentro
 musica torre97
 dentro

@@ -175,6 +175,8 @@ func dizer(texto: String, rapido := false, dentro := false) -> void:
 	var r := Estilo.rico(texto, 23, Color("#fff6dc") if dentro else Estilo.TINTA); r.custom_minimum_size.x = clampf(texto.length() * 11.0, 160, 400); c.add_child(r)
 	falando = true
 	luta.add_child(c); c.reset_size(); c.position = Vector2(clampf(position.x + 40, 20, luta.size.x - 460), position.y - alto_() - 120)
+	var subir := func(): c.position.y = maxf(8.0, position.y - alto_() - c.size.y - 48) # o balão fica em cima da cabeça (e do chapéu), tenha uma linha ou três
+	subir.call(); c.resized.connect(subir)
 	Som.voz(int(absf(N.real(dados.valor))) + 1)
 	var espera := 0.05 if rapido else 0.9 + texto.length() * 0.042
 	var inteira := espera

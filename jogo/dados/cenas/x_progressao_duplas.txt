@@ -1,0 +1,105 @@
+# As duplas. Quem chama é nucleo/duplas.gd, na noite depois de o par bater junto pela terceira vez. Uma cena por par.
+# Acontece em qualquer cama do jogo: nada de falar do lugar.
+
+cena dupla_voce_cinco
+  > O Cinco não dorme. Está com um pedaço de papelão e um toco de lápis, medindo você de longe com o polegar.
+  Cinco: Toda dupla tem cartaz. Eu já fiz o nosso.
+  > No cartaz está escrito “CINCO”, bem grande. Embaixo, no espaço que sobrou: “& companhia”.
+  eu: Eu sou a companhia?
+  se unaVoz
+    Una: E eu sou o quê? O *bis*?
+  Cinco: Você é *a* companhia. Sabe quanto tempo faz que eu não tenho uma?
+  > Ele aponta o lápis, que já estava apontado.
+  eu: Ficou bom o cartaz.
+
+cena dupla_voce_meia
+  Meia: Se perguntarem de onde a gente se conhece, qual é a história?
+  eu: A verdade?
+  Meia: Eu falei *história*.
+  > Vocês ensaiam três. Na primeira são da mesma família. Na segunda são sócios. Na terceira nunca se viram, e é a que ela faz melhor.
+  Meia: Você mente mal pra caralho.
+  > Ela tem um caderninho de mercadoria. Escreve vocês dois numa linha e, na coluna do preço, põe um traço.
+  Meia: Sem nota. Não está à venda.
+
+cena dupla_voce_treze
+  Treze: Licença. Já dormiu?
+  eu: Já.
+  Treze: Desculpa.
+  > Ele fica ali parado. O chão embaixo dele reclama baixinho.
+  eu: O que foi, Treze?
+  Treze: A gente bateu junto. E deu certo. E eu queria pedir desculpa, porque eu gostei.
+  eu: Pode gostar.
+  se tem.cinco
+    > Do escuro, a voz do Cinco: “*Licença e Desculpa!* Anota! Alguém anota, que esse é bom!”
+  senao
+    > Ele vai dormir repetindo baixinho, como quem lê nome de loja: “Licença e Desculpa.”
+
+cena dupla_voce_menosQuatro
+  > O Menos Quatro puxa o carnê, acha uma folha limpa e põe a data.
+  Menos Quatro: A gente precisa acertar.
+  eu: Acertar o quê?
+  Menos Quatro: Você me ajudou duas vezes. Eu ajudei uma.
+  eu: Então é o senhor que me deve.
+  Menos Quatro: Devo.
+  > Ele destaca a folha e entrega. Pelo jeito de segurar, nunca tinha ficado desse lado do carnê.
+  Menos Quatro: E não nego.
+
+cena dupla_cinco_meia
+  Cinco: Cinco e Meia!
+  Meia: Que mentira. Já passou das onze.
+  Cinco: É o *nome*. Da dupla. Cinco e Meia.
+  Meia: Isso é um horário.
+  Cinco: É um *ótimo* horário. O povo está saindo do serviço.
+  > Ela fica calada por mais tempo do que fica quem não gostou.
+  Meia: E o cachê?
+  Cinco: A gente divide.
+  Meia: Dividir eu sei.
+
+cena dupla_cinco_treze
+  Cinco: Três casamentos marcados. *Três*. Num deles eu nem era o noivo, e deu errado para mim.
+  Treze: Eu passei por baixo da sua viola ontem. Desculpa.
+  Cinco: Isso foi antes de te conhecer, grandão. Esse azar é meu.
+  > Os dois comparam. O Treze tem a escada, o espelho e o gato. O Cinco tem a moça, a irmã da moça e o marido da moça.
+  Cinco: Azar no Jogo e Azar no Amor. Isso enche *praça*.
+  Treze: E a sorte, fica com quem?
+  Cinco: Com quem comprar ingresso.
+
+cena dupla_cinco_menosQuatro
+  > O Cinco toca uma música inteira. No fim, o Menos Quatro tira o chapéu, passa de um em um, sem dizer nada, e volta com o chapéu pesado.
+  Cinco: Três anos de viola. Nunca ninguém me pagou.
+  Menos Quatro: O senhor cobrava?
+  Cinco: Eu esperava a pessoa *sentir*.
+  Menos Quatro: Não sentem. Tem que passar o chapéu.
+  > Ele conta as moedas, separa a parte dele e anota no carnê: “couvert artístico”.
+
+cena dupla_meia_treze
+  > A Meia está colando etiqueta de carga no Treze. Ele levanta os braços para ajudar.
+  Meia: Se pararem a gente, você é mercadoria.
+  Treze: Que mercadoria?
+  Meia: Da que ninguém tem coragem de abrir.
+  > Nas costas vai “este lado para cima”. Na frente, “frágil”.
+  Treze: Frágil está certo.
+  Meia: Eu sei. Fui eu que escrevi.
+  > Ela alisa a etiqueta para não descolar. Ela já não ia descolar.
+
+cena dupla_meia_menosQuatro
+  Meia: Eu nunca paguei conta atrasada na vida.
+  Menos Quatro: Pagava em dia?
+  Meia: Eu não pagava.
+  > É um silêncio de colegas de profissão.
+  Menos Quatro: Saía pelos fundos?
+  Meia: Claro.
+  Menos Quatro: Eu esperava nos fundos.
+  Meia: Eu sei. Por isso eu saía pela frente.
+  > O bigode que ele não tem quase se mexe. Ela viu. Ninguém comenta.
+
+cena dupla_treze_menosQuatro
+  > O Treze e o Menos Quatro ficam de vigia. A noite inteira, os dois.
+  Treze: Frio.
+  Menos Quatro: É.
+  > Passa uma hora.
+  Treze: Passou um bicho.
+  Menos Quatro: Passou.
+  > De manhã os dois estão tomando café no mesmo copo.
+  se tem.cinco
+    Cinco: Esses dois não calam a *boca*. Eu não preguei o olho.
