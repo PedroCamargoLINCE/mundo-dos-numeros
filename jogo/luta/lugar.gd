@@ -60,6 +60,11 @@ func _draw() -> void:
 			draw_colored_polygon(PackedVector2Array([Vector2(-17, y - 6), Vector2(17, y - 6), Vector2(0, y + 18)]), Estilo.TINTA); draw_colored_polygon(PackedVector2Array([Vector2(-9, y - 2), Vector2(9, y - 2), Vector2(0, y + 10)]), Estilo.SOL)
 		return
 	_texto(dados.nome, Vector2(0, 40), 20, letra)
+	if luta.b.dentro_de() == dados.uid: # no abraço da Parênteses
+		var ab := 4.0 * sin(Time.get_ticks_msec() / 260.0)
+		for k in [-1, 1]:
+			var c := Vector2(-k * (alto * 0.32 - ab), -alto * 0.46); var m := 0.0 if k > 0 else PI
+			draw_arc(c, alto * 0.86, m - 0.72, m + 0.72, 28, Estilo.TINTA, 19, true); draw_arc(c, alto * 0.86, m - 0.70, m + 0.70, 28, Color(luta.p.cor2), 9, true)
 	# de longe, um selo curto; a frase inteira só em quem está em foco ou debaixo do mouse
 	var perto: bool = has_focus() or sobre
 	var cheio: bool = luta.cabe_tudo()

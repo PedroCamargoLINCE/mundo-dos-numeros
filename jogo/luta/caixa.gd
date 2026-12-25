@@ -133,6 +133,10 @@ func _draw() -> void:
 	for y in range(30, int(size.y), 32): draw_line(Vector2(0, y), Vector2(size.x, y), Color("#dfe6f7"), 2)
 	if g.espelhada: draw_rect(Rect2(size.x / 2, 0, size.x / 2, size.y), Color("#bfe9fb", 0.45)); draw_line(Vector2(size.x / 2, 0), Vector2(size.x / 2, size.y), ink, 5); draw_line(Vector2(size.x / 2, 0), Vector2(size.x / 2, size.y), Color.WHITE, 2)
 	if not g.tabela.is_empty(): _tabela(ink)
+	else:
+		for c in g.casas: # as fatias do Dez Por Cento
+			if c.avisa > 0: draw_rect(c.q, Color(Estilo.CORAL, 0.16 + 0.12 * sin(g.tempo * 20))); draw_line(c.q.position, c.q.position + Vector2(0, c.q.size.y), Color(ink, 0.3), 3)
+			else: draw_rect(c.q, ink); draw_rect(c.q.grow(-5), Color(p.cor1)); _escrito("%", c.q.get_center(), 34, Color.WHITE, 0)
 	if g.gelo():
 		draw_rect(q, Color("#c9ecfb", 0.75))
 		for i in 9: var o := Vector2(fposmod(i * 163.0, size.x - 60) + 10, fposmod(i * 89.0, size.y - 50) + 34); draw_line(o, o + Vector2(38, -24), Color(Color.WHITE, 0.9), 5, true)
@@ -216,6 +220,10 @@ func _bala(b: Dictionary, ink: Color) -> void:
 		"codigo":
 			var c := Rect2(b.p - b.caixa / 2, b.caixa).intersection(Rect2(Vector2.ZERO, size))
 			if c.has_area(): draw_rect(c.grow(2), Color.WHITE); draw_rect(c, ink)
+		"virgula":
+			var o: Vector2 = b.p; var s := signf(b.v.x) if absf(b.v.x) > 4 else 1.0
+			for q in [[ink, 4.0], [Estilo.SOL, 0.0]]:
+				draw_circle(o, b.r + q[1] - 2, q[0], true, -1, true); draw_colored_polygon(PackedVector2Array([o + Vector2(b.r - 1 + q[1], 0), o + Vector2(-s * 4 - q[1], b.r * 2.0 + q[1]), o + Vector2(-b.r * 0.4, b.r * 0.4)]), q[0])
 		"neve":
 			draw_circle(b.p, b.r + 3, ink, true, -1, true); draw_circle(b.p, b.r - 1, Color("#f3f8ff"), true, -1, true)
 			for k in 3: var o: Vector2 = Vector2.from_angle(b.idade * 4.0 * signf(b.v.x) + TAU * k / 3.0) * b.r * 0.55; draw_circle(b.p + o, b.r * 0.16, Color("#bcd0ee"), true, -1, true)

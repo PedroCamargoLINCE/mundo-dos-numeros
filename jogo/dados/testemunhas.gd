@@ -57,6 +57,7 @@ const ULTIMAS := {
 	"duplaA": "Dezoito? Fica com o meu carim", "duplaB": "Doze? Eu não sei preencher sozinh", "grude": "Meu bem, eu deixei a sua janta no f", "cupido": "E eu, que nunca cheguei a me apaixon", "juros": "Pode descontar do m",
 	"capanga": "Primo, segura o meu chap", "gemeo": "Diz para o meu irmão que o mais bonito era", "testador": "Engraçado. Eu nunca me test", "crupie": "A casa sempre g", "seguranca": "Eu tenho medo de escuro. Ninguém nunca pergunt",
 	"falsoPrimo": "Está bem! Está bem! É *sete vezes s*", "riscado": "Lembrei. Eu lembrei! O meu nome é",
+	"maoLeve": "Metade eu mandava para a minha", "parenteses": "Apaga a luz do corr", "porcento": "Dez por cento de n",
 	"cobrador": "Risca do caderno aquela senhora do circ", "frenteFria": "Eu só queria que alguém abrisse a p", "avaliador": "Avaliado em", "fiador": "Eu assinei porque ele era meu ami", "devedor": "Amanhã eu pag",
 }
 

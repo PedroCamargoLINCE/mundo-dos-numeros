@@ -45,7 +45,7 @@ w objeto pedra cena=marcoEstrada
 k objeto fogueira
 1 bicho grude@14 grude@21 raio=5
 2 bicho grude@10 grude@10 raio=4 manso=1
-3 bicho resto@14 resto@6 raio=4
+3 bicho maoLeve@14 resto@6 raio=4
 v item vestigio vestigio=12 texto="Um vestígio de *12*, dobrado ao meio com muito cuidado. Alguém queria dividir com alguém."
 y item vestigio virgulas=16 texto="Dezesseis vírgulas em duas pilhas de oito. O dono achou que assim era menos roubo."
 
@@ -178,7 +178,7 @@ Q cartaz texto="“LEI DOS PARES: NINGUÉM SOZINHO, NINGUÉM TRISTE.” É o mes
 R cartaz texto="“SEU VIZINHO JANTA SOZINHO? CONTE PARA NÓS.” Alguém contou. Está escrito embaixo: “janta. e daí?”"
 U cartaz texto="“PROCURA-SE: VEZES.” O desenho é ruim. Alguém melhorou o decote a caneta e deixou o telefone do motel."
 W bicho duplaA duplaB raio=7 fiscal=1 se="!noiteParelha"
-X bicho grude@16 grude@28 raio=6 se="!noiteParelha"
+X bicho grude@16 parenteses@24 raio=6 se="!noiteParelha"
 Z bicho intimacao grude@10 raio=5 se="!noiteParelha"
 x item vestigio vestigio=6 texto="Um vestígio de *6*, embrulhado num cardápio para dois. Alguém comeu os dois pratos."
 y item vestigio virgulas=22 texto="Vinte e duas vírgulas num sapato, atrás da cerca. O outro sapato tem um bilhete: “no outro”."
@@ -396,7 +396,7 @@ f objeto fogueira
 b npc Basílio cena=basilioAvulsos parado=1
 0 npc "Quatrocentos e Quatro" cena=quatroZeroQuatro se="missao.naoachado = 'achou1'"
 W bicho juros@8 juros@5 raio=4
-T bicho intimacao@24 resto@9 raio=4
+T bicho intimacao@24 porcento@40 raio=4
 X bicho duplaA@30 duplaB@42 raio=4
 e item vestigio vestigio=10 texto="Um vestígio de *10*, embaixo de um travesseiro, com um bilhete: “para quando a gente sair”."
 n porta avulsos2 s:c
@@ -530,7 +530,7 @@ u objeto quadro cena=quadroPalacio
 M mesa
 6 goteira 6
 1 bicho reflexo@30 grude@15 grude@27 raio=3
-2 bicho reflexo@12 reflexo@20 intimacao@28 raio=3
+2 bicho reflexo@12 parenteses@36 intimacao@28 raio=3
 b npc Basílio cena=basilioPalacio parado=1
 t objeto poltrona
 0 npc "Quatrocentos e Quatro" cena=quatroZeroQuatro se="missao.naoachado = 'achou2'"
@@ -679,6 +679,6 @@ g gatilho cena=primeiroRiscado chao=: se="!primeiroRiscado"
 h gatilho cena=primeiroRiscado chao=. se="!primeiroRiscado"
 r npc Riscado dir=c parado=1 chao=: se="!primeiroRiscado"
 1 bicho riscado@21 riscado@33 raio=5
-2 bicho riscado@35 raio=4
+2 bicho riscado@35 maoLeve@21 raio=4
 v item vestigio vestigio=3 texto="Um vestígio de *3*, limpo. Alguém tirou de si e pendurou no galho, para poder passar."
 w item vestigio virgulas=17 texto="Dezessete vírgulas. Quem deixou aqui não contava com voltar."

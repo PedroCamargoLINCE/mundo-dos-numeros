@@ -16,6 +16,7 @@ const SOLTO := 0.95 ## quanto dura
 const FURO := 27.0 ## meia largura de cada furo da grade
 
 const JEITO := {
+	"maoLeve": "trombada", "parenteses": "parenteses", "porcento": "fatias",
 	"resto": "mordidas", "restao": "mordidas", "fiscalTres": "reguas", "fiscalSeis": "reguas", "fiscalNove": "reguas",
 	"oito": "infinito", "dado": "dados", "relogio": "ponteiros", "onze": "colunas", "umDez": "colunas", "umUm": "chuva",
 	"grude": "dupla", "duplaA": "dupla", "duplaB": "reguas", "juros": "juros", "reflexo": "cacos", "intimacao": "papeis", "cupido": "flechas", "carcereiro": "grades", "cadeado": "chaveiros", "prefeito": "divisao", "prefeitoVidro": "cacos",
@@ -26,6 +27,7 @@ const JEITO := {
 ## O segundo ataque de cada um. Quem bate mais de uma vez na mesma luta alterna entre os dois.
 const SEGUNDO := {
 	"resto": "corrente", "restao": "corrente", "fiscalTres": "trena", "fiscalSeis": "trena", "fiscalNove": "carimbada", "duplaA": "trena", "duplaB": "carimbada",
+	"maoLeve": "mordidas", "parenteses": "abraco", "porcento": "papeis",
 	"dado": "estilhaco", "relogio": "sinos", "grude": "abraco", "juros": "parcelas", "intimacao": "carimbada", "cupido": "abraco",
 	"capanga": "cerco", "gemeo": "corredor", "crupie": "roleta", "seguranca": "encontrao", "falsoPrimo": "cerco", "riscado": "corrente",
 	"cobrador": "cerco", "boleto": "carimbada", "bolaNeve": "avalanche", "frenteFria": "geada", "avaliador": "trena", "fiador": "parcelas", "parcela": "parcelas",
@@ -152,7 +154,7 @@ func passo(d: float, mexe: Vector2, pular := false, soltar := false) -> Array:
 		else: c.ativa -= d
 	casas = casas.filter(func(c): return c.ativa > 0)
 	for a in aneis: a.r += a.v * d
-	aneis = aneis.filter(func(a): return a.r < 420)
+	aneis = aneis.filter(func(a): return a.r < 420 and a.r > 10)
 	d = inteiro
 	if intocavel <= 0 and pulo <= 0:
 		var u = _pancada()
@@ -352,7 +354,7 @@ func _ponteiros(f: Dictionary, d: float) -> void:
 		f.centro = centro
 		var a := (eu - centro).angle() + PI if eu.distance_to(centro) > 5 else -PI / 2
 		for k in 2 if f.v >= 10 else 1:
-			linhas.append({ "a": centro, "b": centro + Vector2.from_angle(a) * 420, "ang": a, "gira": (1.05 + 0.4 * f.k) * (1 if k == 0 else -0.62) * (-1 if fontes.find(f) % 2 else 1), "larg": 13.0 - k * 4, "avisa": 0.75, "ativa": dura - 0.9, "uid": f.uid, "forma": "ponteiro" })
+			linhas.append({ "a": centro, "b": centro + Vector2.from_angle(a) * 420, "ang": a, "gira": (1.05 + 0.4 * f.k) * (1 if k == 0 else -0.62), "larg": 13.0 - k * 4, "avisa": 0.75, "ativa": dura - 0.9, "uid": f.uid, "forma": "ponteiro" })
 	# a badalada espera os ponteiros se abrirem: um pulo por vez
 	var p := linhas.filter(func(l): return l.uid == f.uid and l.has("gira"))
 	if f.v >= 13 and p.size() == 2 and absf(angle_difference(p[0].ang, p[1].ang)) > 1.5 and _hora(f, 1.9, d): aneis.append({ "p": f.centro, "r": 6.0, "v": 135.0, "buraco": (eu - f.centro).angle() + dado.randf_range(-1.0, 1.0), "abre": 0.55, "uid": f.uid })
@@ -671,6 +673,28 @@ func _geada(f: Dictionary, d: float) -> void:
 	gelado = 1.5; var lado := 1 if f.i % 2 else -1; var n := 7; var falta := int(eu.y / (TAM.y / n)); falta = clampi(falta + (2 if falta < 2 else -2 if falta > 4 else 2 if dado.randf() < 0.5 else -2), 0, n - 1)
 	for i in n:
 		if absi(i - falta) > 1: balas.append({ "p": Vector2(TAM.x / 2 - lado * (TAM.x / 2 + 20 + absi(i - falta) * 22), (i + 0.5) * TAM.y / n), "v": Vector2(lado * (190 + 20 * f.k), 0), "r": 7.0, "forma": "floco", "uid": f.uid })
+
+## Mão Leve: vem correndo da beirada, esbarra em você e volta por onde veio.
+func _trombada(f: Dictionary, d: float) -> void:
+	if not _hora(f, 0.66, d): return
+	var lado := 1 if f.i % 2 else -1; var y := clampf(eu.y + dado.randf_range(-34, 34), 20, TAM.y - 20)
+	for k in 2 if f.i % 3 == 0 else 1:
+		balas.append({ "p": Vector2(TAM.x / 2 - lado * (TAM.x / 2 + 16 + k * 46), y + k * 26), "v": Vector2(lado * 470, 0), "acel": Vector2(-lado * 330, 0), "r": 13.0, "dura": 3.0, "forma": "virgula", "uid": f.uid })
+
+## Dona Parênteses: um abraço que fecha em volta de você. Sai-se por onde ele não encosta.
+func _parenteses(f: Dictionary, d: float) -> void:
+	if aneis.any(func(a): return a.uid == f.uid and a.r > 46) or not _hora(f, 0.4, d): return # um abraço de cada vez
+	var c := eu.clamp(Vector2(70, 70), TAM - Vector2(70, 70))
+	var deita := PI / 2 if f.i % 3 == 0 else 0.0 # de vez em quando ela deita o abraço, e a saída passa para os lados
+	for k in [0.0, PI]: aneis.append({ "p": c, "r": 178.0, "v": -(104.0 + 16 * f.k), "buraco": k + deita, "abre": PI - 1.05, "uid": f.uid })
+
+## Dez Por Cento: corta a caixa em dez fatias, e só duas são suas.
+func _fatias(f: Dictionary, d: float) -> void:
+	if casas.any(func(c): return c.uid == f.uid) or not _hora(f, 0.35, d): return # uma cobrança de cada vez
+	var w := TAM.x / 10.0; var anda := dado.randi_range(1, 3); var minha := clampi(int(eu.x / w) + (anda if eu.x < TAM.x / 2 else -anda - 1), 0, 8)
+	for i in 10: # as de longe caem antes: dá para ver para que lado correr
+		var longe := minha - i if i < minha else i - minha - 1
+		if longe > 0: casas.append({ "q": Rect2(i * w, 0, w, TAM.y), "avisa": 1.25 - 0.1 * f.k - 0.06 * longe, "ativa": 0.26, "uid": f.uid })
 
 ## Avaliador: dou-lhe uma, dou-lhe duas, vendido. A terceira é maior e vem mais depressa.
 func _martelo(f: Dictionary, d: float) -> void:

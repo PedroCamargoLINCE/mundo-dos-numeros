@@ -26,6 +26,7 @@ var dado := RandomNumberGenerator.new()
 var crivo: Array = [] ## na arena com crivo: que primo ele chama em cada rodada, em ciclo (0 = descansa)
 var azarado := false ## o azar desta rodada já foi sorteado
 var conta := { "operacoes": 0, "zerados": 0, "igualados": 0, "riscados": 0, "moscas": 0, "esquivas": 0, "ilesas": 0, "guardados": 0, "fugiram": 0, "xp": 0, "virgulas": 0, "vestigios": [], "sinais": {} }
+var bolso := 0 ## quantas vírgulas há para roubar
 var ronda := {} ## quem vem se a briga demorar (nucleo/ronda.gd)
 var empreitada := {} ## outro jeito de a luta acabar (dados/empreitadas.gd)
 var puxado := 0 ## quantos passos já arrastaram quem está preso
@@ -47,7 +48,7 @@ static func dano_de(v, forca := 1.0) -> int:
 func _init(hs: Array, ins: Array, op := {}) -> void:
 	if op.has("semente"): dado.seed = op.semente
 	else: dado.seed = randi()
-	for k in ["sinais", "pode_igualar", "pode_conluio", "pode_fugir", "pode_una", "tinta_max", "ganho", "crivo", "azar", "pode_mania", "una_fala", "juros", "baixa", "duplas", "empreitada"]:
+	for k in ["sinais", "pode_igualar", "pode_conluio", "pode_fugir", "pode_una", "tinta_max", "ganho", "crivo", "azar", "pode_mania", "una_fala", "juros", "baixa", "duplas", "empreitada", "bolso"]:
 		if op.has(k): set(k, op[k])
 	tinta = op.get("tinta", mini(tinta_max, ganho + 2 + op.get("inicio", 0)))
 	vestigios = op.get("vestigios", {}).duplicate()
@@ -147,6 +148,8 @@ func prever(a: Dictionary) -> Dictionary:
 	if c > tinta: return _nao("Falta tinta: custa %d." % c, base)
 	for q in i.regras.get("recusa", {}): if h.id == q or op.parceiro != null and op.parceiro.id == q: return _nao(i.regras.recusa[q], base)
 	if i.fechado == a.sinal: return _nao("%s está fechado para %s." % [i.nome, a.sinal], base)
+	var quem := dentro_de()
+	if quem and quem != i.uid: return _nao("Primeiro quem está dentro.", base)
 	if i.regras.has("atras") and vivos().any(func(o): return o.get("tipo", "") == i.regras.atras): return _nao(i.regras.get("motivo", "Tem gente na frente."), base)
 	if i.regras.get("vidro", false): base.merge({ "ok": true, "valor": i.valor, "resto": null, "vidro": true }); return base
 	if a.sinal in i.regras.get("imune", []): return _nao(i.regras.get("motivo", "%s ignora %s." % [i.nome, a.sinal]), base)
@@ -162,6 +165,19 @@ func prever(a: Dictionary) -> Dictionary:
 	if r.resto != null and N.zero(r.valor): return _nao("Não cabe nem uma vez.", base)
 	base.merge(r)
 	return base
+
+## Quem está no abraço da Parênteses agora (0 = ninguém): só nele dá para mexer.
+func dentro_de() -> int:
+	for i in vivos():
+		var o = inimigo(i.memoria.get("dentro", 0))
+		if i.get("tipo", "") == "parenteses" and o != null and o.vivo: return o.uid
+	return 0
+## Quem cobra comissão cresce dez por cento a cada conta que vocês fazem com os outros.
+func _comissao(alvo: Dictionary, ev: Array) -> void:
+	for o in vivos():
+		if o.uid == alvo.uid or not o.regras.get("comissao", false): continue
+		var q := maxi(1, roundi(absf(N.real(o.valor)) * 0.1)); var antes: Vector3i = o.valor; var r := N.operar(o.valor, "+", N.de(q))
+		if r.ok: o.valor = r.valor; ev.append({ "t": "cresceu", "uid": o.uid, "sinal": "+", "com": N.de(q), "antes": antes, "depois": r.valor })
 
 func agir(a: Dictionary) -> Dictionary:
 	if fim != "": return _nao("A luta acabou.")
@@ -191,7 +207,7 @@ func agir(a: Dictionary) -> Dictionary:
 		return { "ok": true, "eventos": ev }
 	if p.resto != null: _soltar_resto(i, p.resto, h, ev)
 	_conferir(i, antes, ev)
-	_ligados(i, a.sinal, p.operando, ev)
+	_ligados(i, a.sinal, p.operando, ev); _comissao(i, ev)
 	if i.vivo and i.intencao.get("t", "") == "puxar": # com as mãos ocupadas ninguém se defende: larga e vem
 		i.intencao = { "t": "atacar", "alvo": h.id }
 		ev.append({ "t": "largou", "uid": i.uid, "texto": "" if conta.has("largou") else empreitada.larga }); conta.largou = 1

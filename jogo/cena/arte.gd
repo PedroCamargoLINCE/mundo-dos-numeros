@@ -188,6 +188,7 @@ static func veste(nome: String, t: String) -> Array:
 static func veste_atras(nome: String, t: String) -> String:
 	if nome.begins_with("colcha"): return _colcha(int(nome.substr(6)), t)
 	match nome:
+		"parenteses": return li("M-42 -8 Q-70 48 -42 110", t, 19) + li("M42 -8 Q70 48 42 110", t, 19) + li("M-42 -8 Q-70 48 -42 110", "#ffd45c", 9) + li("M42 -8 Q70 48 42 110", "#ffd45c", 9)
 		"vassoura": return g("translate(40 58) rotate(8)", li("M0 56 V-70", t, 9) + li("M0 54 V-68", "#c08a3a", 4) + fo("M-9 34 H9 L17 62 H-17 Z", "#ffd98a", t) + li("M-9 60 L-6 42 M0 60 V42 M9 60 L6 42", t, 2.6) + re(-10, 28, 20, 8, 2, "#e8213a", t, 3))
 		"xale": return fo("M-24 14 Q-52 50 -46 92 Q0 104 46 92 Q52 50 24 14 Z", "#f7ecd8", t)
 		"mochila": return re(-34, 34, 68, 44, 10, "#b8743a", t) + li("M-20 50 H20", t, 4)

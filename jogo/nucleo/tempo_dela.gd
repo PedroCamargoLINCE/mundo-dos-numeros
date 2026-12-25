@@ -114,5 +114,5 @@ func vai_pegar(o: Vector2, em: float) -> bool:
 	for c in g.casas: if c.avisa < em and c.q.has_point(o): return true
 	for a in g.aneis:
 		var q: Vector2 = o - a.p; var falta: float = q.length() - a.r
-		if falta > -12 and falta < a.v * em + 12 and absf(angle_difference(q.angle(), a.buraco)) > a.abre: return true
+		if falta > minf(0, a.v * em) - 12 and falta < maxf(0, a.v * em) + 12 and absf(angle_difference(q.angle(), a.buraco)) > a.abre: return true
 	return false

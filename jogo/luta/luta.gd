@@ -132,6 +132,9 @@ func _arrumar(anima := true) -> void:
 # ---------- a vez do grupo ----------
 func _rodar() -> void:
 	await casa.espera(0.55)
+	for i in b.vivos():
+		var f: String = "viu_" + i.get("tipo", "")
+		if i.get("apresenta", "") != "" and (i.has("volta") or not casa.m.v(f)): casa.m.e.bandeiras[f] = 1; await inim[i.uid].dizer(i.apresenta, robo); break
 	if b.empreitada.has("falas"): await _recado(b.empreitada.falas[0])
 	if b.boato.size(): await inim[b.boato.uid].dizer(b.boato.texto, robo)
 	await _chegar_batendo()
@@ -613,6 +616,7 @@ func _animar(ev: Array) -> void:
 			"levantou": her[e.quem].gente.humor = ""; tinta.tem = b.tinta; Som.toque("respira"); her[e.quem].avisar("De pé! +%d" % e.cura, Estilo.VERDE); await casa.espera(0.5)
 			"usou": Som.toque("pega"); her[e.heroi].avisar("+%d" % e.cura if e.cura else "+%d de tinta" % e.tinta, Estilo.VERDE); tinta.tem = b.tinta; await casa.espera(0.4)
 			"chamou": _por_inimigo(b.inimigo(e.novo)); inim[e.novo].position = Vector2(-200, 300); _arrumar(); Som.toque("resto"); await casa.espera(0.5); if e.has("texto"): await inim[e.novo].dizer(e.texto, robo)
+			"roubou": Som.toque("pega"); inim[e.uid].avisar("−%d vírgulas" % e.quanto, Estilo.SOL); inim[e.uid].tremer(); await casa.espera(0.6)
 			"apito": await _apito(e.perto)
 			"esperou": await casa.espera(0.25)
 			"recado": await _recado(e.texto)

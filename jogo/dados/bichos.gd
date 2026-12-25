@@ -7,6 +7,12 @@ static var TODOS := {
 		"sobre": "O que sobra quando uma conta dá errado. Não tem facção, não tem nome e não tem educação. Só fome." },
 	"restao": { "nome": "Restão", "valor": "7", "visual": "resto", "resto": true, "xp": 6, "virgulas": 6, "padrao": ["atacar", { "t": "operar", "sinal": "+", "com": "1" }],
 		"sobre": "Vários Restos que se juntaram. Ninguém ali dentro concorda com nada, exceto que você parece gostoso." },
+	"maoLeve": { "nome": "Mão Leve", "valor": "5", "veste": "boina luva", "cor": "cor3", "forca": 1.2, "xp": 9, "virgulas": 6, "regras": { "sem_crise": true }, "apresenta": "Boa tarde. Que bolso *bonito*.",
+		"sobre": "Não bate em ninguém por mal. Bate porque a pessoa se vira, e o bolso vira junto. Gasta tudo em roupa." },
+	"parenteses": { "nome": "Dona Parênteses", "valor": "24", "veste": "parenteses coque", "cor": "cor2", "forca": 0.8, "xp": 18, "virgulas": 12, "regras": { "sem_crise": true }, "apresenta": "Primeiro quem está *dentro*, meu bem. É a regra da casa.",
+		"sobre": "Trabalhou trinta anos no motel e nunca precisou levantar a voz. Quem ela abraça vai primeiro. Os outros esperam no corredor." },
+	"porcento": { "nome": "Dez Por Cento", "valor": "40", "veste": "monoculo gravata", "cor": "cor1", "forca": 1.15, "xp": 24, "virgulas": 40, "regras": { "sem_crise": true, "comissao": true }, "apresenta": "Eu não brigo. Eu *represento*. Dez por cento do que vocês fizerem com os outros.",
+		"sobre": "Empresário de todo mundo. Cada conta que você faz com um colega dele engorda ele um pouco. Com ele mesmo não: seria antiético." },
 	"fiscalSeis": { "nome": "Fiscal Seis", "valor": "6", "veste": "quepe", "cor": "regua", "xp": 7, "padrao": ["atacar", { "t": "fechar", "sinal": "−" }],
 		"sobre": "Agente da Régua. Mede tudo. Não pergunte onde ele guarda a trena." },
 	"oito": { "nome": "Fiscal Oito", "valor": "8", "veste": "quepe", "cor": "regua", "forca": 1.15, "xp": 16, "virgulas": 8, "regras": { "nao_zera": true },
@@ -146,6 +152,8 @@ const FUGA := [
 ]
 
 static var LOGICA := {
+	"maoLeve": { "pensar": _maoLeve },
+	"parenteses": { "pensar": _parenteses },
 	"boleto": { "pensar": _boleto },
 	"bolaNeve": { "pensar": _bolaNeve },
 	"avaliador": { "pensar": _avaliador },
@@ -168,6 +176,18 @@ static var LOGICA := {
 	"umDez": { "ao_igualar": _uns },
 	"umUm": { "ao_igualar": _uns },
 }
+
+## Bate uma vez, na segunda mete a mão no bolso, na terceira vai embora. O que ele leva se acerta em nucleo/mao_leve.gd.
+static func _maoLeve(b: Batalha, i: Dictionary):
+	if i.memoria.has("tem"): return { "t": "fugir" }
+	if i.passo == 0 or b.bolso <= 0: return "atacar"
+	return { "t": "fazer", "f": MaoLeve.roubar, "aviso": "está de olho no seu bolso" }
+
+## Abraça um dos outros por rodada, e só dá para mexer em quem está no abraço. Sozinha, não abraça ninguém.
+static func _parenteses(b: Batalha, i: Dictionary):
+	var outros := b.vivos().filter(func(o): return o.uid != i.uid and o.get("tipo", "") != "parenteses")
+	i.memoria.dentro = outros[i.passo % outros.size()].uid if outros.size() else 0
+	return "atacar"
 
 ## ---------- Abaixo de Zero ----------
 ## Vence em três rodadas: duas de aviso, e na terceira cobra de todo mundo e tira a segunda via (dobra).

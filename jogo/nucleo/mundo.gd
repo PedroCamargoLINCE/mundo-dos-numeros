@@ -620,6 +620,7 @@ func _bicho(i: String) -> Dictionary:
 	if i.contains("@"): d.valor = i.get_slice("@", 1)
 	if Bichos.LOGICA.has(t): d.merge(Bichos.LOGICA[t], true)
 	e.codice[t] = e.codice.get(t, 0) + 1
+	if t == "maoLeve": MaoLeve.vestir(e, d)
 	return d
 
 ## lista: ["resto@2", "oito", …]; op: fuga=nao, chefe=1, musica=…, tutorial=…, perder=pode
@@ -652,6 +653,7 @@ func batalhar(lista: Array, op := {}) -> String:
 	if b.fim == "vitoria": Colcha.anotar(e, b)
 	if b.fim == "vitoria":
 		if b.empreitada.has("marca"): e.bandeiras[b.empreitada.marca] = b.conta.get("levou", 0)
+		e.virgulas += MaoLeve.acertar(e, b)
 		if b.conta.has("ronda"): e.vigiar(-Ronda.ALIVIO)
 		if b.conta.has("abriu"): e.bandeiras.abriu91 = 1
 		if b.conta.fugiram: e.bandeiras.fugiram = e.bandeiras.get("fugiram", 0) + b.conta.fugiram # gente que vocês deixaram ir
@@ -676,7 +678,7 @@ func _nova_batalha(hs: Array, ins: Array, op: Dictionary) -> Batalha:
 		"sinais": e.sinais, "pode_igualar": e.pode_igualar, "pode_conluio": e.pode_conluio, "pode_una": v("somou") and "voce" in e.grupo, "tinta_max": e.tinta_max(), "ganho": e.ganho_tinta(), "inicio": (99 if v("cafe") else 0) + e.passivo("inicio") + (1 if e.dom("voce") else 0), "azar": Batalha.AZAR + (Batente.AZAR if e.dom("treze") else 0.0), "baixa": Batalha.BAIXA + (Batente.VISTA if e.dom("menosQuatro") else 0),
 		"duplas": Duplas.de(e), "habitos": e.habitos, "manias": e.manias, "pode_mania": bool(v("somou")), "una_fala": v("unaVoz") and not v("unaCalada") and not v("unaMente"),
 		"vestigios": e.vestigios, "itens": e.itens, "semente": dado.randi(), "crivo": Array(str(op.crivo).split(" ", false)) if op.has("crivo") else [], "juros": int(op.get("juros", 0)), "pode_fugir": op.get("fuga", "") != "nao" and not op.has("chefe"),
-		"empreitada": op.get("empreitada", {}),
+		"empreitada": op.get("empreitada", {}), "bolso": e.virgulas,
 	})
 
 func _positivos(d: Dictionary) -> Dictionary:

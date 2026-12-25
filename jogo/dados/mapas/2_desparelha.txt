@@ -51,7 +51,7 @@ c porta toca s:c trancada=tocaFechada
 3 bicho resto@3 resto@3
 4 bicho resto@4 resto@2
 5 bicho dado dado@2
-6 bicho resto@5
+6 bicho maoLeve@5
 7 bicho fiscalTres resto@4 fiscal=1
 m item memoria memoria=passagens
 r item vestigio vestigio=5 texto="Um vestígio de *5*, com marca de dentada. Resto não gosta de cinco."
