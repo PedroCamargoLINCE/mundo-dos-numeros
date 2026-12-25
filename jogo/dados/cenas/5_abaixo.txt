@@ -39,6 +39,7 @@ cena chegadaLago
   > Mais adiante, uma lanterna. Ela não ilumina nada: em volta dela o branco fica *escuro*, e é só ali que dá para enxergar alguma coisa. Tem um homem segurando.
   anda 4 -1 0
   olha 4 e
+  musica menosQuatro
   > Chapéu-coco, sobretudo abotoado até em cima, um carnê debaixo do braço. Ele olha o relógio antes de olhar para vocês.
   Menos Quatro: Sete minutos de queda. O normal é nove.
   Meia: A gente teve ajuda.
@@ -61,6 +62,7 @@ cena chegadaLago
   Menos Quatro: A cidade fica depois do lago. Eu levo. Pisem onde eu pisar, e não parem onde eu não parar.
   olha 4 b
   anda 4 -1 1
+  musica lugar
   > Ele dá um passo para o gelo e vai embora de pé, reto, sem mexer uma perna. Não olha para trás.
   anda 4 some
   Cinco: Ele fez isso de propósito?
@@ -75,11 +77,13 @@ cena quatroMargem
   Menos Quatro: Sem parar. É a única regra que o gelo tem.
 
 cena lagoVista
+  musica silencio
   camera 0 7 1.8
   quadro lagoZero
   > O lago.
   > Tem gente dentro dele. De pé, no gelo, até onde a lanterna escura deixa ver. Nem em cima, nem embaixo. Parados no meio de alguma coisa que estavam fazendo.
   quadro fim
+  musica lugar
   camera 0 0 1.2
   Treze: Eles estão…
   Menos Quatro: Estão *aqui*. É o que se pode dizer.
@@ -399,6 +403,7 @@ cena oitoGuiche
       - Oito do Guichê: Sem senha eu não posso atender. Com senha também não, mas aí é por outro artigo.
       - Oito do Guichê: Diz para ele que eu estou comendo direito. Não diz que fui eu que disse.
     fim
+  musica oito
   > Atrás do guichê, um quepe sem distintivo. Embaixo do quepe, alguém que vocês conhecem de uma ponte, de uma torre e de uma ladeira.
   Oito do Guichê: Senha.
   eu: Fiscal?
@@ -408,6 +413,7 @@ cena oitoGuiche
   Oito do Guichê: Consta que eu errei catorze réguas a três metros de uma cama em movimento. Abriram processo por incompetência.
   Oito do Guichê: Eu me defendi. Declarei que tinha errado de propósito.
   Oito do Guichê: Abriram outro.
+  musica silencio
   Menos Quatro: Oi, filho.
   > O carimbo para no ar.
   Oito do Guichê: Pai. Pega uma senha.
@@ -418,6 +424,7 @@ cena oitoGuiche
     Una: Que reencontro bonito. Os dois se dão *tão* bem.
   senao
     Una: Onze anos, e é isso.
+  musica lugar
 
 cena menosCem
   se missao.una = "leilao"
@@ -811,6 +818,7 @@ cena camaPensao
 cena noitePensao
   > Quarto um. Três camas e um colchão, que a Casa não esperava tanta gente num devedor só.
   > Ninguém fala do leilão. Fala-se do colchão, da goteira, de quem ronca. O Treze pede desculpa por roncar antes de dormir, para adiantar.
+  musica silencio
   > Você espera todo mundo apagar e pergunta de novo, para dentro.
   eu: Una.
   > Nada.
@@ -829,6 +837,7 @@ cena noitePensao
   > Está nevando dentro do quarto, por uma fresta. A Meia calça a bota com um pé de meia só, depressa, de costas.
   Meia: Não pergunta.
   > Em cima do seu travesseiro, um recibo da Casa: “Entrada do lote cinco: *paga*. Saldo: os mesmos trezentos, que entrada não abate.”
+  musica menosQuatro
   > O Menos Quatro está de pé na janela, de chapéu. Pelo jeito, desde ontem.
   Menos Quatro: Eu levei vocês até ela.
   Menos Quatro: Não foi acaso eu estar no lago com a lanterna. Foi encomenda. “Vai cair gente de cima, traz para mim.” Em troca, ela perdoava os meus onze anos.
@@ -838,6 +847,7 @@ cena noitePensao
   Menos Quatro: Não vale. Dívida que se paga com a dívida dos outros continua aí. Só muda de bolso.
   Menos Quatro: Ela não vai dizer onde mora o Menos. Amanhã, e amanhã. Eu digo.
   Menos Quatro: *Vila do Avesso*, ao sul. A corrente do caminho particular fui eu que pus. Ele mora embaixo do assoalho de uma casa que vocês conhecem.
+  musica lugar
   marca pensaoNoite
   marca confessou
   missao una avesso
@@ -874,8 +884,10 @@ cena circo
   Menos Oito: Então é meu. Eu sou o que sobrou daquela altura.
   Menos Quatro: Aqui embaixo não tem circo.
   Menos Oito: E daí?
+  musica circo
   > E daí que o Cinco afasta as camas. A Meia vende ingresso na porta para um público de ninguém, e dá o troco errado. O Treze faz malabarismo com três sapatos. Os três caem na cabeça dele, um de cada vez, na ordem.
   > O Menos Oito ri. Ri de dobrar. Do outro lado do risco de giz, uma cama feita finge que não escuta.
+  musica silencio
   Menos Oito: E o senhor? Faz o quê?
   > O Menos Quatro tira o chapéu. Arregaça a manga, uma dobra só. Passa a mão por trás da orelha do menino e volta com uma *vírgula*.
   > A mão está tremendo. Ele treinou isso onze anos, sozinho, sem ter a orelha de ninguém.
@@ -883,12 +895,14 @@ cena circo
   Menos Quatro: É um número só. O circo acabou.
   Menos Oito: *De novo.*
   > Ele faz de novo.
+  musica circo
   > Na porta, de quepe na mão, alguém assistiu ao fim. Não entra, que o lado de cá do risco não é o dele.
   Oito do Guichê: Faltou o palhaço.
   Menos Quatro: Eu estava de palhaço.
   Oito do Guichê: …Estava.
   item promessa -1
   missao circo feita
+  musica lugar
 cena oitoQuarto
   rodizio
     - Oito do Guichê: Fora do expediente eu não atendo. …Senta. Do lado de cá.
@@ -1077,6 +1091,7 @@ cena carteiraCartas
     cena unaVolta
     fim
   > O tampo da carteira é feito de carta. Três, coladas lado a lado, pedaço por pedaço. Onde faltou cinza, ele deixou o buraco.
+  musica tresCartas
   > A *primeira*. Papel bom, selo caro.
   > “Ao Departamento de Contagem. Quanto vale *um nome*? De alguém que faz conta. Pergunto por perguntar.”
   > A *segunda*.
@@ -1085,6 +1100,7 @@ cena carteiraCartas
   > “Desisto. Risquem tudo. Eu vou contar para ele, e a gente dá um jei…” O resto queimou. No canto de cima, onde vai o selo, não tem marca de selo. Nunca teve.
   > Embaixo, a lápis, na letra do Menos Nove: “*Devolvida ao fogo por falta de selo. Três vírgulas.*”
   memoria terca
+  musica tresCartas
   marca leuCartasBaixo
   se negativo
     > Você chama por ela. Deste lado do zero não vem nada.
@@ -1114,6 +1130,7 @@ cena unaVolta
   Una: O que você ia comprar com as cinco. Eu comi o de quarta. Estava na sua gaveta.
   xp 80
   missao una menosNove
+  musica lugar
 
 # ---------- 10. a diferença ----------
 cena diferenca
@@ -1184,6 +1201,7 @@ cena cofreChega
   Menos Cem: Não leve a mal. Eu não sou o problema de ninguém. Eu sou só a *soma*. Quer ver?
   luta menosCem caderneta chefe=1 juros=2 musica=menoscem fuga=nao
   marca venceuCem
+  musica silencio
   > Na caderneta dela, pela primeira vez, a última linha dá um número sem traço na frente. *Quatro.*
   Menos Cem: Eu estou no azul.
   > Ela diz isso do jeito que os outros dizem “eu estou sozinha”.
@@ -1195,6 +1213,7 @@ cena cofreChega
   > A Menos Cem olha a xícara que nunca tinha sido usada. Está cheia, e esfriando.
   Menos Cem: Leve o original, meu amor. E a carta. Mas sem selo eu não posso dar baixa. Eu sou muita coisa, e sou correta.
   > Três vírgulas. Você põe a mão no bolso, e o bolso deve trezentas.
+  musica tresCartas
   > O Cinco põe uma vírgula em cima da mesa. Não diz nada.
   > O Treze põe outra. Pede desculpa por ser só uma.
   > A Meia olha as duas. Tira uma do sapato, que é onde ela guarda as de verdade.
@@ -1223,6 +1242,7 @@ cena reguaDesce
   > A praça está vazia. No Vermelho, praça vazia quer dizer que chegou alguém que *cobra de verdade*.
   > Da porta da Casa vem um tique. Tique. Tique. Você conhece o som: agulha de crochê batendo em metal.
   efeito tremor
+  musica derivada
   > A *Derivada*. Consertada, com solda nova, e com as agulhas da Madrinha ainda presas lá dentro. Atrás dela, de prancheta, a Inspetora Cem.
   Inspetora Cem: Boa noite. Lote cinco, dívida de um nome. A Casa informou a quitação.
   Inspetora Cem: A Régua não reconhece quitação por carta com três selos de uma vírgula. O regulamento pede um selo de três.
@@ -1239,9 +1259,11 @@ cena reguaDesce
   cena linhaGiz
 cena linhaGiz
   > O carrinho bate na margem e se desmancha em casquinha. Atrás de vocês o lago vem abrindo, placa por placa. Os zerados continuam de pé, olhando para onde sempre olharam.
+  musica derivada
   > A máquina vem por cima do gelo que sobrou. Tique. Tique.
   Inspetora Cem: Noventa e nove por cento das fugas acabam em margem. Esta é a margem.
   > Alguém passa por vocês, andando, de quepe sem distintivo. Vai até o meio do gelo, entre a máquina e vocês. Tira do bolso um toco de giz e uma régua.
+  musica silencio
   > Risca uma linha. Reta. De uma beira à outra.
   Oito do Guichê: Daqui não passa.
   Inspetora Cem: Atendente. Com que autoridade?

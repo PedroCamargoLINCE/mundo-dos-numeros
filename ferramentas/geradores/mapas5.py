@@ -221,7 +221,7 @@ m mesa
 ''')
 
 # ---------- Frigorífico ----------
-mapa(["frigorifico","nome Frigorífico do Menos Vinte","regiao abaixo_dentro","musica gelo","dentro","base _"],[
+mapa(["frigorifico","nome Frigorífico do Menos Vinte","regiao abaixo_dentro","musica sorvete","dentro","base _"],[
 "!!!!!!!!!!!!!!!",
 "!@@__V______@@!",
 "!w____!!!!!!!!!",
@@ -333,7 +333,7 @@ i item cinza item=cinza texto="Cinza de carta: “…*sua, sempre,*…”. A ass
 ''')
 
 # ---------- Casa do Menos Nove ----------
-mapa(["casaMenosNove","nome Embaixo do assoalho","regiao avesso_dentro","musica avesso","dentro","abrigo","base _","refugio s:c"],[
+mapa(["casaMenosNove","nome Embaixo do assoalho","regiao avesso_dentro","musica menosNove","dentro","abrigo","base _","refugio s:c"],[
 "!!!!!!!!!!!!",
 "!@@K__9__@@!",
 "!__________!",

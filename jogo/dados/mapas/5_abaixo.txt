@@ -240,7 +240,7 @@ m mesa
 mapa frigorifico
 nome Frigorífico do Menos Vinte
 regiao abaixo_dentro
-musica gelo
+musica sorvete
 dentro
 base _
 grade
@@ -379,7 +379,7 @@ i item cinza item=cinza texto="Cinza de carta: “…*sua, sempre,*…”. A ass
 mapa casaMenosNove
 nome Embaixo do assoalho
 regiao avesso_dentro
-musica avesso
+musica menosNove
 dentro
 abrigo
 base _
