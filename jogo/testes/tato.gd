@@ -4,7 +4,7 @@ extends SceneTree
 var pr: Principal
 var erros := 0
 var certas := 0
-const PARTES := ["cama_", "andar", "conversa", "porta", "escolha", "aula", "pressa", "mira", "pausar", "refazer", "rastro", "cama", "sinais", "conluio", "mesa", "vidro", "ponteiros", "estreia", "patio", "dicas", "teclas", "pegadas"]
+const PARTES := ["cama_", "andar", "conversa", "porta", "escolha", "aula", "pressa", "mira", "pausar", "refazer", "rastro", "cama", "sinais", "conluio", "mesa", "vidro", "ponteiros", "estreia", "patio", "dicas", "teclas", "gesto", "pegadas"]
 func _init() -> void: _ir.call_deferred()
 func e(cond: bool, t: String) -> void:
 	if cond: certas += 1
@@ -270,6 +270,17 @@ func teclas() -> void:
 	var guardado: Dictionary = pr.ajustes.teclas.duplicate(true); pr.ajustes.teclas = {}; pr.aplicar_ajustes(false); e(Teclas.trocas().is_empty() and Teclas.principal("correr") == KEY_SHIFT, "volta ao de fábrica")
 	pr.ajustes.teclas = guardado; pr.aplicar_ajustes(false); e(Teclas.trocas() == guardado, "e o que foi guardado volta igual"); await tecla(KEY_ESCAPE); await q(10); e(pr.aberto == null, "Esc sempre fecha")
 	pr.ajustes.teclas = {}; pr.aplicar_ajustes(); Controle.esquecer()
+
+## A mão de quem joga dentro da cena: abraço que se segura, passo que é seu, valsa que leva quem não aperta.
+func gesto() -> void:
+	await entrar("vila", "a:b"); var fim := [0]; var faz := func(a: Array): await Gesto.fazer(pr, a); fim[0] += 1
+	aperta("confirmar", true); await q(2); faz.call(["segura", "0.8"]); await seg(1.2); var g: Gesto = pr.frente.get_child(-1)
+	e(fim[0] == 0 and g.forca == 0, "a tecla que já vinha apertada não abraça sozinha"); aperta("confirmar", false); await seg(0.1)
+	aperta("confirmar", true); await seg(0.5); await foto("gesto1"); var meio := g.forca; aperta("confirmar", false); await seg(0.15); e(meio > 0.4 and g.forca < meio and fim[0] == 0, "largou antes, volta devagar")
+	aperta("confirmar", true); await seg(1.5); aperta("confirmar", false); e(fim[0] == 1, "segurou, abraçou"); await q(3)
+	faz.call(["passo", "d"]); await seg(1.0); await foto("gesto2"); e(fim[0] == 1, "o passo espera"); aperta("esquerda", true); await seg(0.1); aperta("esquerda", false); await seg(0.5); e(fim[0] == 2, "qualquer lado é um passo")
+	var x := pr.palco.eu.position; faz.call(["danca", "4"]); await seg(0.5); await toca("cima"); await seg(0.4); await foto("gesto3"); e(pr.palco.eu.position != x, "dança"); await seg(Gesto.LEVA * 4 + 0.6)
+	e(fim[0] == 3 and pr.palco.eu.position.distance_to(x) < 2, "quem não aperta é levado, e a volta termina onde começou")
 
 func pegadas() -> void:
 	await entrar("vila", "a:b", { "missoes": { "una": "procurar" }, "ordem_missoes": ["una"] }); var g := pr.palco.pegadas

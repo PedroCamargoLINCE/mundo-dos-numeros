@@ -778,7 +778,7 @@ cena festaNaPraca
   marca tocouValsa
   musica valsa
   danca sim
-  espera 3
+  gesto danca 8
   quadro valsa
   > Um, dois, três. A cidade inteira, que nunca acertou um passo, acerta.
   espera 3
@@ -843,6 +843,7 @@ cena sobranteZerado
   se !unaSobrante
     marca unaSobrante
     Una: Fica um pouco. Não fala nada.
+    gesto segura 2.4
     > Você fica um pouco.
     fim
   > Você segura por um tempo. Não sobra ninguém na praça sem fazer isso, um por vez, todos os dias.
@@ -887,6 +888,7 @@ cena unaFala
   Una: Eu estou dentro de VOCÊ, seu imbecil, define viva! É apertado, é escuro, e você canta no banho! O dia inteiro uma música só, e ERRADA!
   > Você ri. Depois o riso muda de ideia no meio do caminho e você tem que sentar no chão.
   Una: Ei. Ei. Respira. Eu também estou chorando. É o mesmo olho, idiota.
+  gesto segura 2
   Cinco: Com quem… com quem você está falando?
   eu: Com ela.
   Cinco: Ah.

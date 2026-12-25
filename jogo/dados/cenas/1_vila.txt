@@ -229,6 +229,7 @@ cena voNoveSoma
   missao una ponte
   Vó Nove: E vem cá. Me dá um abraço. Nos dois.
   quadro abracoVo
+  gesto segura 1.8
   cena medirVo
   cena maoAbraco
 

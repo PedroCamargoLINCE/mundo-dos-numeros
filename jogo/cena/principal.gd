@@ -352,6 +352,7 @@ func efeito(nome: String, d: Dictionary) -> void:
 			placa.ks = []; await _iris(0.0, 0.22)
 		"volta": palco.eu.scale = Vector2.ONE; palco.eu.rotation = 0; palco.eu.position = Palco.pe(m.e.x, m.e.y); palco.eu.olhar = Vector2.ZERO; palco._espalhar(); palco.camera.position = palco.eu.position; palco.camera.reset_smoothing(); await _iris(1700.0, 0.25)
 		"derivar": await Cartoes.derivar(self)
+		"gesto": if not robo: await Gesto.fazer(self, d.a)
 		"quadro":
 			if quadro_ != null: await quadro_.fechar(); quadro_ = null
 			if d.a[0] != "fim": quadro_ = Quadro.abrir(d.a[0], m); camada_quadro.add_child(quadro_); await espera(0.45)
