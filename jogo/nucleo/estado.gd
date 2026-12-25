@@ -6,13 +6,16 @@ const VERSAO := 1
 const GRUPO := 4 ## quantos andam e lutam juntos; o resto espera na reserva
 const CAMPOS := ["valor", "valor_base", "nivel", "xp", "virgulas", "vigilancia", "grupo", "reserva", "vida", "sinais",
 	"pode_igualar", "pode_conluio", "vestigios", "itens", "bandeiras", "vencidos", "missoes", "ordem_missoes", "memorias",
-	"codice", "mapa", "x", "y", "dir", "descanso", "zerados", "igualados", "contas", "valores", "passos", "tempo", "riscos"]
+	"codice", "mapa", "x", "y", "dir", "descanso", "zerados", "igualados", "contas", "valores", "passos", "tempo", "riscos",
+	"habitos", "manias", "maior_divida", "vestidos"]
 
 var valor := "1"
 var valor_base := "1"
 var nivel := 1
 var xp := 0
-var virgulas := 0
+var virgulas := 0: ## abaixo de zero é fiado (nucleo/fiado.gd)
+	set(q): virgulas = q; maior_divida = maxi(maior_divida, -q)
+var maior_divida := 0
 var vigilancia := 0
 var grupo: Array = ["voce"]
 var reserva: Array = []
@@ -38,6 +41,9 @@ var igualados := 0
 var contas := 0
 var valores: Array = ["1"]
 var passos := 0
+var habitos := {} ## quantas vezes cada coisa se repetiu nas lutas (nucleo/manias.gd)
+var manias: Array = []
+var vestidos := {} ## adereço → quem usa (nucleo/vestir.gd)
 var riscos := {} ## id → quantas vezes a pessoa se mediu no batente (nucleo/batente.gd)
 var tempo := 0.0
 
@@ -45,13 +51,13 @@ func _init() -> void:
 	vida = { "voce": vida_max("voce") }
 
 ## Até a 0.4.0 o nível sozinho dava 4 de vida. Quem vem de lá fica com isso até a primeira medida, para não acordar mais fraco no meio da estrada.
-func vida_max(id: String) -> int: return 16 + Gente.HEROIS[id].vida + nivel * (4 if bandeiras.has("deAntes") else 3) + riscos.get(id, 0) * Batente.VIDA + passivo("vida")
+func vida_max(id: String) -> int: return 16 + Gente.HEROIS[id].vida + nivel * (4 if bandeiras.has("deAntes") else 3) + riscos.get(id, 0) * Batente.VIDA + maxi(Vestir.soma(self, id, "vida"), bandeiras.get("bolsoAntigo", 0))
 func riscos_livres() -> int: return nivel - 1 - riscos.values().reduce(func(a, b): return a + b, 0)
 func dom(id: String) -> bool: return id in grupo and riscos.get(id, 0) >= Batente.DOM
-## Soma do que os adereços guardados no bolso dão.
+## Soma do que os adereços de quem está no grupo dão para todos.
 func passivo(q: String) -> int:
 	var s := 0
-	for id in itens: s += Itens.TODOS[id].get("passivo", {}).get(q, 0)
+	for id in grupo: s += Vestir.soma(self, id, q)
 	return s
 func tinta_max() -> int: return 8 + nivel / 2
 func ganho_tinta() -> int: return 3 + nivel / 5
@@ -92,6 +98,7 @@ static func de_dados(d) -> Estado:
 	for c in CAMPOS:
 		if d.has(c): e.set(c, _inteiros(d[c]) if c != "tempo" else float(d[c]))
 	if not d.has("riscos"): e.bandeiras.deAntes = 1 # salvo até a 0.4.0
+	if not d.has("vestidos"): Vestir.arrumar(e)
 	for id in e.vida: if Gente.HEROIS.has(id): e.vida[id] = mini(e.vida[id], e.vida_max(id))
 	return e
 

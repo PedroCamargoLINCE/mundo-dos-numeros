@@ -45,7 +45,7 @@ static func aprendeu(casa: Principal, s: String) -> void:
 static func mudou(casa: Principal, d: Dictionary) -> void:
 	Som.toque("mudou")
 	var c := _fundo(casa, Estilo.CEU)
-	var g := Pessoa.criar({ "valor": d.antes }.merged(Gente.HEROIS.voce), Paletas.TODAS.vila, 300)
+	var g := Pessoa.criar({ "valor": d.antes }.merged(Vestir.heroi(casa.m.e, "voce")), Paletas.TODAS.vila, 300)
 	var meio := casa.get_viewport().get_visible_rect().size / 2
 	g.position = meio + Vector2(0, 60); c.add_child(g)
 	var t := g.create_tween()

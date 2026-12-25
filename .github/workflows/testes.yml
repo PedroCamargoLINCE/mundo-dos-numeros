@@ -63,6 +63,7 @@ jobs:
     name: Publicar a versão nova
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     needs: [regras, tela, programa, windows]
+    concurrency: publicar # dois envios seguidos para a main não publicam a mesma versão ao mesmo tempo
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:

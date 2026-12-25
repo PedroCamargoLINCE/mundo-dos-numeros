@@ -1,0 +1,71 @@
+# Fiado: a caderneta de capa preta. Quem chama é nucleo/fiado.gd, na primeira vez em que falta dinheiro numa loja com `fiado=cena`.
+# De quem é a caderneta só se conta no ato 4. Ninguém aqui sabe, e ninguém aqui diz.
+
+cena fiadoVinte
+  Caixeiro Vinte: Faltou? Acontece. Faltar é a coisa que mais acontece na estrada.
+  > Ele olha para um lado, para o outro e para o lugar onde ficava a mula. Depois tira de baixo do banco uma *caderneta* de capa preta.
+  Caixeiro Vinte: Leva hoje e assina aí. A caderneta não é minha. Passa um pessoal, recolhe, traz de volta.
+  eu: Que pessoal?
+  Caixeiro Vinte: Muito educado. É tudo o que eu sei, e já acho bastante.
+  cena fiadoAssinar
+
+cena fiadoAlfaiate
+  Alfaiate Vinte e Um: A peça gostou de você, você gostou da peça, e só o bolso não foi consultado.
+  > Da gaveta das agulhas sai uma *caderneta* de capa preta, com elástico.
+  Alfaiate Vinte e Um: Não sou eu que cobro. Eu só empresto a caneta.
+  cena fiadoAssinar
+
+cena fiadoTroco
+  Dona Vinte e Nove: Está curto? Então é na *caderneta*.
+  > Ela põe no balcão uma caderneta de capa preta. O porrete fica do lado, fazendo companhia.
+  Dona Vinte e Nove: O porrete é meu. A caderneta é de outra gente. Eu tenho mais medo da caderneta.
+  cena fiadoAssinar
+
+cena fiadoBanca
+  Setenta e Um da Banca: Dívida aqui se perdoa. Eu só não disse quem é que perdoa.
+  > Ele empurra uma *caderneta* de capa preta por baixo do jornal, sem olhar para ela.
+  cena fiadoAssinar
+
+cena fiadoAssinar
+  > A página está limpa. A caneta já vem aberta.
+  se unaVoz
+    Una: Papel bom. Desconfia de papel bom.
+  escolha : Assinar?
+    - Assinar
+      marca caderneta
+      > O seu nome seca na hora.
+    - Fechar a caderneta
+      > Você fecha. O elástico volta sozinho para o lugar.
+
+# A segunda loja em diante.
+cena fiadoOutra
+  rodizio
+    - > Do fundo do balcão sai uma caderneta de capa preta, com elástico. Ela abre sozinha na sua página.
+      eu: Eu assinei isso em outro lugar.
+      > O que você deve está todo lá, somado, com uma letra que não é a de ninguém desta loja.
+    - > A caderneta já está em cima do balcão quando você chega.
+
+cena fiadoNoite
+  > Quando você acorda, tem um papel dobrado em quatro do lado da sua cabeça.
+  > É o que você devia ontem, riscado. Embaixo, na mesma letra bonita: *{devendo}*.
+  se unaVoz
+    Una: Alguém entrou aqui de noite para fazer *isso*?
+  senao
+    eu: Cresceu.
+  se tem.meia
+    Meia: Dez por cento por noite, e dobrado com capricho. Eu queria conhecer essa gente.
+
+cena fiadoPagou
+  rodizio
+    - > A caderneta já está aberta em cima do balcão. Um risco reto atravessa tudo o que você devia.
+      > Embaixo alguém escreveu “volte sempre”. A página seguinte tem o seu nome no alto, e é maior.
+      se unaVoz
+        Una: Do “sempre” eu não gostei.
+    - > Outro risco reto, outra página limpa. Esta é maior ainda.
+    - > Um risco reto. Do lado, a letra bonita anotou uma palavra só: “pontual”.
+
+# Na padaria da vila, pendurada num prego.
+cena cadernetaPadaria
+  > Uma caderneta de capa preta, pendurada num prego. O elástico nunca foi tirado.
+  Um da Padaria: Deixaram aí faz onze anos. Um homem educado. Disse que voltava para buscar.
+  > Ele limpa o pó dela todo dia. Dá para ver o quadrado limpo na parede.
