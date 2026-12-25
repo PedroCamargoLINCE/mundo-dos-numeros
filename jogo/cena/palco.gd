@@ -10,6 +10,7 @@ const CORRE := 1.6
 var m: Mundo
 var p: Dictionary
 var chao := Chao.new()
+var pedras := PatioChao.new() ## as cem casas do Pátio
 var pilha := Node2D.new()
 var camera := Camera2D.new()
 var desvio := Vector2.ZERO ## quanto a câmera olha para fora de você, nas cenas
@@ -31,7 +32,7 @@ signal pisou
 signal mexer(c)
 
 func _ready() -> void:
-	add_child(chao); add_child(pilha); add_child(camera); add_child(balao)
+	add_child(chao); add_child(pedras); pedras.z_index = -1; add_child(pilha); add_child(camera); add_child(balao)
 	pilha.y_sort_enabled = true
 	camera.position_smoothing_enabled = true; camera.position_smoothing_speed = 7.0
 	balao.z_index = 50; chao.z_index = -2 # tapetes de saída e chapas ficam em -1, entre o chão e os pés
@@ -43,7 +44,7 @@ func montar(mundo: Mundo) -> void:
 	RenderingServer.set_default_clear_color(Color(p.fora))
 	for f in pilha.get_children(): f.queue_free()
 	nos = {}; rota = []; alvo = null; desvio = Vector2.ZERO; danca = false
-	chao.preparar(m, p)
+	chao.preparar(m, p); pedras.m = m; pedras.p = p; pedras._pos = {}; pedras.visible = m.patio != null
 	var g: Array = m.mapa().grade
 	for y in g.size(): for x in g[y].length():
 		match m.chao(Vector2i(x, y)):
@@ -207,10 +208,24 @@ func _process(d: float) -> void:
 		if _tique > 0.42: _tique = 0.0; m.tique()
 		_passada += d
 		if _passada > 0.2: _passada = 0.0; m.corrida()
+		if m.patio != null: _patio(m.passar_patio(d))
 	_andar(d)
 	camera.position = eu.position + Vector2(0, -24) + desvio
 	if vidro != null: _refletir(d)
 	_dica()
+
+## O que o Pátio fez agora: a voz chama, o chão cai, o chão volta.
+signal chamou(ks)
+func _patio(ev: String) -> void:
+	match ev:
+		"avisa": Som.toque("avisa"); chamou.emit(m.patio.ks())
+		"cai":
+			Som.toque("cai"); chamou.emit(null)
+			for i in nos: if m.coisas[i].has("volta_em"): _afundar(nos[i])
+		"volta": chamou.emit([])
+	if ev != "": for i in nos: if m.coisas[i].tipo == "bicho" and m.ativa(m.coisas[i]) and not nos[i].visible: nos[i].scale = Vector2.ONE; nos[i].visible = true; nos[i].position = pe(m.coisas[i].x, m.coisas[i].y)
+func _afundar(n: Node2D) -> void:
+	var t := create_tween(); t.tween_property(n, "scale", Vector2(0.05, 0.05), 0.32).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN); t.tween_callback(func(): n.visible = false)
 
 func _portoes() -> void:
 	for i in nos: if m.coisas[i].tipo in ["portao", "npc", "item"]: conferir(); return

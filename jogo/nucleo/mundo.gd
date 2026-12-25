@@ -13,6 +13,7 @@ var ui
 var e: Estado
 var coisas: Array[Dictionary] = []
 var reflexo = null ## no Palácio, quem está do outro lado do vidro: Vector2i, ou null onde não há espelho
+var patio: Patio ## o chão numerado do Crivo, nos mapas que têm um
 var fixo := {}
 var ocupado := false
 var abortou := false ## uma derrota no meio de uma cena interrompe a cena
@@ -41,6 +42,7 @@ func aqui() -> Vector2i: return Vector2i(e.x, e.y)
 func montar() -> void:
 	var m := mapa()
 	coisas = []; fixo = {}; reflexo = null
+	patio = Patio.new(m) if m.patio != "" else null
 	for y in m.grade.size():
 		var l: String = m.grade[y]
 		for x in l.length():
@@ -325,6 +327,30 @@ func caminho(p: Vector2i):
 				veio[b] = a; fila.append(b)
 	return null
 
+# ---------- o Pátio ----------
+## Um pedacinho de tempo do crivo. Devolve o que aconteceu, para a tela tocar e tremer.
+func passar_patio(d: float) -> String:
+	if patio == null or ocupado or v("patioParado"): return ""
+	for c in coisas:
+		if c.has("volta_em"):
+			c.volta_em -= d
+			if c.volta_em <= 0: c.erase("volta_em"); c.sumiu = false; c.x = c.x0; c.y = c.y0; c.pausa = 3
+	var ev := patio.anda(d)
+	if patio.fase == "caido":
+		for c in coisas: if c.tipo == "bicho" and ativa(c) and patio.caiu(Vector2i(c.x, c.y)): c.sumiu = true; c.volta_em = 5.0
+		if patio.caiu(aqui()): cair_no_patio()
+	elif ev == "fim": rodar(func(): await Roteiro.rodar(mapa().patioFim, self))
+	return ev
+func cair_no_patio() -> void:
+	await rodar(func():
+		patio.quedas += 1; e.bandeiras.quedasPatio = v("quedasPatio") + 1
+		await ui.efeito("buraco", { "n": patio.numero(aqui()) })
+		for id in e.grupo: e.vida[id] = maxi(1, e.vida.get(id, 1) - ceili(e.vida_max(id) * 0.1))
+		por(mapa().refugio)
+		if patio.acaba: patio.recomecar()
+		await ui.efeito("volta", {})
+		if patio.quedas in [1, 4, 9] and Roteiro.cenas.has("queda%d" % patio.quedas): await Roteiro.rodar("queda%d" % patio.quedas, self))
+
 # ---------- palavras das condições (se …) ----------
 func v(nome: String):
 	match nome:
@@ -505,10 +531,10 @@ func batalhar(lista: Array, op := {}) -> String:
 	var hs := []
 	for id in e.grupo:
 		var g: Dictionary = Gente.HEROIS[id]
-		hs.append({ "id": id, "nome": N.nome(e.valor) if id == "voce" else g.nome, "valor": e.valor_de(id), "vida": maxi(1, e.vida.get(id, e.vida_max(id))), "vida_max": e.vida_max(id), "vocacao": g.get("vocacao", "") })
+		hs.append({ "id": id, "nome": N.nome(e.valor) if id == "voce" else g.nome, "valor": e.valor_de(id), "vida": maxi(1, e.vida.get(id, e.vida_max(id))), "vida_max": e.vida_max(id), "vocacao": g.get("vocacao", ""), "guarda": g.has("guarda") })
 	var b := Batalha.new(hs, ins, {
 		"sinais": e.sinais, "pode_igualar": e.pode_igualar, "pode_conluio": e.pode_conluio, "pode_una": v("somou") and "voce" in e.grupo, "tinta_max": e.tinta_max(), "ganho": e.ganho_tinta(), "inicio": e.passivo("inicio"),
-		"vestigios": e.vestigios, "itens": e.itens, "semente": dado.randi(), "pode_fugir": op.get("fuga", "") != "nao" and not op.has("chefe"),
+		"vestigios": e.vestigios, "itens": e.itens, "semente": dado.randi(), "crivo": Array(str(op.crivo).split(" ", false)) if op.has("crivo") else [], "pode_fugir": op.get("fuga", "") != "nao" and not op.has("chefe"),
 	})
 	ultima = b
 	await ui.batalha(b, op)
@@ -594,7 +620,7 @@ func ler_portao(c: Dictionary) -> void:
 func entrar_no_grupo(id: String) -> void:
 	if id in e.grupo or id in e.reserva: return
 	e.vida[id] = e.vida_max(id)
-	(e.grupo if e.grupo.size() < 3 else e.reserva).append(id)
+	(e.grupo if e.grupo.size() < Estado.GRUPO else e.reserva).append(id)
 	await ui.efeito("entrou", { "id": id })
 
 func missao(id: String, passo: String) -> void:

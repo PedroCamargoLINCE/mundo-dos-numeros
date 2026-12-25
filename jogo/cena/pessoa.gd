@@ -83,9 +83,10 @@ func _draw() -> void:
 	_olhos(olhos, ink)
 	for v in veste:
 		if v == "lenco": _lenco(rosto, ink)
-		elif v == "oculos" or v == "coque":
+		elif v in ["oculos", "coque", "nariz"]:
 			for o in olhos: draw_arc(o, 12, 0, TAU, 24, ink, 3.4, true)
 			draw_line(olhos[0] + Vector2(12, 0), olhos[1] - Vector2(12, 0), ink, 3.4)
+		elif v == "oculosEscuros": _escuros(olhos)
 		var a := Arte.veste(v, tinta)
 		if a.size(): _peca(v, a[1], _f.cabeca if a[0] == "cabeca" else rosto)
 	if brilho > 0:
@@ -111,6 +112,16 @@ func _olhos(olhos: Array, ink: Color) -> void:
 		var s := -1.0 if i == 0 else 1.0
 		if humor == "bravo": draw_line(o + Vector2(s * r * 1.3, -r * 1.7), o + Vector2(-s * r * 0.8, -r * 0.8), ink, 5, true)
 		if humor == "triste": draw_line(o + Vector2(s * r * 1.2, -r * 1.0), o + Vector2(-s * r * 0.7, -r * 1.8), ink, 4, true)
+
+## Óculos escuros: tapam os olhos de verdade, onde quer que eles estejam.
+func _escuros(olhos: Array) -> void:
+	var preto := Color("#10101c")
+	draw_line(olhos[0], olhos[1], preto, 5)
+	for i in 2:
+		var o: Vector2 = olhos[i]; var f := -1.0 if i == 0 else 1.0
+		draw_line(o, o + Vector2(f * 21, -4), preto, 5)
+		draw_colored_polygon(PackedVector2Array([o + Vector2(-14, -9), o + Vector2(14, -9), o + Vector2(12, 7), o + Vector2(5, 11), o + Vector2(-5, 11), o + Vector2(-12, 7)]), preto)
+		draw_line(o + Vector2(-8, -3), o + Vector2(-1, -3), Color("#9fb0d4"), 3, true)
 
 ## O lenço vermelho identifica você em qualquer valor.
 func _lenco(rosto: Vector2, ink: Color) -> void:

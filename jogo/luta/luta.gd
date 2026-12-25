@@ -19,6 +19,7 @@ var linha_mais := HBoxContainer.new()
 var quem := Estilo.rotulo("", 23, Estilo.TINTA, Estilo.titulo())
 var tinta := Tinteiro.new()
 var faixa := Estilo.rotulo("", 58, Color.WHITE, Estilo.titulo())
+var placa := PlacaCrivo.new()
 var dica := PanelContainer.new()
 var dica_t := Estilo.rico("", 22)
 var atual := "" ## herói da vez
@@ -37,6 +38,7 @@ func _ready() -> void:
 	_montar_mesa()
 	add_child(faixa); faixa.set_anchors_and_offsets_preset(PRESET_CENTER_TOP); faixa.grow_horizontal = GROW_DIRECTION_BOTH; faixa.offset_top = 34; faixa.modulate.a = 0; faixa.pivot_offset = Vector2(0, 40)
 	faixa.add_theme_constant_override("outline_size", 26); faixa.add_theme_color_override("font_outline_color", Color(p.tinta))
+	placa.position = Vector2(26, 0); add_child(placa)
 	dica.add_theme_stylebox_override("panel", Estilo.caixa(Color("#fff3c4"), 12, 5, 4, 14)); dica.mouse_filter = MOUSE_FILTER_IGNORE; add_child(dica)
 	dica_t.custom_minimum_size.x = 510; dica.add_child(dica_t); dica.set_anchors_and_offsets_preset(PRESET_TOP_RIGHT); dica.grow_horizontal = GROW_DIRECTION_BEGIN; dica.offset_left = -26; dica.offset_right = -26; dica.offset_top = 20; dica.visible = false
 	for h in b.herois:
@@ -79,7 +81,7 @@ func _arrumar(anima := true) -> void:
 	var xs: Array = [[0.28], [0.18, 0.4], [0.12, 0.28, 0.44], [0.09, 0.21, 0.33, 0.45]][clampi(v.size() - 1, 0, 3)]
 	for k in v.size(): v[k].mover(Vector2(w * xs[k], base - (34 if k % 2 else 0)), anima)
 	var hs := her.values()
-	var hx: Array = [[0.76], [0.69, 0.86], [0.63, 0.77, 0.91]][hs.size() - 1]
+	var hx: Array = [[0.76], [0.69, 0.86], [0.63, 0.77, 0.91], [0.575, 0.695, 0.815, 0.935]][hs.size() - 1]
 	for k in hs.size(): hs[k].mover(Vector2(w * hx[k], base - (28 if k % 2 else 0)), anima)
 
 # ---------- a vez do grupo ----------
@@ -89,6 +91,7 @@ func _rodar() -> void:
 		await _vez_do_grupo()
 		if b.fim != "": break
 		_mesa(false)
+		await _animar(b.sortear())
 		await casa.espera(0.2)
 		var pancadas = await _esquivar()
 		em_acao = pancadas != null; await _animar(b.passar(pancadas)); em_acao = false
@@ -107,7 +110,7 @@ func _vez_do_grupo() -> void:
 	while b.fim == "" and not b.todos_agiram():
 		var h = b.heroi(atual)
 		if h == null or h.agiu or h.vida <= 0: atual = b.de_pe().filter(func(x): return not x.agiu)[0].id
-		conta = { "heroi": atual }
+		conta = { "heroi": atual }; ks = b.crivos(); placa.ks = ks
 		_encher(); _mesa(true); modo = "acao"
 		var r: Dictionary = await _pedir()
 		var res := {}
@@ -253,6 +256,7 @@ func _encher() -> void:
 	if not robo and aceso != null: aceso.grab_focus()
 	_arrumar()
 
+var ks: Array = [] ## que primos o crivo vai chamar no fim desta rodada
 var gaveta := "" ## "parceiro" ou "vestigio" quando há contas demais para mostrar juntas
 func _focar_gaveta(g: String) -> void:
 	for x in linha_op.get_children(): if x is Button and x.get_meta("gaveta", "") == g: x.grab_focus()
@@ -287,6 +291,7 @@ func _prever(s: String) -> void:
 			tinta.gasta = r.custo
 			l.previsao = "%s %s %s = %s" % [N.texto(l.dados.valor), s, par(r.operando), N.texto(r.valor)] if not r.has("vidro") else "o vidro devolve, mas repara no %s" % N.texto(r.operando)
 			if r.resto != null: l.previsao += "  (resto %s)" % N.texto(r.resto)
+			if ks.size() and not r.has("vidro") and b.vai_ser_riscado(l.dados, r.valor, ks): l.previsao += "  e o crivo risca"
 		else: l.previsao = r.motivo
 
 static func par(v) -> String: return "(%s)" % N.texto(v) if N.negativo(v) else N.texto(v)
@@ -347,7 +352,19 @@ func _animar(ev: Array) -> void:
 			"caiu": her[e.heroi].gente.humor = "dorme"; Som.toque("caiu"); her[e.heroi].avisar("Sem forças", Estilo.TINTA); await casa.espera(0.5)
 			"sugou": tinta.tem = b.tinta; Som.toque("suga"); inim[e.uid].avisar("Bebeu %d de tinta" % e.tinta, Color("#2456c9")); await casa.espera(0.5)
 			"disse": if not (em_acao and e.get("golpe", false)): await inim[e.uid].dizer(e.texto, robo)
-			"perdeu_vez": inim[e.uid].avisar("Ainda não sabe quem é", Color("#8a2be2")); await casa.espera(0.7)
+			"perdeu_vez": if not inim[e.uid].dados.memoria.has("azar"): inim[e.uid].avisar("Ainda não sabe quem é", Color("#8a2be2")); await casa.espera(0.7)
+			"azar": Som.toque("nao"); _conta_na_faixa("QUE AZAR", 0.9); inim[e.uid].tremer(); await inim[e.uid].dizer("*" + e.texto + "*", robo)
+			"crivo": placa.passa = 1.0; _conta_na_faixa("CRIVO DO %d" % e.k, 0.8); Som.toque("crivo"); await casa.espera(0.75)
+			"riscou":
+				var l: Lugar = inim[e.uid]; Som.toque("rasga"); casa.tremer(8); _riscar(l); l.avisar("Riscado", Color("#e8213a")); await casa.espera(0.3); await l.zerar(); _arrumar()
+			"desmanchou":
+				var l: Lugar = inim[e.uid]; Som.toque("rasga"); casa.tremer(12); _riscar(l); l.avisar("Um ponto a menos!" if e.faltam else "O último ponto!", Color("#e8213a")); l.tremer(); await casa.espera(0.9)
+			"confessou":
+				var l: Lugar = inim[e.uid]; Som.toque("igualou"); _conta_na_faixa("%s = %s × %s" % [N.texto(b.inimigo(e.uid).valor), N.texto(e.com), par(e.outro)], 1.6)
+				l.gente.humor = ""; l.gente.brilho = 0.7; create_tween().tween_property(l.gente, "brilho", 0.0, 0.6); await casa.espera(0.7)
+				if e.texto != "": await l.dizer(e.texto, robo)
+				await l.ir_embora(); _arrumar()
+			"parou": var l: Lugar = inim[e.uid]; l.gente.humor = "triste"; await casa.espera(0.8)
 			"respirou": Som.toque("respira"); her[e.heroi].avisar("+2 de tinta", Color("#2456c9")); tinta.tem = b.tinta; await casa.espera(0.35)
 			"levantou": her[e.quem].gente.humor = ""; tinta.tem = b.tinta; Som.toque("respira"); her[e.quem].avisar("De pé! +%d" % e.cura, Estilo.VERDE); await casa.espera(0.5)
 			"usou": Som.toque("pega"); her[e.heroi].avisar("+%d" % e.cura if e.cura else "+%d de tinta" % e.tinta, Estilo.VERDE); tinta.tem = b.tinta; await casa.espera(0.4)
@@ -400,6 +417,11 @@ class Mira extends Node2D:
 
 func _manchas(onde: Vector2, cor: Color) -> void:
 	var m := Manchas.new(); m.position = onde; m.cor = cor; m.tinta = Color(p.tinta); arena.add_child(m)
+## O traço vermelho por cima de alguém.
+func _riscar(l: Lugar) -> void:
+	var r := Line2D.new(); r.width = 15; r.default_color = Color("#e8213a"); r.begin_cap_mode = Line2D.LINE_CAP_ROUND; r.end_cap_mode = Line2D.LINE_CAP_ROUND
+	var a := l.position + Vector2(-100, -l.gente.altura * 0.2); r.points = [a, a]; arena.add_child(r)
+	var t := create_tween(); t.tween_method(func(k): r.points = [a, a + Vector2(200, -l.gente.altura * 0.6) * k], 0.0, 1.0, 0.13); t.tween_interval(0.35); t.tween_property(r, "modulate:a", 0.0, 0.25); t.tween_callback(r.queue_free)
 class Manchas extends Node2D:
 	var g := []; var cor: Color; var tinta: Color; var t := 0.0
 	func _ready() -> void: for i in 16: g.append([Vector2.from_angle(randf() * TAU) * randf_range(90, 420), Vector2.ZERO, randf_range(4, 13), i % 3 == 0])

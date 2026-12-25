@@ -242,6 +242,14 @@ def efeitos():
     E["agua"] = filtro(g.normal(0, 1, int(1.0 * SR)), 250, 1800) * np.sin(np.pi * np.linspace(0, 1, SR)) ** 2 * 0.6
     E["vento"] = filtro(g.normal(0, 1, int(1.8 * SR)), 200, 900) * np.sin(np.pi * np.linspace(0, 1, int(1.8 * SR))) ** 2 * 0.8
     E["sinal_longe"] = notas(sino, [48], 0.1, 0.7)
+    # o Crivo
+    E["crivo"] = juntar((0, filtro(g.normal(0, 1, int(0.5 * SR)), 180, 2600) * envelope(int(0.5 * SR), 0.3, 0.05), 0.35), (0.42, notas(sino, [43, 50], 0.0, 0.6, 0.9), 1), (0.42, bumbo(0, 0), 0.9), (0.44, caixa(0, 0), 0.4))
+    E["cai"] = juntar((0, mesa(0, 0), 0.9), (0.03, papel(0.22, 10, 200, 2500, 70), 0.8), (0.1, desliza(260, 45, 0.4, 0.6) * envelope(int(0.4 * SR), 0.01, 0.15), 0.4))
+    E["avisa"] = notas(regua, [62, 62], 0.1, 0.35, 0.12)
+    E["vassoura"] = juntar((0, papel(0.3, 5, 1800, 9000, 72), 0.6), (0.42, papel(0.3, 5, 1800, 9000, 74), 0.5))
+    E["parede"] = juntar((0, bumbo(0, 0), 1.0), (0, surdo(0, 0), 0.9), (0, papel(0.9, 3, 80, 3000, 76), 1.0), *[(0.25 + 0.11 * i, mesa(0, 0), 0.7 - 0.09 * i) for i in range(6)])
+    E["agulha"] = juntar((0, triabafado(0, 0), 0.5), (0.09, triabafado(0, 0), 0.4))
+    E["fichas"] = juntar(*[(i * 0.045, lapis(0, 0), 0.5 - 0.04 * i) for i in range(9)])
     return E
 
 

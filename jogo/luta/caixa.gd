@@ -71,6 +71,7 @@ func _draw() -> void:
 	for x in range(32, int(size.x), 32): draw_line(Vector2(x, 0), Vector2(x, size.y), Color("#dfe6f7"), 2)
 	for y in range(30, int(size.y), 32): draw_line(Vector2(0, y), Vector2(size.x, y), Color("#dfe6f7"), 2)
 	if g.espelhada: draw_rect(Rect2(size.x / 2, 0, size.x / 2, size.y), Color("#bfe9fb", 0.45)); draw_line(Vector2(size.x / 2, 0), Vector2(size.x / 2, size.y), ink, 5); draw_line(Vector2(size.x / 2, 0), Vector2(size.x / 2, size.y), Color.WHITE, 2)
+	if not g.tabela.is_empty(): _tabela(ink)
 	for l in g.linhas: _linha(l, ink)
 	for a in g.aneis:
 		draw_arc(a.p, a.r, a.buraco + a.abre, a.buraco + TAU - a.abre, 48, ink, 15, true); draw_arc(a.p, a.r, a.buraco + a.abre, a.buraco + TAU - a.abre, 48, Color(p.cor2), 7, true)
@@ -88,8 +89,37 @@ func _escrito(t: String, o: Vector2, tam: int, cor: Color, borda := 10) -> void:
 	var f: Font = Estilo.titulo(); var w := f.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, tam).x
 	draw_string_outline(f, o + Vector2(-w / 2, tam * 0.36), t, HORIZONTAL_ALIGNMENT_LEFT, -1, tam, borda, Color(Estilo.TINTA)); draw_string(f, o + Vector2(-w / 2, tam * 0.36), t, HORIZONTAL_ALIGNMENT_LEFT, -1, tam, cor)
 
+## O chão numerado do crivo: acende o que vai cair, e cai.
+func _tabela(ink: Color) -> void:
+	var t := size / Vector2(Golpes.COLUNAS, Golpes.FILAS)
+	for c in g.casas:
+		if c.avisa > 0: draw_rect(c.q, Color(Estilo.CORAL, 0.2 + 0.16 * sin(g.tempo * 20)))
+		else: draw_rect(c.q, ink); draw_rect(c.q.grow(-7), Color(ink).lightened(0.12))
+	for i in range(1, Golpes.COLUNAS): draw_line(Vector2(i * t.x, 0), Vector2(i * t.x, size.y), Color(ink, 0.5), 3)
+	for i in range(1, Golpes.FILAS): draw_line(Vector2(0, i * t.y), Vector2(size.x, i * t.y), Color(ink, 0.5), 3)
+	for i in Golpes.COLUNAS * Golpes.FILAS:
+		var o := Vector2(i % Golpes.COLUNAS + 0.5, i / Golpes.COLUNAS + 0.5) * t; var cai := false
+		for c in g.casas: if c.avisa <= 0 and c.q.has_point(o): cai = true
+		if not cai: _escrito(str(g.tabela.de + i), o, 24, Color(ink, 0.34), 0)
+	if g.tabela.k: _escrito("CRIVO DO %d" % g.tabela.k, Vector2(size.x / 2, -22), 26, Estilo.SOL)
+
 func _bala(b: Dictionary, ink: Color) -> void:
 	match b.forma:
+		"navalha":
+			draw_set_transform(b.p, b.idade * 15.0 * signf(b.v.x))
+			for k in [0.0, PI]:
+				var d := Vector2.from_angle(k); var n := d.orthogonal()
+				var q := PackedVector2Array([Vector2.ZERO - n * 5, d * 24 - n * 7, d * 21 + n * 4, n * 5])
+				draw_colored_polygon(q, Color("#e6eefb")); q.append(q[0]); draw_polyline(q, ink, 4, true); draw_line(d * 4 + n * 1, d * 20 + n * 1, Color("#9fb0d4"), 2.4)
+			draw_circle(Vector2.ZERO, 4.5, ink, true, -1, true); draw_set_transform(Vector2.ZERO)
+		"tiro":
+			var d: Vector2 = b.v.normalized(); draw_line(b.p - d * 26, b.p, Color(Estilo.CORAL, 0.45), 6, true); draw_line(b.p - d * 9, b.p + d * 5, ink, 14, true); draw_line(b.p - d * 7, b.p + d * 4, Color("#ffcf57"), 7, true)
+		"carta":
+			var gira: float = b.idade * 9.0 if b.has("mira") and not b.has("olha") else (b.olha if b.has("olha") else b.v).angle() + PI / 2
+			draw_set_transform(b.p, gira); draw_rect(Rect2(-13, -19, 26, 38), ink); draw_rect(Rect2(-10, -16, 20, 32), Color.WHITE if not b.has("olha") or b.idade < b.get("mira", [0, 0, 0])[2] else Color("#fff0b8"))
+			var c := Color("#e8213a") if b.naipe % 2 else ink
+			for l in [["+", [[-5, 0, 5, 0], [0, -5, 0, 5]]], ["−", [[-6, 0, 6, 0]]], ["×", [[-4, -4, 4, 4], [-4, 4, 4, -4]]], ["=", [[-6, -3, 6, -3], [-6, 3, 6, 3]]]][b.naipe][1]: draw_line(Vector2(l[0], l[1]), Vector2(l[2], l[3]), c, 3.4, true)
+			draw_set_transform(Vector2.ZERO)
 		"boca": # um pedaço de número que abre e fecha
 			var a: float = b.v.angle(); var ab := 0.32 + 0.3 * absf(sin(b.idade * 13)); var r: float = b.r + 3
 			var q := PackedVector2Array([b.p])
@@ -144,6 +174,27 @@ func _linha(l: Dictionary, ink: Color) -> void:
 				draw_line(de, o, ink, 11); draw_line(de, o, Color("#ff7aa8"), 5)
 				draw_colored_polygon(PackedVector2Array([o + dir * 26, o + n * 17, o - n * 17]), ink); draw_circle(o + n * 7 - dir * 3, 10, ink, true, -1, true); draw_circle(o - n * 7 - dir * 3, 10, ink, true, -1, true)
 				draw_colored_polygon(PackedVector2Array([o + dir * 19, o + n * 12, o - n * 12]), Color("#e8213a")); draw_circle(o + n * 6 - dir * 2, 7, Color("#e8213a"), true, -1, true); draw_circle(o - n * 6 - dir * 2, 7, Color("#e8213a"), true, -1, true)
+		"mira": draw_dashed_line(l.a, l.b, Color(Estilo.CORAL, 0.55 + 0.3 * sin(g.tempo * 24)), 3, 9)
+		"risco":
+			if avisa: draw_dashed_line(l.a, l.b, Color(Estilo.CORAL, 0.55 + 0.3 * sin(g.tempo * 22)), 4, 11)
+			else:
+				var k := clampf((0.16 - l.ativa) / 0.05, 0, 1); var m: Vector2 = (l.a + l.b) / 2; var e: Vector2 = l.a.lerp(l.b, k)
+				draw_line(l.a, e, ink, 20); draw_line(l.a, e, Color("#e8213a"), 11); draw_line(l.a, e + (m - e) * 0.1, Color.WHITE, 2.6)
+		"punho":
+			var r: float = l.larg / 2
+			if avisa:
+				var k: float = 1.0 - l.avisa / 0.8; draw_circle(l.a, r * (0.35 + 0.65 * k), Color(ink, 0.18 + 0.2 * k), true, -1, true); draw_arc(l.a, r, 0, TAU, 32, Estilo.CORAL, 4, true)
+			else:
+				var y := maxf(0.0, (l.ativa - 0.16) / 0.08) * -240; var o: Vector2 = l.a + Vector2(0, y)
+				draw_line(o + Vector2(0, -300), o, ink, 58); draw_line(o + Vector2(0, -300), o, Color(p.cor3), 46); draw_circle(o, r + 3, ink, true, -1, true); draw_circle(o, r - 4, Color("#ffd9b8"), true, -1, true)
+				for i in 4: draw_line(o + Vector2(-30 + i * 20, 12), o + Vector2(-30 + i * 20, 36), ink, 5, true)
+		"costura":
+			var dir: Vector2 = (l.b - l.a).normalized(); var n := dir.orthogonal()
+			if avisa: draw_dashed_line(l.a, l.b, Color(Estilo.CORAL, 0.55 + 0.3 * sin(g.tempo * 22)), 4, 11)
+			else:
+				var foi: float = l.inteira - l.ativa; var k := clampf(foi / 0.12, 0, 1); var o: Vector2 = l.a.lerp(l.b, k); var some := clampf(l.ativa / 0.35, 0, 1)
+				draw_line(l.a, o, Color(ink, some), 10, true); draw_line(l.a, o, Color(Color(p.cor1), some), 5, true)
+				if foi < 0.3: draw_colored_polygon(PackedVector2Array([o + dir * 40, o - dir * 60 + n * 7, o - dir * 60 - n * 7]), ink); draw_colored_polygon(PackedVector2Array([o + dir * 30, o - dir * 56 + n * 4, o - dir * 56 - n * 4]), Color("#e6eefb"))
 		"ponteiro":
 			if avisa: draw_dashed_line(l.a, l.b, Color(Estilo.CORAL, 0.6 + 0.3 * sin(g.tempo * 22)), 5, 14)
 			else: draw_line(l.a, l.b, ink, l.larg + 6, true); draw_line(l.a, l.b, Color(p.cor1), l.larg - 2, true)

@@ -1,0 +1,515 @@
+# Ato 3: O Crivo. Desenho em docs/atos/3_crivo.md. "Eu", "Una", tom e regras: docs/TOM.md.
+
+# ---------- estrada ----------
+cena estradaCrivo
+  se estradaCrivo
+    fim
+  marca estradaCrivo
+  > As árvores daqui ficam longe umas das outras, como gente que brigou.
+  Meia: Daqui para a frente é terra de primo. Duas regras. Ninguém é filho de ninguém, e não pergunta.
+  Cinco: Eu sou primo.
+  Meia: Desde quando?
+  Cinco: Desde sempre. Cinco. Só divido por um e por mim mesmo. A minha avó dizia que a gente era nobreza.
+  Meia: A sua avó dizia que você cantava bem.
+  > Ele ajeita o chapéu. A partir daqui ele anda diferente.
+
+cena placaCrivo
+  > “CRIVO.” A placa foi riscada de dois em dois, depois de três em três, depois de cinco em cinco. Sobrou pouca placa.
+
+cena marcoCrivo
+  > Um marco de pedra: “100 passos”. Alguém contou e riscou os que não prestavam. São vinte e cinco.
+
+cena primeiroRiscado
+  > Tem um homem parado no meio da estrada, de costas. Um risco vermelho atravessa o corpo dele inteiro. Ele passa a mão no risco, confere, e passa de novo.
+  Riscado: Não tem ninguém aqui.
+  Una: Ele está falando da gente?
+  Meia: Dele.
+  > Ele se vira. Os olhos demoram para achar vocês.
+  luta riscado@21 fuga=nao
+  marca primeiroRiscado
+  Meia: É o que o Crivo faz com quem não é primo. Passa um risco. Não dói. O problema é que a pessoa acredita.
+  Cinco: E bater nele resolve?
+  Meia: Bater cala. Se alguém *dividir* pelo número certo, ele lembra de quem veio. O vestígio que tiver por aí pode ajudar.
+
+# ---------- a Baixa ----------
+cena entrarBaixa
+  se viuBaixa
+    fim
+  marca viuBaixa
+  camera 0 5 1.6
+  > Um muro. Dá para ver que é antigo, e que ninguém parou de subir.
+  > Encostada nele, como quem pede desculpa pelo incômodo, tem uma vila. Telhado de lata, varal, panela no fogo. Todo mundo aqui tem um risco vermelho no corpo. Uma moça penteia o cabelo por cima do dela.
+  camera 0 0 1
+  Una: Eu esperava uma prisão.
+  Meia: A prisão é lá dentro. Aqui é onde puseram quem não coube.
+  missao una baixa
+
+cena trezeBaixa
+  se missao.una = "crivo" ou missao.una = "baixa"
+    > No pé do muro, um homem enorme varre a calçada. Ele está varrendo em volta de uma formiga.
+    Treze: Com licença. Vocês estão em cima do meu monte de poeira. Não tem pressa.
+    eu: Desculpa.
+    Treze: Imagina. Desculpa eu.
+    som cai
+    > Um vaso despenca do alto do muro e se espatifa onde você estava meio segundo antes. Ele suspira.
+    Treze: Acontece. Eu sou o Treze.
+    Cinco: Dizem que o Treze dá azar.
+    Treze: Dá. Mas nunca em mim. É muito constrangedor.
+    eu: A Vezes mandou a gente. Ela disse que você odeia todo mundo.
+    Treze: Ela diz isso para ninguém vir me procurar. É muito atenciosa.
+    > Ele apoia a vassoura no muro. A vassoura cai. Ele apoia de novo.
+    Treze: A peça que vocês querem está lá dentro, com a *Sete*, no cassino. Só entra quem é primo. Eu não posso levar vocês.
+    eu: Você é primo.
+    Treze: Sou. Eu moro aqui fora porque fica perto.
+    eu: Perto de quê?
+    > Ele olha para o alto do muro, e volta a varrer.
+    Treze: De uma pessoa.
+    missao una portao
+    fim
+  se missao.una = "portao"
+    se !vinteSeis e avulsosLivres
+      marca vinteSeis
+      Treze: Vocês vieram por Parelha, não foi? Por acaso conheceram um *Vinte e Seis*? De barba.
+      eu: Estava preso. Agora está solto.
+      > Ele varre o mesmo pedaço de chão três vezes.
+      Treze: Que bom. Que bom. Não precisa dizer que eu perguntei.
+      fim
+    Treze: O portão é ali no meio. Cuidado com o degrau. Todo mundo tropeça, e eu sempre estou perto.
+    fim
+  se !trezeLuvas
+    marca trezeLuvas
+    Treze: Vocês vão entrar.
+    > Ele tira do bolso um par de luvas de tricô, brancas, muito bem feitas. Num punho tem um *91* bordado meio torto.
+    Treze: Podem entregar para ele? Ele tem as mãos frias. Desde pequeno. Quer dizer. Todo mundo sabe.
+    Meia: E eu digo que é de quem?
+    Treze: Diz que achou. Ele vai pensar que foi a Madrinha. Ele sempre pensa.
+    Meia: Sempre quantas vezes?
+    > Ele conta nos dedos. Precisa das duas mãos, duas vezes.
+    Treze: Eu faço uma por inverno.
+    item luvas
+    Una: Eu quero fazer uma pergunta e eu não vou fazer.
+    fim
+  rodizio
+    - Treze: Eu não entro. Faz dezenove anos que eu não entro. Se eu entrar, eu falo.
+    - Treze: Uma vez eu encontrei uma moeda. O dono apareceu, tropeçou, e achou um tesouro. Me processou pelo susto.
+    - Treze: Se um gato preto cruzar com vocês, é o Bernardo. Ele tem mais medo do que vocês.
+
+cena vassouras
+  > Dezenove vassouras gastas, encostadas em ordem. Cada uma tem uma data no cabo. A vigésima ele está usando.
+cena retratoTreze
+  > Um porta-retrato virado para baixo. Você põe a mão, e o prego da parede cai sozinho, dois dedos ao lado da sua cabeça.
+  Una: Entendi. Não mexe.
+cena trico
+  > Uma cesta com lã branca e duas agulhas. O tricô parou no meio de um polegar.
+
+cena peneirada
+  se peneirada
+    fim
+  se missao.una != "portao"
+    fim
+  marca peneirada
+  marca peneirando
+  efeito conferir
+  som apito
+  camera 0 3 1
+  > Um apito. As panelas são tiradas do fogo. Ninguém corre. Eles fazem uma fila, como quem já sabe o lugar.
+  som portao
+  > O portão abre. Sai um homem de terno branco. Não tem uma mancha. Atrás dele vêm dois capangas, e atrás dos capangas, um caminhão da Régua, com grade.
+  Noventa e Um: Boa tarde, primos. Quer dizer. Boa tarde.
+  > Ele fecha os olhos e respira fundo.
+  Noventa e Um: Dois. Três. Cinco. Sete. Onze. Treze.
+  > No *treze*, a vassoura para de varrer. Só um instante. Ninguém mais repara.
+  Noventa e Um: A Madrinha manda lembranças. São cinco nomes este mês. Ela pede que ninguém chore, porque fica triste.
+  Setenta e Sete: No mês passado foram três!
+  Noventa e Um: No mês passado eu estava de bom humor.
+  > Um capanga pega um velho pela barba e põe na frente do caminhão.
+  Noventa e Nove: Eu sou quase cem! Falta *um*! Alguém me dá um e eu passo!
+  Una: A gente vai ficar olhando?
+  escolha : Os capangas empurram o velho para a grade.
+    - “Solta ele.”
+      eu: Solta ele.
+    - Ficar calado
+      > Você fica calado. A Una, não.
+      eu: Ô do terno!
+  > O homem de branco se vira devagar. Ele olha os seus pés, o seu lenço, e para no número.
+  se primo
+    Noventa e Um: *Primo*. O que um primo faz na rua, no meio desta gente, com esse pano no pescoço?
+  senao
+    Noventa e Um: Eu sinto cheiro de primo em você, por baixo dessa bagunça. O que você está fazendo na rua, com esse pano no pescoço?
+  Una: Eu gosto do lenço.
+  Noventa e Um: Primo não dorme no chão. É uma ofensa. Não a mim, a você. Rapazes, ensinem um pouco de respeito ao nosso primo.
+  luta capanga@17 capanga@19 fuga=nao musica=familia
+  > Ele bate palmas duas vezes, sem barulho.
+  Noventa e Um: Bonito. Aquilo que vocês fizeram com a mão foi *conta*. Eu não vi, porque se eu tivesse visto teria de riscar vocês.
+  Noventa e Um: O portão é por ali. Primo entra pela frente, como gente. E os cinco nomes ficam para outro dia. Hoje eu sujaria o terno.
+  > Ele sai andando. No portão ele para, sem se virar.
+  Noventa e Um: Alguém varra isto.
+  > O Treze já está varrendo.
+  marca peneirando 0
+  marca passouPeneirada
+  efeito conferir
+  missao una registro
+
+cena noventaNove
+  se amanheceu
+    Noventa e Nove: Eu passei a vida achando que faltava um. Hoje um menino me disse que eu sou *nove vezes onze*. Onze noves! Sabe o que é isso? É gente à beça.
+    fim
+  se passouPeneirada
+    Noventa e Nove: Você me salvou por causa de um. Se eu tivesse um, dava para você. Mas aí eu não precisava.
+    fim
+  rodizio
+    - Noventa e Nove: Eu sou quase cem. Falta um. Sempre faltou um.
+    - Noventa e Nove: Lá dentro tem uma lista. Eu decorei. Não estou nela. Eu confiro toda noite, para o caso.
+
+cena setentaSete
+  se amanheceu
+    Setenta e Sete: Entrei. Fui até o meu lote. Não tem nada lá. Vou começar pela janela.
+    fim
+  rodizio
+    - Setenta e Sete: Minha mãe mora lá dentro. Lote onze. Uma vez por ano ela põe um bolo na janela e finge que esqueceu.
+    - Setenta e Sete: Todo primo, quando faz dezoito, tem de riscar os próprios múltiplos. É a formatura. Tem bolo também.
+
+cena sessentaTres
+  rodizio
+    - Sessenta e Três: Lavo a roupa deles. Terno de primo suja igual ao dos outros. Isso aqui na gola é medo.
+    - Sessenta e Três: Eu tentei tirar o risco com sabão, com limão, com reza. Sabe o que ajudou? Parar de tentar no domingo.
+
+cena vinteUmBaixa
+  Vinte e Um da Baixa: Compra alguma coisa. Eu não aceito pena, só vírgula.
+
+cena cartaMae
+  se missao.cartas = "feita"
+    fim
+  se amanheceu
+    cena mae291
+    fim
+  se missao.cartas = "entregue"
+    Duzentos e Noventa e Um: Entregou? Entregou *mesmo*? Então agora é só esperar. Eu sou ótimo nisso.
+    fim
+  se missao.cartas = "entregar"
+    Duzentos e Noventa e Um: É na última casa, no fim de tudo. A mais alta. Tem uma caixa na porta.
+    fim
+  Duzentos e Noventa e Um: Você vai entrar? Leva uma carta para mim? É para a minha mãe.
+  eu: Qual é o nome dela?
+  Duzentos e Noventa e Um: Eu só escrevo *mãe*. O endereço está atrás. É a última casa, a mais alta de todas.
+  > A Meia lê o endereço por cima do seu ombro. Depois lê de novo.
+  Meia: Aquela é a casa da Madrinha.
+  Duzentos e Noventa e Um: É? Então ela deve trabalhar lá. Coitada.
+  > Ninguém diz nada.
+  Duzentos e Noventa e Um: Eu escrevo toda semana. Ela não responde porque é muito ocupada. Mas a letra dela deve ser linda.
+  item carta
+  missao cartas entregar
+
+cena correioBaixa
+  > A caixa de correio da Baixa. A portinha está gasta de tanto abrir. Do lado de dentro alguém escreveu: “hoje não”.
+
+cena portaoCrivo
+  se !passouPeneirada
+    > O portão está fechado. No pé dele, um degrau. Você tropeça.
+    Treze: Desculpa.
+    fim
+  cena porteiroCrivo
+
+cena porteiroCrivo
+  se amanheceu
+    Dezenove da Porta: Tiraram a porta e deixaram o porteiro. Eu fico aqui dando bom dia. É um trabalho estranho. Eu gosto.
+    fim
+  se passouPorteiro
+    se primo
+      Dezenove da Porta: Boa noite, primo.
+    senao
+      Dezenove da Porta: Você já foi mais primo. Volta quando for de novo.
+    fim
+  se valor = 1
+    Dezenove da Porta: Um. *Um* não é primo.
+    eu: Como não? Só dá para dividir por um e por mim mesmo.
+    Dezenove da Porta: Já foi. Houve uma votação. Eu não faço a lista, eu faço a porta.
+    > A Una não comenta. Você espera o comentário, e ele não vem.
+    Cinco: Tem uma mesa na casa do Treze. Vira dois e volta.
+    fim
+  se !primo
+    Dezenove da Porta: Só primo. Você tem gente dentro. Dá para ver daqui.
+    fim
+  Dezenove da Porta: Primo de quem?
+  escolha Dezenove da Porta: Primo de *quem*?
+    - “Do Cinco, ali.”
+      Dezenove da Porta: Resposta errada. Aqui primo não é parente. É elogio.
+      Meia: É “de ninguém”, criatura.
+      eu: De ninguém.
+    - “De ninguém.”
+      Dezenove da Porta: Resposta certa.
+    - “Isso é algum tipo de charada?”
+      Dezenove da Porta: É a única que a gente tem. A resposta é “de ninguém”. Todo mundo sabe. Eu falo mesmo assim, porque a noite é comprida.
+      eu: De ninguém.
+  Dezenove da Porta: Boa noite, primo. O de chapéu também. Boa noite, primo.
+  Cinco: Você ouviu? Ele me chamou de *primo*.
+  Dezenove da Porta: A moça não. A moça é um meio. Não chega a ser um.
+  Meia: Eu pago meia-entrada.
+  > Ele abre o regulamento. Vira uma página. Vira outra. Está lá.
+  Dezenove da Porta: …Boa noite, meia prima.
+  marca passouPorteiro
+  abre baixa:G
+
+# ---------- a cidade ----------
+cena entrarCrivo
+  se viuCrivo
+    fim
+  marca viuCrivo
+  > Do lado de dentro é noite. Lá fora eram quatro da tarde.
+  > O muro é tão alto que o sol desistiu.
+  camera 5 5 1.8
+  > A cidade é uma grade: dez lotes por dez. Todos numerados, quase todos vazios, com um risco na placa. Só tem casa onde mora um primo.
+  camera 0 0 1.2
+  Meia: O resto foi riscado. Do mapa, da lista e da conversa.
+  > O Cinco abre os braços para a cidade.
+  Cinco: Eu estou em casa.
+  > Numa janela, alguém fecha a cortina.
+  Meia: Primeiro o Arquivo, no lote *41*. Sem registro ninguém entra em lugar nenhum.
+
+cena loteUm
+  se !viuLoteUm
+    marca viuLoteUm
+    > Lote *1*. O primeiro da cidade. Não tem casa, só o alicerce. A placa tem um risco mais velho que todos os outros.
+    > Embaixo do risco dá para ler “1 =”, e depois mais nada.
+    eu: Una? Você viu isto?
+    Una: Vi.
+    > Você espera o resto. Não vem.
+    Una: Vamos embora daqui.
+    fim
+  > Lote *1*. Mato no alicerce. No canto alguém deixou uma flor, e não faz tempo.
+
+cena loteVazio
+  rodizio
+    - > Um lote vazio. A placa foi riscada com capricho, por alguém que mediu antes.
+    - > Um lote vazio. Ainda dá para ver onde ficava a porta.
+    - > Um lote vazio. Um balanço de corda, sem árvore.
+    - > Um lote vazio. Os vizinhos dizem “ali nunca teve ninguém”, todos com as mesmas palavras.
+
+cena casaDois
+  > Lote *2*. Na campainha: “O único par. Por favor, não comentar.”
+  Una: Eu quero muito comentar.
+cena casaTres
+  > Lote *3*. Uma voz de dentro: “A gente já riscou hoje, obrigado!”
+cena casaCinco
+  se casaCinco
+    Cinco: Deixa. Eles estão jantando. Dá para ouvir os talheres e a vergonha.
+    fim
+  marca casaCinco
+  > Lote *5*. Na porta tem um cinco de bronze, muito bem polido.
+  Cinco: A casa dos meus antepassados. Eu sinto. Eu *sinto*.
+  > Ele bate.
+  > “Primo de quem?”, pergunta uma voz.
+  Cinco: Seu!
+  > Três trancas se fecham, uma depois da outra.
+  Cinco: Família é assim mesmo.
+cena casaOnze
+  > Lote *11*. “Mudou-se para a política.” Embaixo, a lápis: “graças a Deus”.
+  se !casaOnze
+    marca casaOnze
+    Cinco: E deu no que deu. Virou dois.
+cena casaTreze
+  > Lote *13*. A casa está fechada com tábuas. O carteiro vai do onze para o dezessete e finge que não viu.
+  se tem.treze
+    Treze: Desculpa a bagunça.
+cena casaQualquer
+  rodizio
+    - > Você bate. “Primo de quem?” Você responde. “Então não entra.”
+    - > Ninguém atende. A luz apaga. Alguém tropeça num móvel e pede silêncio ao móvel.
+    - > Um bilhete na porta: “Não aceitamos parentes.”
+    - > Lá dentro alguém recita: “dois, três, cinco, sete”. Uma criança pergunta e o nove? Silêncio. “Não tem nove.”
+cena casa57
+  > Lote *57*. Uma placa de latão: “Primo, segundo a opinião de um gênio.”
+cena casa91
+  se amanheceu
+    vai casaBranca s:c
+    fim
+  > Lote *91*. Uma casa branca, sem uma folha no quintal. No tapete está escrito “PRIMO”.
+  se !viu91
+    marca viu91
+    > A Meia olha a casa. Olha a placa do lote. Mexe os lábios, contando.
+    eu: Que foi?
+    Meia: Nada. Depois.
+cena casaTorre
+  se missao.una = "torre97"
+    vai torre1 s:c
+    fim
+  > Lote *97*. A última casa e a mais alta. Lá em cima, atrás da cortina, uma cadeira de balanço vai e volta.
+  > Dois capangas dizem juntos: “Ela está fazendo crochê.” Pelo jeito, isso encerra o assunto.
+cena correioTorre
+  se missao.cartas = "entregar"
+    > Você põe a carta na caixa. Está vazia, e muito limpa. Alguém esvazia toda semana.
+    item carta -1
+    missao cartas entregue
+    fim
+  > Uma caixa de correio pequena, com uma toalhinha de crochê por baixo, para não riscar a madeira.
+
+cena bancaSetentaUm
+  se !bancaFiscal
+    marca bancaFiscal
+    Setenta e Um da Banca: Primo novo? Aqui se perdoa quase tudo. Dívida, faca, traição, samba mal tocado. Só não tem perdão para quem *chama fiscal*.
+    Una: Vamos indo? Está ficando tarde.
+    eu: Aqui é sempre noite.
+    Una: Então está muito tarde.
+cena oitentaTres
+  se amanheceu
+    Dona Oitenta e Três: Eu fico na janela há quarenta anos e nunca soube a cor da cortina. É *amarela*! Quem é que compra uma cortina amarela?
+    fim
+  rodizio
+    - Dona Oitenta e Três: Eu não vi nada, meu anjo. Eu fico na janela o dia inteiro para não ver.
+    - Dona Oitenta e Três: Vinte e cinco casas. Era para ter vinte e cinco luzes acesas, não era? Conta de noite. Eu não disse nada.
+    - Dona Oitenta e Três: Eu tive um rapaz. Cento e sessenta e seis. Bonito. Eu mesma passei o risco. Me deram um diploma.
+cena cinquentaSete
+  se amanheceu
+    Cinquenta e Sete: É dezenove vezes três. Eu fiz a conta hoje, pela primeira vez. Sabe que me deu um alívio?
+    fim
+  rodizio
+    - Cinquenta e Sete: Um gênio disse, uma vez, numa palestra: “tome um primo qualquer, por exemplo o cinquenta e sete”. Quem sou eu para discutir com um gênio?
+    - Cinquenta e Sete: Já me pediram para conferir. Eu acho uma falta de respeito com o gênio.
+
+# ---------- quem vende primo ----------
+cena vendedorAtestado
+  se missao.boaIdeia = "feita"
+    Quinhentos e Sessenta e Um: Satisfeito? Então nunca nos vimos. Se nos virmos, foi outro.
+    fim
+  se !conhece561
+    marca conhece561
+    Quinhentos e Sessenta e Um: Psiu. Primo. Quer ser primo?
+    eu: Eu já sou.
+    Quinhentos e Sessenta e Um: Todo mundo diz isso. Eu também. Já me testaram com o dois, com o cinco, com o sete, com o dez. Passei em *todos*.
+    eu: Então você é primo.
+    Quinhentos e Sessenta e Um: Três vezes onze vezes dezessete. O segredo é não suar.
+  se missao.boaIdeia != "atestado" ou item.atestado > 0
+    fim
+  escolha Quinhentos e Sessenta e Um: Atestado de primo, firma reconhecida, validade eterna ou seis meses. *Trinta* vírgulas.
+    - [se virgulas >= 30] Pagar 30
+      virgulas -30
+      item atestado
+      Quinhentos e Sessenta e Um: Se perguntarem quem assinou, foi um gênio. Funciona sempre.
+    - “Está caro.”
+      Quinhentos e Sessenta e Um: Caro é ser riscado.
+
+cena cinquentaUm
+  se missao.boaIdeia = "feita"
+    rodizio
+      - Cinquenta e Um: Dezoito anos de úlcera, e era só um papel.
+      - Cinquenta e Um: O Testador vem toda noite agora. Ele chora, mas paga.
+    fim
+  se missao.boaIdeia = "atestado"
+    se item.atestado > 0
+      cena testadorBar
+      fim
+    Cinquenta e Um: Fala com o *Quinhentos e Sessenta e Um*. Ele fica num lote vazio, lá para baixo. Tem óculos escuros. De noite. Não tem erro.
+    fim
+  Cinquenta e Um: Bem-vindo ao Cinquenta e Um. Uma boa ideia.
+  eu: O quê?
+  Cinquenta e Um: Vir aqui. Todo mundo que entra diz “uma boa ideia”. Depois da terceira dose param de dizer.
+  > Ele limpa o mesmo copo há algum tempo. O copo está limpo. A mão dele treme.
+  Cinquenta e Um: Você tem cara de quem guarda segredo. O Testador vem aqui hoje. Com a prancheta.
+  eu: E daí? Você é primo.
+  Cinquenta e Um: Claro! Cinquenta e um! Olha para mim!
+  > Ele olha para os lados.
+  Cinquenta e Um: Três vezes dezessete.
+  Cinquenta e Um: Dezoito anos atrás deste balcão e ninguém nunca fez a conta. Ninguém nunca sai daqui em condições. Mas o Testador *não bebe*. Me ajuda. Tem um sujeito que vende atestado.
+  missao boaIdeia atestado
+
+cena testadorBar
+  item atestado -1
+  > Você põe o papel no balcão um segundo antes de a porta abrir.
+  Testador Vinte e Três: Boa noite. Inspeção de rotina. Número, por favor.
+  Cinquenta e Um: Ci-cinquenta e um.
+  > O Testador lê o atestado. Lê de novo. Aproxima do nariz.
+  Testador Vinte e Três: Aqui diz que o senhor é primo “segundo a opinião de um gênio”.
+  Cinquenta e Um: É.
+  > Ele fica muito tempo em pé. Depois puxa um banco.
+  Testador Vinte e Três: O senhor sabe quantas pessoas eu risquei esta semana?
+  Cinquenta e Um: Não.
+  Testador Vinte e Três: Eu também não. Me vê uma dose.
+  > Ele toma a primeira, carimba o balcão no lugar do papel e pede a segunda.
+  item boaIdeia 2
+  missao boaIdeia feita
+
+cena cinquentaTres
+  rodizio
+    - Dona Cinquenta e Três: A cozinha fecha à meia-noite. Aqui é sempre meia-noite. Sentem.
+    - Dona Cinquenta e Três: Sou casada com ele há dezoito anos. Eu sei fazer conta. Eu só não faço em voz alta.
+
+cena garrafas
+  > Garrafas em ordem de tamanho. A maior está pela metade. A menor também. Ninguém aqui bebe pela média.
+
+# ---------- o Arquivo ----------
+cena entrarArquivo
+  se viuArquivo
+    fim
+  marca viuArquivo
+  Quarenta e Um: Silêncio, por favor. Aqui não tem nada, e o nada está em ordem.
+
+cena arquivista
+  se item.registro > 0
+    se amanheceu
+      Quarenta e Um: Estão vindo pedir as páginas arrancadas. Eu guardei todas. Estavam no forro. Há quarenta e um anos eu durmo embaixo delas.
+      fim
+    rodizio
+      - Quarenta e Um: Vinte e cinco primos até cem. Vinte e oito casas acesas. Eu conto toda noite da janela. Eu não disse isso. Eu contei em voz alta.
+      - Quarenta e Um: Tem uma sala no fundo, para quem é múltiplo de sete. Ninguém nunca pediu para entrar. É que ninguém nunca admitiu.
+      - Quarenta e Um: Com o registro você entra no cassino. Lote *sete*. Ela comprou o do *oito* também, quando riscaram o Oito. Ficou espaçoso.
+    fim
+  se !falouArquivo
+    marca falouArquivo
+    Quarenta e Um: Nome, número, e de quem você é feito.
+    eu: De ninguém?
+    > Ele carimba.
+    Quarenta e Um: Correto. É a resposta de todo mundo. Vinte e cinco fichas iguais. Eu guardo em quarenta e uma gavetas, para parecer mais.
+    Quarenta e Um: Agora vá ao livro e confira a sua página. Dois. Não mexa nas outras.
+    fim
+  se !leuUm
+    Quarenta e Um: O livro, ali na estante. Página dois. Só a dois.
+    fim
+  Quarenta e Um: Você leu a página do Um. Todo mundo lê.
+  Quarenta e Um: Ele já foi primo, sabia? Era o primeiro da lista. Um dia alguém reparou que, com ele dentro, a lista não fechava. Tudo tinha ele, quantas vezes a gente quisesse. Fizeram uma votação.
+  eu: E ele?
+  Quarenta e Um: Estava na sala.
+  > Ele tira os óculos e limpa, sem pressa.
+  Quarenta e Um: Diz que ele pegou o chapéu e avisou que ia embora *crescer*. Que ia ficar tão grande que ninguém nunca mais ia conseguir deixar ele de fora. O meu avô era o escrivão. Anotou, e depois mandaram riscar.
+  Meia: E cresceu?
+  Quarenta e Um: Nunca mais tivemos notícia.
+  > Ele assina o seu registro.
+  Quarenta e Um: O engraçado é que o livro está errado. O Um está em todo mundo. Dois é um vezes dois. Noventa e sete é um vezes noventa e sete. Só pararam de anotar porque era óbvio.
+  > Dentro de você, a Una não faz piada nenhuma.
+  item registro
+  missao una cassino
+
+cena livroCrivo
+  se !falouArquivo
+    > Um livro do tamanho de uma mesa. O homem do balcão tosse, de propósito.
+    fim
+  se !leuUm
+    marca leuUm
+    > Cada página tem um número e, embaixo, quem ele tem dentro. *2 = 2.* *3 = 3.* *5 = 5.* As páginas dos outros foram arrancadas. Dá para sentir o toco com o dedo.
+    > Você volta para a primeira.
+    > *1 =*
+    > Só isso. Esta não foi arrancada. Ninguém soube o que escrever.
+    Una: Volta.
+    eu: Você está bem?
+    Una: Volta para a página dois.
+    fim
+  > *2 = 2.* Você confere de novo. Continua sendo você.
+
+cena salaSete
+  > Uma sala estreita. O pó aqui é mais velho que o resto.
+cena ficharioSete
+  se !leu91
+    marca leu91
+    > Uma gaveta com etiqueta: *múltiplos de 7*. Catorze, vinte e um, vinte e oito… Trinta e cinco, com uma foto de um bebê segurando duas colheres.
+    > No fim tem uma ficha sem foto. O número foi raspado com gilete. Embaixo sobrou: “*7 × 13*. Entregue numa caixa de sapato. Quem recebeu: *97*.”
+    Meia: Sete vezes treze.
+    Cinco: Quanto dá?
+    > A Meia não responde. Ela põe a ficha no lugar e fecha a gaveta com muito cuidado.
+    Una: Puta que me somou.
+    xp 20
+    fim
+  > A gaveta dos múltiplos de sete. Você já leu o que tinha para ler.
+cena fichariosVelhos
+  rodizio
+    - > Fichas em branco, em ordem alfabética.
+    - > Uma gaveta emperrada. Dentro tem um sanduíche, também em ordem.
+    - > “Dezenove. Feito de: ninguém. Observação: chorou.”

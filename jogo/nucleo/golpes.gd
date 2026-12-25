@@ -13,6 +13,7 @@ const JEITO := {
 	"resto": "mordidas", "restao": "mordidas", "fiscalTres": "reguas", "fiscalSeis": "reguas", "fiscalNove": "reguas",
 	"oito": "infinito", "dado": "dados", "relogio": "ponteiros", "onze": "colunas", "umDez": "colunas", "umUm": "chuva",
 	"grude": "dupla", "duplaA": "dupla", "duplaB": "reguas", "juros": "juros", "reflexo": "cacos", "intimacao": "papeis", "cupido": "flechas", "carcereiro": "grades", "cadeado": "chaveiros", "prefeito": "divisao", "prefeitoVidro": "cacos",
+	"capanga": "navalhas", "gemeo": "tiroteio", "testador": "crivo", "riscado": "riscos", "crupie": "cartas", "seguranca": "soco", "falsoPrimo": "divisao", "noventaUm": "lista", "madrinha": "agulhas",
 }
 
 var eu := TAM / 2
@@ -25,6 +26,8 @@ var balas: Array[Dictionary] = [] ## { p, v, r, forma, uid, … }
 var novas: Array[Dictionary] = []
 var linhas: Array[Dictionary] = [] ## { a, b, larg, avisa, ativa, uid, forma }
 var aneis: Array[Dictionary] = [] ## { p, r, v, buraco, uid }
+var tabela := {} ## o chão numerado, quando o ataque é o crivo: { de, k }
+var casas: Array[Dictionary] = [] ## casas da tabela que vão cair: { q, avisa, ativa, uid }
 var acertos := {} ## uid -> quantas vezes pegou
 var intocavel := 0.0
 var pulo := 0.0
@@ -42,7 +45,7 @@ func _init(atacantes: Array, semente := 0) -> void:
 		var v := absf(N.real(a.valor))
 		var k := clampf(0.6 + sqrt(v) * 0.22, 0.7, 2.0) / pow(atacantes.size(), 0.55)
 		var j: String = a.get("jeito", JEITO.get(a.tipo, "chuva"))
-		fontes.append({ "uid": a.uid, "v": v, "k": k, "jeito": j, "t": espera + fontes.size() * 0.35, "i": 0, "texto": N.texto(a.valor), "novo": true })
+		fontes.append({ "uid": a.uid, "v": v, "k": k, "jeito": j, "t": espera + fontes.size() * 0.35, "i": 0, "texto": N.texto(a.valor), "novo": true, "tipo": a.get("tipo", "") })
 		acertos[a.uid] = 0
 		if j == "cacos": espelhada = true
 	dura += 0.5 * (atacantes.size() - 1)
@@ -65,6 +68,8 @@ func passo(d: float, mexe: Vector2, pular := false) -> Array:
 	for b in balas:
 		b.idade = b.get("idade", 0.0) + d
 		if b.has("cai"): b.v.y += b.cai * d
+		if b.has("acel"): b.v += b.acel * d
+		if b.has("mira"): _mirar(b)
 		b.p += b.v * d
 		if b.has("quica"): _quicar(b)
 		if b.has("balanca"): b.p.x = b.x0 + sin(b.idade * 2.6 + b.balanca) * 46
@@ -77,6 +82,10 @@ func passo(d: float, mexe: Vector2, pular := false) -> Array:
 		else: l.ativa -= d
 		if l.has("gira") and l.avisa <= 0: l.ang += l.gira * d; l.b = l.a + Vector2.from_angle(l.ang) * 420
 	linhas = linhas.filter(func(l): return l.ativa > 0)
+	for c in casas:
+		if c.avisa > 0: c.avisa -= d
+		else: c.ativa -= d
+	casas = casas.filter(func(c): return c.ativa > 0)
 	for a in aneis: a.r += a.v * d
 	aneis = aneis.filter(func(a): return a.r < 420)
 	if intocavel <= 0 and pulo <= 0:
@@ -104,6 +113,8 @@ func _pancada_em(eu: Vector2):
 	for l in linhas:
 		if l.avisa > 0 or not _vale(l.uid): continue
 		if Geometry2D.get_closest_point_to_segment(eu, l.a, l.b).distance_to(eu) < l.larg / 2 + RAIO - 3: return l.uid
+	for c in casas:
+		if c.avisa <= 0 and _vale(c.uid) and c.q.has_point(eu): return c.uid
 	for a in aneis:
 		var q: Vector2 = eu - a.p
 		if _vale(a.uid) and absf(q.length() - a.r) < 7 + RAIO - 3 and absf(angle_difference(q.angle(), a.buraco)) > a.abre: return a.uid
@@ -126,6 +137,7 @@ func _partir(b: Dictionary) -> void:
 	var quer: Vector2 = (eu - b.p).normalized() * b.v.length(); var lado := 1 if dado.randf() < 0.5 else -1
 	for s in [0, 1]:
 		var n := { "p": b.p, "v": quer.rotated(lado * (0.12 if s == 0 else -0.85)) * 1.08, "r": b.r * 0.74, "idade": 0.0, "forma": "bola", "uid": b.uid, "metade": N.operar(b.metade, "÷", 2, true).valor }
+		if b.has("fatores"): n.metade = N.fazer(b.fatores[s])
 		if b.vezes > 1: n.parte = 0.7; n.vezes = b.vezes - 1
 		novas.append(n)
 
@@ -249,4 +261,93 @@ func _divisao(f: Dictionary, d: float) -> void:
 	if not _hora(f, 1.15, d): return
 	var lado := 1 if f.i % 2 else -1; var p := Vector2(-20 if lado > 0 else TAM.x + 20, dado.randf_range(40, TAM.y - 40))
 	var v := roundi(f.v)
-	balas.append({ "p": p, "v": (eu - p).normalized() * (135 + 24 * f.k), "r": 21.0, "forma": "bola", "metade": N.fazer(maxi(1, v)), "parte": 0.8 + dado.randf() * 0.4, "vezes": 2 if f.v >= 30 else 1, "uid": f.uid })
+	var b := { "p": p, "v": (eu - p).normalized() * (135 + 24 * f.k), "r": 21.0, "forma": "bola", "metade": N.fazer(maxi(1, v)), "parte": 0.8 + dado.randf() * 0.4, "vezes": 2 if f.v >= 30 else 1, "uid": f.uid }
+	var fs := N.fatores(maxi(1, v))
+	if f.tipo == "falsoPrimo" and fs.size() > 1: b.fatores = [fs[0], v / fs[0]]; b.vezes = 1 # o falso primo se abre no que ele é
+	balas.append(b)
+
+# ---------- o Crivo ----------
+## A bola para no ar, olha para você e só então vai.
+func _mirar(b: Dictionary) -> void:
+	if b.idade >= b.mira[2]: b.v = b.olha.normalized() * b.mira[3]; b.erase("mira")
+	elif b.idade >= b.mira[1]:
+		if not b.has("olha"): b.olha = eu - b.p
+	elif b.idade >= b.mira[0]: b.v = Vector2.ZERO
+
+## Capanga: navalhas que vão numa curva e voltam.
+func _navalhas(f: Dictionary, d: float) -> void:
+	if not _hora(f, 1.05, d): return
+	var lado := 1 if f.i % 2 else -1; var y := clampf(eu.y + dado.randf_range(-50, 50), 24, TAM.y - 24)
+	var sobe := 1 if y < TAM.y / 2 else -1
+	# vai rente a você e volta por outra altura
+	balas.append({ "p": Vector2(-20 if lado > 0 else TAM.x + 20, y), "v": Vector2(lado * (400 + 40 * f.k), 0), "acel": Vector2(-lado * (250 + 40 * f.k), sobe * 46), "r": 15.0, "forma": "navalha", "uid": f.uid })
+
+## Gêmeos: rajadas em número primo, 2, 3, 5, 7. O pontilhado mostra a mira.
+func _tiroteio(f: Dictionary, d: float) -> void:
+	if f.get("faltam", 0) > 0:
+		f.ate -= d
+		if f.ate <= 0:
+			f.ate += 0.085; f.faltam -= 1
+			balas.append({ "p": f.boca, "v": f.dir * (430 + 30 * f.k), "r": 7.0, "forma": "tiro", "uid": f.uid })
+	if not _hora(f, 1.35, d): return
+	var l: bool = (f.i + fontes.find(f)) % 2 == 0
+	f.boca = Vector2(-10.0 if l else TAM.x + 10.0, dado.randf_range(20, TAM.y - 20)); f.dir = (eu - f.boca).normalized()
+	f.faltam = [2, 3, 5, 7][(f.i - 1) % 4]; f.ate = 0.62
+	linhas.append({ "a": f.boca, "b": f.boca + f.dir * 700, "larg": 0.0, "avisa": 0.6, "ativa": 0.01, "uid": f.uid, "forma": "mira" })
+
+## O crivo: o chão tem números. Os múltiplos do que ele chama acendem e caem.
+const COLUNAS := 8
+const FILAS := 3
+func _crivo(f: Dictionary, d: float) -> void:
+	if tabela.is_empty(): tabela = { "de": dado.randi_range(2, 60), "k": 0 }
+	if not _hora(f, 1.75, d): return
+	var k: int = [2, 3, 5, 7][dado.randi() % 4]
+	if k == tabela.k: k = 3 if k == 2 else 2
+	tabela.k = k
+	var t := TAM / Vector2(COLUNAS, FILAS)
+	for i in COLUNAS * FILAS:
+		if (tabela.de + i) % k == 0 and tabela.de + i != k: casas.append({ "q": Rect2(Vector2(i % COLUNAS, i / COLUNAS) * t, t), "avisa": maxf(0.72, 1.12 - 0.14 * f.k), "ativa": 0.34, "uid": f.uid })
+
+## Riscado: riscos rápidos, de atravessado, um por cima do outro.
+func _riscos(f: Dictionary, d: float) -> void:
+	if not _hora(f, 0.62, d): return
+	var a := dado.randf_range(0.25, 0.9) * (1 if f.i % 2 else -1); var dir := Vector2.from_angle(a)
+	var c := eu + (Vector2.ZERO if f.i % 3 else Vector2(dado.randf_range(-120, 120), 0))
+	linhas.append({ "a": c - dir * 700, "b": c + dir * 700, "larg": 15.0, "avisa": 0.62, "ativa": 0.16, "uid": f.uid, "forma": "risco" })
+
+## Crupiê: um leque de cartas que para no ar e depois vem em você, uma por uma.
+func _cartas(f: Dictionary, d: float) -> void:
+	if not _hora(f, 1.85, d): return
+	var o := Vector2(TAM.x * (0.2 if f.i % 2 else 0.8), -16); var n := roundi(2 + 1.4 * f.k)
+	for i in n:
+		var a := PI / 2 + (i - (n - 1) / 2.0) * 0.42
+		balas.append({ "p": o, "v": Vector2.from_angle(a) * 210, "mira": [0.55, 0.7 + i * 0.2, 0.98 + i * 0.2, 265 + 25 * f.k], "r": 12.0, "forma": "carta", "naipe": i % 4, "uid": f.uid })
+
+## Segurança: a sombra do punho cai onde você está e a pancada corre pelo chão.
+func _soco(f: Dictionary, d: float) -> void:
+	for l in linhas:
+		if l.uid == f.uid and l.forma == "punho" and l.avisa <= 0 and not l.has("ondas"): l.ondas = true; aneis.append({ "p": l.a, "r": l.larg / 2, "v": 165.0, "buraco": (eu - l.a).angle() + dado.randf_range(-1.1, 1.1), "abre": 0.8, "uid": f.uid })
+	if not _hora(f, 1.75, d): return
+	linhas.append({ "a": eu, "b": eu, "larg": 104.0, "avisa": 0.8, "ativa": 0.24, "uid": f.uid, "forma": "punho" })
+
+## Noventa e Um: recita a lista dos primos, em ordem, numa cortina que atravessa a caixa. No fim da frase há um vão.
+const LISTA := [2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37, 41, 43, 47, 53, 59, 61, 67, 71, 73, 79, 83, 89, 97]
+func _lista(f: Dictionary, d: float) -> void:
+	if not _hora(f, 0.17, d): return
+	if not f.has("x"): f.x = 24.0; f.vai = 1.0; f.vao = dado.randi_range(2, 7)
+	f.x += f.vai * TAM.x / 11
+	if f.x < 0 or f.x > TAM.x: f.vai *= -1; f.x = clampf(f.x, 14, TAM.x - 14); f.vao = dado.randi_range(2, 8); f.t += 0.42; f.passos = 0
+	f.passos = f.get("passos", 0) + 1
+	if f.passos == f.vao or f.passos == f.vao + 1: return
+	var n: int = f.get("n", 0); f.n = (n + 1) % LISTA.size()
+	balas.append({ "p": Vector2(f.x, -18), "v": Vector2(0, 178 + 20 * f.k), "r": 13.0, "forma": "texto", "texto": str(LISTA[n]), "uid": f.uid })
+
+## Madrinha: a agulha fura de um lado e sai do outro, e a linha fica.
+func _agulhas(f: Dictionary, d: float) -> void:
+	if not _hora(f, 0.92, d): return
+	if not f.has("de"): f.de = Vector2(TAM.x * 0.5, -4)
+	var baixo: bool = f.de.y < TAM.y / 2
+	var para := Vector2(clampf(eu.x + (eu.x - f.de.x) * 0.8 + dado.randf_range(-60, 60), 20, TAM.x - 20), TAM.y + 4 if baixo else -4.0)
+	if absf(para.x - f.de.x) < 60: para.x = clampf(para.x + (130 if para.x < TAM.x / 2 else -130), 20, TAM.x - 20)
+	linhas.append({ "a": f.de, "b": para, "larg": 13.0, "avisa": 0.66, "ativa": 1.9, "uid": f.uid, "forma": "costura", "inteira": 1.9 })
+	f.de = para

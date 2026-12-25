@@ -1,7 +1,8 @@
 extends SceneTree
 ## Mede os ataques em tempo real com três jogadores: um parado, um que foge mal e um que foge bem.
 ## godot --headless --path . -s testes/esquiva.gd
-const CASOS := ["resto@1", "resto@4", "resto@3 resto@3", "resto@4 resto@3 resto@2", "restao@9", "fiscalTres@3", "fiscalNove@9", "fiscalSeis@6 fiscalTres@3", "oito@8", "oito@4", "dado@4", "dado@4 dado@6", "relogio@3", "relogio@9", "relogio@13", "relogio@9 relogio@8", "onze@11", "umDez@10 umUm@1", "umDez@5", "grude@14 grude@21", "duplaA@12 duplaB@18", "juros@6", "juros@24", "intimacao@10", "cupido@36", "reflexo@8", "carcereiro@120", "carcereiro@30", "prefeito@64", "prefeito@16"]
+const CASOS := ["resto@1", "resto@4", "resto@3 resto@3", "resto@4 resto@3 resto@2", "restao@9", "fiscalTres@3", "fiscalNove@9", "fiscalSeis@6 fiscalTres@3", "oito@8", "oito@4", "dado@4", "dado@4 dado@6", "relogio@3", "relogio@9", "relogio@13", "relogio@9 relogio@8", "onze@11", "umDez@10 umUm@1", "umDez@5", "grude@14 grude@21", "duplaA@12 duplaB@18", "juros@6", "juros@24", "intimacao@10", "cupido@36", "reflexo@8", "carcereiro@120", "carcereiro@30", "prefeito@64", "prefeito@16",
+	"capanga@17", "capanga@23 capanga@19", "gemeo@29 gemeo@31", "testador@23", "testador@7 capanga@17", "riscado@21", "riscado@33 riscado@39", "crupie@31", "crupie@31 seguranca@61", "seguranca@61", "falsoPrimo@49", "noventaUm@91", "madrinha@97", "madrinha@73"]
 static var so := ""
 const VEZES := 40
 func _init() -> void:
@@ -41,6 +42,8 @@ static func pensar(g: Golpes, atento: bool) -> Array:
 			for l in g.linhas:
 				var fim: Vector2 = l.a + Vector2.from_angle(l.ang + l.gira * t) * 420 if l.has("gira") else l.b
 				if l.avisa < t + 0.1: perto = minf(perto, Geometry2D.get_closest_point_to_segment(o, l.a, fim).distance_to(o) - l.larg / 2 - 9)
+			for c in g.casas:
+				if c.avisa < t + 0.12: perto = minf(perto, -8.0 if c.q.has_point(o) else o.distance_to(o.clamp(c.q.position, c.q.end)) - 2)
 			for a in g.aneis:
 				var q: Vector2 = o - a.p
 				if absf(angle_difference(q.angle(), a.buraco)) > a.abre - 0.15: perto = minf(perto, absf(q.length() - a.r - a.v * t) - 16)

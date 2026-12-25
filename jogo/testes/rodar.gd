@@ -15,7 +15,7 @@ func _init() -> void: _tudo.call_deferred()
 
 func _tudo() -> void:
 	Roteiro.carregar(); Mapas.carregar()
-	numeros(); batalha(); pares(); levantar(); roteiros(); mapas(); salvar()
+	numeros(); batalha(); pares(); primos(); levantar(); roteiros(); mapas(); salvar()
 	await historia()
 	for x in erros: printerr("FALHOU  ", x)
 	print("%d conferências certas, %d erradas" % [ok, erros.size()])
@@ -91,6 +91,42 @@ func pares() -> void:
 	e(not b.prever({ "heroi": "a", "sinal": "−", "alvo": 1 }).ok, "atrás das grades ninguém encosta"); b.agir({ "heroi": "c", "sinal": "−", "alvo": 2 }); e(b.prever({ "heroi": "a", "sinal": "−", "alvo": 1 }).ok, "sem cadeado, sim")
 	b = Batalha.new([h("a", "1/4"), h("c", "1/4")], [{ "valor": "9" }], tudo)
 	b.agir({ "heroi": "a", "sinal": "×", "alvo": 1 }); ig(b.inimigo(1).valor, Vector3i(9, 4, 1), "quebrado simples fica"); b.agir({ "heroi": "c", "sinal": "×", "alvo": 1 }); ig(b.inimigo(1).valor, Vector3i(1, 1, 1), "picado demais arredonda")
+
+## As regras do Crivo: o crivo no fim da rodada, quem jura, quem confessa, os gêmeos, o Treze e os dois chefes.
+func primos() -> void:
+	teste("Crivo")
+	var bicho := func(t: String, v := ""): return Bichos.TODOS[t].merged({ "tipo": t }).merged(Bichos.LOGICA.get(t, {})).merged({ "valor": v if v != "" else Bichos.TODOS[t].valor }, true)
+	var tudo := { "sinais": ["+", "−", "×", "÷"], "tinta": 40, "tinta_max": 40, "semente": 3 }
+	var so := func(b: Batalha, uid: int, i: Dictionary): b.inimigo(uid).intencao = i
+	# risca múltiplos, menos o próprio primo, de qualquer lado
+	var b := Batalha.new([h("a", 2), h("c", 12)], [bicho.call("capanga", "9"), bicho.call("capanga", "3"), bicho.call("testador")], tudo)
+	so.call(b, 1, { "t": "esperar" }); so.call(b, 2, { "t": "esperar" }); so.call(b, 3, { "t": "esperar", "crivo": 3 })
+	ig(b.crivos(), [3]); e(b.vai_ser_riscado(b.inimigo(1), N.de(9)), "avisa antes"); b.passar()
+	ig([b.inimigo(1).vivo, b.inimigo(2).vivo, b.heroi("a").vida, b.heroi("c").vida < 30, N.chave(b.conta.vestigios[0])], [false, true, 30, true, "3"], "crivo do 3")
+	b = Batalha.new([h("a", 2)], [bicho.call("capanga", "7")], tudo.merged({ "crivo": [3, 0] })); so.call(b, 1, { "t": "esperar", "depois": ["+", "2"] })
+	e(b.vai_ser_riscado(b.inimigo(1), N.de(7)), "conta com o que ele ainda vai fazer"); b.passar(); ig(b.fim, "vitoria", "7 + 2 = 9, riscado"); 
+	# pureza, jura e confissão
+	b = Batalha.new([h("a", 1)], [bicho.call("capanga")], tudo); b.agir({ "heroi": "a", "sinal": "+", "alvo": 1 }); e(b.inimigo(1).perde_vez, "deixou de ser primo")
+	b = Batalha.new([h("a", 2), h("c", 7)], [bicho.call("falsoPrimo"), bicho.call("riscado", "33")], tudo)
+	ig(b.prever({ "heroi": "a", "sinal": "÷", "alvo": 1 }).motivo, "Ele jura que é primo."); b.agir({ "heroi": "c", "sinal": "÷", "alvo": 1 }); ig([b.inimigo(1).saida, N.chave(b.conta.vestigios[0])], ["confessou", "7"])
+	b.agir({ "heroi": "a", "sinal": "÷", "alvo": 2 }); e(b.inimigo(2).vivo, "33 por 2 sobra")
+	# gêmeos
+	b = Batalha.new([h("a", 5)], [bicho.call("gemeo"), bicho.call("gemeo", "31")], tudo); b.agir({ "heroi": "a", "sinal": "−", "alvo": 1 }); ig([b.inimigo(1).valor.x, b.inimigo(2).valor.x], [24, 26], "dois de diferença")
+	# o Treze: azar e guarda
+	var azar := 0
+	for s in 400:
+		b = Batalha.new([h("treze", 13, { "vocacao": "azar" })], [{ "valor": 20 }], { "semente": s + 1 })
+		if b.sortear().size(): azar += 1; e(b.inimigo(1).perde_vez and b.sortear().is_empty(), "sorteia uma vez só")
+	e(azar > 30 and azar < 80, "azar em %d de 400" % azar)
+	b = Batalha.new([h("treze", 13, { "guarda": true }), h("a", 2, { "vida": 5 })], [{ "valor": 20 }], tudo); ig(b.inimigo(1).intencao.alvo, "treze", "entra na frente")
+	# Noventa e Um: o Treze não opera nele, e dividir por sete abre
+	b = Batalha.new([h("treze", 13), h("a", 2), h("c", 5)], [bicho.call("noventaUm")], tudo)
+	ig([b.prever({ "heroi": "treze", "sinal": "−", "alvo": 1 }).ok, b.prever({ "heroi": "c", "parceiro": "treze", "interno": "+", "sinal": "−", "alvo": 1 }).ok, b.prever({ "heroi": "a", "sinal": "÷", "alvo": 1 }).motivo], [false, false, "Ele jura que é primo."])
+	b.agir({ "heroi": "a", "parceiro": "c", "interno": "+", "sinal": "÷", "alvo": 1 }); ig([b.fim, b.conta.get("abriu", 0)], ["vitoria", 1], "2 + 5 = 7")
+	# Madrinha: só o crivo dela tira ponto; o que sobra se desfaz
+	b = Batalha.new([h("a", 1), h("c", 5)], [bicho.call("madrinha")], tudo); ig(b.crivos(), [2])
+	b.agir({ "heroi": "a", "sinal": "−", "alvo": 1 }); b.passar({ 1: 0 }); ig([b.inimigo(1).valor.x, b.inimigo(1).memoria.pontos, b.crivos()], [89, 1, [3]], "perdeu um ponto")
+	b.agir({ "heroi": "c", "sinal": "−", "alvo": 1 }); b.agir({ "heroi": "a", "sinal": "+", "alvo": 1 }); b.passar({ 1: 0 }); ig([b.inimigo(1).valor.x, b.inimigo(1).memoria.pontos], [89, 1], "85 não é múltiplo de 3, e ela refaz")
 
 func levantar() -> void:
 	teste("levantar")

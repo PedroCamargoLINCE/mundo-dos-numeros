@@ -139,10 +139,32 @@ static func veste(nome: String, t: String) -> Array:
 		"chapeuPalha": return ["cabeca", el(0, 3, 40, 10, "#ffe08a", t) + fo("M-19 2 Q-18 -20 0 -20 Q18 -20 19 2 Z", "#ffe08a", t)]
 		"cachimbo": return ["rosto", li("M4 20 Q16 26 24 20", t, 8) + re(20, 8, 13, 14, 3, "#8a4a1e", t)]
 		"turbante": return ["cabeca", fo("M-26 4 Q-30 -26 0 -28 Q30 -26 26 4 Q0 -6 -26 4 Z", "#ffffff", t) + li("M-22 -6 Q0 -22 22 -12 M-14 -20 Q4 -18 22 -4", t, 3) + ci(0, -12, 6, v, t, 3)]
+		# o Crivo
+		"feltro": return ["cabeca", el(0, 3, 35, 7.5, "#33263f", t) + fo("M-20 2 Q-22 -20 -10 -22 Q0 -17 10 -22 Q22 -20 20 2 Z", "#33263f", t) + re(-19.5, -6, 39, 7, 0, v)]
+		"lapela": return ["rosto", fo("M-20 24 L-5 19 L0 27 L5 19 L20 24 L17 66 H-17 Z", "#33263f", t) + fo("M-7 20 L0 42 L7 20 Z", "#ffffff", t, 3) + fo("M-3.6 24 H3.6 L5 39 L0 45 L-5 39 Z", v, t, 3)]
+		"terno": return ["rosto", fo("M-27 20 L-5 15 L0 24 L5 15 L27 20 L22 74 H-22 Z", "#ffffff", t) + fo("M-8 16 L0 46 L8 16 Z", "#e4e8f4", t, 3) + fo("M-4 21 H4 L5 42 L0 48 L-5 42 Z", "#20243c", t, 3) + ci(-1, 57, 2.6, t) + ci(-1, 66, 2.6, t)]
+		"cravo": return ["rosto", g("translate(15 31)", li("M0 0 L3 14", "#1f9e6d", 4) + "".join(range(6).map(func(i): return ci(cos(i * TAU / 6) * 5, sin(i * TAU / 6) * 5, 4.4, v, t, 2.4))) + ci(0, 0, 4, "#ff7a6b"))]
+		"jaleco": return ["rosto", fo("M-26 20 L-6 15 L0 30 L6 15 L26 20 L23 78 H-23 Z", "#ffffff", t) + li("M0 32 V76", t, 3) + g("translate(28 48) rotate(12)", re(-11, -16, 22, 30, 2, "#c08a3a", t, 3.6) + re(-8, -12, 16, 23, 0, "#fffdf2") + li("M-5 -7 H5 M-5 -1 H5", t, 2.4) + li("M-5 5 L5 5", v, 3))]
+		"cicatriz": return ["rosto", li("M-37 62 L35 -10", t, 15) + li("M-37 62 L35 -10", v, 7)]
+		"viseira": return ["cabeca", fo("M-22 2 Q-20 -9 0 -10 Q20 -9 22 2 Z", "#ffffff", t) + fo("M-27 3 Q0 -7 27 3 L33 12 Q0 1 -33 12 Z", "#1f9e6d", t)]
+		"nariz": return ["rosto", fo("M-6 3 Q-12 20 0 20 Q12 20 6 3 Z", "#ffb08a", t, 3.6) + fo("M0 20 Q12 17 22 26 Q8 31 0 26 Q-8 31 -22 26 Q-12 17 0 20 Z", t, t, 2)]
+		"cachecol": return ["rosto", fo("M-24 14 Q0 24 24 14 L26 29 Q0 39 -26 29 Z", "#f2a93b", t) + fo("M10 27 L25 24 L31 66 L15 69 Z", "#f2a93b", t) + li("M-14 18 L-16 33 M0 20 V35 M14 18 L16 33 M13 40 L28 37 M14 52 L30 49", v, 4) + li("M17 69 V76 M23 68 V75 M29 66 V73", t, 3)]
+		"xale": return ["rosto", fo("M-32 26 Q0 8 32 26 L40 62 L20 54 L10 72 L0 58 L-10 72 L-20 54 L-40 62 Z", "#f7ecd8", t) + li("M-26 32 Q0 18 26 32 M-30 44 Q0 30 30 44", v, 3, 'stroke-dasharray="1 7"') + ci(0, 26, 6, "#ffd23f", t, 3)]
+		"agulhas": return ["cabeca", li("M-26 -34 L17 -4 M26 -34 L-17 -4", t, 7) + li("M-26 -34 L17 -4 M26 -34 L-17 -4", "#dfe6f7", 3) + ci(-28, -35, 5, v, t, 3) + ci(28, -35, 5, v, t, 3)]
+		"piteira": return ["rosto", li("M8 19 L38 10", t, 6.5) + li("M8 19 L30 12.4", "#ffffff", 2.4) + li("M30 12.4 L38 10", "#ff7a3a", 3.4) + li("M42 4 q6 -7 0 -13 q-6 -7 1 -14", "#cfd6e8", 3)]
+		"cartas": return ["rosto", g("translate(30 50)", "".join(range(5).map(func(i): return g("rotate(%d)" % (-52 + i * 24), re(-7, -36, 15, 24, 2, "#ffffff", t, 3) + li("M-3 -24 H4", v if i % 2 else t, 3)))))]
+		"fone": return ["cabeca", li("M-25 14 Q-28 -22 0 -22 Q28 -22 25 14", t, 11) + li("M-25 14 Q-28 -22 0 -22 Q28 -22 25 14", "#dfe6f7", 4.4) + re(-33, 6, 14, 20, 6, v, t) + re(19, 6, 14, 20, 6, v, t)]
+		"baquetas": return ["rosto", li("M-34 64 L-12 24 M34 64 L12 24", t, 8) + li("M-34 64 L-12 24 M34 64 L12 24", "#e9b872", 3.6) + ci(-12, 24, 4.6, "#e9b872", t, 2.6) + ci(12, 24, 4.6, "#e9b872", t, 2.6)]
+		"topete": return ["cabeca", fo("M-22 6 Q-30 -20 -4 -24 Q26 -34 28 -10 Q18 -14 14 -4 Q20 0 21 6 Q0 -4 -22 6 Z", "#2b1030", t) + li("M-12 -12 Q2 -24 18 -17", "#8d6a9c", 3)]
+		"paete": return ["rosto", fo("M-25 20 L-7 15 L0 36 L7 15 L25 20 L21 70 H-21 Z", "#f2b632", t) + "".join(range(12).map(func(i): return ci(-16 + (i % 4) * 10.6 + (i / 4 % 2) * 4, 34 + (i / 4) * 12, 2.6, "#fffdf2" if i % 3 else v)))]
+		"microfone": return ["rosto", li("M30 62 L22 28", t, 9) + li("M30 62 L22 28", "#5a5f7c", 4) + ci(21, 22, 9, "#dfe6f7", t) + li("M15 20 H27 M21 14 V30", t, 1.8)]
+		"boina": return ["cabeca", fo("M-27 4 Q-34 -14 -6 -20 Q28 -20 27 0 Q0 -8 -27 4 Z", "#2a9d8f", t) + li("M-2 -20 V-27", t, 5)]
 		"bandana": return ["cabeca", fo("M-23 5 Q0 -20 23 5 Z", v, t) + fo("M20 2 L36 -6 L34 10 Z", v, t)]
 	return []
 static func veste_atras(nome: String, t: String) -> String:
 	match nome:
+		"vassoura": return g("translate(40 58) rotate(8)", li("M0 56 V-70", t, 9) + li("M0 54 V-68", "#c08a3a", 4) + fo("M-9 34 H9 L17 62 H-17 Z", "#ffd98a", t) + li("M-9 60 L-6 42 M0 60 V42 M9 60 L6 42", t, 2.6) + re(-10, 28, 20, 8, 2, "#e8213a", t, 3))
+		"xale": return fo("M-24 14 Q-52 50 -46 92 Q0 104 46 92 Q52 50 24 14 Z", "#f7ecd8", t)
 		"mochila": return re(-34, 34, 68, 44, 10, "#b8743a", t) + li("M-20 50 H20", t, 4)
 		"violao": return g("translate(16 56) rotate(34)", re(-4, -74, 9, 62, 3, "#8a4a1e", t) + el(0, 2, 17, 15, "#d9772f", t) + el(0, 26, 24, 21, "#d9772f", t) + ci(0, 14, 6, t))
 		"dado": return re(-52, -8, 104, 116, 20, "#fffdf2", t, 6) + "".join([[-36, 8], [36, 8], [-36, 92], [36, 92]].map(func(q): return ci(q[0], q[1], 6, "#e8213a")))
@@ -276,6 +298,51 @@ static func objeto(nome: String, p: Dictionary, op_ := {}) -> Dictionary:
 		"sino": s = li("M-22 0 V-70 H22 V0", t, 8) + li("M-22 0 V-70 H22 V0", p.cor2, 3) + fora("M-14 -26 Q-14 -58 0 -58 Q14 -58 14 -26 L19 -20 H-19 Z", p.cor2, t, 5, 0, 0) + ci(0, -17, 5, t)
 		"corda": s = li("M0 0 V-84", t, 9) + li("M0 0 V-84", "#e9b872", 4) + el(0, -6, 12, 6, "#e9b872", t, 4)
 		"forca": c = Rect2(-120, -40, 240, 50); s = re(-112, -30, 224, 30, 3, p.cor2, t, 5) + "".join(range(6).map(func(i): return li("M%d -30 V0" % (-76 + i * 38), t, 3.4)))
+		# ---------- o Crivo ----------
+		"lote": s = li("M-14 0 V-30 M14 0 V-30", t, 7) + re(-26, -56, 52, 30, 2, "#fffdf2", t, 4.5) + li("M-20 -30 L20 -52", "#e8213a", 6)
+		"loteUm":
+			c = Rect2(-150, -130, 300, 140)
+			s = li("M-128 -4 V-112 H128 V-4 H40 M-128 -4 H-40", t, 9) + li("M-128 -4 V-112 H128 V-4 H40 M-128 -4 H-40", "#a9b6d6", 4) + li("M-70 -4 V-60 H-128 M70 -112 V-52", t, 6, 'stroke-dasharray="3 12"') + li("M-108 -20 q6 -14 2 -24 M-100 -20 q8 -8 10 -18 M96 -18 q-6 -14 0 -26 M104 -18 q2 -12 10 -18", "#2f9c95", 5)
+		"correio": s = li("M0 0 V-36", t, 9) + li("M0 -2 V-34", p.cor2, 4) + fora("M-24 -34 V-54 Q-24 -68 -10 -68 H12 Q26 -68 26 -54 V-34 Z", p.cor1, t, 5, 0, 0) + li("M-14 -52 H14", t, 6) + li("M26 -56 V-76 h10 v8 h-10", t, 4)
+		"caminhao":
+			c = Rect2(-170, -150, 340, 162)
+			s = el(0, -2, 150, 11, t).replace("/>", ' opacity="0.2"/>') + re(-150, -122, 200, 96, 5, "#7d89a8", t, 6) + li("M-128 -112 V-42 M-100 -112 V-42 M-72 -112 V-42 M-44 -112 V-42 M-16 -112 V-42 M12 -112 V-42 M34 -112 V-42", t, 7) + fora("M54 -26 V-98 H108 L140 -60 V-26 Z", "#c6d2ea", t, 6, 0, 0) + fo("M66 -88 H102 L122 -62 H66 Z", "#d5f1fb", t, 4.5) + "".join([-104, 96].map(func(x): return ci(x, -18, 21, "#263a7a", t, 5) + ci(x, -18, 8, "#c6d2ea", t, 3.4))) + re(-150, -146, 200, 22, 3, "#fffdf2", t, 4.5) + li("M-136 -135 H-60 M-48 -135 H-20 M-8 -135 H34", t, 5)
+		"roleta":
+			c = Rect2(-66, -96, 132, 104)
+			s = el(0, 0, 50, 10, t).replace("/>", ' opacity="0.2"/>') + re(-14, -34, 28, 34, 3, p.cor2, t, 5) + el(0, -46, 60, 34, p.cor2, t, 5.5) + el(0, -48, 48, 26, t) + "".join(range(12).map(func(i): return fo("M0 -48 L%s %s L%s %s Z" % [cos(i * TAU / 12) * 45, -48 + sin(i * TAU / 12) * 24, cos((i + 1) * TAU / 12) * 45, -48 + sin((i + 1) * TAU / 12) * 24], "#e8213a" if i % 2 else "#20243c", t, 1.6))) + el(0, -48, 17, 9, p.cor2, t, 4) + li("M0 -50 V-64", t, 6) + ci(0, -66, 5, "#ffffff", t, 3) + ci(30, -56, 4.6, "#ffffff", t, 2.6)
+		"mesaJogo":
+			c = Rect2(-62, -76, 124, 84)
+			s = el(0, -1, 48, 9, t).replace("/>", ' opacity="0.2"/>') + li("M-26 -22 V0 M26 -22 V0", t, 9) + el(0, -36, 56, 25, p.cor2, t, 5) + el(0, -38, 47, 19, "#1f9e6d", t, 3.4) + g("translate(-20 -42) rotate(-14)", re(-6, -8, 12, 17, 1, "#ffffff", t, 2.6)) + g("translate(-6 -34) rotate(8)", re(-6, -8, 12, 17, 1, "#ffffff", t, 2.6)) + ci(16, -34, 6, "#e8213a", t, 2.6) + ci(18, -40, 6, "#ffffff", t, 2.6) + ci(30, -40, 6, "#20243c", t, 2.6)
+		"bateria":
+			c = Rect2(-84, -112, 168, 120)
+			s = el(0, 0, 66, 11, t).replace("/>", ' opacity="0.2"/>') + li("M-58 0 V-78 M58 0 V-84", t, 5) + el(-58, -80, 25, 7, "#ffd23f", t, 4) + el(58, -86, 25, 7, "#ffd23f", t, 4) + ci(0, -34, 33, p.cor1, t, 5.5) + ci(0, -34, 25, "#fffdf2", t, 3.4) + re(-44, -76, 34, 22, 4, p.cor3, t, 5) + re(10, -76, 34, 22, 4, p.cor3, t, 5) + el(-27, -76, 17, 5, "#ffffff", t, 3.4) + el(27, -76, 17, 5, "#ffffff", t, 3.4)
+		"microfonePe": s = el(0, -2, 16, 5, t) + li("M0 -4 V-66", t, 7) + li("M0 -6 V-64", "#a9b6d6", 2.6) + ci(0, -73, 10, "#dfe6f7", t, 4) + li("M-7 -75 H7 M0 -82 V-66", t, 2)
+		"garrafas": s = re(-31, -76, 62, 74, 3, "#8a4a1e", t, 4.5) + li("M-31 -40 H31", t, 4.5) + "".join(range(8).map(func(i): return g("translate(%s %s)" % [-21 + (i % 4) * 14, -42 - (0 if i > 3 else -36)], fo("M-5 0 V-16 L-2 -20 V-28 H2 V-20 L5 -16 V0 Z", [p.cor1, p.cor2, p.cor3, "#ffffff"][(i * 3) % 4], t, 2.6))))
+		"livrao": s = el(0, -1, 26, 6, t).replace("/>", ' opacity="0.2"/>') + fo("M-7 0 L-4 -30 H4 L7 0 Z", p.cor2, t, 4.5) + fora("M0 -34 Q-18 -46 -36 -38 V-62 Q-18 -70 0 -58 Q18 -70 36 -62 V-38 Q18 -46 0 -34 Z", "#fffdf2", t, 5, 0, 0) + li("M0 -58 V-35 M-28 -54 H-9 M-28 -47 H-14 M9 -54 H28 M9 -47 H22", t, 2.8)
+		"fichario":
+			c = Rect2(-40, -106, 80, 114)
+			s = re(-30, -92, 60, 90, 3, p.cor3, t, 5) + "".join(range(4).map(func(i): return re(-24, -87 + i * 21, 48, 17, 2, "#ffffff", t, 3) + li("M-6 %s h12" % (-78 + i * 21), t, 4)))
+		"lanterna":
+			var on: bool = op_.get("acesa", true)
+			s = (op(0.4, ci(0, -40, 36, p.cor2)) if on else "") + li("M-14 -64 Q0 -84 14 -64", t, 5) + re(-17, -64, 34, 46, 5, "#ffe58a" if on else "#5b5570", t, 5) + re(-20, -20, 40, 10, 2, p.cor1, t, 4.5) + (fora("M0 -26 C-12 -30 -8 -44 0 -54 C8 -44 12 -30 0 -26 Z", "#ff9d1f", t, 3, 0, 0) if on else li("M0 -26 V-32", t, 4))
+		"novelo": s = el(0, -1, 26, 6, t).replace("/>", ' opacity="0.2"/>') + ci(0, -24, 24, cor, t, 5) + li("M-18 -34 Q0 -20 20 -36 M-22 -22 Q0 -8 22 -24 M-8 -46 Q-20 -24 -4 -2 M8 -46 Q22 -24 8 -2", t, 2.8) + li("M20 -10 Q36 -2 30 4", t, 6) + li("M20 -10 Q36 -2 30 4", cor, 2.6)
+		"balanco":
+			c = Rect2(-40, -106, 80, 114)
+			s = li("M-30 -6 Q0 8 30 -6", t, 9) + li("M-30 -6 Q0 8 30 -6", p.cor2, 4) + li("M-18 -2 L-14 -30 M18 -2 L14 -30", t, 7) + re(-21, -36, 42, 12, 4, p.cor2, t, 4.5) + fora("M-19 -36 L-23 -84 Q0 -96 23 -84 L19 -36 Z", p.cor1, t, 5, 0, 0) + li("M-9 -40 L-11 -80 M0 -40 V-84 M9 -40 L11 -80", t, 3)
+		"muroQuebrado":
+			c = Rect2(-110, -140, 220, 150)
+			s = fo("M-96 0 V-120 H96 V0 H58 L66 -34 L44 -48 L52 -84 L20 -78 L4 -98 L-18 -76 L-46 -82 L-40 -46 L-62 -30 L-54 0 Z", "#aab8d8", t, 6) + fo("M-54 0 L-62 -30 L-40 -46 L-46 -82 L-18 -76 L4 -98 L20 -78 L52 -84 L44 -48 L66 -34 L58 0 Z", t) + fo("M-60 2 L-44 -12 L-30 4 Z M24 4 L40 -14 L62 2 Z M-14 6 L0 -8 L14 6 Z", "#c6d2ea", t, 4) + li("M-96 -84 H-52 M96 -58 H70 M-96 -44 H-66 M60 -100 V-120", t, 4)
+		"espelhoCoberto":
+			c = Rect2(-40, -106, 80, 114)
+			s = li("M-20 0 V-10 M20 0 V-10", t, 7) + fora("M-26 -8 Q-30 -60 -22 -88 Q0 -104 22 -88 Q30 -60 26 -8 Q14 -16 8 -6 Q0 -16 -8 -6 Q-16 -16 -26 -8 Z", "#ffffff", t, 5, 0, 0) + li("M-12 -80 Q-16 -46 -12 -20 M4 -86 Q0 -50 6 -18 M16 -80 Q20 -46 16 -20", "#c3cbdf", 3.4)
+		"listaPrimos":
+			c = Rect2(-40, -106, 80, 114)
+			s = re(-24, -92, 48, 64, 2, "#c3cbdf", t, 4.5) + re(-19, -87, 38, 54, 0, "#fffdf2", t, 2.6) + "".join(range(5).map(func(i): return li("M-12 %s h%s" % [-80 + i * 10, [18, 24, 14, 22, 9][i]], t, 2.8)))
+		"gaveteiro": s = re(-28, -56, 56, 54, 3, p.cor2, t, 5) + li("M-28 -30 H28", t, 4) + ci(0, -43, 4, t) + ci(0, -16, 4, t) + (re(-24, -34, 48, 12, 2, "#fffdf2", t, 3.4) if op_.get("aberta", false) else "")
+		"alavanca": s = re(-20, -16, 40, 15, 3, "#8fa0c6", t, 4.5) + (li("M0 -14 L-20 -50", t, 9) + ci(-21, -53, 8, p.cor3, t, 4) if op_.get("puxada", false) else li("M0 -14 L20 -50", t, 9) + ci(21, -53, 8, p.cor1, t, 4))
+		"barraco":
+			c = Rect2(-80, -130, 160, 140)
+			s = fo("M-64 0 V-74 H60 V0 Z", "#c98f5e", t, 5) + li("M-44 0 V-74 M-22 0 V-74 M40 0 V-74", t, 3) + fo("M-76 -70 L-60 -104 H70 L74 -70 Z", "#8fa0c6", t, 5) + li("M-46 -72 L-36 -102 M-20 -72 L-14 -102 M8 -72 L10 -102 M34 -72 L32 -102", t, 3) + re(-6, -50, 30, 50, 1, t) + re(-58, -52, 22, 20, 1, "#ffe58a", t, 4)
 		"cerca": s = li("M0 0 V-32", "#fff", 14) + li("M0 0 V-32", t, 9) + li("M0 -4 V-29", p.cor2, 4)
 		"vidraca":
 			c = Rect2(-44, -110, 88, 118)

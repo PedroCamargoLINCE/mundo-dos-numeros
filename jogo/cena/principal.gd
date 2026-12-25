@@ -20,6 +20,7 @@ var iris := ColorRect.new()
 var luta: Luta
 var aberto: Control ## caderno, mesa ou loja na tela
 var titulo_: Titulo
+var placa := PlacaCrivo.new() ## no Pátio, o primo da vez
 var ajustes := { "musica": 0.6, "efeitos": 0.8, "texto": 1.0, "cheia": false, "esquiva": true }
 
 func _ready() -> void:
@@ -32,6 +33,9 @@ func _ready() -> void:
 	camada_luta.layer = 5; tela.layer = 10; frente.layer = 20; topo.layer = 40
 	for c in [camada_luta, tela, frente, topo]: add_child(c)
 	tela.add_child(painel); painel.visible = false
+	tela.add_child(placa); placa.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP); placa.offset_left = -135; placa.legenda = "saia de cima dos múltiplos"
+	palco.chamou.connect(func(ks): if ks == null: placa.passa = 1.0
+	else: placa.ks = ks)
 	tela.add_child(avisos)
 	avisos.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT); avisos.grow_horizontal = Control.GROW_DIRECTION_BEGIN
 	avisos.offset_right = -22; avisos.offset_left = -22; avisos.offset_top = 22; avisos.add_theme_constant_override("separation", 12); avisos.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -136,7 +140,7 @@ func escolha(q, t: String, ops: Array) -> int:
 func mesa() -> void: await abrir(Balcao.mesa(self))
 func loja(c: Dictionary) -> void: await abrir(Balcao.loja(self, c))
 func mudou_mapa() -> void:
-	palco.montar(m)
+	palco.montar(m); placa.ks = []
 	Som.musica(m.mapa().musica)
 	painel.lugar(m.mapa().nome)
 
@@ -254,6 +258,10 @@ func efeito(nome: String, d: Dictionary) -> void:
 			var t := create_tween(); palco.eu.andando = true; t.tween_property(palco.eu, "position", Palco.pe(m.e.x, m.e.y), 0.35); await t.finished; palco.eu.andando = false
 		"conferir": palco.conferir()
 		"espelho": if palco.vidro != null: palco.vidro.position = Palco.pe(m.reflexo.x, m.reflexo.y)
+		"buraco": # o chão sumiu debaixo de você
+			palco.parar(); Som.toque("caiu"); var t := create_tween(); t.tween_property(palco.eu, "scale", Vector2(0.05, 0.05), 0.4).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN); t.parallel().tween_property(palco.eu, "rotation", 2.5, 0.4); await t.finished
+			placa.ks = []; await _iris(0.0, 0.22)
+		"volta": palco.eu.scale = Vector2.ONE; palco.eu.rotation = 0; palco.eu.position = Palco.pe(m.e.x, m.e.y); palco.eu.olhar = Vector2.ZERO; palco._espalhar(); palco.camera.position = palco.eu.position; palco.camera.reset_smoothing(); await _iris(1700.0, 0.25)
 		"derivar": await Cartoes.derivar(self)
 		_: push_warning("efeito sem tela: " + nome)
 

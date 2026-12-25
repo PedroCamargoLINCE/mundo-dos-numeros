@@ -3,6 +3,7 @@ extends RefCounted
 ## O que se salva. Só dados simples: vira JSON em user://.
 
 const VERSAO := 1
+const GRUPO := 4 ## quantos andam e lutam juntos; o resto espera na reserva
 const CAMPOS := ["valor", "valor_base", "nivel", "xp", "virgulas", "vigilancia", "grupo", "reserva", "vida", "sinais",
 	"pode_igualar", "pode_conluio", "vestigios", "itens", "bandeiras", "vencidos", "missoes", "ordem_missoes", "memorias",
 	"codice", "mapa", "x", "y", "dir", "descanso", "zerados", "igualados", "contas", "valores", "passos", "tempo"]

@@ -83,7 +83,7 @@ func _trocar(id: String) -> void:
 	var e := casa.m.e
 	if id in e.grupo: e.grupo.erase(id); e.reserva.append(id)
 	else:
-		if e.grupo.size() >= 3: e.reserva.append(e.grupo.pop_back())
+		if e.grupo.size() >= Estado.GRUPO: e.reserva.append(e.grupo.pop_back())
 		e.reserva.erase(id); e.grupo.append(id)
 	_abrir(0); _entrar()
 

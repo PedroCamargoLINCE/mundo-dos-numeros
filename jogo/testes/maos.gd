@@ -106,6 +106,8 @@ func ate(id: String) -> void:
 		if alvo == null: falhas.append("sem caminho até %s em %s saindo de %s" % [id, m.e.mapa, m.aqui()]); return
 		var onde := Palco.pe(alvo.x, alvo.y); var tranca := "visto.%s" % alvo.get("trancada", ""); var vista: int = m.e.bandeiras.get(tranca, 0)
 		_mexeu = null
+		if m.patio != null and not m.v("patioParado"): await _pelo_patio(alvo)
+		if not calmo(): continue
 		pr.palco.clicar(onde)
 		var parado := 0; var antes := pr.palco.eu.position
 		while parado < 40 and calmo() and _mexeu == null and m.e.mapa == mapa0:
@@ -130,6 +132,37 @@ func espelho() -> void:
 		if m.v("chapas:" + m.e.mapa): break
 	await sossegar()
 	if not m.v("chapas:" + m.e.mapa): falhas.append("as chapas não acenderam em " + m.e.mapa)
+
+## Atravessa o Pátio sem cair: planeja no tempo, casa por casa, sabendo quando cada uma some.
+const PISADA := 0.3
+func _pelo_patio(alvo: Dictionary) -> bool:
+	var fim := Vector2i(alvo.x, alvo.y)
+	for n in 400:
+		if not calmo() or m.patio == null: return false
+		var perto: bool = absi(m.aqui().x - fim.x) + absi(m.aqui().y - fim.y) == 1 and not m.livre(fim) or m.aqui() == fim
+		if perto: return true
+		var ini := [m.aqui(), 0]; var veio := { ini: null }; var fila := [ini]; var k := 0; var achou = null
+		while k < fila.size() and achou == null:
+			var s: Array = fila[k]; k += 1
+			var a: Vector2i = s[0]; var q: float = s[1] * PISADA
+			if a == fim or not m.livre(fim) and absi(a.x - fim.x) + absi(a.y - fim.y) == 1: achou = s; break
+			if s[1] > 70: continue
+			for d in [Vector2i.ZERO] + Mundo.DIRS.values():
+				var b: Vector2i = a + d
+				if veio.has([b, s[1] + 1]) or d != Vector2i.ZERO and (not m.livre(b) or b != fim and m.coisa_em(b) != null and m.coisa_em(b).tipo in ["porta", "gatilho", "bicho"]): continue
+				if [-0.05, 0.15, 0.3, 0.42].any(func(x): return m.patio.buraco_em(b, maxf(0, q + x))) or [0.0, 0.15].any(func(x): return m.patio.buraco_em(a, q + x)): continue
+				veio[[b, s[1] + 1]] = s; fila.append([b, s[1] + 1])
+		if achou == null: for w in 12: await um()
+		else:
+			while veio[achou] != null and veio[achou] != ini: achou = veio[achou]
+			var para: Vector2i = achou[0]
+			if para == m.aqui(): for w in 6: await um()
+			else:
+				pr.palco.parar(); pr.palco.rota = [para] as Array[Vector2i]
+				for w in 40:
+					await um()
+					if not calmo() or m.aqui() == para and pr.palco.rota.is_empty(): break
+	return false
 
 func ir(ids: String) -> void:
 	for id in ids.split(" ", false):

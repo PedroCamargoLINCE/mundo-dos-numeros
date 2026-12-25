@@ -22,7 +22,9 @@ var itens := {}
 var rodada := 1
 var fim := ""
 var dado := RandomNumberGenerator.new()
-var conta := { "operacoes": 0, "zerados": 0, "igualados": 0, "moscas": 0, "esquivas": 0, "ilesas": 0, "xp": 0, "virgulas": 0, "vestigios": [] }
+var crivo: Array = [] ## na arena com crivo: que primo ele chama em cada rodada, em ciclo (0 = descansa)
+var azarado := false ## o azar desta rodada já foi sorteado
+var conta := { "operacoes": 0, "zerados": 0, "igualados": 0, "riscados": 0, "moscas": 0, "esquivas": 0, "ilesas": 0, "xp": 0, "virgulas": 0, "vestigios": [] }
 var serie := 0
 var ultimo = null ## o último número que alguém do grupo jogou numa conta
 
@@ -33,7 +35,7 @@ static func dano_de(v, forca := 1.0) -> int:
 func _init(hs: Array, ins: Array, op := {}) -> void:
 	if op.has("semente"): dado.seed = op.semente
 	else: dado.randomize()
-	for k in ["sinais", "pode_igualar", "pode_conluio", "pode_fugir", "pode_una", "tinta_max", "ganho"]:
+	for k in ["sinais", "pode_igualar", "pode_conluio", "pode_fugir", "pode_una", "tinta_max", "ganho", "crivo"]:
 		if op.has(k): set(k, op[k])
 	tinta = op.get("tinta", mini(tinta_max, ganho + 2 + op.get("inicio", 0)))
 	vestigios = op.get("vestigios", {}).duplicate()
@@ -77,7 +79,11 @@ func planejar(i: Dictionary) -> void:
 	i.fechado = ""
 	if p.t == "atacar" and not p.get("todos", false):
 		var alvos := de_pe()
-		p.alvo = alvos[dado.randi() % alvos.size()].id if alvos.size() else ""
+		var h: Dictionary = alvos[dado.randi() % alvos.size()] if alvos.size() else {}
+		p.alvo = h.get("id", "")
+		# quem tem "guarda" se mete na frente de quem está nas últimas
+		if h.size() and h.vida * 3 <= h.vida_max:
+			for g in alvos: if g.get("guarda", false) and g.id != h.id and g.vida * 3 > g.vida_max: p.alvo = g.id; p.guarda = h.id
 	if p.t == "fechar": i.fechado = p.get("sinal", sinais[dado.randi() % maxi(1, sinais.size())] if sinais.size() else "")
 	i.intencao = p
 
@@ -123,6 +129,7 @@ func prever(a: Dictionary) -> Dictionary:
 	var c: int = custo(h, a.sinal) + op.custo
 	var base := { "operando": op.valor, "custo": c, "parceiro": op.parceiro }
 	if c > tinta: return _nao("Falta tinta: custa %d." % c, base)
+	for q in i.regras.get("recusa", {}): if h.id == q or op.parceiro != null and op.parceiro.id == q: return _nao(i.regras.recusa[q], base)
 	if i.fechado == a.sinal: return _nao("%s está fechado para %s." % [i.nome, a.sinal], base)
 	if i.regras.has("atras") and vivos().any(func(o): return o.get("tipo", "") == i.regras.atras): return _nao(i.regras.get("motivo", "Tem gente na frente."), base)
 	if i.regras.get("vidro", false): base.merge({ "ok": true, "valor": i.valor, "resto": null, "vidro": true }); return base
@@ -131,6 +138,9 @@ func prever(a: Dictionary) -> Dictionary:
 		return _nao("Primo não se divide.", base)
 	var r := N.operar(i.valor, a.sinal, op.valor)
 	if not r.ok: return _nao(r.motivo, base)
+	var exata: bool = a.sinal == "÷" and r.resto == null and N.inteiro(r.valor) and N.inteiro(op.valor) and absi(op.valor.x) > 1
+	if i.regras.get("jura", false) and a.sinal == "÷" and N.inteiro(op.valor) and op.valor != N.de(1) and not exata: return _nao("Ele jura que é primo.", base)
+	if i.regras.get("confessa", false) and exata: base.confessa = true
 	if r.valor == i.valor and r.resto == null: return _nao("Não muda nada.", base)
 	base.merge(r)
 	return base
@@ -150,6 +160,13 @@ func agir(a: Dictionary) -> Dictionary:
 	var antes: Vector3i = i.valor
 	i.valor = p.valor; ultimo = p.operando
 	ev.append({ "t": "operou", "heroi": h.id, "parceiro": p.parceiro.id if p.parceiro != null else "", "una": a.has("una"), "alvo": i.uid, "sinal": a.sinal, "operando": p.operando, "antes": antes, "depois": p.valor })
+	if p.has("confessa"):
+		# achou quem ele tem por dentro: não há mais o que brigar
+		i.vivo = false; i.saida = "confessou"
+		conta.igualados += 1; conta.xp += i.get("xp", 3); conta.virgulas += i.get("virgulas", 5); conta.vestigios.append(p.valor)
+		ev.append({ "t": "confessou", "uid": i.uid, "com": p.operando, "outro": p.valor, "texto": i.falas[dado.randi() % i.falas.size()] if i.has("falas") else "" })
+		_conferir_fim(ev)
+		return { "ok": true, "eventos": ev }
 	if p.resto != null: _soltar_resto(i, p.resto, h, ev)
 	_conferir(i, antes, ev)
 	_ligados(i, a.sinal, p.operando, ev)
@@ -192,7 +209,11 @@ func _conferir(i: Dictionary, antes: Vector3i, ev: Array) -> void:
 		conta.virgulas += i.get("virgulas", ceili(absf(N.real(i.original))))
 		ev.append({ "t": "zerou", "uid": i.uid })
 		return
-	if not i.crise and not i.resto and N.inteiro(antes) and N.inteiro(i.valor) and N.par(antes) != N.par(i.valor):
+	if i.regras.get("pureza", false):
+		if not i.crise and N.primo(antes) and not N.primo(i.valor):
+			i.crise = true; i.perde_vez = true
+			ev.append({ "t": "crise", "uid": i.uid, "para": "composto" })
+	elif not i.crise and not i.resto and N.inteiro(antes) and N.inteiro(i.valor) and N.par(antes) != N.par(i.valor):
 		i.crise = true
 		if not i.regras.get("sem_crise", false):
 			i.perde_vez = true
@@ -255,9 +276,71 @@ func ferir(h: Dictionary, d: int, ev: Array, motivo := "") -> void:
 	ev.append({ "t": "feriu", "heroi": h.id, "dano": d, "texto": motivo })
 	if h.vida == 0: ev.append({ "t": "caiu", "heroi": h.id })
 
+# ---------- o crivo ----------
+## Que números o crivo vai chamar no fim desta rodada: o da arena e o de quem estiver com ele na mão.
+func crivos() -> Array:
+	var r := []
+	if crivo.size() and int(crivo[(rodada - 1) % crivo.size()]) > 1: r.append(int(crivo[(rodada - 1) % crivo.size()]))
+	for i in vivos():
+		var k: int = int(i.intencao.get("crivo", 0))
+		if k > 1 and not i.perde_vez and not k in r: r.append(k)
+	return r
+## O crivo do k risca os múltiplos de k. O próprio k fica de pé.
+static func riscavel(v: Vector3i, k: int) -> bool: return N.inteiro(v) and v.x != 0 and v.x % k == 0 and absi(v.x) != k
+## Com quanto o inimigo vai estar quando o crivo passar, já contando a conta que ele faz depois de agir.
+func na_hora_do_crivo(i: Dictionary, v: Vector3i) -> Vector3i:
+	var d = i.intencao.get("depois")
+	if d == null and i.intencao.get("t", "") == "operar": d = [i.intencao.sinal, i.intencao.com]
+	if d == null or i.perde_vez: return v
+	var r := N.operar(v, d[0], d[1], true)
+	return r.valor if r.ok and not N.zero(r.valor) else v
+func vai_ser_riscado(i: Dictionary, v: Vector3i, ks = null) -> bool:
+	var na := na_hora_do_crivo(i, v)
+	for k in (ks if ks != null else crivos()): if riscavel(na, k): return true
+	return false
+func _passar_crivo(ks: Array, ev: Array) -> void:
+	for k in ks:
+		if fim != "": return
+		ev.append({ "t": "crivo", "k": k })
+		for i in vivos():
+			if riscavel(i.valor, k): _riscar(i, k, ev)
+		for h in de_pe():
+			if riscavel(h.valor, k): ferir(h, ceili(h.vida_max * 0.22), ev, "Riscado")
+		_conferir_fim(ev)
+func _riscar(i: Dictionary, k: int, ev: Array) -> void:
+	var sobra: Vector3i = N.operar(i.valor, "÷", k, true).valor
+	if i.has("ao_riscar"): i.ao_riscar.call(self, i, k, ev); return
+	if i.regras.get("nao_zera", false):
+		var antes: Vector3i = i.valor
+		i.valor = sobra
+		ev.append({ "t": "cresceu", "uid": i.uid, "sinal": "÷", "com": N.de(k), "antes": antes, "depois": sobra })
+		_conferir(i, antes, ev); return
+	i.vivo = false; i.saida = "riscado"
+	conta.xp += i.get("xp", 3); conta.virgulas += i.get("virgulas", ceili(absf(N.real(i.original))))
+	if not i.resto: conta.riscados += 1
+	var guarda: bool = not i.resto and not i.regras.get("sem_vestigio", false)
+	if guarda: conta.vestigios.append(sobra)
+	ev.append({ "t": "riscou", "uid": i.uid, "k": k, "vestigio": sobra if guarda else null })
+
+# ---------- o azar do Treze ----------
+const AZAR := 0.13
+const AZARES := ["Um gato preto atravessou a luta.", "Passou debaixo de uma escada que não estava ali.", "Caiu um piano. Errou por um palmo. Ele parou para pensar na vida.", "Pisou no próprio cadarço. Está de chinelo.",
+	"Quebrou um espelho. Ninguém trouxe espelho.", "A mãe ligou. Ele disse que não tem mãe. Ela ouviu.", "O sapato esquerdo desistiu.", "Espirrou. Treze vezes.", "Achou uma moeda no chão. Era o olho de alguém.", "Um pombo. Só isso. Um pombo."]
+## Com o Treze de pé, qualquer um pode perder a vez por puro azar. Chamar antes da vez dos inimigos.
+func sortear() -> Array:
+	if azarado: return []
+	azarado = true
+	var ev := []
+	if not de_pe().any(func(h): return h.vocacao == "azar"): return ev
+	for i in vivos():
+		if i.perde_vez or i.regras.get("sem_azar", false) or dado.randf() >= AZAR: continue
+		i.perde_vez = true; i.memoria.azar = "deu azar: perde a vez"
+		ev.append({ "t": "azar", "uid": i.uid, "texto": AZARES[dado.randi() % AZARES.size()] })
+	return ev
+
 ## Quem vai bater nesta rodada, para a esquiva em tempo real.
 func atacantes() -> Array:
-	return vivos().filter(func(i): return not i.perde_vez and i.intencao.get("t", "") == "atacar").map(func(i): return { "uid": i.uid, "tipo": i.get("tipo", ""), "valor": i.valor, "alvo": i.intencao.get("alvo", ""), "golpe": golpe(i) })
+	return vivos().filter(func(i): return not i.perde_vez and i.intencao.get("t", "") == "atacar").map(func(i): return { "uid": i.uid, "tipo": i.get("tipo", ""), "valor": i.valor, "alvo": i.intencao.get("alvo", ""), "golpe": golpe(i) }.merged({ "jeito": i.intencao.jeito } if i.intencao.has("jeito") else {}))
 ## Quanto dói cada pancada levada na esquiva. Desviar mal sai mais caro do que o automático.
 func golpe(i: Dictionary) -> int: return ceili(dano(i) * 1.2)
 
@@ -276,7 +359,8 @@ func estilo() -> int:
 ## pancadas: uid -> quantas pegaram, quando a esquiva foi jogada; null = o ataque acerta em cheio.
 func passar(pancadas = null) -> Array:
 	if fim != "": return []
-	var ev := []
+	var ev := sortear()
+	var ks := crivos()
 	if pancadas != null and not pancadas.is_empty():
 		conta.esquivas += 1
 		if pancadas.values().all(func(n): return n == 0): conta.ilesas += 1; tinta = mini(tinta_max, tinta + 1); ev.append({ "t": "ileso" })
@@ -284,7 +368,7 @@ func passar(pancadas = null) -> Array:
 		if fim != "" or not i.vivo: continue
 		if i.perde_vez:
 			i.perde_vez = false
-			ev.append({ "t": "perdeu_vez", "uid": i.uid }); continue
+			ev.append({ "t": "perdeu_vez", "uid": i.uid }); i.memoria.erase("azar"); continue
 		var p: Dictionary = i.intencao
 		if p.get("fala", "") != "": ev.append({ "t": "disse", "uid": i.uid, "texto": p.fala, "golpe": p.t == "atacar" })
 		match p.t:
@@ -335,15 +419,24 @@ func passar(pancadas = null) -> Array:
 					planejar(n); n.novato = true
 					ev.append({ "t": "chamou", "uid": i.uid, "novo": n.uid })
 			_: ev.append({ "t": "esperou", "uid": i.uid })
+		if p.has("depois") and i.vivo:
+			var r := N.operar(i.valor, p.depois[0], p.depois[1], true)
+			if r.ok and not N.zero(r.valor):
+				var antes: Vector3i = i.valor
+				i.valor = r.valor
+				ev.append({ "t": "cresceu", "uid": i.uid, "sinal": p.depois[0], "com": N.de(p.depois[1]), "antes": antes, "depois": r.valor })
 		_conferir_fim(ev)
+	if fim == "": _passar_crivo(ks, ev)
 	if fim != "": return ev
-	rodada += 1
+	rodada += 1; azarado = false
 	for h in herois:
 		h.agiu = false; h.respira = false
 	tinta = mini(tinta_max, tinta + ganho)
 	for i in vivos():
-		if i.novato: i.novato = false
-		else: planejar(i)
+		if i.novato: i.novato = false; continue
+		var era: Vector3i = i.valor
+		planejar(i)
+		if i.valor != era: ev.append({ "t": "virou", "uid": i.uid, "antes": era, "depois": i.valor })
 	ev.append({ "t": "rodada", "n": rodada })
 	return ev
 
@@ -377,7 +470,9 @@ func operandos(id: String) -> Array:
 
 var apego := 6.0 ## quanto quem joga sozinho evita gastar vestígio
 ## Jogador automático, usado nos testes de equilíbrio e na dica da tela. Devolve { t, … }.
+var _ks: Array = []
 func melhor_jogada(prefere_igual := true) -> Dictionary:
+	_ks = crivos()
 	if prefere_igual:
 		for i in vivos():
 			if iguais(i.uid).size(): return { "t": "igualar", "alvo": i.uid }
@@ -397,6 +492,7 @@ func melhor_jogada(prefere_igual := true) -> Dictionary:
 					var p := prever(a)
 					if not p.ok: continue
 					var n: float = _nota(p.valor, valores, prefere_igual, i) - p.custo
+					if p.has("confessa"): n = 105.0 - p.custo
 					if p.has("vidro"): n = (60.0 if p.operando in valores else -50.0) - p.custo
 					if i.regras.has("espelho"): n = 45.0 + 0.1 * absf(N.real(p.valor) - N.real(i.valor)) - p.custo
 					if a.has("vestigio"): n -= apego
@@ -420,11 +516,12 @@ func _nota(v: Vector3i, valores: Array, prefere: bool, i: Dictionary) -> float:
 			var falta := absf(N.real(v) - N.real(o.valor))
 			return 40 if (valores + ([N.de(1)] if pode_una else [])).any(func(h): return absf(N.real(h)) == falta) else -falta
 	if N.zero(v): return 100
+	if _ks.size() and vai_ser_riscado(i, v, _ks): return 88
 	var igualavel: bool = pode_igualar and not i.resto and not i.regras.get("sem_igual", false)
 	if igualavel and v in valores: return 110 if prefere else 95
 	var m := -absf(N.real(v))
 	for h in valores + ([N.de(1)] if pode_una else []):
 		for s in sinais:
 			var r := N.operar(v, s, h)
-			if r.ok and r.resto == null and (N.zero(r.valor) or (igualavel and r.valor in valores)): return maxf(m, 40)
+			if r.ok and r.resto == null and (N.zero(r.valor) or (igualavel and r.valor in valores) or _ks.size() and vai_ser_riscado(i, r.valor, _ks)): return maxf(m, 40)
 	return m

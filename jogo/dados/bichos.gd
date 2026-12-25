@@ -77,6 +77,33 @@ static var TODOS := {
 	"prefeitoVidro": { "nome": "O outro Prefeito", "valor": "64", "veste": "cartola faixa moldura", "cor": "cor3", "forca": 0.7, "xp": 0, "virgulas": 0, "regras": { "nao_zera": true, "sem_igual": true, "sem_crise": true, "sem_vestigio": true, "espelho": "palacio" },
 		"padrao": [{ "t": "esperar", "aviso": "concorda com tudo" }, "atacar"],
 		"sobre": "Sempre do lado de lá, com a mão erguida ao contrário." },
+	# O Crivo
+	"capanga": { "nome": "Capanga da Família", "valor": "17", "veste": "feltro lapela", "cor": "cor1", "forca": 1.55, "xp": 20, "virgulas": 12, "regras": { "pureza": true }, "padrao": ["atacar", "atacar", { "t": "operar", "sinal": "+", "com": "2", "fala": "Fica quieto que eu cresço." }],
+		"sobre": "Chama todo mundo de primo. Não responde de quem. Se deixar de ser um, passa uma rodada inteira procurando o chapéu." },
+	"gemeo": { "nome": "Primo Gêmeo", "valor": "29", "veste": "feltro gravata", "cor": "cor2", "forca": 1.35, "xp": 20, "virgulas": 12, "regras": { "elo": "gemeos", "pureza": true }, "padrao": ["atacar", { "t": "fechar", "sinal": "−" }, "atacar"],
+		"sobre": "Dois de diferença entre um e outro, sempre. Ninguém sabe se pares assim acabam um dia. Eles também não, e não gostam que perguntem." },
+	"testador": { "nome": "Testador", "valor": "23", "veste": "jaleco oculos", "cor": "cor3", "forca": 1.4, "xp": 24, "virgulas": 10, "regras": { "pureza": true }, "padrao": [{ "t": "esperar", "crivo": 3, "aviso": "está ajustando a peneira" }, { "t": "atacar", "crivo": 2 }, { "t": "atacar", "crivo": 5 }],
+		"sobre": "Chama um primo em voz alta, e no fim da rodada cai todo múltiplo dele. De qualquer lado. Ele não tem lado, tem prancheta." },
+	"riscado": { "nome": "Riscado", "valor": "21", "veste": "cicatriz", "cor": "#bfb0cc", "forca": 1.45, "xp": 18, "virgulas": 6, "regras": { "confessa": true, "sem_crise": true },
+		"falas": ["Três. O meu pai é um Três. Como é que eu fui esquecer a cara dele?", "Era isso. Era só isso que eu queria que alguém dissesse.", "Então eu vim de algum lugar.", "Você achou. Dezesseis anos, e você achou numa conta."],
+		"sobre": "Passaram um traço por cima e ele acreditou. Dividir por quem ele tem dentro não machuca: lembra." },
+	"crupie": { "nome": "Crupiê Trinta e Um", "valor": "31", "veste": "viseira gravata", "cor": "cor3", "forca": 1.3, "xp": 24, "virgulas": 31, "regras": { "pureza": true },
+		"sobre": "Troca as próprias cartas e chama de sorte. A casa sempre ganha. Ele é a casa." },
+	"seguranca": { "nome": "Segurança Sessenta e Um", "valor": "61", "veste": "oculosEscuros lapela", "cor": "cor1", "forca": 1.0, "xp": 28, "virgulas": 15, "regras": { "pureza": true }, "padrao": ["atacar", { "t": "esperar", "aviso": "está estalando os dedos, um por um" }, { "t": "atacar", "vezes": 1.35, "fala": "Vou contar até um." }],
+		"sobre": "Pergunta o seu nome, não encontra na lista e fica triste por você. Depois bate." },
+	"falsoPrimo": { "nome": "Primo Quarenta e Nove", "valor": "49", "veste": "feltro nariz", "cor": "cor2", "forca": 1.2, "xp": 22, "virgulas": 20, "regras": { "jura": true, "confessa": true, "sem_crise": true }, "padrao": ["atacar", { "t": "fechar", "sinal": "÷", "fala": "Dividir para quê? Eu sou primo. Todo mundo sabe." }, "atacar"],
+		"falas": ["Tá bom! Tá bom! Fala baixo, caralho!", "Vinte e dois anos de disfarce. O nariz nem era meu.", "Não conta para a minha mulher. Ela acha que casou com a nobreza."],
+		"sobre": "Jura que é primo. Ninguém nunca pediu para ele jurar, e isso já devia ter levantado suspeita." },
+	"noventaUm": { "nome": "Noventa e Um", "valor": "91", "veste": "terno cravo", "cor": "#fffaf0", "forca": 0.95, "xp": 70, "virgulas": 35, "regras": { "jura": true, "nao_zera": true, "sem_igual": true, "sem_crise": true, "sem_vestigio": true, "sem_azar": true, "recusa": { "treze": "Treze: Nele, não. Desculpa." } },
+		"padrao": [
+			{ "t": "atacar", "fala": "Dois. Três. Cinco. Sete." },
+			{ "t": "atacar", "jeito": "soco", "crivo": 3, "fala": "Primo não corre. Primo não sua. Primo não se divide." },
+			{ "t": "operar", "sinal": "+", "com": "6", "fala": "Onze. Treze." },
+			{ "t": "atacar", "todos": true, "vezes": 0.75, "crivo": 5, "fala": "DEZESSETE! DEZENOVE! VINTE E TRÊS!" },
+		],
+		"sobre": "O braço direito da Madrinha. Terno branco, sem uma mancha. Recita a lista para dormir e nunca reparou que não está nela." },
+	"madrinha": { "nome": "Madrinha Noventa e Sete", "valor": "97", "veste": "coque xale agulhas", "cor": "cor1", "forca": 0.9, "xp": 110, "virgulas": 97, "regras": { "nao_zera": true, "sem_igual": true, "sem_crise": true, "sem_vestigio": true, "sem_azar": true },
+		"sobre": "Faz crochê e nunca levantou a voz. Não adianta dividir, não adianta tirar: ela puxa o fio e volta a ser quem era. Só uma lei pega a Madrinha, e é a dela." },
 }
 
 ## Quem persegue a cama na fuga de Parelha, na ordem (nucleo/corrida.gd).
@@ -87,6 +114,9 @@ const FUGA := [
 ]
 
 static var LOGICA := {
+	"crupie": { "pensar": _crupie },
+	"noventaUm": { "ao_mudar": _noventaUm, "ao_riscar": func(b, i, _k, ev): _noventaUm(b, i, i.valor, ev) },
+	"madrinha": { "pensar": _madrinha, "ao_mudar": _novelo, "ao_riscar": _desmancha },
 	"cupido": { "pensar": _cupido },
 	"juros": { "pensar": func(_b, i): return "atacar" if N.real(i.valor) >= 48 else null },
 	"prefeito": { "ao_mudar": _prefeito },
@@ -98,6 +128,59 @@ static var LOGICA := {
 	"umDez": { "ao_igualar": _uns },
 	"umUm": { "ao_igualar": _uns },
 }
+
+static func _crupie(b: Batalha, i: Dictionary):
+	match i.passo % 3:
+		0: var c: String = ["21", "7", "13", "31", "11", "27"][b.dado.randi() % 6]; return { "t": "virar", "para": c, "aviso": "vai trocar as cartas: %s" % c } if N.de(c) != i.valor else "atacar"
+		1: return "atacar"
+	return { "t": "sugar", "quanto": 2, "fala": "A casa sempre ganha." } if b.tinta > 3 else "atacar"
+
+## O Noventa e Um aguenta sete contas no terno branco. Quem dividir por sete vê o que tem dentro, e ele também vê.
+static func _noventaUm(b: Batalha, i: Dictionary, antes: Vector3i, ev: Array) -> void:
+	i.memoria.contas = i.memoria.get("contas", 0) + 1
+	var abriu: bool = antes == N.de(91) and i.valor in [N.de(13), N.de(7)]
+	if abriu:
+		i.memoria.abriu = true; b.conta.abriu = 1
+		ev.append({ "t": "disse", "uid": i.uid, "texto": "…" }); ev.append({ "t": "disse", "uid": i.uid, "texto": "Isso é um truque. Isso é um truque. Põe de volta. PÕE DE VOLTA." })
+	if abriu or i.memoria.contas >= 7:
+		if not abriu: ev.append({ "t": "disse", "uid": i.uid, "texto": "O terno. Vocês sujaram o terno. Chega." })
+		i.valor = N.de(91); i.vivo = false; i.saida = "parou"
+		b.conta.xp += i.xp; b.conta.virgulas += i.virgulas
+		for o in b.vivos(): o.vivo = false; o.saida = "parou"
+		ev.append({ "t": "parou", "uid": i.uid })
+		return
+	if not N.inteiro(i.valor) or N.real(i.valor) <= 0 or N.real(i.valor) > 300: _virar(i, 91, "Noventa e um. NOVENTA E UM. Está bordado na camisa.", ev)
+	elif i.memoria.contas == 3: ev.append({ "t": "disse", "uid": i.uid, "texto": "Vocês pegam no meu nome com essa mão suja." })
+	elif i.memoria.contas == 5: ev.append({ "t": "disse", "uid": i.uid, "texto": "Eu sou o mais puro daqui. Pergunta para ela. PERGUNTA PARA ELA." })
+
+## A Madrinha chama o crivo todo fim de rodada. A cada ponto perdido, recomeça num primo menor e fica mais difícil de prever.
+const PONTOS := [
+	{ "v": 97, "ks": [2, 3], "fala": "Dois. Senta, que isso é rápido." },
+	{ "v": 89, "ks": [3, 5], "fala": "Caiu um ponto. Na minha idade acontece." },
+	{ "v": 83, "ks": [5, 3], "depois": "2", "fala": "Agora eu faço dois pontos antes de puxar a linha. Preste atenção na mão." },
+	{ "v": 79, "ks": [7, 5], "depois": "3", "fala": "Eu criei aquele menino desde que ele era deste tamanho." },
+	{ "v": 73, "ks": [3, 7], "depois": "5", "fala": "Vocês não viram nada. É só dizer. *Vocês não viram nada.*" },
+]
+static func _madrinha(b: Batalha, i: Dictionary):
+	var f: Dictionary = PONTOS[i.memoria.get("pontos", 0)]; var n: int = i.memoria.get("vez", 0); i.memoria.vez = n + 1
+	var p := { "t": "atacar", "crivo": f.ks[n % f.ks.size()], "jeito": "agulhas" if n % 2 == 0 else "crivo" }
+	if n % 3 == 2: p.todos = true; p.vezes = 0.7
+	if f.has("depois"): p.depois = ["+", f.depois]
+	# o fio puxado: o que sobrou da rodada passada se desfaz
+	if i.valor != N.de(f.v): i.valor = N.de(f.v); i.memoria.voltou = true
+	if not i.memoria.has("disse%d" % f.v): i.memoria["disse%d" % f.v] = true; p.fala = f.fala
+	return p
+static func _novelo(_b: Batalha, i: Dictionary, _antes: Vector3i, ev: Array) -> void:
+	if not N.inteiro(i.valor) or N.real(i.valor) <= 1 or N.real(i.valor) > 400: _virar(i, PONTOS[i.memoria.get("pontos", 0)].v, "Desmancho e faço de novo.", ev)
+static func _desmancha(b: Batalha, i: Dictionary, k: int, ev: Array) -> void:
+	i.memoria.pontos = i.memoria.get("pontos", 0) + 1; i.memoria.vez = 0
+	ev.append({ "t": "desmanchou", "uid": i.uid, "k": k, "faltam": PONTOS.size() - i.memoria.pontos })
+	if i.memoria.pontos >= PONTOS.size():
+		i.vivo = false; i.saida = "parou"; b.conta.xp += i.xp; b.conta.virgulas += i.virgulas
+		ev.append({ "t": "parou", "uid": i.uid }); return
+	var antes: Vector3i = i.valor
+	i.valor = N.de(PONTOS[i.memoria.pontos].v)
+	ev.append({ "t": "virou", "uid": i.uid, "antes": antes, "depois": i.valor })
 
 static func _cupido(b: Batalha, i: Dictionary):
 	if b.vivos().size() >= 3: return { "t": "casar", "fala": "Vocês dois têm TUDO a ver. Assinem aqui." }

@@ -42,6 +42,7 @@ func _draw() -> void:
 	if heroi:
 		var f: float = dados.vida / float(dados.vida_max)
 		draw_rect(Rect2(-58, 16, 116, 13), Color.WHITE); draw_rect(Rect2(-58, 16, 116 * f, 13), Estilo.VERDE if f > 0.35 else Estilo.CORAL); draw_rect(Rect2(-58, 16, 116, 13), Estilo.TINTA, false, 3.4)
+		if luta.ks.any(func(k): return Batalha.riscavel(dados.valor, k)): _risco(alto)
 		_texto("%s  %d/%d" % [dados.nome, dados.vida, dados.vida_max], Vector2(0, 52), 19, letra)
 		gente.modulate = Color(1, 1, 1, 0.55) if dados.agiu and luta.modo != "" else Color.WHITE
 		if da_vez and luta.modo != "":
@@ -50,6 +51,7 @@ func _draw() -> void:
 		return
 	_texto(dados.nome, Vector2(0, 40), 20, letra)
 	_texto(intencao(), Vector2(0, -alto - 30), 19, Estilo.TINTA, Color("#fff3c4") if not dados.perde_vez else Color("#e7d2ff"))
+	if luta.ks.size() and luta.b.vai_ser_riscado(dados, dados.valor, luta.ks): _risco(alto)
 	if previsao != "":
 		if previsao_ok: _texto(previsao, Vector2(0, -alto - 78), 30, Color.WHITE, Estilo.TINTA if not has_focus() else Estilo.CORAL, Estilo.titulo())
 		else: _texto(previsao, Vector2(0, -alto - 78), 19, Color("#5a6390"), Color("#e4e8f4"), null, Color("#9aa5c8"))
@@ -58,8 +60,17 @@ func _draw() -> void:
 		draw_colored_polygon(PackedVector2Array([Vector2(-18, y + 20), Vector2(18, y + 20), Vector2(0, y - 6)]), Estilo.CORAL)
 
 func intencao() -> String:
-	if dados.perde_vez: return "não sabe quem é: perde a vez"
-	var i: Dictionary = dados.intencao
+	if dados.perde_vez: return dados.memoria.get("azar", "não sabe quem é: perde a vez")
+	var i: Dictionary = dados.intencao; var s := _faz(i)
+	if i.has("depois"): s += " · depois %s%s" % [i.depois[0], i.depois[1]]
+	if i.has("crivo"): s += " · chama o %d" % i.crivo
+	return s
+## Marca de quem o crivo vai pegar no fim da rodada.
+func _risco(alto: float) -> void:
+	var k := 0.5 + 0.5 * sin(Time.get_ticks_msec() / 160.0); var a := Vector2(-64, -alto * 0.26); var c := Vector2(64, -alto * 0.72)
+	draw_line(a, c, Estilo.TINTA, 17, true); draw_line(a, c, Color("#e8213a").lerp(Color("#ff8a7a"), k), 9, true)
+	_texto("vai ser riscado", Vector2(0, 64), 18, Color.WHITE, Color("#e8213a"))
+func _faz(i: Dictionary) -> String:
 	match i.get("t", ""):
 		"atacar":
 			var quem = luta.b.heroi(i.get("alvo", ""))
