@@ -113,8 +113,15 @@ func _rodar() -> void:
 	await casa.espera(0.55)
 	acabou.emit()
 
+## Fora da sua vez a mesa desce e deixa só a beirada, com a tinta: quem pede atenção é a cena.
+var mesa_baixa := 0.0: set = _baixar
+func _baixar(v: float) -> void:
+	mesa_baixa = v; var d: float = v * maxf(0.0, mesa.size.y - 54)
+	mesa.offset_top = -218 + d; mesa.offset_bottom = -22 + d
+	for x in [quem, linha_op]: x.modulate.a = 1.0 - v
 func _mesa(sim: bool) -> void:
-	create_tween().tween_property(mesa, "modulate:a", 1.0 if sim else 0.35, 0.15)
+	var w := create_tween(); w.tween_property(mesa, "modulate:a", 1.0, 0.15)
+	w.parallel().tween_property(self, "mesa_baixa", 0.0 if sim else 1.0, 0.22).set_trans(Tween.TRANS_BACK if sim else Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 	if not sim:
 		modo = ""
 		for x in linha_op.get_children() + linha_sinal.get_children() + linha_mais.get_children(): if x is Button: x.disabled = true; x.release_focus()
@@ -327,7 +334,7 @@ func _prever(s: String) -> void:
 	tinta.gasta = 0
 	for uid in inim:
 		var l: Lugar = inim[uid]; l.previsao = ""; l.curta = ""; l.previsao_ok = false
-		if s == "" or not l.dados.vivo or modo == "" and not mesa.modulate.a > 0.5: continue
+		if s == "" or not l.dados.vivo or modo == "" and mesa_baixa > 0.5: continue
 		if s == "=":
 			l.previsao_ok = b.iguais(uid).size() > 0
 			l.previsao = "%s = %s" % [N.texto(l.dados.valor), N.texto(b.iguais(uid)[0].valor)] if l.previsao_ok else "%s não é igual a ninguém" % N.texto(l.dados.valor)
@@ -533,6 +540,7 @@ class Tinteiro extends Control:
 	var max_ := 8: set = _a
 	var tem := 5: set = _b
 	var gasta := 0: set = _c
+	func _init() -> void: _a(max_)
 	func _a(v: int) -> void: max_ = v; custom_minimum_size = Vector2(66 + max_ * 21, 38); queue_redraw()
 	func _b(v: int) -> void: tem = v; queue_redraw()
 	func _c(v: int) -> void: gasta = v; queue_redraw()

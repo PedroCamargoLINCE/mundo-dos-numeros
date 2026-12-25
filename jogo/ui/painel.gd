@@ -94,7 +94,9 @@ func mostrar(m: Mundo, livre: bool, eu := Vector2(-999, -999)) -> void:
 	for q in ve:
 		var c: Control = q[0]
 		var em_cima: bool = c.get_global_rect().grow_individual(34, 6, 34, 40).has_point(eu)
-		if q[1] and not c.visible: c.visible = true; c.modulate.a = 0.0
+		if q[1] and not c.visible: # chega com um pulinho, para o olho achar
+			c.visible = true; c.modulate.a = 0.0
+			if c != caixa_obj: c.pivot_offset = c.get_combined_minimum_size() / 2; c.scale = Vector2.ONE * 0.6; c.create_tween().tween_property(c, "scale", Vector2.ONE, 0.35).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT).set_delay(0.02)
 		c.modulate.a = move_toward(c.modulate.a, 0.0 if not q[1] else 0.18 if em_cima else 1.0, d * 4.0)
 		if not q[1] and c.modulate.a <= 0.0 and c != cartao: c.visible = false
 
