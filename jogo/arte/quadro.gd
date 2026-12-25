@@ -34,6 +34,9 @@ func _ready() -> void:
 				s.scale = BASE * SOBRA / s.texture.get_size(); no.add_child(s)
 		_camadas.append([no, acompanha])
 		for g in gente: if int(g.get("camada", camadas.size() - 1)) == i: no.add_child(_pessoa(g, p))
+	for l in d.get("luzes", []):
+		var z := Luz.new(); z.position = Vector2(l[0], l[1]) - BASE / 2; z.raio = l[2]; z.cor = Color(Paletas.cor(l[3], p)); z.fogo = l.size() > 5 and l[5] == "fogo"
+		_camadas[clampi(int(l[4]), 0, _camadas.size() - 1)][0].add_child(z)
 	if d.has("clima"):
 		var c := Ar.new(); c.tipo = d.clima; c.cor = Color(Paletas.cor(d.get("climaCor", "claro"), p)); _camadas[-1][0].add_child(c)
 	var cam: Array = d.get("camera", [0, 0, 1.0, 0, 0, 1.06, 16])
@@ -47,7 +50,7 @@ func _pessoa(g: Dictionary, p: Dictionary) -> Pessoa:
 	var n := Pessoa.criar(q, p, g.get("alt", 220.0)); n.position = Vector2(g.x, g.y) - BASE / 2
 	n.olhar = Vector2(g.olhar[0], g.olhar[1]) if g.has("olhar") else Vector2.ZERO; n.humor = g.get("humor", ""); n.sombra = g.get("sombra", true)
 	if g.get("vira", 1) < 0: n.scale.x = -1
-	n.rotation = deg_to_rad(g.get("gira", 0.0)); n.modulate = Color(g.get("tom", "#ffffff"))
+	n.rotation = deg_to_rad(g.get("gira", 0.0)); n.modulate = Color(g.get("tom", "#ffffff")); n.danca = g.get("danca", false)
 	return n
 
 func _process(dt: float) -> void:
@@ -64,6 +67,16 @@ func _ajustar() -> void:
 func fechar() -> void:
 	var t := create_tween(); t.tween_property(self, "modulate:a", 0.0, 0.25); await t.finished
 	queue_free()
+
+## Uma luz que respira por cima da pintura: lampião, abajur, sol. Com "fogo", treme como chama.
+class Luz extends Node2D:
+	var raio := 60.0; var cor := Color.WHITE; var fogo := false; var _f := randf() * TAU
+	func _process(_dt: float) -> void: queue_redraw()
+	func _draw() -> void:
+		var t := Time.get_ticks_msec() / 1000.0
+		var k := 0.5 + 0.5 * (sin(t * 9.0 + _f) * 0.6 + sin(t * 23.0 + _f * 2.0) * 0.4 if fogo else sin(t * 1.7 + _f))
+		draw_circle(Vector2.ZERO, raio * (1.0 + 0.07 * k), Color(cor, 0.08 + 0.08 * k), true, -1, true)
+		draw_circle(Vector2.ZERO, raio * 0.58 * (1.0 + 0.1 * k), Color(cor, 0.1 + 0.1 * k), true, -1, true)
 
 ## Coisas pequenas que caem ou flutuam na frente de tudo.
 class Ar extends Node2D:
