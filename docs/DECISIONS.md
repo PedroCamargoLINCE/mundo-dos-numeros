@@ -91,3 +91,4 @@
 | 2026-12-25 | Uma escolha só aceita a tecla depois que a mão descansa 0,28 s (`Dialogo._mao_parar`) | Quem passa falas depressa escolhia a primeira resposta sem ler, e há resposta que vira luta |
 | 2026-12-25 | O ataque do inimigo toca o acorde da música, no ritmo dela, e cada sinal tem o seu som quando a conta acerta | A caixa de esquiva era muda até alguém apanhar. Agora dá para desviar também de ouvido, e nada novo aparece na tela |
 | 2026-12-25 | A Derivada, o irmão do Prefeito e a rua do Crivo se juntando têm música própria. O instante em que alguém vira zero continua em silêncio | A mesma música da máquina nos três atos avisa antes da frase. O silêncio depois é o que dói |
+- Arte: quadros ganham `luzes` (brilho chapado que respira ou treme, nunca degradê) e gente que dança. A luz é desenhada pelo jogo por cima da pintura, para a pintura continuar sem animação embutida.
