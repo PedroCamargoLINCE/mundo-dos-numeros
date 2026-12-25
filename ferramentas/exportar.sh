@@ -7,6 +7,7 @@ D="exportado/O Crime de Somar"
 rm -rf "$D"; mkdir -p "$D"
 godot --headless --path jogo --import > /dev/null 2>&1
 godot --headless --path jogo --export-release "Windows" "../$D/O Crime de Somar.exe"
+[ "$(stat -c %s "$D/O Crime de Somar.exe" 2> /dev/null || echo 0)" -gt 100000000 ] || { echo "O programa não saiu inteiro."; exit 1; }
 cp LICENSE "$D/LICENÇA.txt"
 cat > "$D/LEIA-ME.txt" <<T
 O CRIME DE SOMAR, versão $V

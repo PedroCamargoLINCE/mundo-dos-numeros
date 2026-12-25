@@ -9,18 +9,27 @@ var gente: Pessoa
 var da_vez := false
 var previsao := "": set = _prev
 var previsao_ok := false
+var curta := "" ## a previsão em poucas letras, para quando há gente demais na tela
+var sobre := false ## o mouse está em cima
 var balao: PanelContainer
 
 func _ready() -> void:
 	flat = true; focus_mode = FOCUS_NONE; mouse_filter = MOUSE_FILTER_PASS
 	for k in ["normal", "hover", "pressed", "focus", "disabled"]: add_theme_stylebox_override(k, StyleBoxEmpty.new())
 	gente.show_behind_parent = true; add_child(gente) # os letreiros passam por cima da figura
-	mouse_entered.connect(func(): if focus_mode != FOCUS_NONE: grab_focus())
+	mouse_entered.connect(func(): sobre = true; if focus_mode != FOCUS_NONE: grab_focus())
+	mouse_exited.connect(func(): sobre = false)
 	if heroi:
 		pressed.connect(func(): if luta.modo == "acao" and not dados.agiu and dados.vida > 0: luta.escolheu.emit({ "t": "heroi", "id": dados.id }))
 func _has_point(o: Vector2) -> bool: return Rect2(-90, -230, 180, 250).has_point(o)
 func _prev(v: String) -> void: previsao = v; queue_redraw()
-func _process(_d: float) -> void: queue_redraw()
+func _process(_d: float) -> void: z_index = 1 if has_focus() or sobre else 0; queue_redraw()
+## Encolhe a figura para caber no lugar dela, sem mexer nos letreiros.
+func caber(k: float, anima := true) -> void:
+	k = maxf(0.62, k)
+	if not anima or absf(gente.scale.x - k) < 0.01: gente.scale = Vector2.ONE * k
+	else: create_tween().tween_property(gente, "scale", Vector2.ONE * k, 0.3)
+func alto_() -> float: return gente.altura * gente.scale.y
 
 func mover(para: Vector2, anima := true) -> void:
 	if not anima: position = para; return
@@ -37,7 +46,7 @@ func _texto(t: String, o: Vector2, tam: int, cor: Color, fundo := Color.TRANSPAR
 
 func _draw() -> void:
 	if not dados.get("vivo", true): return
-	var alto := gente.altura + (72.0 if "cadeado" in String(dados.get("veste", "")).split(" ") else 0.0)
+	var alto := alto_() + (72.0 if "cadeado" in String(dados.get("veste", "")).split(" ") else 0.0)
 	var letra := Estilo.TINTA if Color(luta.p.chao).get_luminance() > 0.5 else Color("#fffdf2") # chão escuro pede letra clara
 	if heroi:
 		var f: float = dados.vida / float(dados.vida_max)
@@ -50,11 +59,18 @@ func _draw() -> void:
 			draw_colored_polygon(PackedVector2Array([Vector2(-17, y - 6), Vector2(17, y - 6), Vector2(0, y + 18)]), Estilo.TINTA); draw_colored_polygon(PackedVector2Array([Vector2(-9, y - 2), Vector2(9, y - 2), Vector2(0, y + 10)]), Estilo.SOL)
 		return
 	_texto(dados.nome, Vector2(0, 40), 20, letra)
-	_texto(intencao(), Vector2(0, -alto - 30), 19, Estilo.TINTA, Color("#fff3c4") if not dados.perde_vez else Color("#e7d2ff"))
+	# de longe, um selo curto; a frase inteira só em quem está em foco ou debaixo do mouse
+	var perto: bool = has_focus() or sobre
+	var cheio: bool = luta.cabe_tudo()
+	var animo: String = dados.memoria.get("animo", "")
+	var cor_selo := Color("#e7d2ff") if dados.perde_vez else Color("#ffc9bd") if animo == "raiva" else Color("#cfe6ff") if animo == "medo" else Estilo.AVISO
+	_texto(intencao() if perto or cheio else selo(), Vector2(0, -alto - 30), 19, Estilo.TINTA, cor_selo)
 	if luta.ks.size() and luta.b.vai_ser_riscado(dados, dados.valor, luta.ks): _risco(alto)
+	elif luta.b.leva_baixa(dados, dados.valor): _texto("leva baixa", Vector2(0, 80), 18, Color.WHITE, Estilo.VERDE)
 	if previsao != "":
-		if previsao_ok: _texto(previsao, Vector2(0, -alto - 78), 30, Color.WHITE, Estilo.TINTA if not has_focus() else Estilo.CORAL, Estilo.titulo())
-		else: _texto(previsao, Vector2(0, -alto - 78), 19, Color("#5a6390"), Color("#e4e8f4"), null, Color("#9aa5c8"))
+		var t := previsao if perto or cheio or curta == "" else curta
+		if previsao_ok: _texto(t, Vector2(0, -alto - 78), 30 if perto or cheio else 26, Color.WHITE, Estilo.TINTA if not has_focus() else Estilo.CORAL, Estilo.titulo())
+		else: _texto(t, Vector2(0, -alto - 78), 19, Color("#5a6390"), Color("#e4e8f4"), null, Color("#9aa5c8"))
 	if has_focus():
 		var y := 62 + sin(Time.get_ticks_msec() / 150.0) * 4
 		draw_colored_polygon(PackedVector2Array([Vector2(-18, y + 20), Vector2(18, y + 20), Vector2(0, y - 6)]), Estilo.CORAL)
@@ -64,6 +80,25 @@ func intencao() -> String:
 	var i: Dictionary = dados.intencao; var s := _faz(i)
 	if i.has("depois"): s += " · depois %s%s" % [i.depois[0], i.depois[1]]
 	if i.has("crivo"): s += " · chama o %d" % i.crivo
+	return s
+## A intenção em poucas letras: quanto, em quem, e o que vem depois.
+func selo() -> String:
+	if dados.perde_vez: return "perde a vez"
+	var i: Dictionary = dados.intencao; var s := ""
+	match i.get("t", ""):
+		"atacar":
+			var quem = luta.b.heroi(i.get("alvo", ""))
+			s = "%d em %s" % [luta.b.dano(dados) if luta.casa.ajustes.esquiva == false else luta.b.golpe(dados), "todos" if i.get("todos", false) else (quem.nome if quem != null else "alguém")]
+		"operar": s = "faz %s %s" % [i.sinal, Luta.par(i.com)]
+		"fechar": s = "fechado: %s" % dados.fechado
+		"sugar": s = "bebe tinta"
+		"chamar": s = "chama ajuda"
+		"copiar": s = "vai copiar"
+		"casar": s = "junta dois"
+		"virar": s = "vira %s" % N.texto(i.para) if i.has("para") else "vai mudar"
+		_: s = "pensando"
+	if i.has("depois"): s += ", %s%s" % [i.depois[0], i.depois[1]]
+	if i.has("crivo"): s += ", crivo %d" % i.crivo
 	return s
 ## Marca de quem o crivo vai pegar no fim da rodada.
 func _risco(alto: float) -> void:
@@ -88,7 +123,7 @@ func _faz(i: Dictionary) -> String:
 func avisar(t: String, cor: Color) -> void:
 	var l := Estilo.rotulo(t, 30, cor, Estilo.titulo()); l.add_theme_constant_override("outline_size", 14); l.add_theme_color_override("font_outline_color", Color.WHITE)
 	luta.arena.add_child(l); l.reset_size()
-	l.position = Vector2(clampf(position.x - l.size.x / 2, 16, luta.size.x - l.size.x - 16), position.y - gente.altura - 20)
+	l.position = Vector2(clampf(position.x - l.size.x / 2, 16, luta.size.x - l.size.x - 16), position.y - alto_() - 20)
 	var t2 := l.create_tween(); t2.tween_property(l, "position:y", l.position.y - 62, 0.9).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT); t2.tween_property(l, "modulate:a", 0.0, 0.3); t2.tween_callback(l.queue_free)
 
 func trocar(v: Vector3i) -> void:
@@ -132,7 +167,7 @@ func ir_embora(espera := 0.0) -> void:
 func dizer(texto: String, rapido := false) -> void:
 	var c := PanelContainer.new(); c.add_theme_stylebox_override("panel", Estilo.caixa(Color.WHITE, 14, 5, 4, 14))
 	var r := Estilo.rico(texto, 23); r.custom_minimum_size.x = clampf(texto.length() * 11.0, 160, 400); c.add_child(r)
-	luta.add_child(c); c.reset_size(); c.position = Vector2(clampf(position.x + 40, 20, luta.size.x - 460), position.y - gente.altura - 120)
+	luta.add_child(c); c.reset_size(); c.position = Vector2(clampf(position.x + 40, 20, luta.size.x - 460), position.y - alto_() - 120)
 	Som.voz(int(absf(N.real(dados.valor))) + 1)
 	var espera := 0.05 if rapido else 0.9 + texto.length() * 0.042
 	var pulou := false

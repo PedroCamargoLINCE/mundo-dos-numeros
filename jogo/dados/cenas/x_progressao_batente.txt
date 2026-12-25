@@ -1,0 +1,83 @@
+# Riscos no batente: como o grupo cresce ao dormir. Quem chama é nucleo/batente.gd.
+# {batenteOnde} é o lugar de riscar daquela cama ("no poste da barraca").
+
+cena medirVo
+  > A mão dela sobe pelas suas costas e para em cima da sua cabeça, reta.
+  Vó Nove: Até ontem vocês tinham a mesma altura.
+  > Ela encosta você no batente da cozinha e risca com a faca sem cabo. É um risco só. Está mais alto.
+  risca voce
+  Vó Nove: Onde você dormir, risca. Na madeira que tiver. Ela vai querer conferir se cresceu.
+
+# Para quem salvou o jogo antes de a Vó fazer isso.
+cena medirPrimeira
+  > O sono não vem. Falta uma coisa que vocês dois faziam antes de dormir, uma vez por ano.
+  > Você encosta as costas {batenteOnde}, põe a mão reta em cima da cabeça e risca com a unha.
+  > Sempre foram dois riscos, na mesma altura. Hoje é um só. Está mais alto.
+  eu: Cresci, sua mentirosa.
+  > Você espera um pouco. Ninguém chuta a madeira.
+
+cena medirJunto
+  Cinco: O que é isso aí?
+  eu: É para medir. Uma coisa de família.
+  Cinco: E quem não tem família?
+  > Você chega para o lado. Ele encosta sem tirar o chapéu.
+  Cinco: O chapéu conta.
+  eu: O chapéu não conta.
+  Cinco: Então põe aí que é sob protesto.
+
+cena medirFila
+  > Faz-se uma fila. Tem empurrão, tem ponta de pé e tem quem confira o risco do outro com os olhos apertados.
+
+cena medir_voce
+  se unaVoz
+    rodizio
+      - Una: Tira o pé do chão. Isso é ponta. Eu estou *sentindo* que é ponta.
+      - Una: Se você cresceu, eu cresci. Risca dois.
+      - Una: Está mais alto que o ano passado. Ano passado a gente dormia numa cama, inclusive.
+      - Una: Chuta para mim? Só de leve. Por tradição.
+  senao
+    > Você se mede. A unha já sabe o caminho.
+
+cena medir_cinco
+  rodizio
+    - Cinco: Mede direito. Tem gente que vai querer saber isso para a estátua.
+    - Cinco: Cresci? Eu sabia. As calças tinham comentado.
+    - Cinco: A minha avó media a gente pela altura do balcão. Quem passava do balcão começava a pagar.
+
+cena medir_meia
+  rodizio
+    - Meia: Eu não me encosto em parede dos outros. Quanto é? Nada? Então rápido.
+    - Meia: Se escreverem “metade” do lado do meu risco, eu cobro.
+    - > A Meia confere a medida duas vezes, com uma fita métrica dela. Depois guarda a fita e o assunto.
+
+cena medir_treze
+  rodizio
+    - Treze: Licença. Desculpa. Acho que tapei a parede.
+    - > Para riscar o Treze é preciso subir em alguma coisa. Ele segura a coisa, para ninguém cair. Ela quebra assim mesmo.
+    - Treze: Eu medi um menino assim, uma vez. Ficava quietinho. Depois não coube mais fazer.
+
+cena dom_voce
+  > São três riscos seus agora. O primeiro ficou lá embaixo, e parece coisa de outra pessoa.
+  se unaVoz
+    Una: Olha a altura daquele. A gente tinha medo de tudo.
+    eu: Eu ainda tenho.
+    Una: Tem. Mas agora sai de casa com a mão já suja de tinta.
+  senao
+    eu: Aquele ali ainda pedia licença para brigar.
+
+cena dom_cinco
+  > O terceiro risco do Cinco sai torto. Ele não parou de se mexer.
+  Cinco: Violeiro parado não se mede. Se mede violeiro *tocando*.
+  > Ele toca até alguém jogar um sapato. De manhã, o que doía em vocês dói menos, e o sapato sumiu.
+
+cena dom_meia
+  Meia: Terceira vez. A primeira foi cortesia. A segunda foi amostra.
+  eu: Vai cobrar para ser medida?
+  Meia: De vocês, não. Mas quem cresce reajusta a tabela. A próxima pessoa que bater na gente vai pagar *hora extra*.
+
+cena dom_treze
+  > O terceiro risco do Treze fica acima de onde a madeira acaba.
+  Treze: Desculpa. Tem um gato no meu chinelo.
+  > É um gato preto. Ele olha para o Treze como quem finalmente achou serviço.
+  Treze: Eu posso devolver.
+  > Ninguém sabe a quem. O gato dorme.

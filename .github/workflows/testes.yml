@@ -1,0 +1,73 @@
+# Confere cada pull request e cada mudança na main. Publicar uma versão é só à mão: aba Actions, "Testes", "Run workflow".
+name: Testes
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      publicar:
+        description: Publicar a versão do project.godot em Releases, se os testes passarem
+        type: boolean
+        default: false
+permissions:
+  contents: read
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
+  cancel-in-progress: true
+jobs:
+  regras:
+    name: Regras e história sem tela
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - run: echo "$HOME/.local/bin" >> "$GITHUB_PATH"; ferramentas/preparar.sh
+      - name: Três partidas ao mesmo tempo
+        run: |
+          for s in 1 7 42; do T=400 N=_$s ferramentas/bin/tj -- semente=$s > saida_$s.txt 2>&1 & p[$s]=$!; done
+          r=0; for s in 1 7 42; do wait ${p[$s]} || r=1; echo "== semente $s"; cat saida_$s.txt; done; exit $r
+  tela:
+    name: O robô joga pela tela
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+      - run: echo "$HOME/.local/bin" >> "$GITHUB_PATH"; ferramentas/preparar.sh
+      - run: ferramentas/bin/jgtudo
+      - if: failure()
+        uses: actions/upload-artifact@v5
+        with: { name: registros-da-tela, path: /tmp/jg_*.log, retention-days: 7 }
+  programa:
+    name: Programa de Windows
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - run: echo "$HOME/.local/bin" >> "$GITHUB_PATH"; ferramentas/preparar.sh exportar
+      - run: ferramentas/exportar.sh
+      - uses: actions/upload-artifact@v5
+        with: { name: windows, path: exportado/*.zip, retention-days: 7, compression-level: 0, if-no-files-found: error }
+  publicar:
+    name: Publicar a versão
+    if: github.event_name == 'workflow_dispatch' && inputs.publicar && github.ref == 'refs/heads/main'
+    needs: [regras, tela, programa]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/download-artifact@v5
+        with: { name: windows, path: exportado }
+      - run: |
+          V=$(grep -oP 'config/version="\K[^"]+' jogo/project.godot)
+          if gh release view "v$V" > /dev/null 2>&1; then echo "v$V já saiu"; exit 0; fi
+          python3 - "$V" > nota.md <<'P'
+          import re, sys
+          t = open("docs/VERSOES.md", encoding="utf-8").read(); m = re.search(r"## " + re.escape(sys.argv[1]) + r"\n(.*?)(?=\n## |\Z)", t, re.S)
+          print(m[1].strip() if m else "")
+          P
+          gh release create "v$V" "exportado/o-crime-de-somar-$V-windows.zip" --target "$GITHUB_SHA" --title "O Crime de Somar $V" --notes-file nota.md

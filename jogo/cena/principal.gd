@@ -128,7 +128,7 @@ func abrir_caderno() -> void:
 	Som.toque("pagina")
 	var c := Caderno.new(); c.casa = self
 	await abrir(c)
-	if m != null: palco.grupo()
+	if m != null: palco.grupo(); painel.lembrar()
 
 # ---------- o que o Mundo pede ----------
 func fala(q, t: String) -> void:
@@ -242,9 +242,13 @@ func efeito(nome: String, d: Dictionary) -> void:
 			var g := ["+%d de experiência" % d.xp]
 			if d.virgulas: g.append("+%d vírgulas" % d.virgulas)
 			for v in d.vestigios: g.append("vestígio de %s" % N.texto(v))
+			if d.subiu and m.v("mediu"): g.append("dá para riscar mais alto")
 			if d.get("esquivas", 0): g.append("estilo: %s" % ["meia-boca", "decente", "FODA", "PUTA QUE PARIU"][d.estilo])
 			aviso("Subiu para o nível %d" % d.nivel if d.subiu else "Fim da luta", Estilo.SOL if d.subiu else Estilo.PAPEL, ", ".join(g))
 			if d.subiu: Som.toque("nivel")
+		"risco" when d.id == "": Som.toque("agulha"); aviso("Todo mundo cresceu", Estilo.PAPEL)
+		"risco": Som.toque("agulha"); aviso("%s: %s" % ["Você" if d.id == "voce" else Gente.HEROIS[d.id].nome, "um risco" if d.quantos == 1 else "%d riscos" % d.quantos], Estilo.PAPEL, "Integridade máxima: %d" % d.vida)
+		"dom": Som.toque("nivel"); aviso(d.nome, Estilo.SOL, d.sobre)
 		"memoria": await Cartoes.memoria(self, d.id)
 		"aprendeu": await Cartoes.aprendeu(self, d.sinal)
 		"mudou": palco.eu.valor = d.depois; await Cartoes.mudou(self, d); palco.conferir()
@@ -266,15 +270,21 @@ func efeito(nome: String, d: Dictionary) -> void:
 		"derivar": await Cartoes.derivar(self)
 		_: push_warning("efeito sem tela: " + nome)
 
+var _fila_avisos: Array = []
+## Avisos de canto: no máximo dois à vista. O resto espera a vez, e passa mais depressa quando há fila.
 func aviso(t: String, cor := Estilo.PAPEL, sub := "") -> void:
-	var c := PanelContainer.new(); c.add_theme_stylebox_override("panel", Estilo.caixa(cor, 11, 5, 4, 12)); c.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	c.size_flags_horizontal = Control.SIZE_SHRINK_END
-	var v := VBoxContainer.new(); v.add_theme_constant_override("separation", 0); c.add_child(v)
-	v.add_child(Estilo.rotulo(t, 22, Estilo.TINTA, Estilo.texto(780)))
-	if sub != "":
-		var l := Estilo.rotulo(sub, 18, Color("#3d4a85")); l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; l.custom_minimum_size.x = 330; v.add_child(l)
-	avisos.add_child(c)
-	c.modulate.a = 0
-	var tw := c.create_tween()
-	tw.tween_property(c, "modulate:a", 1.0, 0.18); tw.tween_interval(3.2 + sub.length() * 0.035); tw.tween_property(c, "modulate:a", 0.0, 0.5); tw.tween_callback(c.queue_free)
-	while avisos.get_child_count() > 4: avisos.get_child(0).free()
+	_fila_avisos.append([t, cor, sub]); _soltar_aviso()
+func _soltar_aviso() -> void:
+	while avisos.get_child_count() < 2 and _fila_avisos.size():
+		var q: Array = _fila_avisos.pop_front(); var sub: String = q[2]
+		var c := PanelContainer.new(); c.add_theme_stylebox_override("panel", Estilo.caixa(q[1], 11, 5, 4, 12)); c.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		c.size_flags_horizontal = Control.SIZE_SHRINK_END
+		var v := VBoxContainer.new(); v.add_theme_constant_override("separation", 0); c.add_child(v)
+		v.add_child(Estilo.rotulo(q[0], 22, Estilo.TINTA, Estilo.texto(780)))
+		if sub != "":
+			var l := Estilo.rotulo(sub, 18, Estilo.TINTA_FRACA); l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; l.custom_minimum_size.x = 330; v.add_child(l)
+		avisos.add_child(c)
+		c.modulate.a = 0
+		var tw := c.create_tween()
+		tw.tween_property(c, "modulate:a", 1.0, 0.18); tw.tween_interval((3.2 + sub.length() * 0.035) * (0.6 if _fila_avisos.size() else 1.0)); tw.tween_property(c, "modulate:a", 0.0, 0.4)
+		tw.tween_callback(func(): avisos.remove_child(c); c.queue_free(); _soltar_aviso())

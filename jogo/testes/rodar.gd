@@ -15,8 +15,10 @@ func _init() -> void: _tudo.call_deferred()
 
 func _tudo() -> void:
 	Roteiro.carregar(); Mapas.carregar()
-	numeros(); batalha(); pares(); primos(); levantar(); roteiros(); mapas(); salvar()
-	await historia()
+	numeros(); batalha(); pares(); primos(); negativos(); levantar(); roteiros(); mapas(); salvar()
+	ConfereCombate.tudo(self)
+	await batente()
+	if not "regras" in OS.get_cmdline_user_args(): await historia()
 	for x in erros: printerr("FALHOU  ", x)
 	print("%d conferências certas, %d erradas" % [ok, erros.size()])
 	quit(1 if erros.size() else 0)
@@ -128,6 +130,53 @@ func primos() -> void:
 	b.agir({ "heroi": "a", "sinal": "−", "alvo": 1 }); b.passar({ 1: 0 }); ig([b.inimigo(1).valor.x, b.inimigo(1).memoria.pontos, b.crivos()], [89, 1, [3]], "perdeu um ponto")
 	b.agir({ "heroi": "c", "sinal": "−", "alvo": 1 }); b.agir({ "heroi": "a", "sinal": "+", "alvo": 1 }); b.passar({ 1: 0 }); ig([b.inimigo(1).valor.x, b.inimigo(1).memoria.pontos], [89, 1], "85 não é múltiplo de 3, e ela refaz")
 
+## As regras do Abaixo de Zero: a baixa, os juros, quem nasceu devendo e os dois chefes.
+func negativos() -> void:
+	teste("Abaixo de Zero")
+	var bicho := func(t: String, v := ""): return Bichos.TODOS[t].merged({ "tipo": t }).merged(Bichos.LOGICA.get(t, {})).merged({ "valor": v if v != "" else Bichos.TODOS[t].valor }, true)
+	var tudo := { "sinais": ["+", "−", "×", "÷"], "tinta": 40, "tinta_max": 40, "semente": 3, "pode_igualar": true }
+	var q := h("q", -4, { "vocacao": "baixa" })
+	var espera := func(b: Batalha, uid: int): b.inimigo(uid).intencao = { "t": "esperar" }
+	# a baixa: no fim da rodada, quem está a quatro ou menos do zero vai para casa, se o Menos Quatro estiver de pé
+	var b := Batalha.new([q, h("a", 5)], [{ "valor": "-9" }, { "valor": "9" }, { "valor": "3" }], tudo)
+	e(not b.leva_baixa(b.inimigo(1), b.inimigo(1).valor) and b.leva_baixa(b.inimigo(3), b.inimigo(3).valor), "só quem está perto do zero")
+	b.agir({ "heroi": "a", "sinal": "+", "alvo": 1 }); e(b.leva_baixa(b.inimigo(1), b.inimigo(1).valor), "menos quatro ainda leva")
+	b.passar(); ig([b.inimigo(1).saida, b.inimigo(2).vivo, b.inimigo(3).saida, b.conta.igualados, b.conta.zerados], ["baixa", true, "baixa", 2, 0], "baixa não zera ninguém")
+	b = Batalha.new([h("a", 5)], [{ "valor": "-3" }], tudo); b.passar(); e(b.inimigo(1).vivo, "sem o Menos Quatro não tem baixa")
+	b = Batalha.new([q.merged({ "vida": 0 }, true), h("a", 5)], [{ "valor": "-3" }], tudo); b.passar(); e(b.inimigo(1).vivo, "com ele caído também não")
+	# os juros: toda dívida se afasta do zero, depois da baixa
+	b = Batalha.new([q], [{ "valor": "-10" }, { "valor": "10" }, { "valor": "-4" }], tudo.merged({ "juros": 2 })); for i in 3: espera.call(b, i + 1)
+	b.passar(); ig([b.inimigo(1).valor.x, b.inimigo(2).valor.x, b.inimigo(3).saida], [-12, 12, "baixa"], "juros")
+	# quem nasceu devendo: no azul perde a vez, e não bebe tinta de ninguém
+	b = Batalha.new([h("a", 13)], [bicho.call("cobrador")], tudo); var t0 := b.tinta
+	b.passar({}); ig(b.tinta, mini(40, t0 + b.ganho), "nativo não bebe tinta")
+	b.agir({ "heroi": "a", "sinal": "+", "alvo": 1 }); e(b.inimigo(1).perde_vez and b.inimigo(1).valor.x == 1, "no azul: crise")
+	b = Batalha.new([h("a", 5)], [bicho.call("boleto")], tudo); b.passar(); b.passar(); ig([b.inimigo(1).valor.x, b.herois[0].vida], [-30, 30], "o boleto avisa duas rodadas")
+	b.passar(); e(b.inimigo(1).valor.x == -60 and b.herois[0].vida < 30, "na terceira vence e tira segunda via")
+	b = Batalha.new([h("a", 5)], [bicho.call("bolaNeve")], tudo); b.passar(); b.passar(); ig(b.inimigo(1).valor.x, -24, "a bola de neve dobra")
+	b = Batalha.new([h("a", 5)], [bicho.call("avaliador")], tudo.merged({ "vestigios": { "7": 2, "3": 1 } })); b.passar()
+	ig([b.vestigios["7"], b.conta.vestigios], [1, [N.de(7)]], "o avaliador penhora a peça que você mais tem e devolve no fim")
+	b = Batalha.new([h("a", 5), h("t", 13)], [bicho.call("avesso")], tudo); b.passar(); b.passar(); ig(b.inimigo(1).valor.x, -13, "o avesso vira o contrário do maior")
+	b = Batalha.new([h("a", 5)], [bicho.call("fiador"), bicho.call("devedor")], tudo); e(not b.prever({ "heroi": "a", "sinal": "+", "alvo": 2 }).ok, "devedor com fiador ninguém cobra")
+	# a Conta: dividir parcela, zerar não zera, crédito vira dívida, e só a baixa resolve
+	b = Batalha.new([q, h("a", 4), h("c", 12), h("t", 13)], [bicho.call("conta")], tudo)
+	b.agir({ "heroi": "a", "sinal": "÷", "alvo": 1 }); ig(b.vivos().map(func(i): return i.valor.x), [-12, -12, -12, -12], "quatro parcelas")
+	b.agir({ "heroi": "c", "sinal": "+", "alvo": 1 }); ig([b.inimigo(1).valor.x, b.inimigo(1).vivo], [-12, true], "a Conta não zera")
+	b.agir({ "heroi": "t", "sinal": "+", "alvo": 2 }); ig(b.inimigo(2).valor.x, -1, "crédito vira dívida")
+	for i in b.vivos(): espera.call(b, i.uid)
+	b.passar(); ig([b.inimigo(2).saida, b.vivos().size(), b.conta.igualados], ["baixa", 3, 0], "parcela perdoada não conta como gente")
+	b = Batalha.new([q, h("a", 3)], [bicho.call("conta", "-12"), { "valor": "50" }, { "valor": "50" }, { "valor": "50" }], tudo)
+	b.agir({ "heroi": "a", "sinal": "÷", "alvo": 1 }); ig(b.inimigo(1).valor.x, -12, "sala cheia: o que não coube fica com ela")
+	# a Menos Cem: ninguém encosta nela; cada dívida perdoada sai do livro, e no azul ela para
+	b = Batalha.new([q, h("a", 20)], [bicho.call("menosCem"), bicho.call("caderneta")], tudo)
+	e(not b.prever({ "heroi": "a", "sinal": "+", "alvo": 1 }).ok, "nela ninguém encosta")
+	b.agir({ "heroi": "a", "sinal": "+", "alvo": 2 }); espera.call(b, 1); b.passar(); ig([b.inimigo(2).saida, b.inimigo(1).valor.x], ["baixa", -76], "perdoou 24")
+	ig(b.inimigo(1).intencao.t, "chamar", "ela chama a próxima página"); b.passar(); ig([b.vivos().size(), b.inimigo(3).valor.x, b.inimigo(3).nome], [2, -36, "Dívida da Viúva"])
+	b.inimigo(3).valor = N.de(40); b._conferir(b.inimigo(3), N.de(-36), []); ig(b.inimigo(3).valor.x, -1, "ninguém quita: sobra uma taxa")
+	espera.call(b, 1); b.passar(); ig(b.inimigo(1).valor.x, -40, "perdoou 36"); b.passar(); ig(b.inimigo(4).valor.x, -44, "onze anos")
+	b.inimigo(4).valor = N.de(-3); e(not b.leva_baixa(b.inimigo(4), b.inimigo(4).valor), "na própria dívida ele não dá baixa")
+	b.inimigo(4).valor = N.de(-4); e(b.igualar(4).ok, "mas se reconhece nela"); ig([b.inimigo(1).valor.x, b.fim], [4, "vitoria"], "e ela fica no azul")
+
 func levantar() -> void:
 	teste("levantar")
 	var b := Batalha.new([{ "id": "a", "nome": "A", "valor": "2", "vida": 0, "vida_max": 30 }, { "id": "b", "nome": "B", "valor": "5", "vida": 9, "vida_max": 30 }], [{ "nome": "X", "valor": "9" }], { "tinta": 3, "semente": 1 })
@@ -223,6 +272,20 @@ func _alcance(id: String) -> void:
 		if m.aqui() != Vector2i(x.x, x.y): e(m.caminho(Vector2i(x.x, x.y)) != null, "%s: %s inalcançável" % [id, x.linha])
 		m.e.x = meu.x; m.e.y = meu.y
 	if m.reflexo != null and m.mapa().chapas != "": m.por("s:c"); e(m.resolver_espelho() != null, id + ": o espelho não tem solução")
+
+## Riscos no batente: crescer ao dormir, a fila, os dons e jogos salvos de antes.
+func batente() -> void:
+	teste("batente")
+	var d := Estado.new().para_dados(); d.erase("riscos"); d.nivel = 7; d.grupo = ["voce", "cinco"]; d.vida = { "voce": 48, "cinco": 46 }; d.bandeiras = { "somou": 1, "unaVoz": 1 }
+	var a := Estado.de_dados(JSON.parse_string(JSON.stringify(d)))
+	ig([a.riscos_livres(), a.vida.voce], [6, a.vida_max("voce")], "jogo de antes recebe os riscos que faltam, e ninguém fica com mais vida do que cabe")
+	var r := Robo.new(1, a); r.respostas = { "Quem encosta": 3 }; await Batente.noite(r.m)
+	ig([a.riscos, a.riscos_livres()], [{ "voce": 1 }, 5], "“Dormir” guarda o resto para outra noite")
+	r.respostas = { "Quem encosta": 2 }; await Batente.noite(r.m, "no poste")
+	ig([a.riscos, a.riscos_livres()], [{ "voce": 3, "cinco": 3 }, 0], "a fila reparte por igual"); e(a.dom("voce") and a.dom("cinco") and not a.dom("meia"), "dons")
+	ig(a.vida.voce, 16 + 4 + 21 + 15, "cresceu e acordou inteiro"); ig(r.diario.filter(func(x): return x.contains("[dom]")).size(), 2, "cada dom aparece uma vez")
+	a.vida.cinco = 10; await r.m.batalhar(["resto@2"], {}); e(a.vida.cinco >= 10 + ceili(a.vida_max("cinco") * Batente.CANTA) - 6, "a viola devolve integridade")
+	for id in Batente.DONS: e(Roteiro.cenas.has("dom_" + id) and Roteiro.cenas.has("medir_" + id), "faltam as falas de " + id)
 
 func salvar() -> void:
 	teste("salvar")
