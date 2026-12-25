@@ -174,6 +174,18 @@ func escolha(q, t: String, ops: Array) -> int:
 	return await fala_.escolher(q, t, ops)
 ## Caiu: refaz a conta agora mesmo ou deixa que levem embora? vezes = quantas vezes já caiu nesta luta.
 func de_novo(vezes: int) -> bool: return false if robo else await Cartoes.refazer(self, vezes)
+## A casa que caiu sobe do buraco e se parte no primo que a voz chamou e no que sobrou.
+func _partir(n: int) -> void:
+	for k in m.patio.ks(): if n % k == 0:
+		var o := palco.eu.position + Vector2(0, -40)
+		for q in [[str(n), 0], [str(k), -1], [str(n / k), 1]]:
+			var l := Estilo.rotulo(q[0], 54 if q[1] == 0 else 46, Color.WHITE if q[1] != -1 else Estilo.CORAL, Estilo.titulo()); l.add_theme_constant_override("outline_size", 16); l.add_theme_color_override("font_outline_color", Estilo.TINTA)
+			l.z_index = 60; l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; palco.add_child(l); l.size = Vector2(120, 60); l.pivot_offset = l.size / 2; l.position = o - l.size / 2
+			var t := l.create_tween()
+			if q[1] == 0: l.scale = Vector2(0.2, 0.2); t.tween_property(l, "scale", Vector2.ONE, 0.18).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT); t.parallel().tween_property(l, "position:y", l.position.y - 34, 0.3); t.tween_property(l, "modulate:a", 0.0, 0.06)
+			else: l.modulate.a = 0; l.position.y -= 34; t.tween_interval(0.3); t.tween_property(l, "modulate:a", 1.0, 0.05); t.tween_property(l, "position:x", l.position.x + 46 * q[1], 0.3).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT); t.tween_interval(0.3); t.tween_property(l, "modulate:a", 0.0, 0.15)
+			t.tween_callback(l.queue_free)
+		return
 func mesa() -> void: await abrir(Balcao.mesa(self))
 func loja(c: Dictionary) -> void: await abrir(Balcao.loja(self, c))
 func mudou_mapa() -> void:
@@ -302,7 +314,8 @@ func efeito(nome: String, d: Dictionary) -> void:
 		"conferir": palco.conferir()
 		"espelho": if palco.vidro != null: palco.vidro.position = Palco.pe(m.reflexo.x, m.reflexo.y)
 		"buraco": # o chão sumiu debaixo de você
-			palco.parar(); Som.toque("caiu"); Controle.vibrar(0.3, 1.0, 0.35); var t := create_tween(); t.tween_property(palco.eu, "scale", Vector2(0.05, 0.05), 0.4).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN); t.parallel().tween_property(palco.eu, "rotation", 2.5, 0.4); await t.finished
+			palco.parar(); Som.toque("caiu"); Controle.vibrar(0.3, 1.0, 0.35); _partir(d.n); var t := create_tween(); t.tween_property(palco.eu, "scale", Vector2(0.05, 0.05), 0.4).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN); t.parallel().tween_property(palco.eu, "rotation", 2.5, 0.4); await t.finished
+			if m.patio.quedas <= 3: await espera(0.55)
 			placa.ks = []; await _iris(0.0, 0.22)
 		"volta": palco.eu.scale = Vector2.ONE; palco.eu.rotation = 0; palco.eu.position = Palco.pe(m.e.x, m.e.y); palco.eu.olhar = Vector2.ZERO; palco._espalhar(); palco.camera.position = palco.eu.position; palco.camera.reset_smoothing(); await _iris(1700.0, 0.25)
 		"derivar": await Cartoes.derivar(self)
