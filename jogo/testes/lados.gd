@@ -277,7 +277,11 @@ func colador(r0: Robo) -> void:
 	await b.ir("+colador +colador")
 	e(bool(b.m.v("coladorDeNovo")) and disse(b, "Me pagam um"), "em Parelha ele lembra de você")
 	fecha(b)
-	var c := await copia(r0, "baixa", "N:b")
+	var c := await copia(r0, "crivoEstrada", "i:b")
+	for x in c.m.coisas: if x.tipo == "bicho": x.sumiu = true
+	await c.ir("+colador +colador")
+	e(bool(c.m.v("coladorParou")) and disse(c, "voltar a ler") and disse(c, "encostada num muro"), "na beira do Crivo ele parou de colar")
+	await vai(c, "baixa", "N:b")
 	await c.ir("+colador")
 	e(disse(c, "Colei do lado"), "na Baixa ele cola do lado")
 	c.m.e.bandeiras["amanheceu"] = 1
