@@ -122,7 +122,7 @@ static var TODOS := {
 		"sobre": "Deve, não nega, e tem um fiador. Enquanto o fiador estiver de pé, ele assobia." },
 	"avesso": { "nome": "Avesso", "valor": "-5", "veste": "capuz", "cor": "#8f86b8", "forca": 1.45, "xp": 26, "virgulas": 9, "regras": { "sem_crise": true, "sem_vestigio": true },
 		"sobre": "Escolhe alguém e vira o contrário dele. Somar com o próprio avesso não deixa ninguém. É rápido, e depois não tem conserto." },
-	"conta": { "nome": "A Conta", "valor": "-48", "veste": "papelada coco", "cor": "#fffdf2", "forca": 1.1, "xp": 100, "virgulas": 0, "regras": { "nao_zera": true, "com_baixa": true, "sem_igual": true, "sem_crise": true, "sem_azar": true, "sem_vestigio": true },
+	"conta": { "nome": "A Conta", "valor": "-48", "veste": "papelada coco", "cor": "#fffdf2", "forca": 1.7, "xp": 100, "virgulas": 0, "regras": { "nao_zera": true, "com_baixa": true, "sem_igual": true, "sem_crise": true, "sem_azar": true, "sem_vestigio": true },
 		"padrao": [
 			{ "t": "atacar", "fala": "Eu sou só o que você fez. Somado. Com a sua letra." },
 			{ "t": "sugar", "quanto": 2, "fala": "Taxa de emissão." },
@@ -130,7 +130,7 @@ static var TODOS := {
 			{ "t": "atacar", "fala": "Pode dividir. Todo mundo divide. *Parcelado eu rendo mais.*" },
 		],
 		"sobre": "Tudo que você fez até hoje, somado, com a sua letra. Dividir não paga: parcela. Zerar foi como ela ficou desse tamanho. Ela só vai embora perdoada." },
-	"parcela": { "nome": "Parcela", "valor": "-12", "veste": "papelada", "cor": "#fffdf2", "forca": 0.8, "xp": 6, "virgulas": 0, "resto": true, "regras": { "nao_zera": true, "com_baixa": true, "sem_crise": true, "sem_vestigio": true }, "padrao": ["atacar", { "t": "esperar", "aviso": "vence no dia dez" }],
+	"parcela": { "nome": "Parcela", "valor": "-12", "veste": "papelada", "cor": "#fffdf2", "forca": 1.3, "xp": 6, "virgulas": 0, "resto": true, "regras": { "nao_zera": true, "com_baixa": true, "sem_crise": true, "sem_vestigio": true }, "padrao": ["atacar", { "t": "esperar", "aviso": "vence no dia dez" }],
 		"sobre": "Um pedaço da Conta. Parece menor. Corre juros igual." },
 	"menosCem": { "nome": "Menos Cem", "valor": "-100", "veste": "pele perolas", "cor": "cor1", "forca": 0.8, "xp": 150, "virgulas": 0, "regras": { "nao_zera": true, "sem_igual": true, "sem_crise": true, "sem_vestigio": true, "sem_azar": true, "sem_juros": true, "sem_baixa": true, "imune": ["+", "−", "×", "÷", "^", "√"], "motivo": "Nela ninguém encosta. Quem segura a Casa é quem deve." },
 		"sobre": "Chama todo mundo de meu amor e nunca deixou ninguém acabar de pagar. Ela não é o problema de ninguém: ela é a soma. Perdoe o que devem a ela e veja o que sobra." },
