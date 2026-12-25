@@ -1,0 +1,76 @@
+# Dinheiro para casa, e as cartas da Vó. Quem chama é nucleo/receitas.gd.
+# A Vó escreve em receita porque a Régua abre as cartas. O truque está dentro da receita, e ninguém traduz.
+# As cartas chegam em qualquer cama: nada de falar do lugar.
+
+cena valePrimeira
+  > Um sujeito enfia três vírgulas na fenda da caixa, uma por uma. Depois dá dois tapinhas na tampa, como se faz com cachorro.
+  > Na tampa: “VALE POSTAL. MANDE PARA CASA O QUE A CASA NÃO PEDE.”
+  eu: A Vó não pede nada.
+  se unaVoz e !unaCalada e !unaMente
+    Una: Não pede. Ela *reclama*. É outro serviço.
+
+cena valeMandou
+  > No lugar do remetente você não escreve nada. Ela vai saber pela letra do endereço.
+
+cena valeACaminho
+  > A fenda está vazia. O seu envelope já foi. Agora é dormir.
+
+# Com `semCorreio`. O motivo é da história (ato 8): aqui não se explica.
+cena valeFechado
+  > Um lacre de papel na fenda. “LINHA SUSPENSA. MOTIVO: LINHA SUSPENSA.”
+
+cena valeNaoMande
+  > Você passa a mão na tampa. Ela disse para não mandar mais. Você dá dois tapinhas e vai embora.
+
+cena valeCaixa
+  vale
+
+cena valeBaixa
+  cena correioBaixa
+  vale
+
+cena receita_bolo
+  > Tem um envelope em cima dos seus sapatos. Não tem selo nem remetente. Cheira a cachimbo.
+  Vó Nove: “BOLO DE AR. Rende duas pessoas. Mando em receita porque o fiscal que abre as minhas cartas não sabe nem fritar ovo.”
+  Vó Nove: “Vá sempre pelo lado da parede em que o sol não bate. Não corra. Quem corre está assando. Se alguém olhar, olhe para o forno.”
+  Vó Nove: “Com o dinheiro paguei o homem do gás, que eu devia desde a Tabuada. Ele chorou. Eu disse que era a cebola.”
+  se unaVoz e !unaCalada e !unaMente
+    Una: Tem bolo nessa receita?
+    eu: Não tem nem farinha.
+
+cena receita_caldo
+  > O envelope está dentro do seu sapato esquerdo. O sapato estava no seu pé.
+  Vó Nove: “CALDO DE OSSO. Todo prato alimenta mais se a pessoa comer *sentada*. Vocês estão comendo em pé. Eu sei que estão.”
+  Vó Nove: “Paguei a moça que escondia a gente no porão. Ela não lembrava da dívida. Lembrava de mim. Foi pior.”
+  > Vocês se sentam para ler o resto. Não tem resto. Era só para sentar.
+
+cena receita_cafe
+  > A carta veio enrolada num saquinho de pó preto. O pó se mexe um pouco.
+  Vó Nove: “CAFÉ DE TRÊS DIAS. Ferva na segunda, beba na quinta. Se a colher parar em pé sozinha, ainda está fraco.”
+  Vó Nove: “Quem me ensinou foi um rapaz que fazia a guarda comigo. Fiquei devendo a ele uma noite de sono. Mandei o dinheiro para a filha. Ela tem a cara dele e acorda tarde.”
+  Vó Nove: “Dorme direito, porra.”
+
+cena receita_pao
+  > Dentro do envelope vieram a carta e muitos farelos.
+  Vó Nove: “PÃO COM RECHEIO. Abra um pão velho. Ponha dentro o que não é para acharem. Feche. Ninguém rouba pão velho. Testado em duas revistas e num enterro.”
+  Vó Nove: “Paguei o padeiro do enterro. Ele passou esses anos todos achando que tinha sido milagre.”
+  se tem.cinco
+    Cinco: Espera. *Qual* pão tem dinheiro dentro?
+    eu: Por quê?
+    Cinco: Por nada.
+
+cena receita_sal
+  > É só um papel dobrado, com um punhado de sal dentro.
+  Vó Nove: “SAL GROSSO. Não é de comer. Jogue uma pitada no balcão e diga: *a Nove mandou pesar de novo*. Não ria. Se rir, não funciona.”
+  Vó Nove: “Metade do comércio deste país me devia um favor. A outra metade, quem devia era eu. Com este dinheiro virou tudo a mesma metade.”
+  se tem.meia
+    Meia: Espera. A sua avó é *a Nove*? A do *sal*?
+    > A Meia endireita as costas. Ninguém nunca tinha visto a Meia endireitar as costas.
+
+cena receita_avental
+  > Desta vez é um pacote, amarrado com barbante. O nó é daqueles que só ela sabe dar. Vocês cortam.
+  Vó Nove: “Acabou. Não devo mais nada a ninguém. Passei a vida atravessando a rua para não encontrar credor, e hoje fui à padaria em linha reta. É uma merda de sensação.”
+  Vó Nove: “Então não mande mais. Se mandar, eu devolvo. Se não mandar, eu reclamo.”
+  Vó Nove: “O avental vai junto. Tem bolso por dentro. O furo não é de traça, e o que tinha de vazar já vazou.”
+  > Embaixo, com outra tinta, como quem já tinha fechado o envelope e abriu de novo: “Está comendo direito? Dois come por dois.”
+  item aventalVo

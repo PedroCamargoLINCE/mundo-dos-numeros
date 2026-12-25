@@ -147,6 +147,7 @@ func _coisa(i: int, c: Dictionary) -> void:
 			if v == "lousa": op.v = c.x
 			if v == "goteira": n = Goteira.new(); n.valor = c.valor; n.cor = Color(p.cor3); n.tinta = Color(p.tinta); n.position = onde; pilha.add_child(n); nos[i] = n; return
 			n = _obj(v, onde + (Vector2(0, 6) if c.tipo == "portao" else Vector2.ZERO), op)
+			if c.tipo == "cama": var z := Sono.new(); z.m = m; z.cor = Color(p.cor3); z.tinta = Color(p.tinta); z.scale = Vector2.ONE * Arte.ESC; z.z_index = 5; n.add_child(z)
 			if c.has("numero"):
 				var l := _placa(str(c.numero), Vector2(0, -36), 20, false); n.add_child(l)
 				var r := Line2D.new(); r.width = 4.5; r.default_color = Color("#e8213a", 0.9); r.points = [Vector2(-21, 7), Vector2(21, -15)]; l.add_child(r)
