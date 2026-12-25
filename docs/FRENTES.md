@@ -2,7 +2,7 @@
 
 **Pedido do Pedro (25/12/2026):** "separe frentes de ataque: um para o design e interface, um para mecanicas de jogo, um para jogabilidade, um para progressao, um para combate, vamos lateralizar tudo para deixar o jogo mais 'cheio'. uma parte bem importante eh nao deixar a interface carregada demais pelo jogo estar cheio, alem de implementar novas mecanicas cuidadosamente, com um storytelling. um jogo, acao, interação nova deve vir introduzida pela experiência de um jeito que nem outros jogos de videogame muito bons fazem!"
 
-Este arquivo é o mapa para quem trabalha em paralelo. A história e os atos seguem na `main`; as outras frentes trabalham em ramos próprios e trazem as mudanças por pull request.
+Este arquivo é o mapa para quem trabalha em paralelo. A história e os atos seguem na `main`; as outras frentes trabalham em ramos próprios e trazem as mudanças por pull request. **Cada frente junta o próprio pull request quando os testes passam** (decisão do Pedro em 25/12/2026, só para este repositório). Ele vê o resultado nas versões jogáveis.
 
 ## As frentes
 | Frente | Cuida de | Mexe principalmente em |
@@ -40,7 +40,7 @@ Os trechos do robô estão em `jogo/testes/percurso.gd`. `ferramentas/preparar.s
 3. Se mexeu em luta, `eq` no trecho: jogador distraído perde de 5% a 30% da vida nas lutas comuns e de 15% a 40% nos chefes.
 4. Jogo salvo antigo continua abrindo. Campo novo em `nucleo/estado.gd` precisa ter valor padrão e entrar em `CAMPOS`. Não mude o nome de mapa, marca, missão ou cena que já saiu numa versão; se for inevitável, trate em `Mundo.acertar()`.
 5. Uma linha em `docs/DECISIONS.md` para cada decisão que outra frente precisaria saber, e `docs/ROTEIRO.md` em dia se você criou comando, campo de mapa ou tipo de coisa.
-6. Traga a `main` para o seu ramo com `git merge` antes de pedir a revisão. Os dicionários de `jogo/dados/*.gd` juntam sozinhos as linhas dos dois lados (veja `.gitattributes`).
+6. Traga a `main` para o seu ramo com `git merge` e rode o `tj` de novo antes de juntar. Os dicionários de `jogo/dados/*.gd` juntam sozinhos as linhas dos dois lados (veja `.gitattributes`).
 
 ## Como não pisar no pé dos outros
 - **Arquivo novo ganha de arquivo dividido.** Mapas e cenas são lidos de todos os `.txt` das pastas: crie `dados/cenas/x_suafrente_assunto.txt` em vez de acrescentar no fim do arquivo de um ato. Mecânica nova vai num arquivo próprio em `nucleo/` (como `patio.gd` e `corrida.gd`), e `mundo.gd` e `palco.gd` ganham só o gancho.
@@ -70,4 +70,4 @@ O ato 4, Abaixo de Zero, está desenhado em `docs/atos/4_abaixo.md`. Ele vai acr
 - no mundo: gelo que escorrega, nevasca que só se atravessa com lanterna escura, uma queda e um lago que quebra (cenas de ação), dívida no lugar da vigilância enquanto se está lá embaixo;
 - na luta: juros no fim da rodada, a baixa do Menos Quatro, uns dez inimigos e ataques;
 - nos dados: entradas do ato em `gente.gd`, `bichos.gd`, `itens.gd`, `missoes.gd`, `memorias.gd`, paletas, objetos e fundos de luta.
-`docs/STATUS.md` diz em que ponto isso está.
+`docs/STATUS.md` diz em que ponto isso está, e a seção "Pedidos às frentes" de `docs/atos/4_abaixo.md` diz o que foi combinado com cada uma.
