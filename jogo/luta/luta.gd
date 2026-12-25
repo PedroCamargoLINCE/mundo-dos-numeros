@@ -98,7 +98,7 @@ func _rodar() -> void:
 		await _animar(b.sortear())
 		await casa.espera(0.2)
 		var pancadas = await _esquivar()
-		em_acao = pancadas != null; await _animar(b.passar(pancadas)); em_acao = false
+		em_acao = pancadas != null; await _animar(b.passar(pancadas, pegos)); pegos = {}; em_acao = false
 	_mesa(false); dica.visible = false
 	await casa.espera(0.55)
 	acabou.emit()
@@ -115,6 +115,8 @@ func _vez_do_grupo() -> void:
 		var h = b.heroi(atual)
 		if h == null or h.agiu or h.vida <= 0: atual = b.de_pe().filter(func(x): return not x.agiu)[0].id
 		conta = { "heroi": atual }; ks = b.crivos(); placa.ks = ks
+		if ks.is_empty() and b.juros > 0: placa.titulo = "JUROS DE %d" % b.juros; placa.legenda = "no fim da rodada, toda dívida cresce"
+		elif ks.is_empty(): placa.titulo = ""
 		_encher(); _mesa(true); modo = "acao"
 		var r: Dictionary = await _pedir()
 		var res := {}
@@ -158,17 +160,34 @@ func _esquivar():
 	if at.is_empty() or robo and not piloto.is_valid() or casa.ajustes.esquiva == false: return null
 	mesa.visible = false; dica.visible = false; em_caixa = true; _arrumar()
 	for i in vivos_com_fala(): await inim[i.uid].dizer(i.intencao.fala, robo)
-	var c := Caixa.new(); c.g = Golpes.new(at); c.p = p; c.robo = robo; c.piloto = piloto
+	var c := Caixa.new(); c.p = p; c.robo = robo; c.piloto = piloto
 	var alvo = b.heroi(at[0].alvo)
 	if alvo == null or alvo.vida <= 0: alvo = b.de_pe()[0]
+	c.g = Golpes.new(at, 0, _dentro_da_caixa(alvo, c))
 	c.quem = Gente.HEROIS[alvo.id].merged({ "valor": alvo.valor }, true)
 	if "voce" in casa.m.e.grupo and casa.m.v("somou"): c.no_vidro = Gente.HEROIS.una
 	c.ensina = not casa.m.v("sabeDesviar"); casa.m.e.bandeiras["sabeDesviar"] = 1
 	add_child(c); c.position = Vector2((size.x - c.size.x) / 2, size.y - c.size.y - 34)
 	await c.fim
 	c.queue_free(); mesa.visible = true; em_caixa = false; _arrumar()
+	pegos = c.g.pegos
+	if pegos.size(): casa.m.e.bandeiras["conheceIgual"] = 1
 	if c.g.pegou_gota: b.pingo(); tinta.tem = b.tinta
 	return c.g.acertos
+var pegos := {} ## os pedaços iguais que alguém guardou nesta esquiva
+## O que a história já trouxe para dentro da caixa: o pedaço igual a você, a voz da Una, o jeito de se separar dela.
+func _dentro_da_caixa(alvo: Dictionary, c: Caixa) -> Dictionary:
+	var q := {}; var m: Mundo = casa.m; var voce: bool = alvo.id == "voce"
+	if voce and m.v("somou") and "voce" in m.e.grupo: c.una = 0 if m.v("unaCalada") else 2 if m.v("unaVoz") else 1
+	c.dentro.mente = bool(m.v("unaMente"))
+	q.soltar = c.una == 2 and bool(m.v("sabeSoltar"))
+	if c.una == 2 and not m.v("sabeSoltar"):
+		m.e.bandeiras["sabeSoltar"] = 1; q.soltar = true; q.porta = "aula"
+	elif q.soltar and b.dado.randf() < 0.5 and b.atacantes().any(func(a): return N.par(a.valor) and absi(a.valor.x) >= 10): q.porta = "sim"
+	if not q.has("porta") and b.pode_igualar and (m.v("conheceIgual") and b.dado.randf() < 0.4 or not m.v("conheceIgual") and voce):
+		var de := b.parente(alvo)
+		if not de.is_empty(): q.parente = de.merged({ "persegue": not m.v("conheceIgual") })
+	return q
 func vivos_com_fala() -> Array: return b.vivos().filter(func(i): return not i.perde_vez and i.intencao.get("t", "") == "atacar" and i.intencao.get("fala", "") != "")
 
 func _pedir() -> Dictionary:
@@ -308,6 +327,7 @@ func _prever(s: String) -> void:
 			l.curta = "= %s" % N.texto(r.valor) if not r.has("vidro") else "devolve"
 			if r.resto != null: l.previsao += "  (resto %s)" % N.texto(r.resto); l.curta += " r%s" % N.texto(r.resto)
 			if ks.size() and not r.has("vidro") and b.vai_ser_riscado(l.dados, r.valor, ks): l.previsao += "  e o crivo risca"
+			elif not r.has("vidro") and b.leva_baixa(l.dados, r.valor): l.previsao += "  e leva baixa"; l.curta += ", baixa"
 		else: l.previsao = r.motivo; l.curta = "não dá"
 
 ## Sozinho, o inimigo leva a frase inteira em cima. Com mais gente, cada um leva só o selo.
@@ -331,6 +351,10 @@ func _animar(ev: Array) -> void:
 				var l: Lugar = inim[e.uid]
 				_conta_na_faixa("%s %s %s = %s" % [N.texto(e.antes), e.sinal, par(e.com), N.texto(e.depois)])
 				Som.toque("cresce"); await l.trocar(e.depois)
+			"guardou":
+				var l: Lugar = inim[e.uid]; l.tremer(); Som.toque("vestigio")
+				_conta_na_faixa("%s − %s = %s" % [N.texto(e.antes), par(e.com), N.texto(e.depois)]); await l.trocar(e.depois)
+				if e.texto != "": await l.dizer(e.texto, robo)
 			"resto":
 				var i = b.inimigo(e.uid); _por_inimigo(i); inim[e.uid].position = inim[e.de].position; _arrumar()
 				Som.toque("resto"); inim[e.uid].avisar("Sobrou!", Estilo.CORAL); await casa.espera(0.5)
@@ -373,6 +397,13 @@ func _animar(ev: Array) -> void:
 			"perdeu_vez": if not inim[e.uid].dados.memoria.has("azar"): inim[e.uid].avisar("Ainda não sabe quem é", Color("#8a2be2")); await casa.espera(0.7)
 			"azar": Som.toque("nao"); _conta_na_faixa("QUE AZAR", 0.9); inim[e.uid].tremer(); await inim[e.uid].dizer("*" + e.texto + "*", robo)
 			"crivo": placa.passa = 1.0; _conta_na_faixa("CRIVO DO %d" % e.k, 0.8); Som.toque("crivo"); await casa.espera(0.75)
+			"baixa":
+				var l: Lugar = inim[e.uid]; Som.toque("igualou"); _conta_na_faixa("BAIXA", 0.8); her[e.heroi].passo_a_frente(); l.avisar("Perdoado", Estilo.VERDE); l.gente.humor = ""; await casa.espera(0.45); await l.ir_embora(); _arrumar()
+			"juros":
+				placa.passa = 1.0; _conta_na_faixa("JUROS DE %d" % e.k, 0.7); Som.toque("crivo")
+				for q in e.quem: inim[q.uid].trocar(q.depois)
+				await casa.espera(0.7)
+			"aviso": inim[e.uid].avisar(e.texto, Color("#8a2be2")); Som.toque("pega"); await casa.espera(0.7)
 			"riscou":
 				var l: Lugar = inim[e.uid]; Som.toque("rasga"); casa.tremer(8); _riscar(l); l.avisar("Riscado", Color("#e8213a")); await casa.espera(0.3); await l.zerar(); _arrumar()
 			"desmanchou":
