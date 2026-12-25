@@ -4,6 +4,8 @@ Como o jogador e o grupo crescem. Tudo aqui é [Claude], para o pedido do Pedro:
 
 **A ideia:** o jogo nunca abre uma tela de evolução. Ele *repara* no que você já faz e no que você já é, e alguém comenta. Crescer é ser visto por quem anda com você.
 
+**Tudo cresce de noite.** `nucleo/noite.gd` diz o que acontece ao dormir e em que ordem: carta, conversa de dupla ou botões (uma coisa só por noite), retalhos, juros do fiado, riscos. Quando alguma coisa boa está esperando, as camas soltam uns Z (`cena/sono.gd`). É o único aviso, e fica no mundo. Sistema novo que aconteça à noite entra em `Noite.passar` e em `Noite.espera`.
+
 ## 1. Riscos no batente (pronto)
 A Una e você se mediam na porta uma vez por ano: dois riscos na mesma altura, que é o desenho do sinal de igual. Depois da soma, a Vó abraça você, sente a altura errada e risca um só. Ela pede: “onde você dormir, risca”.
 
@@ -78,6 +80,38 @@ Quem faz conluio junto vira dupla, e dupla tem nome, porque o Cinco é violeiro.
 - Acontece em qualquer cama: a conversa não fala do lugar, nem adianta segredo de ninguém.
 - Personagem novo: os pares dele em `Duplas.NOMES` e uma cena `dupla_<par>` para cada um. O teste acusa se faltar conversa.
 
+## 7. Cartas da Vó (pronto)
+Onde gastar o que sobra do ato 2 em diante. Desparelha, Parelha e a Baixa têm uma caixa de correio, e nela dá para mandar dinheiro para casa. A Vó usa para pagar o que deve desde a Tabuada, e responde na noite seguinte com uma **receita de cozinha que é truque de fuga disfarçado**, porque a Régua abre as cartas (`nucleo/receitas.gd`, textos em `x_progressao_receitas.txt`, caixas em `dados/mapas/x_progressao_correio.txt`).
+
+| Receita | Custa | O que muda, para sempre |
+|---|---|---|
+| Bolo de Ar | 30 | a vigilância sobe um terço a menos |
+| Caldo de Osso | 60 | comida recupera metade a mais |
+| Café de Três Dias | 100 | a primeira luta depois de dormir começa com o tinteiro cheio |
+| Pão com Recheio | 150 | quem cai não perde vírgulas |
+| Sal Grosso | 220 | tudo custa um quinto a menos nas lojas |
+| Conta paga | 300 | a Vó não deve mais nada, e manda o avental dela |
+
+- São 860 vírgulas, perto do que sobra para quem não gasta até o fim do ato 3. Não dá para ter tudo e as roupas também.
+- Um envelope de cada vez. Quase tudo ajuda fora da luta, porque a luta já não precisa de ajuda.
+- Na noite em que chega carta, conversa de dupla fica para a seguinte.
+- Com a marca `semCorreio`, que a história põe na queda do ato 4, nenhuma carta sai nem chega. **O motivo só se conta no ato 8**: não escrever resposta da Vó depois da marca `deuNove` nem explicar o silêncio.
+- Fala da Una em cena de progressão: sempre com `se unaVoz e !unaCalada e !unaMente`.
+
+## 8. Vidro de botões (pronto)
+O outro lado da colcha. De cada pessoa zerada sobra um botão no seu bolso, e quem joga só descobre ao esvaziar o bolso para dormir (`nucleo/botoes.gd`, cenas em `x_progressao_botoes.txt`). São quatro noites curtas, com 1, 5, 12 e 25 zerados. Na terceira aparece um vidro de geleia lavado, que vira adereço (lugar `mao`) e **enche no desenho**.
+
+- Dá tinta no começo da luta: +1 a partir de 12 botões, +2 com 20, +3 com 35. A colcha dá vida, o vidro dá tinta: os dois caminhos valem, e nenhum é o certo.
+- Ninguém julga, ninguém explica e ninguém consola. É o único trecho da progressão sem piada.
+- Só acontece em noite sem carta e sem conversa de dupla, e as camas não avisam.
+- **Para a história:** no Lago Zero dá para devolver. A marca `botoesDevolvidos` diz quantos já voltaram, e o vidro esvazia sozinho. `botoes` ainda não é palavra de condição: usar `zerados`.
+
+## 9. Bicos da reserva (pronto)
+O grupo leva quatro, e do ato 4 em diante sobra gente. Quem fica de fora arruma um bico e volta de noite com alguma coisa (`nucleo/reserva.gd`, `x_progressao_reserva.txt`): o Cinco traz vírgulas, a Meia um vestígio, o Treze baixa a vigilância, o Menos Quatro abate a caderneta ou recebe de alguém. Assim escolher quem luta também é escolher quem vai para a rua.
+
+- Só rende depois de umas contas feitas: dormir duas vezes seguidas não paga nada.
+- Personagem novo: uma cena `bico_<id>`, com a paga dentro dela.
+
 ## Curva
 Medida com `eq`, com os riscos repartidos por igual. Jogador distraído perde de 5% a 30% da vida nas lutas comuns e de 15% a 40% nos chefes.
 
@@ -88,6 +122,8 @@ Medida com `eq`, com os riscos repartidos por igual. Jogador distraído perde de
 | 2, Parelha | 9 | 330 |
 | 3, O Crivo | 11 | 850 |
 
+**Com tudo ligado de uma vez** (`eq -- "4 torre" tudo`: todas as manias, todas as duplas, colcha, vidro, avental e adereços), medido depois que a frente de combate reforçou o ato 3: as lutas comuns do Palácio e do Crivo caem de 8–24% para 4–16% da vida perdida, o prefeito de 28% para 22% e a Madrinha de 19% para 12%. É o limite. **Coisa nova de progressão, daqui em diante, ajuda fora da luta** ou troca uma coisa por outra.
+
 **Ato 4, com quatro no grupo e juros 3.** Três ou quatro inimigos entre −25 e −70 tiram de 9% a 24% da vida. Com o Treze na frente dói menos, com a Meia no lugar dele dói mais. A Conta sozinha tira 10%, pouco para chefe. `eq -- "5"` mede as formações de exemplo.
 
-Hoje sobra dinheiro do ato 2 em diante, porque há pouco para comprar. É o que os adereços e o fiado vêm resolver.
+Hoje sobra dinheiro do ato 2 em diante, porque há pouco para comprar. É o que os adereços, o fiado e as cartas da Vó vêm resolver.

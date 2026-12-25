@@ -135,7 +135,7 @@ func trocar(v: Vector3i) -> void:
 	t.tween_property(gente, "estica", Vector2(1.35, 0.6), 0.09); t.parallel().tween_property(gente, "brilho", 0.9, 0.09)
 	t.tween_callback(func(): gente.valor = v)
 	t.tween_property(gente, "estica", Vector2.ONE, 0.45).set_trans(Tween.TRANS_ELASTIC).set_ease(Tween.EASE_OUT); t.parallel().tween_property(gente, "brilho", 0.0, 0.2)
-	await t.finished
+	await luta.casa.espera(0.24) # o número já mudou: o balanço termina sozinho, sem segurar a luta
 func tremer() -> void:
 	var t := create_tween()
 	for i in 5: t.tween_property(gente, "position:x", randf_range(-13, 13), 0.035)
@@ -144,7 +144,7 @@ func tremer() -> void:
 func girar() -> void:
 	gente.humor = "triste"
 	var t := create_tween(); t.tween_property(gente, "estica:x", -1.0, 0.13); t.tween_property(gente, "estica:x", 1.0, 0.13); t.tween_property(gente, "estica:x", -1.0, 0.13); t.tween_property(gente, "estica:x", 1.0, 0.13)
-	await t.finished; await luta.casa.espera(0.35)
+	await t.finished; await luta.casa.espera(0.12)
 func passo_a_frente() -> void:
 	var t := create_tween(); t.tween_property(gente, "position", Vector2(-44, -14), 0.13); t.tween_property(gente, "position", Vector2.ZERO, 0.28)
 func investir(para: Vector2) -> void:
@@ -162,7 +162,8 @@ func reconhecer(quem: Lugar) -> void:
 	var t := create_tween(); t.tween_property(s, "scale", Vector2.ONE * 0.75, 0.6).set_trans(Tween.TRANS_ELASTIC).set_ease(Tween.EASE_OUT); t.parallel().tween_property(gente, "brilho", 0.0, 0.6); t.parallel().tween_property(quem.gente, "brilho", 0.0, 0.6)
 	t.tween_interval(0.55); t.tween_property(s, "modulate:a", 0.0, 0.2)
 	await t.finished; s.queue_free()
-	await ir_embora()
+	if luta.b.vivos().is_empty(): await ir_embora()
+	else: ir_embora() # quem fica já pode continuar
 func ir_embora(espera := 0.0) -> void:
 	if espera > 0: await luta.casa.espera(espera)
 	gente.olhar = Vector2(-1, 0); gente.andando = true; gente.humor = ""
@@ -178,8 +179,9 @@ func dizer(texto: String, rapido := false, dentro := false) -> void:
 	subir.call(); c.resized.connect(subir)
 	Som.voz(int(absf(N.real(dados.valor))) + 1)
 	var espera := 0.05 if rapido else 0.9 + texto.length() * 0.042
+	var inteira := espera
 	var pulou := false
 	while espera > 0 and not pulou:
 		await luta.get_tree().process_frame
-		espera -= luta.get_process_delta_time(); pulou = espera < 0.8 and Input.is_action_just_pressed("confirmar")
+		espera -= luta.get_process_delta_time(); pulou = inteira - espera > 0.3 and Input.is_action_just_pressed("confirmar")
 	c.queue_free(); falando = false

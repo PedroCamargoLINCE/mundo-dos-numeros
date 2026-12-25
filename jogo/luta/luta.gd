@@ -199,8 +199,8 @@ func _esquivar():
 	var at := b.atacantes()
 	if at.is_empty() or robo and not piloto.is_valid() or casa.ajustes.esquiva == false: return null
 	mesa.visible = false; dica.visible = false; em_caixa = true; _arrumar()
-	await _clima_novo()
-	for i in vivos_com_fala(): await inim[i.uid].dizer(i.intencao.fala, robo)
+	var calado := await _clima_novo()
+	for i in vivos_com_fala(): calado = false; await inim[i.uid].dizer(i.intencao.fala, robo)
 	var c := Caixa.new(); c.p = p; c.robo = robo; c.piloto = piloto
 	var alvo = b.heroi(at[0].alvo)
 	if alvo == null or alvo.vida <= 0: alvo = b.de_pe()[0]
@@ -208,6 +208,8 @@ func _esquivar():
 	if not _dizem_juntos.is_empty():
 		var bando := Testemunhas.bando(_dizem_juntos); casa.m.e.bandeiras["juntos_" + bando] = 1
 		await inim[_dizem_juntos.uid].dizer(Testemunhas.JUNTOS[bando], robo); _dizem_juntos = {}
+	elif calado and Corpo.FALA.has(alvo.id) and not casa.m.v("corpo_" + alvo.id): # uma novidade de cada vez
+		casa.m.e.bandeiras["corpo_" + alvo.id] = 1; await her[alvo.id].dizer(Corpo.FALA[alvo.id], robo)
 	c.quem = Vestir.heroi(casa.m.e, alvo.id).merged({ "valor": alvo.valor }, true)
 	if "voce" in casa.m.e.grupo and casa.m.v("somou"): c.no_vidro = Gente.HEROIS.una
 	c.ensina = not casa.m.v("sabeDesviar"); c.casa = casa
@@ -216,6 +218,7 @@ func _esquivar():
 	add_child(c); c.position = Vector2((size.x - c.size.x) / 2, size.y - c.size.y - 34)
 	await c.fim
 	if c.dela.acabou(): casa.m.e.bandeiras["sabeDesviar"] = 1
+	if c.dela.aprendeu.get("fecha", false): casa.m.e.bandeiras["sabeFecha"] = 1
 	if c.dela.aprendeu.has("vidro"): casa.m.e.bandeiras["sabeVidro"] = 1
 	c.queue_free(); mesa.visible = true; em_caixa = false; _arrumar()
 	pegos = c.g.pegos
@@ -223,19 +226,20 @@ func _esquivar():
 	if c.g.pegou_gota: b.pingo(); tinta.tem = b.tinta
 	return c.g.acertos
 ## Na primeira luta num lugar que também briga, alguém do grupo repara.
-func _clima_novo() -> void:
+func _clima_novo() -> bool:
 	var c: String = op.get("clima", ""); var m: Mundo = casa.m
-	if c == "" or m.v("clima_" + c): return
+	if c == "" or m.v("clima_" + c): return true
 	m.e.bandeiras["clima_" + c] = 1
 	for f in Clima.TODOS[c]:
 		var una: bool = f[0] == "una"; var quem: String = "voce" if una else f[0]
 		if una and (not m.v("unaVoz") or m.v("unaCalada")) or not her.has(quem) or b.heroi(quem).vida <= 0: continue
-		await her[quem].dizer(f[1], robo, una); return
+		await her[quem].dizer(f[1], robo, una); return false
+	return true
 var _dizem_juntos := {}
 var pegos := {} ## os pedaços iguais que alguém guardou nesta esquiva
 ## O que a história já trouxe para dentro da caixa: o pedaço igual a você, a voz da Una, o jeito de se separar dela.
 func _dentro_da_caixa(alvo: Dictionary, c: Caixa) -> Dictionary:
-	var q := { "clima": op.get("clima", ""), "curta": b.correndo.size() > 0, "moldura": b.atacantes().map(func(a): return a.get("moldura", "")).reduce(func(x, y): return x if x != "" else y, "") }; var m: Mundo = casa.m; var voce: bool = alvo.id == "voce"
+	var q := { "corpo": alvo.id, "clima": op.get("clima", ""), "curta": b.correndo.size() > 0, "moldura": b.atacantes().map(func(a): return a.get("moldura", "")).reduce(func(x, y): return x if x != "" else y, "") }; var m: Mundo = casa.m; var voce: bool = alvo.id == "voce"
 	if voce and m.v("somou") and "voce" in m.e.grupo: c.una = 0 if m.v("unaCalada") else 2 if m.v("unaVoz") else 1
 	c.dentro.mente = bool(m.v("unaMente"))
 	q.soltar = c.una == 2 and bool(m.v("sabeSoltar"))
@@ -250,7 +254,13 @@ func _dentro_da_caixa(alvo: Dictionary, c: Caixa) -> Dictionary:
 		var de := b.parente(alvo)
 		if not de.is_empty(): q.parente = de.merged({ "persegue": not m.v("conheceIgual") })
 	return q
-func vivos_com_fala() -> Array: return b.vivos().filter(func(i): return not i.perde_vez and i.intencao.get("t", "") == "atacar" and b.corre(i) and i.intencao.get("fala", "") != "")
+var _falou := {} ## uid -> a última rodada em que falou antes de atacar
+## Um fala por rodada, e a vez passa: vai quem falou há mais tempo.
+func vivos_com_fala() -> Array:
+	var falam := b.vivos().filter(func(i): return not i.perde_vez and i.intencao.get("t", "") == "atacar" and b.corre(i) and i.intencao.get("fala", "") != "")
+	falam.sort_custom(func(x, y): return _falou.get(x.uid, -1) < _falou.get(y.uid, -1))
+	if falam.size(): _falou[falam[0].uid] = b.rodada
+	return falam.slice(0, 1)
 
 func _pedir() -> Dictionary:
 	if robo: return await _pedir_robo()
@@ -441,7 +451,7 @@ func _animar(ev: Array) -> void:
 			"viu":
 				var l: Lugar = inim[e.uid]; l.gente.humor = "bravo" if e.animo == "raiva" else "triste"
 				if e.animo == "raiva": Som.toque("tremor", 1.6, 0.5); l.tremer()
-				await l.dizer(e.texto, robo)
+				l.dizer(e.texto, robo); await casa.espera(0.45) # a reação de quem viu não segura a luta
 			"escapou": Som.toque("foge"); await inim[e.uid].ir_embora(); _arrumar()
 			"resto":
 				var i = b.inimigo(e.uid); _por_inimigo(i); inim[e.uid].position = inim[e.de].position; _arrumar()

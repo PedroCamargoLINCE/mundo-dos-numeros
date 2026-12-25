@@ -75,10 +75,10 @@ func _ir() -> void:
 			if como != "igual": bs.conheceIgual = 1
 			if como not in ["muda", "igual"]: bs.unaVoz = 1
 			if como not in ["aula", "muda", "igual"]: bs.sabeSoltar = 1
-			await jogar(estado("vila", "8:b", { "valor": "2", "sinais": ["+", "−"], "pode_igualar": true, "grupo": ["voce"], "bandeiras": bs }))
+			await jogar(estado("vila", "8:b", { "valor": "2", "sinais": ["+", "−"], "pode_igualar": true, "grupo": ["voce"] + Array(a).filter(func(x): return Corpo.FALA.has(x)), "bandeiras": bs }))
 			for x in a: if x.begins_with("clima="): Mapas.todos.vila.clima = x.trim_prefix("clima="); como += "_" + Mapas.todos.vila.clima; bs["clima_" + Mapas.todos.vila.clima] = 1
 			pr.m.batalhar({ "aula": ["grude@14", "grude@21"], "igual": ["oito"], "una": ["umUm@17"], "muda": ["umUm@17"], "avesso": ["juros@-12"] }.get(como, Array(como.get_slice("_", 0).split(","))), {}); await seg(1.2)
-			for i in pr.luta.b.inimigos: i.intencao = { "t": "atacar", "alvo": "voce" }; i.memoria.golpes = 1 if "segundo" in a else 0
+			for i in pr.luta.b.inimigos: i.intencao = { "t": "atacar", "alvo": pr.m.e.grupo[-1] }; i.memoria.golpes = 1 if "segundo" in a else 0
 			for x in a: if x.begins_with("moldura="): pr.luta.b.inimigos[0].intencao.merge({ "moldura": x.trim_prefix("moldura="), "jeito": "chaveiros" if a[1].begins_with("carcereiro") else Golpes.JEITO[a[1].get_slice("@", 0)] }, true)
 			var cx: Caixa = null
 			for q in 900:
@@ -95,7 +95,7 @@ func _ir() -> void:
 		"miras": # miras <heroi> <tempos>: o jeito de cada um acertar
 			var h: String = a[1]
 			await jogar(estado("vila", "8:b", { "valor": "2", "sinais": ["+", "−"], "pode_igualar": true, "grupo": ["voce"] + ([] if h == "una" else [h]), "bandeiras": { "acordou": 1, "somou": 1, "mira_" + h: 1 } })); pr.m.batalhar(["oito@28"], {}); await seg(1.6)
-			var mi := Miras.criar(h, 0.4); mi.position = pr.luta.inim[1].position + Vector2(0, -90); pr.luta.arena.add_child(mi)
+			var mi := Miras.criar(h, 0.4); mi.muda = "muda" in a; mi.position = pr.luta.inim[1].position + Vector2(0, -90); pr.luta.arena.add_child(mi)
 			for s in a[2].split(","):
 				while mi.t < float(s): mi.passo(0.02, false, true); if h == "treze": mi.segurando = 0.1
 				await foto("m_%s_%s" % [h, s])

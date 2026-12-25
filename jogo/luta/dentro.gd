@@ -40,7 +40,7 @@ func ouvir(d: float, mexe: Vector2) -> void:
 func _process(d: float) -> void:
 	_corre += Clima.rajada(c.g.clima, c.g.tempo) * d * 7
 	if c.g.clima == "tique" and floorf(c.g.tempo / Clima.TIQUE) != _tique: _tique = floorf(c.g.tempo / Clima.TIQUE); Som.toque("foco", 0.7 if int(_tique) % 2 else 0.85, 0.5)
-	_t += d; _guardou += d
+	_t += d; _guardou += d; _onda = minf(1, _onda + d * 4)
 	_triz = move_toward(_triz, 1.0 if c.g.por_um_triz() else 0.0, d * 6)
 	if _eu != null:
 		var dois: bool = c.g.abertura >= 6; var o := c.g.corpos()
@@ -49,8 +49,15 @@ func _process(d: float) -> void:
 			x.visible = dois; x.position = o[mini(k, o.size() - 1)] + Vector2(0, 20); x.olhar = c.g.olhar; x.andando = c.g.olhar != Vector2.ZERO; x.modulate.a = c._pessoa.modulate.a
 	queue_redraw()
 
+var _onda := 1.0; var _ate := 0.0
+func bateu(raio: float) -> void: _onda = 0.0; _ate = raio
+
 func _draw() -> void:
 	var g := c.g; var ink := Color(Estilo.TINTA)
+	if g.corpo == "cinco": # o compasso anda em volta dele e fecha no cinco
+		var q := Corpo.compasso(g.tempo)
+		for i in 5: draw_circle(g.eu + Vector2.from_angle(-PI / 2 + i * TAU / 5) * 25, 4.0 if i < int(q) + 1 else 2.0, Color(c.p.cor2) if i < int(q) + 1 else Color(ink, 0.3), true, -1, true)
+	if _onda < 1: draw_arc(g.eu, _ate * (0.3 + 0.7 * _onda), 0, TAU, 40, Color(c.p.cor2, 1 - _onda), 9 * (1 - _onda) + 1, true)
 	_clima(ink)
 	if g.porta != null and g.tempo > g.porta.em: _porta(g.porta, ink)
 	if g.abertura >= 6:

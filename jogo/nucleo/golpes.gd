@@ -17,7 +17,7 @@ const JEITO := {
 	"resto": "mordidas", "restao": "mordidas", "fiscalTres": "reguas", "fiscalSeis": "reguas", "fiscalNove": "reguas",
 	"oito": "infinito", "dado": "dados", "relogio": "ponteiros", "onze": "colunas", "umDez": "colunas", "umUm": "chuva",
 	"grude": "dupla", "duplaA": "dupla", "duplaB": "reguas", "juros": "juros", "reflexo": "cacos", "intimacao": "papeis", "cupido": "flechas", "carcereiro": "grades", "cadeado": "chaveiros", "prefeito": "divisao", "prefeitoVidro": "cacos",
-	"cobrador": "gancho", "boleto": "boletos", "bolaNeve": "bolaNeve", "frenteFria": "frio", "avaliador": "martelo", "fiador": "papeis", "avesso": "sombra", "conta": "extrato", "parcela": "papeis", "caderneta": "papeis", "menosCem": "perolas",
+	"cobrador": "gancho", "boleto": "boletos", "bolaNeve": "bolaNeve", "frenteFria": "frio", "avaliador": "martelo", "fiador": "papeis", "devedor": "corrente", "avesso": "sombra", "conta": "extrato", "parcela": "papeis", "caderneta": "papeis", "menosCem": "perolas",
 	"capanga": "navalhas", "gemeo": "tiroteio", "testador": "crivo", "riscado": "riscos", "crupie": "cartas", "seguranca": "soco", "falsoPrimo": "divisao", "noventaUm": "lista", "madrinha": "agulhas",
 }
 
@@ -26,6 +26,7 @@ const SEGUNDO := {
 	"resto": "corrente", "restao": "corrente", "fiscalTres": "trena", "fiscalSeis": "trena", "fiscalNove": "carimbada", "duplaA": "trena", "duplaB": "carimbada",
 	"dado": "estilhaco", "relogio": "sinos", "grude": "abraco", "juros": "parcelas", "intimacao": "carimbada", "cupido": "abraco",
 	"capanga": "cerco", "gemeo": "corredor", "crupie": "roleta", "seguranca": "encontrao", "falsoPrimo": "cerco", "riscado": "corrente",
+	"cobrador": "cerco", "boleto": "carimbada", "bolaNeve": "avalanche", "frenteFria": "geada", "avaliador": "trena", "fiador": "parcelas", "parcela": "parcelas",
 }
 
 var eu := TAM / 2
@@ -55,6 +56,9 @@ var folego := 0.0 ## quanto falta para poder de novo
 var abertura := 0.0 ## a que distância do meio cada metade está
 var clima := "" ## o lugar da luta mexendo na caixa (nucleo/clima.gd)
 var porta = null ## uma grade com dois furos em que só passa quem se separa: { uid, y, x, v, aula }
+var gelado := 0.0 ## por quanto tempo o chão ainda escorrega
+var _embalo := Vector2.ZERO
+var corpo := "" ## de quem é a vez de desviar (nucleo/corpo.gd)
 var moldura := "" ## o chefe manda até no papel: corredor, cela ou laco (_apertar)
 var campo := Rect2(Vector2.ZERO, TAM) ## o pedaço da caixa em que dá para pisar agora
 var duo = null ## dois que atacam juntos: os números deles se encontram no meio e fazem uma conta (_juntos)
@@ -63,7 +67,7 @@ var dado := RandomNumberGenerator.new()
 ## atacantes: [{ uid, tipo, valor }]; op: parente = { uid, valor, persegue }, soltar = true, porta = "aula" ou "sim"
 func _init(atacantes: Array, semente := 0, op := {}) -> void:
 	if semente: dado.seed = semente
-	else: dado.randomize()
+	else: dado.seed = randi()
 	for a in atacantes:
 		var v := absf(N.real(a.valor))
 		var k := clampf(0.6 + sqrt(v) * 0.22, 0.7, 2.0) / pow(atacantes.size(), 0.55)
@@ -75,7 +79,7 @@ func _init(atacantes: Array, semente := 0, op := {}) -> void:
 		if j == "cacos": espelhada = true
 	if op.get("curta", false): dura = 2.9
 	dura += 0.5 * (atacantes.size() - 1)
-	pode_soltar = op.get("soltar", false); clima = op.get("clima", ""); moldura = op.get("moldura", "")
+	pode_soltar = op.get("soltar", false); clima = op.get("clima", ""); moldura = op.get("moldura", ""); corpo = op.get("corpo", "")
 	if op.has("juntos"): duo = { "a": _fonte(op.juntos[0]), "b": _fonte(op.juntos[1]), "va": N.de(op.juntos[2]), "vb": N.de(op.juntos[3]), "eu": op.juntos[4], "fase": "", "t": espera, "i": 0, "sinal": "", "p": TAM / 2 }
 	if op.has("porta"): porta = { "uid": atacantes[0].uid, "y": -22.0, "x": TAM.x / 2, "v": 150.0, "aula": op.porta == "aula", "em": 1.4 if op.porta == "aula" else dado.randf_range(1.6, 2.6) }
 	if op.has("parente"):
@@ -99,10 +103,15 @@ func passo(d: float, mexe: Vector2, pular := false, soltar := false) -> Array:
 	if por_um_triz(): d *= 0.05; mexe = Vector2.ZERO; pular = false
 	tempo += d
 	intocavel = maxf(0, intocavel - d); pulo = maxf(0, pulo - d); recarga = maxf(0, recarga - d)
-	if pular and recarga <= 0: pulo = PULO; recarga = 0.75; ev.append(["pulo"])
+	if pular and recarga <= 0:
+		pulo = Corpo.pulo(corpo); recarga = pulo + 0.55; ev.append(["pulo"])
+		if corpo == "treze" and Corpo.varrer(self): ev.append(["varreu"])
+	if corpo == "cinco" and Corpo.palma(self, tempo - d): ev.append(["palma"])
 	if mexe.length() > 1: mexe = mexe.normalized()
 	if mexe != Vector2.ZERO: olhar = mexe
-	_apertar(); eu = grampo(eu + mexe * VEL * (2.3 if pulo > 0 else Clima.pisa(clima, eu)) * d)
+	gelado = maxf(0, gelado - d)
+	var quer := mexe * VEL * (2.3 if pulo > 0 else Clima.pisa(clima, eu)) * Corpo.passo(corpo)
+	_embalo = quer if pulo > 0 or not gelo() else _embalo.lerp(quer, 1 - exp(-4.5 * d)); _apertar(); eu = grampo(eu + _embalo * d)
 	_separar(d, soltar, ev)
 	if tempo < dura + espera - 0.5 and not calma():
 		if duo != null: _juntos(d, ev)
@@ -156,7 +165,7 @@ func _vale(uid: int) -> bool: return acertos[uid] < MAX_ACERTOS
 func reflexo() -> Vector2: return Vector2(TAM.x - eu.x, eu.y)
 ## Onde você está: num lugar só, ou em dois, quando a Una se solta.
 func corpos() -> Array: return [eu] if abertura < 6 else [_dentro(eu - Vector2(abertura, 0)), _dentro(eu + Vector2(abertura, 0))]
-func raio() -> float: return RAIO if abertura < 6 else 5.0
+func raio() -> float: return Corpo.raio(corpo) if abertura < 6 else 5.0
 func _dentro(o: Vector2) -> Vector2: return o.clamp(Vector2(9, 9), TAM - Vector2(9, 9))
 func _separar(d: float, quer: bool, ev: Array) -> void:
 	folego = maxf(0, folego - d)
@@ -184,6 +193,7 @@ func _parente(d: float, ev: Array) -> void:
 	elif not q.persegue and (q.p.x < -40 or q.p.x > TAM.x + 40): parente = null
 
 func _fonte(uid: int) -> Dictionary: return fontes.filter(func(f): return f.uid == uid)[0]
+func gelo() -> bool: return gelado > 0 or clima == "gelo"
 func grampo(o: Vector2) -> Vector2: return o.clamp(campo.position + Vector2(RAIO + 4, RAIO + 4), campo.end - Vector2(RAIO + 4, RAIO + 4))
 ## A moldura fecha devagar e empurra quem estiver no caminho; encostar nela não machuca.
 ## corredor: fila indiana, no meio · cela: um quadradinho que troca de lugar · laco: o fio aperta e passeia
@@ -637,6 +647,20 @@ func _frio(f: Dictionary, d: float) -> void:
 		if i == falta: continue
 		var x := (i + 0.5) * TAM.x / n
 		linhas.append({ "a": Vector2(x, -6), "b": Vector2(x, TAM.y + 6), "larg": 74.0, "avisa": 0.65 + (i if vai else n - 1 - i) * 0.15 / maxf(1.0, f.k * 0.8), "ativa": 0.2, "uid": f.uid, "forma": "pingente" })
+
+## Bola de Neve, a segunda: a encosta inteira desce de viés. Sobra um claro na frente da avalanche, e ele anda com ela.
+func _avalanche(f: Dictionary, d: float) -> void:
+	if not _hora(f, 1.45 * f.k, d): return
+	var lado := 1 if f.i % 2 else -1; var v := Vector2(lado * 95.0, 125 + 14 * f.k); var chega := eu.x - v.x * (eu.y / v.y) + (1 if dado.randf() < 0.5 else -1) * dado.randf_range(75, 120)
+	for i in range(-5, 16):
+		var x := i * 60.0
+		if absf(x - chega) > 56: balas.append({ "p": Vector2(x, -24 - 10 * (i % 2)), "v": v, "r": 13.0, "forma": "neve", "uid": f.uid })
+## Frente Fria, a segunda: o chão vira gelo por um instante e a rajada vem de lado, com uma fresta.
+func _geada(f: Dictionary, d: float) -> void:
+	if not _hora(f, 1.8, d): return
+	gelado = 1.5; var lado := 1 if f.i % 2 else -1; var n := 7; var falta := int(eu.y / (TAM.y / n)); falta = clampi(falta + (2 if falta < 2 else -2 if falta > 4 else 2 if dado.randf() < 0.5 else -2), 0, n - 1)
+	for i in n:
+		if absi(i - falta) > 1: balas.append({ "p": Vector2(TAM.x / 2 - lado * (TAM.x / 2 + 20 + absi(i - falta) * 22), (i + 0.5) * TAM.y / n), "v": Vector2(lado * (190 + 20 * f.k), 0), "r": 7.0, "forma": "floco", "uid": f.uid })
 
 ## Avaliador: dou-lhe uma, dou-lhe duas, vendido. A terceira é maior e vem mais depressa.
 func _martelo(f: Dictionary, d: float) -> void:

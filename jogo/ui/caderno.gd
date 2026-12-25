@@ -25,7 +25,7 @@ func _paginas() -> Array: return [
 func _ready() -> void:
 	set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	paginas = _paginas()
-	var f := ColorRect.new(); f.color = Color(Color(casa.palco.p.tinta), 0.72); f.set_anchors_and_offsets_preset(PRESET_FULL_RECT); add_child(f)
+	var f := ColorRect.new(); f.color = Color(Color(casa.palco.p.tinta), 0.9); f.set_anchors_and_offsets_preset(PRESET_FULL_RECT); add_child(f)
 	var folha := Folha.new(); add_child(folha); folha.set_anchors_and_offsets_preset(PRESET_CENTER); folha.offset_left = -560; folha.offset_right = 560; folha.offset_top = -315; folha.offset_bottom = 315
 	var ab := VBoxContainer.new(); ab.add_theme_constant_override("separation", 10); folha.add_child(ab); ab.position = Vector2(56, 44); ab.custom_minimum_size.x = 190
 	var fim := []
@@ -127,6 +127,9 @@ func _grupo() -> void:
 	var duplas := Duplas.de(e)
 	if duplas.size():
 		_txt("Duplas", 26, Estilo.TINTA, Estilo.titulo()); _txt(" · ".join(duplas.map(func(p): return Duplas.NOMES[p])), 20, Estilo.TINTA_FRACA)
+	if e.bandeiras.get("receitas", 0):
+		_txt("Receitas da Vó", 26, Estilo.TINTA, Estilo.titulo())
+		for r in Receitas.TODAS: if Receitas.tem(e, r.id): _linha(null, r.nome, r.sobre)
 	if e.manias.is_empty(): return
 	_txt("Manias", 26, Estilo.TINTA, Estilo.titulo())
 	for id in e.manias: _linha(null, Manias.TODAS[id].nome, Manias.TODAS[id].sobre)
@@ -164,7 +167,7 @@ func _bolso() -> void:
 				b = Estilo.botao("Dividir com o grupo" if e.grupo.size() > 1 else "Comer", 20); b.disabled = e.grupo.all(func(h): return e.vida[h] >= e.vida_max(h))
 				b.pressed.connect(func():
 					e.guardar_item(id, -1); Som.toque("respira")
-					for h in e.grupo: e.vida[h] = mini(e.vida_max(h), e.vida[h] + ceili(d.cura / float(e.grupo.size())))
+					for h in e.grupo: e.vida[h] = mini(e.vida_max(h), e.vida[h] + ceili(Receitas.cura(e, d.cura) / float(e.grupo.size())))
 					_abrir(1); botoes[1].grab_focus())
 			if Vestir.e_adereco(id):
 				var com: String = e.vestidos.get(id, "")

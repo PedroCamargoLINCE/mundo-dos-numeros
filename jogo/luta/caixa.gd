@@ -35,6 +35,7 @@ func _ready() -> void:
 	if g.espelhada: _vidro = Pessoa.criar(no_vidro if not no_vidro.is_empty() else quem, p, 58); _vidro.sombra = false; add_child(_vidro); _vidro.z_index = 1
 	dela = TempoDela.new(g, ensina and not robo, 0 if robo else ajuda)
 	dela.vidro = g.espelhada and not robo and casa != null and not casa.m.v("sabeVidro"); _luz = g.eu
+	dela.fecha = not robo and casa != null and not casa.m.v("sabeFecha")
 	if ajuda and not una_cara.is_empty(): _abraco = Pessoa.criar(una_cara, p, 58); _abraco.sombra = false; _abraco.modulate = Color(0.75, 0.9, 1.0, 0.0); add_child(_abraco)
 	dentro.c = self; add_child(dentro)
 	if g.fontes.all(func(f): return f.avesso): # quem está abaixo de zero vira a caixa junto
@@ -57,6 +58,7 @@ func _process(d: float) -> void:
 			mexe = _ordem[0]; pula = _ordem[1]; solta = _ordem.size() > 2 and _ordem[2]
 		_apertou = false
 		var anda := dela.ritmo(d, mexe, pula)
+		if mexe == Vector2.ZERO: mexe = dela.empurra
 		if pula and not robo and g.recarga > 0 and g.recarga < 0.14: _apertou = true # apertou um tiquinho antes: vale assim que der
 		_mostrar_tempo(d)
 		if anda > 0: dentro.ouvir(minf(d, 0.04) * anda, mexe)
@@ -66,6 +68,8 @@ func _process(d: float) -> void:
 				"gota": Som.toque("pega"); _estoura(g.eu, Color("#2456c9"), 10)
 				"conta": Som.toque("carimbo", 0.8 if g.duo.sinal == "+" else 1.3); _sacode(); _estoura(ev[1], Color(p.cor2), 16)
 				"pulo": Som.toque("lanca")
+				"varreu": Som.toque("passa", 1.3); dentro.bateu(Corpo.VASSOURA)
+				"palma": Som.toque("nota", 1.5, 0.8); dentro.bateu(Corpo.PALMA)
 				"igual": Som.toque("igualou"); dentro.guardou(); _estoura(g.eu, Estilo.SOL, 18)
 				"solta": Som.toque("rasga", 1.5, 0.6)
 				"junta": Som.toque("soma1", 1.4, 0.6)
@@ -121,6 +125,9 @@ func _draw() -> void:
 	for y in range(30, int(size.y), 32): draw_line(Vector2(0, y), Vector2(size.x, y), Color("#dfe6f7"), 2)
 	if g.espelhada: draw_rect(Rect2(size.x / 2, 0, size.x / 2, size.y), Color("#bfe9fb", 0.45)); draw_line(Vector2(size.x / 2, 0), Vector2(size.x / 2, size.y), ink, 5); draw_line(Vector2(size.x / 2, 0), Vector2(size.x / 2, size.y), Color.WHITE, 2)
 	if not g.tabela.is_empty(): _tabela(ink)
+	if g.gelo():
+		draw_rect(q, Color("#c9ecfb", 0.75))
+		for i in 9: var o := Vector2(fposmod(i * 163.0, size.x - 60) + 10, fposmod(i * 89.0, size.y - 50) + 34); draw_line(o, o + Vector2(38, -24), Color(Color.WHITE, 0.9), 5, true)
 	if g.moldura != "": _moldura(ink)
 	for l in g.linhas: _linha(l, ink)
 	for a in g.aneis:

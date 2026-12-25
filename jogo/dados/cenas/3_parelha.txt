@@ -616,6 +616,7 @@ cena doutor
   se missao.una != "cartorio"
     Doutor Meia-Meia-Meia: O seu processo está em andamento. Eu vejo daqui: ele está andando.
     fim
+  musica doutor
   Doutor Meia-Meia-Meia: Bem-vindo. O senhor já esteve aqui?
   eu: Não.
   Doutor Meia-Meia-Meia: Todos dizem isso. Alguns ainda estão.
@@ -742,6 +743,7 @@ cena dividido
     senao
       Dividido: Oi. Quer metade?
     fim
+  musica dividido
   > No fundo da última cela, um homem de bigode parte um pão. Ele dá metade para alguém. Parte a outra metade, dá metade. Parte de novo. Tem vinte pessoas comendo.
   > Ele nunca chega no fim do pão. Também nunca come.
   Dividido: Oi. Quer metade?
@@ -766,6 +768,7 @@ cena dividido
   Dividido: Dá a mão. Não precisa ter medo, isso não é tirar nada. É ver do que você é feito.
   aprende ÷
   Dividido: Quando não fecha certinho, sobra um Resto. Resto morde. É da vida.
+  musica lugar
   missao una carcereiro
 
 cena carcereiroSala
@@ -998,6 +1001,7 @@ cena execucao
   marca derivadaPraca
   efeito conferir
   > A carroça sem cavalo entra pelo portão. Em cima dela, o cano e as duas letras. Atrás dela, alguém de luvas brancas, com uma prancheta.
+  musica cem
   Inspetora Cem: Boa noite. Cem por cento de vocês estão presos. Sentem-se, por favor, vai demorar.
   Inspetora Cem: Eu sou a Inspetora *Cem*. Vejo aqui vinte e dois por cento de casais e setenta e oito por cento de mentira. Não se envergonhem. É a média.
   Inspetora Cem: Mas eu sou uma pessoa razoável. Procuro *uma* cabeça. Alguém aqui multiplica. Se ela vier, o resto vai para casa. Uma perda de menos de um por cento. É uma proposta excelente.

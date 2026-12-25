@@ -12,7 +12,7 @@ Ninguém que fez esta trilha tem ouvido. Ela foi escrita como partitura, tocada 
 | Camada | Quando soa |
 |---|---|
 | `base` | sempre |
-| `melodia` | recua quando alguém fala |
+| `melodia` | recua quando alguém fala. Andando muito tempo no mesmo lugar, descansa uma volta em cada três |
 | `ritmo` | recua quando você para de andar e, na luta comum, enquanto você pensa. Volta inteiro na esquiva |
 | `una` | o assobio, só depois que ela está dentro de você. A marca `unaCalada` apaga |
 | `cinco`, `treze`, `quatro` | na luta, cada companheiro de pé toca o dele: viola, tuba, fagote. Caiu, parou |
@@ -22,8 +22,11 @@ Ninguém que fez esta trilha tem ouvido. Ela foi escrita como partitura, tocada 
 
 E mais: a música volta do compasso onde parou, o caderno aberto a abafa, os efeitos que são notas caem no acorde da hora, a voz de cada número cai na escala da música, e cada lugar tem o seu eco e o seu ar de fundo.
 
+## O som das coisas (`jogo/som/fontes.gd`)
+Fogueira, fogão, goteira, poço, abajur, balanço, a Derivada, água e copa de árvore se ouvem de perto, do lado em que estão. Coisa nova que faz barulho: um laço `F_nome` em `ferramentas/musica/efeitos.py` e uma linha em `Fontes.COISAS`. O passo muda com o chão (`Som.CHAO` e `Som.PISO`).
+
 ## De quem é cada instrumento e cada tema
-Una: assobio, 1 1 2 3 5 8. Vó Nove: nove tempos, de três em três. Fiscal Oito: marcha de fagote. Basílio: trompa com pausas de estadista. Treze: tuba, treze tempos, e o último tropeça. Sete Vidas: canção de cabaré em sete. Cinco: viola. Treze: tuba. Menos Quatro (camada `quatro`): fagote. Desparelha anda em cinco tempos e sobe pelos ímpares. Parelha anda pelos pares, em espelho. O Crivo usa os primos 2 3 5 7. A cantiga do 91 tem sete notas em treze tempos. O dueto do Cinco com o Trinta e Cinco é cinco contra sete.
+Una: assobio, 1 1 2 3 5 8. Vó Nove: nove tempos, de três em três. Fiscal Oito: marcha de fagote. Basílio: trompa com pausas de estadista. Treze: tuba, treze tempos, e o último tropeça. Sete Vidas: canção de cabaré em sete. Dona Vinte e Cinco: cinco vozes que entram uma por vez. Doutor Meia-Meia-Meia: frases de seis compassos. Dividido: a metade dele do bolero do motel, com as pausas do tamanho dela. Inspetora Cem: cem por minuto. Cinco: viola. Treze: tuba. Menos Quatro (camada `quatro`): fagote. Desparelha anda em cinco tempos e sobe pelos ímpares. Parelha anda pelos pares, em espelho. O Crivo usa os primos 2 3 5 7. A cantiga do 91 tem sete notas em treze tempos. O dueto do Cinco com o Trinta e Cinco é cinco contra sete.
 
 ## Fazer
 ```
@@ -38,6 +41,8 @@ As peças ficam em `ferramentas/musica/pecas/`, um arquivo por ato. A escrita é
 
 ## Licença
 Som de fora só entra se der para distribuir numa página pública: MIT, CC0 ou domínio público, com origem e arquivo anotados em `docs/CREDITOS-SOM.txt`. Sem licença escrita, não entra: refaça por síntese.
+
+Para ouvir ou medir o jogo de verdade, com fala, passo e música juntos: `grava torre 40` deixa o som em `/tmp/som_torre.wav`. O conjunto deve ficar perto de -20 LUFS, com pico abaixo de -1.
 
 ## O que a medida confere
 Choque de notas entre vozes, nota fora do alcance do instrumento, repetição, volume (andando perto de -19 LUFS, luta perto de -15), pico, quanto a melodia fica acima do resto, equilíbrio entre grave e agudo, soma em mono, emenda do laço e quanto do som está na escala.

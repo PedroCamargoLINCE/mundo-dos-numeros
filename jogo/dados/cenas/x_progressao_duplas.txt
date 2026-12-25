@@ -6,7 +6,7 @@ cena dupla_voce_cinco
   Cinco: Toda dupla tem cartaz. Eu já fiz o nosso.
   > No cartaz está escrito “CINCO”, bem grande. Embaixo, no espaço que sobrou: “& companhia”.
   eu: Eu sou a companhia?
-  se unaVoz
+  se unaVoz e !unaCalada e !unaMente
     Una: E eu sou o quê? O *bis*?
   Cinco: Você é *a* companhia. Sabe quanto tempo faz que eu não tenho uma?
   > Ele aponta o lápis, que já estava apontado.

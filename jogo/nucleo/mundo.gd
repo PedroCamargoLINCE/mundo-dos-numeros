@@ -25,7 +25,7 @@ func _init(interface, estado: Estado = null, semente := 0) -> void:
 	ui = interface
 	e = estado if estado != null else Estado.new()
 	if semente: dado.seed = semente
-	else: dado.randomize()
+	else: dado.seed = randi()
 
 ## Um jogo salvo em versão antiga pode estar num lugar que não existe mais. Põe a pessoa no mais perto.
 func acertar() -> void:
@@ -494,6 +494,7 @@ func comando(c: String, a: Array, op: Dictionary) -> void:
 		"salva": ui.salvar()
 		"risca": e.bandeiras.mediu = 1; await Batente.riscar(self, a[0], false, true)
 		"batente": await Batente.noite(self, a[0] if a.size() else "")
+		"vale": await Receitas.caixa(self)
 		"mesa": await ui.mesa()
 		"olha":
 			var n = coisa(a[0])
@@ -558,7 +559,7 @@ func pingar(c: Dictionary) -> void:
 func preco(c: Dictionary, base: int) -> int:
 	var p := base
 	if c.has("dobro") and Roteiro.vale(c.dobro, self): p *= 2
-	return p + (p / 2 if e.vigilancia >= 60 else 0)
+	return Receitas.preco(e, p + (p / 2 if e.vigilancia >= 60 else 0))
 ## O que se vende: id de item ou "v7" para um vestígio de 7. Devolve { nome, sobre, preco, tem }.
 func mercadoria(c: Dictionary, id: String) -> Dictionary:
 	if Itens.TODOS.has(id):
@@ -595,7 +596,7 @@ func batalhar(lista: Array, op := {}) -> String:
 		hs.append({ "id": id, "nome": meu_nome() if id == "voce" else g.nome, "valor": e.valor_de(id), "vida": maxi(1, e.vida.get(id, e.vida_max(id))), "vida_max": e.vida_max(id), "vocacao": g.get("vocacao", ""), "guarda": g.has("guarda"), "gratis": Vestir.soma(e, id, "gratis") > 0, "disfarce": Vestir.soma(e, id, "disfarce") > 0, "abafa": Vestir.soma(e, id, "abafa") > 0, "firme": Vestir.soma(e, id, "firme") > 0 })
 	var b: Batalha; var caiu := "caiu:" + ",".join(lista)
 	while true:
-		b = _nova_batalha(hs, ins, op)
+		b = _nova_batalha(hs, ins, op); b.fartura = Receitas.cura(e, 100) / 100.0
 		ultima = b
 		await ui.batalha(b, op.merged({ "caiu": v(caiu) }))
 		if b.fim == "vitoria": e.bandeiras.erase(caiu)
@@ -606,7 +607,7 @@ func batalhar(lista: Array, op := {}) -> String:
 	for h in b.herois: e.vida[h.id] = maxi(1, h.vida)
 	e.vestigios = _positivos(b.vestigios); e.itens = _positivos(b.itens)
 	e.contas += b.conta.operacoes
-	e.habitos = b.habitos; e.manias = b.manias
+	e.habitos = b.habitos; e.manias = b.manias; e.bandeiras.erase("cafe")
 	if b.fim == "vitoria": Colcha.anotar(e, b)
 	if b.fim == "vitoria":
 		if b.conta.has("abriu"): e.bandeiras.abriu91 = 1
@@ -628,8 +629,8 @@ func batalhar(lista: Array, op := {}) -> String:
 ## Tudo que o seu estado e o lugar põem numa luta.
 func _nova_batalha(hs: Array, ins: Array, op: Dictionary) -> Batalha:
 	return Batalha.new(hs, ins, {
-		"sinais": e.sinais, "pode_igualar": e.pode_igualar, "pode_conluio": e.pode_conluio, "pode_una": v("somou") and "voce" in e.grupo, "tinta_max": e.tinta_max(), "ganho": e.ganho_tinta(), "inicio": e.passivo("inicio") + (1 if e.dom("voce") else 0), "azar": Batalha.AZAR + (Batente.AZAR if e.dom("treze") else 0.0), "baixa": Batalha.BAIXA + (Batente.VISTA if e.dom("menosQuatro") else 0),
-		"duplas": Duplas.de(e), "habitos": e.habitos, "manias": e.manias, "pode_mania": bool(v("somou")), "una_fala": bool(v("unaVoz")),
+		"sinais": e.sinais, "pode_igualar": e.pode_igualar, "pode_conluio": e.pode_conluio, "pode_una": v("somou") and "voce" in e.grupo, "tinta_max": e.tinta_max(), "ganho": e.ganho_tinta(), "inicio": (99 if v("cafe") else 0) + e.passivo("inicio") + (1 if e.dom("voce") else 0), "azar": Batalha.AZAR + (Batente.AZAR if e.dom("treze") else 0.0), "baixa": Batalha.BAIXA + (Batente.VISTA if e.dom("menosQuatro") else 0),
+		"duplas": Duplas.de(e), "habitos": e.habitos, "manias": e.manias, "pode_mania": bool(v("somou")), "una_fala": v("unaVoz") and not v("unaCalada") and not v("unaMente"),
 		"vestigios": e.vestigios, "itens": e.itens, "semente": dado.randi(), "crivo": Array(str(op.crivo).split(" ", false)) if op.has("crivo") else [], "juros": int(op.get("juros", 0)), "pode_fugir": op.get("fuga", "") != "nao" and not op.has("chefe"),
 	})
 
@@ -639,7 +640,7 @@ func _positivos(d: Dictionary) -> Dictionary:
 	return r
 
 func cair() -> void:
-	var perde := maxi(0, e.virgulas) / 4
+	var perde := 0 if Receitas.tem(e, "pao") else maxi(0, e.virgulas) / 4
 	e.virgulas -= perde; e.curar(); e.vigiar(-30)
 	await ui.efeito("caiu", { "perde": perde })
 	if e.descanso.has("mapa"):
@@ -662,10 +663,7 @@ func descansar(c: Dictionary) -> void:
 	marcar_descanso()
 	ui.salvar()
 	await narrar("%s. A vigilância baixou, e os Restos voltaram a circular." % ("Vocês descansaram" if e.grupo.size() > 1 else "Você descansou"))
-	await Duplas.noite(self)
-	await Colcha.noite(self)
-	await Fiado.noite(self)
-	await Batente.noite(self, c.get("batente", ""))
+	await Noite.passar(self, c.get("batente", ""))
 	ui.salvar()
 func marcar_descanso() -> void: e.descanso = { "mapa": e.mapa, "x": e.x, "y": e.y, "dir": e.dir }
 

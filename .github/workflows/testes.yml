@@ -15,10 +15,10 @@ jobs:
   regras:
     name: Regras e história sem tela
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v5
-        with: { ref: "${{ inputs.base }}", fetch-depth: "${{ inputs.lista && '0' || '1' }}", filter: "${{ inputs.lista && 'blob:none' || '' }}" }
+        with: { ref: "${{ inputs.base }}", fetch-depth: "${{ inputs.lista && '0' || '1' }}", filter: "${{ inputs.lista && 'blob:limit=1m' || '' }}" }
       - if: inputs.lista
         run: cp .github/fila.sh "$RUNNER_TEMP/"; "$RUNNER_TEMP/fila.sh" juntar "${{ inputs.base }}" "${{ inputs.lista }}"
       - run: echo "$HOME/.local/bin" >> "$GITHUB_PATH"; ferramentas/preparar.sh
@@ -33,26 +33,29 @@ jobs:
       - name: Histórias de lado
         run: if [ -f jogo/testes/lados.gd ]; then T=300 ferramentas/bin/gd lados; fi
   tela:
-    name: O robô joga pela tela
+    name: O robô joga pela tela (${{ matrix.parte }} de 2)
+    strategy:
+      fail-fast: false
+      matrix: { parte: [1, 2] }
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v5
-        with: { ref: "${{ inputs.base }}", fetch-depth: "${{ inputs.lista && '0' || '1' }}", filter: "${{ inputs.lista && 'blob:none' || '' }}" }
+        with: { ref: "${{ inputs.base }}", fetch-depth: "${{ inputs.lista && '0' || '1' }}", filter: "${{ inputs.lista && 'blob:limit=1m' || '' }}" }
       - if: inputs.lista
         run: cp .github/fila.sh "$RUNNER_TEMP/"; "$RUNNER_TEMP/fila.sh" juntar "${{ inputs.base }}" "${{ inputs.lista }}"
       - run: echo "$HOME/.local/bin" >> "$GITHUB_PATH"; ferramentas/preparar.sh
-      - run: ferramentas/bin/jgtudo
+      - run: PARTE=${{ matrix.parte }}/2 ferramentas/bin/jgtudo
       - if: failure()
         uses: actions/upload-artifact@v5
-        with: { name: registros-da-tela, path: /tmp/jg_*.log, retention-days: 7 }
+        with: { name: "registros-da-tela-${{ matrix.parte }}", path: /tmp/jg_*.log, retention-days: 7 }
   programa:
     name: Programa de Windows
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v5
-        with: { ref: "${{ inputs.base }}", fetch-depth: "${{ inputs.lista && '0' || '1' }}", filter: "${{ inputs.lista && 'blob:none' || '' }}" }
+        with: { ref: "${{ inputs.base }}", fetch-depth: "${{ inputs.lista && '0' || '1' }}", filter: "${{ inputs.lista && 'blob:limit=1m' || '' }}" }
       - if: inputs.lista
         run: cp .github/fila.sh "$RUNNER_TEMP/"; "$RUNNER_TEMP/fila.sh" juntar "${{ inputs.base }}" "${{ inputs.lista }}"
       - run: echo "$HOME/.local/bin" >> "$GITHUB_PATH"; ferramentas/preparar.sh exportar
@@ -63,7 +66,7 @@ jobs:
     name: Abrir num Windows de verdade
     needs: programa
     runs-on: windows-latest
-    timeout-minutes: 15
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v5
       - uses: actions/download-artifact@v5
