@@ -1,0 +1,5 @@
+#!/bin/bash
+# tela telas <caso> [args] : abre o jogo de verdade e fotografa em /tmp/f_*.png (casos em testes/telas.gd). N= separa registros, T= segundos, R=1920x1080
+A=$(cd "$(dirname "$(readlink -f "$0")")" && pwd); cd "$A/../../jogo"; S=$1; shift; G=/tmp/tela_$S${N:-}.log
+"$A/_vigia" $G ${T:-45} xvfb-run -a -s "-screen 0 ${R:-1280x720}x24" godot --path . --audio-driver Dummy -s testes/$S.gd -- "$@"; r=$?
+grep -E "ERROR|error|WARN|^\s+at|res://" $G | grep -vE "leaked|V-Sync|vsync|still in use|resource.cpp|object.cpp" | head -${L:-24}; grep "^>>" $G; echo "saida $r"; exit $r
