@@ -167,7 +167,7 @@ func _bolso() -> void:
 				b = Estilo.botao("Dividir com o grupo" if e.grupo.size() > 1 else "Comer", 20); b.disabled = e.grupo.all(func(h): return e.vida[h] >= e.vida_max(h))
 				b.pressed.connect(func():
 					e.guardar_item(id, -1); Som.toque("respira")
-					for h in e.grupo: e.vida[h] = mini(e.vida_max(h), e.vida[h] + ceili(Receitas.cura(e, d.cura) / float(e.grupo.size())))
+					Receitas.dividir(e, d.cura)
 					_abrir(1); botoes[1].grab_focus())
 			if Vestir.e_adereco(id):
 				var com: String = e.vestidos.get(id, "")
