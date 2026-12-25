@@ -1,0 +1,146 @@
+extends SceneTree
+## As histórias de lado (dados/cenas/lado_*.txt), jogadas pelo robô sobre o caminho da história.
+## Uso: gd lados [semente] [diario]. Fica fora do tj para não alongar a bateria principal.
+var ok := 0
+var erros: Array[String] = []
+var atual := ""
+func teste(nome: String) -> void: atual = nome
+func e(cond: bool, texto: String) -> void:
+	if cond: ok += 1
+	else: erros.append("%s: %s" % [atual, texto])
+func ig(a, b, texto := "") -> void: e(a == b, "%s esperava %s, veio %s" % [texto, b, a])
+
+func _init() -> void: _tudo.call_deferred()
+
+## Um robô novo, no mesmo ponto da história que r, posto num mapa.
+func copia(r: Robo, mapa: String, marca: String) -> Robo:
+	var c := Robo.new(1, Estado.de_dados(JSON.parse_string(JSON.stringify(r.m.e.para_dados()))))
+	c.m.montar()
+	await vai(c, mapa, marca)
+	return c
+func vai(r: Robo, mapa: String, marca: String) -> void: await r.m.rodar(func(): await r.m.ir(mapa, marca))
+func disse(r: Robo, trecho: String) -> bool: return r.diario.any(func(l): return l.contains(trecho))
+func fecha(r: Robo) -> void:
+	for f in r.falhas: e(false, f)
+	if "diario" in OS.get_cmdline_user_args(): print("\n== %s ==\n%s" % [atual, "\n".join(r.diario)])
+
+func _tudo() -> void:
+	Roteiro.carregar(); Mapas.carregar()
+	var sem := 1
+	for x in OS.get_cmdline_user_args(): if x.is_valid_int(): sem = int(x)
+	var r := Robo.new(sem)
+	await Percurso.prologo(r)
+	await carta_na_vila(r)
+	await Percurso.desparelha(r)
+	await carta_em_desparelha(r)
+	await meia_duzia(r)
+	await cheiro_de_bolo(r)
+	await Percurso.porao(r)
+	await Percurso.torre(r)
+	await depois_da_derivada(r)
+	for f in r.falhas: erros.append("caminho da história: " + f)
+	for x in erros: printerr("FALHOU  ", x)
+	print("%d conferências certas, %d erradas" % [ok, erros.size()])
+	quit(1 if erros.size() else 0)
+
+func carta_na_vila(r0: Robo) -> void:
+	teste("carta: vila")
+	ig(r0.m.e.itens.get("cartaUm", 0), 1, "o Um do Correio entregou a carta")
+	ig(r0.m.e.missoes.get("carta"), "levar", "missão")
+	e(disse(r0, "marca redonda de um copo"), "a carta foi lida na entrega")
+	var r := await copia(r0, "padaria", "s:c")
+	r.m.e.bandeiras.erase("cartaPadeiro") # o caminho da história pode já ter passado por aqui com a carta
+	await r.ir("p")
+	e(bool(r.m.v("cartaPadeiro")) and disse(r, "Eu nunca fui a lugar nenhum"), "o padeiro leu")
+	var n := r.diario.size()
+	await r.ir("p")
+	ig(r.diario.slice(n).filter(func(l): return l.contains("carta")).size(), 0, "o padeiro só lê uma vez")
+	fecha(r)
+
+func carta_em_desparelha(r0: Robo) -> void:
+	teste("carta: Desparelha")
+	var r := await copia(r0, "desparelha", "h:b")
+	for b in ["cartaUnzinho", "cartaSobrante"]: r.m.e.bandeiras.erase(b)
+	await r.ir("k")
+	e(bool(r.m.v("cartaUnzinho")) and disse(r, "Tem o meu nome"), "Unzinho ouviu a carta")
+	var onde := "desparelha" if r.m.coisa("i") != null and r.m.ativa(r.m.coisa("i")) else "taverna"
+	if onde == "taverna": await vai(r, "taverna", "s:c")
+	await r.ir("i" if onde == "desparelha" else "1")
+	e(bool(r.m.v("cartaSobrante")) and disse(r, "É o meu ramo"), "o Sobrante leu, em %s" % onde)
+	ig(r.m.e.itens.get("cartaUm", 0), 1, "a carta continua no bolso")
+	fecha(r)
+
+func meia_duzia(r0: Robo) -> void:
+	teste("meia dúzia")
+	var r := await copia(r0, "portaoDesparelha", "e:d")
+	for i in 3: if r.m.e.missoes.get("duzia", "") == "": await r.ir("e")
+	ig(r.m.e.missoes.get("duzia"), "casa", "o Emprestado pediu")
+	await vai(r, "desparelha", "h:b")
+	await r.ir("h")
+	ig(r.m.e.mapa, "hortaCasa", "a porta da horta abre depois do pedido")
+	await r.ir("K m C n d t")
+	ig(r.m.e.missoes.get("duzia"), "gole", "Trinta e Sete contou")
+	await r.ir("s")
+	ig(r.m.e.mapa, "desparelha", "saiu da casa")
+	await vai(r, "portaoDesparelha", "e:d")
+	r.m.e.vestigios["7"] = r.m.e.vestigios.get("7", 0) + 1; r.m.e.vestigios["1"] = r.m.e.vestigios.get("1", 0) + 1; r.m.e.vestigios.erase("6")
+	r.respostas["Ele estende a mão sem olhar"] = 0
+	await r.ir("e e")
+	e(bool(r.m.v("goleSete")) and bool(r.m.v("goleUm")) and not bool(r.m.v("virouSeis")), "o 7 e o 1 não são ele")
+	r.m.e.vestigios["6"] = 1
+	await r.ir("e")
+	e(bool(r.m.v("virouSeis")) and r.m.e.vestigios.get("6", 0) == 0, "o 6 é")
+	ig(r.m.e.missoes.get("duzia"), "recado", "missão")
+	e(not r.m.ativa(r.m.coisa("e")) and r.m.ativa(r.m.coisa("+seis")), "o Emprestado deu lugar ao Seis")
+	await r.ir("+seis")
+	e(disse(r, "Seis: Seis. Hoje eu sou Seis"), "o Seis fala com o nome curto")
+	await vai(r, "desparelha", "h:b")
+	await r.ir("h t")
+	ig(r.m.e.missoes.get("duzia"), "feita", "recado dado")
+	ig(r.m.e.itens.get("ervilha", 0), 2, "sopa")
+	e(not r.m.ativa(r.m.coisa("t")) and not r.m.ativa(r.m.coisa("d")), "ela saiu com o cachorro")
+	await r.ir("m s")
+	await vai(r, "portaoDesparelha", "e:d")
+	await r.ir("+trintaSete +sobra +seis")
+	e(disse(r, "Não é visita. Eu trouxe ervilha"), "ela está no acampamento")
+	fecha(r)
+
+func cheiro_de_bolo(r0: Robo) -> void:
+	teste("cheiro de bolo")
+	var r := await copia(r0, "desparelha", "j:b")
+	await r.ir("j j")
+	ig(r.m.e.mapa, "desparelha", "sem ser Dezenove não entra")
+	ig(r.m.e.missoes.get("bolo"), "ser", "o olho mágico falou da filha")
+	r.m.mudar_valor(N.de(19))
+	await r.ir("j")
+	ig(r.m.e.mapa, "casaBolo", "Dezenove entra")
+	await r.ir("q t m")
+	ig(r.m.e.missoes.get("bolo"), "feita", "comeu o bolo")
+	ig(r.m.e.itens.get("bolo", 0), 2, "levou bolo")
+	await r.ir("m t s j")
+	ig(r.m.e.mapa, "casaBolo", "a filha entra de novo")
+	await r.ir("s")
+	r.m.mudar_valor(N.de(2))
+	await r.ir("j")
+	ig(r.m.e.mapa, "desparelha", "quem não é a filha fica de fora")
+	await r.m.rodar(func(): await Roteiro.rodar("ladoDezenove", r.m))
+	e(bool(r.m.v("dezenoveSoube")) and disse(r, "Então eu passei lá"), "a Dezenove ficou sabendo")
+	fecha(r)
+
+func depois_da_derivada(r0: Robo) -> void:
+	teste("depois da derivada")
+	var r := await copia(r0, "desparelha", "h:b")
+	r.m.e.bandeiras["cartaSobrante"] = 1
+	for b in ["cartaNaMao", "cartaDezesseis"]: r.m.e.bandeiras.erase(b)
+	r.respostas["Ele estende a mão fechada"] = 1
+	await r.ir("+unzinho")
+	e(bool(r.m.v("zerinho")) and disse(r, "É justo. Eu acho"), "zerinho ou um")
+	await r.ir("+unzinho z z")
+	e(bool(r.m.v("cartaNaMao")) and disse(r, "A mão não fecha"), "a carta e a mão do Sobrante")
+	await r.ir("+umE +umD +umE +umD")
+	e(bool(r.m.v("cartaUns")) and bool(r.m.v("unsCulpa")), "os dois Uns leram, e depois falaram do alto-falante")
+	await vai(r, "somados", "s:c")
+	for i in 3: if not bool(r.m.v("cartaDezesseis")): await r.ir("6")
+	e(bool(r.m.v("cartaDezesseis")) and disse(r, "passo* no corredor"), "o Um de dentro da Dezesseis ouviu")
+	ig(r.m.e.itens.get("cartaUm", 0), 1, "a carta continua no bolso")
+	fecha(r)

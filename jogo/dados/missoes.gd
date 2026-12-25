@@ -83,4 +83,7 @@ const TODAS := {
 	"quinteto": { "nome": "O quinto do Quinteto", "passos": {
 		"onze": "O Quinteto Sexy precisa de um onze por uma noite. Tem uma mesa no cassino, e uma goteira.",
 	}, "premio": { "virgulas": 55, "vestigio": "11", "xp": 36 } },
+	"carta": { "nome": "Carta para Um", "passos": { "levar": "Uma carta para “Um”, sem rua e sem remetente. Onze já leram, e nenhum era. Mostre a quem for Um pelo caminho." }, "premio": { "xp": 30 } },
+	"duzia": { "nome": "Meia dúzia", "passos": { "casa": "O Emprestado do portão de Desparelha comprou o primeiro vestígio para entrar numa casa com horta. Talvez lá ainda lembrem que número entrava pela porta.", "gole": "Na casa da horta ele era Sete, e toda manhã tomava um gole de um para continuar sendo. No portão, ele pede um golinho de qualquer coisa. Leve o gole certo.", "recado": "Ele lembrou. Pediu para avisar na casa da horta que o portão continua fechado para ele, agora pelo motivo certo." }, "premio": { "virgulas": 18, "xp": 16 } },
+	"bolo": { "nome": "Cheiro de bolo", "passos": { "ser": "Em Desparelha, numa casa com cheiro de bolo, o olho mágico só abre para a filha da dona. A filha é Dezenove." }, "premio": { "vestigio": "19", "xp": 14 } },
 }

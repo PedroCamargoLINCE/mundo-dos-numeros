@@ -28,4 +28,7 @@ const TODOS := {
 	"atestado": { "nome": "Atestado de primo", "chave": true, "sobre": "“Segundo a opinião de um gênio.” Firma reconhecida pela própria firma." },
 	"baqueta": { "nome": "Baqueta do menino", "chave": true, "sobre": "Mordida numa ponta. Voou muito bem." },
 	"dentro": { "nome": "O que está dentro", "chave": true, "sobre": "Peça da Integral. Muda de forma conforme quem está perto. Passou catorze anos abafando um bumbo." },
+	"cartaUm": { "nome": "Carta para “Um”", "chave": true, "sobre": "Sem rua e sem remetente. No lugar da assinatura, a marca redonda de um copo. Quem lê diz que não é sua, e lê até o fim." },
+	"ervilha": { "nome": "Sopa de ervilha", "cura": 20, "sobre": "Recupera 20 de integridade. Debulhada à mão, uma por uma, por alguém que estava pensando em outra coisa." },
+	"bolo": { "nome": "Bolo de fubá", "cura": 24, "sobre": "Recupera 24 de integridade. Duas fatias é desfeita, quatro é gula. Veio embrulhado num pano de prato." },
 }

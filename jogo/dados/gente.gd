@@ -54,6 +54,12 @@ const PESSOAS := {
 	"Trinta": { "valor": "30", "cor": "cor3", "veste": "barba" },
 	"Um da Esquerda": { "valor": "1", "cor": "cor2", "veste": "faixa" },
 	"Um da Direita": { "valor": "1", "cor": "cor2", "veste": "flor" },
+	# Desparelha, fora do caminho (conteúdo paralelo)
+	"Trinta e Sete": { "valor": "37", "cor": "cor1", "veste": "bandana" },
+	"Nove da Horta": { "valor": "9", "cor": "cor2", "veste": "chapeu", "humor": "dorme" },
+	"Sobra": { "valor": "1", "cor": "cor3", "visual": "resto" },
+	"Seis do Acampamento": { "chama": "Seis", "valor": "6", "cor": "cor3", "veste": "gorro" },
+	"Dona Noventa e Cinco": { "valor": "95", "cor": "cor1", "veste": "coque" },
 	# Parelha
 	"Basílio": { "valor": "1", "cor": "#ffd98a", "veste": "palha chapeuPalha", "humor": "dorme", "sobre": "Boneco de palha. Primo do Cinco, para todos os efeitos." },
 	"Porteiro Vinte e Dois": { "valor": "22", "cor": "cor2", "veste": "quepe" },
@@ -92,7 +98,7 @@ const PESSOAS := {
 	"Noventa e Um": { "valor": "91", "cor": "#fffaf0", "veste": "terno cravo" },
 	"Noventa e Um sem terno": { "chama": "Noventa e Um", "valor": "91", "cor": "cor3", "veste": "" },
 	"Madrinha Noventa e Sete": { "valor": "97", "cor": "cor1", "veste": "coque xale agulhas" },
-	"Madrinha zerada": { "valor": "0", "cor": "#c3cbdf", "veste": "coque xale", "humor": "dorme" },
+	"Madrinha zerada": { "valor": "0", "cor": "#c3cbdf", "veste": "coque", "humor": "dorme" },
 	"Sete Vidas": { "valor": "7", "cor": "cor1", "veste": "flor piteira cartas" },
 	"Trinta e Cinco": { "valor": "35", "cor": "cor2", "veste": "fone baquetas", "crianca": true },
 	"Dezessete do Baile": { "valor": "17", "cor": "cor3", "veste": "topete paete" },

@@ -347,6 +347,8 @@ static func objeto(nome: String, p: Dictionary, op_ := {}) -> Dictionary:
 		"caixaSapato":
 			s = el(0, -1, 28, 6, t).replace("/>", ' opacity="0.2"/>') + re(-26, -24, 52, 22, 3, p.cor2, t, 4.5) + re(-20, -46, 40, 22, 2, "#b8743a", t, 4.5) + re(-23, -54, 46, 11, 2, "#d99a55", t, 4.5) + "".join([-14, -5, 5, 14].map(func(x): return ci(x, -48.5, 2, t)))
 			s += op(0.28, fo("M-27 -24 V-52 Q-27 -80 0 -80 Q27 -80 27 -52 V-24 Z", "#e6f8ff")) + li("M-27 -24 V-52 Q-27 -80 0 -80 Q27 -80 27 -52 V-24", t, 4) + li("M-18 -52 Q-17 -68 -6 -72", "#ffffff", 4)
+		"retratoAntigo": # alguém de coque, pequeno demais para se ler o número
+			s = re(-22, -70, 44, 54, 2, p.cor2, t, 4.5) + re(-16, -64, 32, 42, 1, "#efe6d2", t, 3) + ci(0, -54, 5, "#e3e6f2", t, 2.6) + fora("M-9 -24 V-40 Q-9 -50 0 -50 Q9 -50 9 -40 V-24 Z", "#cdb9a0", t, 2.6) + ci(-3.5, -41, 1.6, t) + ci(3.5, -41, 1.6, t) + li("M0 -78 V-70", t, 3)
 		"retrato91":
 			s = re(-22, -70, 44, 54, 2, p.cor2, t, 4.5) + re(-16, -64, 32, 42, 1, "#e6f0fb", t, 3) + g("translate(-12 -61) scale(0.2)", li(GLIFOS["9"][0], t, 24) + g("translate(62 0)", li(GLIFOS["1"][0], t, 24))) + ci(-9, -30, 4.5, "#ffffff", t, 2.6) + ci(9, -30, 4.5, "#ffffff", t, 2.6) + li("M0 -78 V-70", t, 3)
 		"retratoVirado": s = re(-22, -66, 44, 50, 2, "#a5764a", t, 4.5) + li("M-22 -66 L22 -16 M22 -66 L-22 -16", t, 2.6) + fora("M-6 -40 H6 L12 -14 H-12 Z", "#c98a4b", t, 3.4)
