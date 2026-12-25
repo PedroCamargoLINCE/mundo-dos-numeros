@@ -33,4 +33,6 @@ const TODOS := {
 	"bolo": { "nome": "Bolo de fubá", "cura": 24, "sobre": "Recupera 24 de integridade. Duas fatias é desfeita, quatro é gula. Veio embrulhado num pano de prato." },
 	"cachimbo": { "nome": "Cachimbo da Vó", "chave": true, "sobre": "Apagado, mordido na ponta. Não é seu. A mão esquerda acha que é dela." },
 	"canhoto": { "nome": "Canhoto do correio", "chave": true, "sobre": "Está no bolso de trás. Toda vez que você vai pegar para ler, a mão esquerda arranja outra coisa para fazer." },
+	"contaAmigo": { "nome": "Guardanapo do Duzentos e Vinte", "chave": true, "sobre": "“1 + 2 + 4 + 5 + 10 + 11 + 20 + 22 + 44 + 55 + 110.” Onze parcelas e nenhum resultado. Quem recebe deve saber quanto dá." },
+	"contaAmiga": { "nome": "Guardanapo, do outro lado", "chave": true, "sobre": "“1 + 2 + 4 + 71 + 142.” Cinco parcelas, com letra firme, no verso das onze dele." },
 }

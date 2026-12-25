@@ -13,7 +13,7 @@ Nunca por menu. Começa por uma destas três portas, todas já usadas pelo jogo:
 O prêmio principal é uma cena. Vírgula e vestígio vêm junto, pequenos.
 
 ## Carta para “Um” (missão `carta`, item-chave `cartaUm`)
-O Um do Correio entrega na primeira conversa (ele já falava da carta). Sem rua, sem remetente, só a marca redonda de um copo. Cada Um do caminho lê uma vez, diz que não é dele e fica mexido. Quem já lê: Um da Padaria, Sobrante, Unzinho, o Um de dentro da Dezesseis, os dois Uns que eram o Onze.
+O Um do Correio entrega na primeira conversa (ele já falava da carta). Sem rua, sem remetente, só a marca redonda de um copo. Cada Um do caminho lê uma vez, diz que não é dele e fica mexido. Quem já lê: Um da Padaria, Sobrante, Unzinho, o Um de dentro da Dezesseis, os dois Uns que eram o Onze, o Basílio (que segura e não diz que não é dele). No depósito de avulsos, quando você volta a ser Um, o nome do envelope serve em você por um instante (`cartaUmDeNovo`).
 
 Combinado com a frente da história, que fecha a carta no ato 8:
 - **o item `cartaUm` fica no bolso** até lá; nenhuma cena de lado tira;
@@ -31,3 +31,16 @@ Para dar a carta a mais alguém: uma cena `ladoFulano` que chama a original, con
 | **Cheiro de bolo** (`bolo`) | segunda batida na casa trancada do sul | `dezenoveSoube` | Só abre para quem vale 19. Dona Noventa e Cinco toma você pela filha. O retrato na parede é de alguém que ninguém lembra, e fica assim |
 | **Zerinho ou um** | Unzinho ao lado do Sobrante, depois da derivada | `zerinho` | Uma escolha, sem prêmio |
 | Os dois Uns na praça | depois da torre | `cartaUns`, `unsCulpa` | Ficam na praça aprendendo a se olhar |
+
+## Parelha
+| História | Onde começa | Marcas | Notas |
+|---|---|---|---|
+| **Onze parcelas** (`amigos`) | terceira vez que você toca na casa FAMÍLIA | `amigosAbriu` | 220 e 284 são números amigos: a soma do que divide um dá o outro. Ninguém diz isso; está nos dois lados do guardanapo (`contaAmigo`, `contaAmiga`). Ela está na ala dos maiores que 100 do depósito e volta sozinha quando os avulsos saem. Fecha de três jeitos: recado completo, guardanapo que não chegou, ou quem nunca pegou e só vê os dois jantando |
+
+## O Crivo
+O Lote 1, a Madrinha, o 291 e a contagem da praça são da história. Aqui ninguém toca neles.
+
+| História | Onde começa | Marcas | Notas |
+|---|---|---|---|
+| **A cortina amarela** (`cortina`) | depois do amanhecer, o Cento e Sessenta e Seis parado no lote ao lado do 83 | `cortinaDisse` | Ele é o filho que a Dona Oitenta e Três riscou (166 é duas vezes 83). Ela não pede desculpa e ele não bate: a janela abre, e só. Antes do amanhecer ele aparece na Baixa, olhando o portão |
+| Gente de volta aos lotes | depois do amanhecer | `sombraVista` | Cinquenta e Dois (o do açúcar), Quatro, Novinha e Oitenta e Um. Só conversa, para a cidade não amanhecer vazia. Lote n começa em x = 4 + 5·coluna, y = 5 + 4·linha |
