@@ -5,6 +5,10 @@
 - Última atualização: 2026-12-25, versão 0.5.0 entregue pela fila a partir do ramo `claude/historia`; dez frentes paralelas (veja `docs/FRENTES.md`)
 
 ## Próxima ação
+**Parado em 25/12/2026, 09h35 (UTC), no fim do limite de uso.** Duas coisas ficaram a meio caminho:
+- **O pull request 48 (versão 0.5.0) saiu da fila** por mexer nas mesmas linhas que a main em `docs/ROTEIRO.md` e `jogo/cena/principal.gd`. Falta: no ramo `claude/historia`, rodar `ferramentas/bin/junta`, resolver os dois arquivos (em `principal.gd`, manter `Queda.new() if c.tema == "queda" else Carreira.new()` com o que a main trouxer), rodar `tj`, enviar e pôr a etiqueta `fila` de novo.
+- **O desenho do ato 5 está escrito** em `docs/atos/5_entremeio.md`, só neste ramo (`claude/entremeio`). As outras frentes ainda **não** foram avisadas dos pedidos da tabela no fim dele. Nada do ato foi construído.
+
 **O trabalho não retoma sozinho.** O Pedro pediu que, gasto o limite de uso, ninguém recomece por conta própria: a tarefa agendada da história está desligada, e quem retomar faz isso à mão, a pedido dele.
 
 A etapa 5 (ato 4, Abaixo de Zero) está pronta e conferida: `tj` com três sementes, `jgtudo` nos 16 trechos, `gd antigos`, e `eq` nos trechos `5 lago`, `5 cobranças` e `5 cofre`. Se o pull request da 0.5.0 ainda estiver aberto, é só acompanhar a fila: se ele sair dela, o comentário diz por quê; rode `ferramentas/bin/junta`, resolva, envie e ponha a etiqueta `fila` de novo.
