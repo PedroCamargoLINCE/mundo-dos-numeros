@@ -3,7 +3,12 @@ MÚSICA E SOM DE "O CRIME DE SOMAR"
 As partituras e os arranjos foram feitos para o jogo. Os instrumentos que os tocam são gravações abertas:
 
   MuseScore General HQ (licença MIT, com partes em domínio público ou CC0): quase todos os instrumentos.
-  Amostras do Sonic Pi (CC0): parte da percussão e dos efeitos.
+    https://musescore.org (pacote Debian musescore-general-soundfont-lossless)
+  Amostras do Sonic Pi (CC0, vindas de freesound.org): parte da percussão e dos efeitos.
+    https://github.com/sonic-pi-net/sonic-pi (pacote Debian sonic-pi-samples)
+    ambi_swoosh, elec_tick, misc_cineboom, misc_crow, perc_snap, perc_snap2, perc_swash, perc_till, vinyl_hiss
+
+As duas licenças deixam distribuir o jogo numa página pública, de graça ou à venda. A MIT só pede que o aviso abaixo vá junto, e ele vai na pasta do programa.
 
 O resto (a régua na mesa, o lápis, o tique do relógio, o pulso) foi sintetizado para o jogo.
 

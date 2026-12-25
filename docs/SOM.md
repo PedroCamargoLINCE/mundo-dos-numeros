@@ -35,6 +35,9 @@ python3 ferramentas/som.py                          # os efeitos de ruído e pan
 ```
 As peças ficam em `ferramentas/musica/pecas/`, um arquivo por ato. A escrita é por grau da escala, explicada no começo de `partitura.py`. O que é preciso instalar está em `ferramentas/preparar.sh`. Depois de gravar: `godot --headless --path jogo --import`.
 
+## Licença
+Som de fora só entra se der para distribuir numa página pública: MIT, CC0 ou domínio público, com origem e arquivo anotados em `docs/CREDITOS-SOM.txt`. Sem licença escrita, não entra: refaça por síntese.
+
 ## O que a medida confere
 Choque de notas entre vozes, nota fora do alcance do instrumento, repetição, volume (andando perto de -19 LUFS, luta perto de -15), pico, quanto a melodia fica acima do resto, equilíbrio entre grave e agudo, soma em mono, emenda do laço e quanto do som está na escala.
 

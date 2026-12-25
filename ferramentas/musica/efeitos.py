@@ -69,8 +69,13 @@ def E_encontro(): return junta((0, inst("metais", [(0, 57, .07, 110), (.1, 57, .
 def E_resto(): return junta((0, inst("fagote", [(0, 59, .07), (.08, 65, .07), (.16, 58, .12)], .4), 1.), (.24, bate("bloco"), .5), (.32, bate("bloco", "b"), .4)), .55
 def E_zerou(): return junta((0, inst("flauta", [(0, 84, .06), (.05, 79, .06), (.1, 74, .06), (.15, 69, .06), (.2, 62, .3, 60)], .6), .6), (.3, bate("bumbao"), .9), (.32, papel(.4, 51, 500, 5000, 7), .6)), .7
 def E_respira(): return junta((0, faixa(ruido(.7, 4), 350, 2400) * np.sin(np.pi * np.linspace(0, 1, int(.7 * SR))) ** 1.6, .16), (.12, inst("harpa", [(0, 67, .5, 70), (.09, 72, .5, 74), (.18, 76, .6, 78)], .9), .8)), .45
-def E_porta(): return junta((0, am("perc_door"), 1.), (.02, bate("mesa"), .5)), .5
-def E_portao(): return junta((0, am("perc_door", .62), 1.), (.5, bate("bumbao", "o"), .8), (.1, inst("contrabaixo", [(0, 28, .5, 90), (.05, 29, .4, 70)], .7), .5)), .7
+def _porta(tom=1.): # trinco, folha de madeira e batente
+    r = np.random.default_rng(3); n = int(.32 * SR); t = np.arange(n) / SR; ar = filtro(r.normal(0, 1, (n, 1)), 90, 900)[:, 0] * np.sin(np.pi * t / t[-1]) ** 2
+    baque = sum(a * np.sin(2 * np.pi * f * t) * np.exp(-t * d) for f, a, d in ((74, 1., 16), (131, .6, 24), (212, .35, 34), (377, .2, 50)))
+    x = junta((0, _norm(som.lapis(0, 0)), .35), (.03, _norm(ar), .25), (.2, _norm(baque), 1.), (.2, _norm(som.mesa(0, 0)), .45), (.27, _norm(som.lapis(0, 0)), .3)); k = int(len(x) / tom)
+    return np.interp(np.arange(k) * tom, np.arange(len(x)), x)
+def E_porta(): return junta((0, _porta(), 1.), (.02, bate("mesa"), .5)), .5
+def E_portao(): return junta((0, _porta(.62), 1.), (.5, bate("bumbao", "o"), .8), (.1, inst("contrabaixo", [(0, 28, .5, 90), (.05, 29, .4, 70)], .7), .5)), .7
 def E_sirene(): return molha(junta(*[(i * .3, inst("trompete", [(0, 74 if i % 2 else 69, .27, 96)], .4), 1.) for i in range(6)]), "rua", .3), .55
 def E_apito(): t = np.arange(int(.5 * SR)) / SR; return molha((np.sin(6.283 * 2350 * t) + np.sin(6.283 * 2410 * t)) * (1 + .6 * np.sin(6.283 * 31 * t)) * np.minimum(1, t / .015) * np.minimum(1, (.5 - t) / .06) + faixa(ruido(.5, 8), 1800, 5000) * .25, "rua", .25), .42
 def E_carimbo(): return junta((0, bate("mesa", "X"), 1.), (0, bate("bumbo"), .7), (.11, papel(.12, 61, 1000, 8000, 20), .35)), .7
@@ -81,7 +86,7 @@ def E_foge(): return junta(*[(i * .075, bate("bloco", "x" if i % 2 else "b"), .7
 def E_fichas(): return junta(*[(i * .047 + (i % 3) * .006, bate("aro"), .6 - .045 * i) for i in range(9)]), .45
 def E_crise(): return junta((0, inst("havaiana", [(0, 70, .15), (.1, 69, .15), (.2, 67, .15), (.3, 64, .15), (.4, 60, .3)], .8), .8), (0, inst("tremulo", [(0, 52, .7), (0, 58, .7)], .9), .7)), .6
 def E_suga(): return junta((0, am("perc_swash", 1.4), .8), (.05, inst("ocarina", [(i * .05, 72 + 2 * i, .05, 70) for i in range(6)], .4), .4)), .5
-def E_lanca(): return am("perc_swoosh", 1.25), .4
+def E_lanca(): return am("perc_swash", 1.25), .4
 def E_voz(): x = inst("clarinete", [(0, 67, .05, 88)], .12)[int(.012 * SR):int(.1 * SR)]; return x * np.minimum(1, np.linspace(6, 0, len(x))) , .3
 # ---- pedidos da história para o ato 4
 def _batidas(corte, sala_, q, forte): return molha(filtro(junta(*[(i * .62, junta((0, bate("bumbo", "o"), .8), (0, bate("mesa"), .9), (.002, bate("bloco", "b"), .25)), 1. - .07 * i) for i in range(3)])[:, None], None, corte)[:, 0], sala_, q), forte
@@ -127,7 +132,7 @@ def _gente(s, quantos=70, grave=0):
 def _gota(h): t = np.arange(int(.18 * SR)) / SR; return np.sin(6.283 * np.cumsum(h * (1 + 1.2 * np.minimum(1, t / .05))) / SR) * np.exp(-34 * t)
 
 
-def A_vila(): return _campo(200, 1400, 1) * .012 + _solta([_ave(t, 0) for t in (60, 64, 67, 72)], 2, 11, vol=(.03, .1)) + _solta([_norm(bate("bloco", "b")), _norm(bate("mesa")), _norm(am("perc_door"))], 3, 7, "rua", .8, (.03, .08)), .06
+def A_vila(): return _campo(200, 1400, 1) * .012 + _solta([_ave(t, 0) for t in (60, 64, 67, 72)], 2, 11, vol=(.03, .1)) + _solta([_norm(bate("bloco", "b")), _norm(bate("mesa")), _norm(_porta())], 3, 7, "rua", .8, (.03, .08)), .06
 def A_pomar(): return _campo(300, 3800, 4, .14, .25) * .03 + _solta([_ave(t, 0) for t in (62, 66, 69, 74, 78)], 5, 20, vol=(.03, .13)), .06
 def A_estrada(): return _campo(150, 1100, 6, .2, .2) * .04 + _solta([_ave(50, 0), _norm(am("misc_crow", .8))], 7, 4, vol=(.03, .07)) + _campo(4500, 7500, 8, .3, .1) * .008, .06
 def A_desparelha(): return _campo(150, 1200, 9) * .014 + _gente(10, 80) * .16 + _solta([_norm(bate("bloco")), _norm(bate("mesa")), _norm(bate("agogo", "o")), _norm(am("perc_till"))], 11, 14, "rua", .8, (.03, .1)), .065
@@ -140,13 +145,13 @@ def A_torre():
     ir = sala("porao"); y = y + .5 * np.stack([fftconvolve(y[:, c], ir[:, c])[:n] for c in range(2)], 1); return y + _campo(50, 260, 17) * .03, .06
 def A_noite(): return _campo(3800, 5200, 18, .5, .05) * .016 + _campo(120, 600, 19, .1, .3) * .025 + _solta([_norm(am("vinyl_hiss")[:3000] * np.exp(-np.arange(3000) / 500)), _norm(bate("estalo", "g"))], 20, 60, "seca", 0, (.02, .1)), .05
 def A_baixa(): return _campo(150, 1200, 21) * .012 + _gente(22, 60, 4) * .15 + _solta([_norm(papel(.5, 80, 1800, 9000, 3)), _norm(bate("pandeiro", "o")), _norm(bate("mesa"))], 23, 16, "rua", .7, (.03, .09)), .06
-def A_crivo(): return _campo(80, 500, 24, .07, .4) * .035 + _solta([_norm(inst("sinos", [(0, 50, 1.5, 60)], 1.8)), _norm(am("perc_door", .8)), _norm(bate("claves", "o"))], 25, 8, "igreja", 1.2, (.03, .08)), .05
+def A_crivo(): return _campo(80, 500, 24, .07, .4) * .035 + _solta([_norm(inst("sinos", [(0, 50, 1.5, 60)], 1.8)), _norm(_porta(.8)), _norm(bate("claves", "o"))], 25, 8, "igreja", 1.2, (.03, .08)), .05
 def A_cassino(): return _gente(26, 120, 2) * .2 + _solta([_norm(E_fichas()[0]), _norm(bate("aro")), _norm(inst("carrilhao", [(0, 84, .1), (.07, 88, .2)], .4))], 27, 26, "bar", .5, (.04, .14)) + _campo(150, 900, 28) * .012, .06
 def A_patio(): return _campo(35, 180, 29, .1, .4) * .06 + _solta([_norm(inst("tremulo", [(0, 36, 1.8, 50)], 2.2)), _norm(bate("mesa"))], 30, 7, "igreja", 1.3, (.04, .12)), .05
 def A_arquivo(): return _campo(60, 300, 31) * .015 + _solta([_norm(papel(.4, 82 + i, 1200, 8000, 6)) for i in range(4)] + [_norm(bate("lapis"))], 32, 18, "igreja", .6, (.03, .12)), .04
 def A_avulsos(): return _campo(50, 260, 33, .1, .4) * .035 + _solta([_gota(800), _norm(bate("mesa")), _norm(inst("vozes", [(0, 60, .5, 44)], .8))], 34, 14, "porao", 1.4, (.03, .12)), .05
 def A_palacio(): return _campo(90, 420, 35) * .015 + _solta([_norm(inst("vidro", [(0, h, 1.4, 50)], 1.8)) for h in (72, 76, 79)], 36, 8, "igreja", 1.4, (.03, .08)), .04
-def A_motel(): return _campo(100, 200, 37, .02, .9) * .03 + _campo(150, 900, 38, .1, .2) * .012 + _solta([_norm(faixa(E_apito()[0], 300, 900)), _norm(bate("mesa")), _norm(am("perc_door"))], 39, 6, "quarto", .8, (.02, .06)), .045
+def A_motel(): return _campo(100, 200, 37, .02, .9) * .03 + _campo(150, 900, 38, .1, .2) * .012 + _solta([_norm(faixa(E_apito()[0], 300, 900)), _norm(bate("mesa")), _norm(_porta())], 39, 6, "quarto", .8, (.02, .06)), .045
 def A_croche(): return _campo(60, 300, 40) * .012 + _solta([_norm(bate("triangulo", "m")), _norm(bate("aro", "g"))], 41, 40, "quarto", .5, (.02, .08)), .035
 # ato 4
 def A_lago(): return _campo(120, 900, 42, .12, .15) * .035 + _solta([_norm(E_gemido()[0]), _norm(inst("vidro", [(0, 83, 1.4, 40)], 1.8)), _norm(E_geloRacha()[0])], 43, 7, "gelo", 1., (.03, .1)), .055
