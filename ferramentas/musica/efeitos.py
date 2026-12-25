@@ -46,7 +46,7 @@ def faixa(x, lo, hi): return filtro(x[:, None], lo, hi)[:, 0]
 def papel(d, s=0, lo=1200, hi=9000, k=6): t = np.arange(int(d * SR)) / SR; g = np.repeat(np.random.default_rng(s).uniform(.1, 1, int(d * 90) + 2), SR // 90 + 1)[:len(t)]; return faixa(ruido(d, s + 1), lo, hi) * g * np.exp(-k * t) * np.minimum(1, t / .008)
 
 
-def E_foco(): return bate("lapis", "o") , .22
+def E_foco(): return bate("lapis", "o") , .4
 def E_passa(): return junta((0, bate("lapis"), .5), (.004, inst("marimba", [(0, 79, .1, 60)], .2), .4)), .35
 def E_confirma(): return inst("marimba", [(0, 72, .1, 84), (.06, 79, .2, 92)], .5), .5
 def E_nao(): return junta((0, inst("fagote", [(0, 46, .09, 90), (.12, 45, .16, 96)], .3), 1.)), .5
@@ -177,13 +177,37 @@ for _m, _f in PASSOS.items():
     for _i in range(4): globals()[f"E_passo_{_m}{_i + 1}"] = lambda f=_f, i=_i: (f(700 + 31 * i, (1., .94, 1.05, .98)[i]), .4)
 
 
+# o som de cada coisa: laços curtos, em um canal só, que crescem quando você chega perto (jogo/som/fontes.gd)
+FD = 11.
+def _volta(x): k = int(.6 * SR); n = int(FD * SR); y = x[:n].copy(); w = np.linspace(0, 1, k); y[:k] = y[:k] * np.sqrt(w) + x[n:n + k] * np.sqrt(1 - w); return y
+def _chuva(coisas, s, quantas, vol=(.2, 1.)): # espalha no laço, e o que passa do fim volta no começo
+    n = int((FD + .6) * SR); y = np.zeros(n); r = np.random.default_rng(s)
+    for k in range(quantas): x = coisas[r.integers(len(coisas))][:int(3 * SR)]; a = int(r.uniform(.6, FD - .6) * SR); b = min(n, a + len(x)); y[a:b] += x[:b - a] * r.uniform(*vol) ** 1.6
+    return y
+def _t(): return np.arange(int((FD + .6) * SR)) / SR
+def _oscila(s, passo=.35, fundo=.4): t = _t(); q = int(FD / passo) + 3; return np.interp(t, np.arange(q) * passo, np.random.default_rng(s).uniform(fundo, 1, q))
+def _estala(s): t = np.arange(int(.03 * SR)) / SR; return faixa(np.random.default_rng(s).normal(0, 1, len(t)), 900 + 300 * s, 9000) * np.exp(-t * (150 + 25 * s))
+def F_fogueira(): n = int((FD + .6) * SR); r = ruido(FD + .7, 61)[:n]; return _norm(faixa(r, 60, 420)) * _oscila(62) * .5 + _norm(faixa(r, 900, 5000)) * _oscila(63, .12, .1) * .1 + _chuva([_norm(_estala(i)) for i in range(6)], 64, 95, (.1, .75)), .5
+def F_agua(): n = int((FD + .6) * SR); r = ruido(FD + .7, 65)[:n]; return _norm(faixa(r, 350, 2600)) * _oscila(66, .5, .55) * .5 + _chuva([_norm(_gota(h)) for h in (520, 640, 760, 910, 1080)], 67, 60, (.08, .4)), .4
+def F_goteira(): return _chuva([_norm(molha(_gota(h), "porao", .5)) for h in (700, 830, 990)], 68, 9, (.5, 1.)), .5
+def F_poco(): n = int((FD + .6) * SR); return _norm(faixa(ruido(FD + .7, 69)[:n], 70, 260)) * _oscila(70, 1.5, .5) * .45 + _chuva([_norm(molha(_gota(h), "igreja", 1.2)) for h in (430, 560)], 71, 5, (.4, .9)), .4
+def F_derivada(): # a máquina que mede o quanto você muda: um motor que nunca chega na nota
+    t = _t(); k = 1 / FD; f = 46 + 3 * np.sin(2 * np.pi * 2 * k * t); fase = 2 * np.pi * np.cumsum(f) / SR; x = sum(np.sin(h * fase) / h for h in (1, 2, 3, 5, 7)) * (.75 + .25 * np.sin(2 * np.pi * 77 * k * t)); fino = np.sin(2 * np.pi * np.cumsum(880 * 2 ** ((t % 1.1) / 1.1)) / SR) * (t % 1.1) / 1.1 * .1
+    return _norm(x) * .7 + fino + _chuva([_norm(som.tique(0, 0))], 72, 40, (.1, .3)), .55
+def F_abajur(): t = _t(); return (np.sin(2 * np.pi * 120 * t) + .5 * np.sin(2 * np.pi * 240 * t) + .25 * np.sin(2 * np.pi * 480 * t)) * _oscila(73, .8, .7) + _chuva([_norm(_estala(5))], 74, 6, (.3, .8)), .12
+def F_folhas(): n = int((FD + .6) * SR); return faixa(ruido(FD + .7, 75)[:n], 1800, 7500) * _oscila(76, 1.1, .12), .25
+def F_fogao(): return faixa(ruido(FD + .7, 77)[:int((FD + .6) * SR)], 120, 700) * _oscila(78, .3, .6) * .3 + _chuva([_norm(_gota(h)) for h in (260, 310, 380, 450)], 79, 130, (.1, .45)), .3
+def F_balanco(): return _chuva([_norm(inst("violino", [(0, h, .35, 40)], .5)) for h in (86, 88)], 80, 7, (.25, .5)) + _chuva([_norm(bate("mesa", "o"))], 81, 5, (.1, .3)), .22
+
+
 def fazer(n):
     if n.startswith("E_"):
         x, pico = globals()[n](); x = acaba(x, pico); som.gravar_wav(SAIDA / f"e_{n[2:]}.wav", x); return f"{n[2:]}: {len(x) / SR:.2f} s"
     import tocar
+    if n.startswith("F_"): x, pico = globals()[n](); x = _volta(x); x *= pico / np.abs(x).max(); tocar.gravar(SAIDA / f"f_{n[2:]}.ogg", np.stack([x, x], 1), 1); return f"fonte {n[2:]}: emenda {abs(x[0] - x[-1]):.3f}"
     x, v = globals()[n](); x = _laco(x); x *= min(v / np.sqrt((x ** 2).mean()), .7 / np.abs(x).max()); em = np.abs(x[0] - x[-1]).max(); tocar.gravar(SAIDA / f"a_{n[2:]}.ogg", x, 2); return f"ar de {n[2:]}: {len(x) / SR:.0f} s, {Q.lufs(x):.0f} LUFS, emenda {em:.3f}"
 
 
 if __name__ == "__main__":
-    nomes = [n for n in globals() if n[:2] in ("E_", "A_")]; q = sys.argv[1:]; nomes = [n for n in nomes if not q or n[2:] in q or "passo" in q and n.startswith("E_passo_")]
+    nomes = [n for n in globals() if n[:2] in ("E_", "A_", "F_")]; q = sys.argv[1:]; nomes = [n for n in nomes if not q or n[2:] in q or "passo" in q and n.startswith("E_passo_")]
     with ProcessPoolExecutor(4) as ex: [print(l, flush=True) for l in ex.map(fazer, nomes)]

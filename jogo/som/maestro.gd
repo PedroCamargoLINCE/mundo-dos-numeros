@@ -33,6 +33,8 @@ var forcadas := {} ## camada → volume, para cena ou teste mandar na mão
 var ambiente := AudioStreamPlayer.new()
 var _amb := ""
 var _parado := 0.0
+var _abafa := 1.0 ## a música do lugar baixa para outra coisa tocar por cima
+var _abafa_quer := 1.0
 var _longe := 0.0 ## 0 perto, 1 atrás da parede (caderno aberto)
 var _onde := Vector2.ZERO
 var _luta: Luta
@@ -76,9 +78,9 @@ static func _db(v: float) -> float: return linear_to_db(maxf(v, 0.001))
 
 # ---------- a cada quadro ----------
 func _process(d: float) -> void:
-	relogio += d; _olhar(d)
+	relogio += d; _olhar(d); _abafa = move_toward(_abafa, _abafa_quer, d * 2.0)
 	for q in mesas.duplicate():
-		q.volume = move_toward(q.volume, q.rumo, q.pressa * d); q.tocador.volume_db = _db(q.volume)
+		q.volume = move_toward(q.volume, q.rumo, q.pressa * d); q.tocador.volume_db = _db(q.volume * _abafa * _abafa)
 		if q.rumo == 0.0 and q.volume <= 0.0: mesas.erase(q); q.tocador.queue_free(); continue
 		if q != agora: continue
 		for i in q.camadas.size():
@@ -95,6 +97,8 @@ func _olhar(d: float) -> void:
 		_luta = casa.luta; Som.musica("silencio", 0.2 if _luta.b.fim == "vitoria" else 0.9)
 		if _luta.b.fim in ["vitoria", "derrota"]: Som.toque(_luta.b.fim)
 	_sala(); _ar(d)
+
+func abafar(q: float) -> void: _abafa_quer = clampf(q, 0.0, 1.0)
 
 func falando() -> bool: return casa != null and casa.fala_.visible
 func una() -> bool: return casa != null and casa.m != null and casa.m.v("somou") and not casa.m.v("unaCalada")

@@ -48,3 +48,10 @@ def sete(): # Sete Vidas: canção de fim de noite. Já gastou cinco
     p.v("A A3", "surdina", 0, a, oit=1, cam="melodia").v("B*", "saxAlto", 0, b, oit=0, cam="melodia", pan=-.1).v("A2", "saxAlto", 0, a, oit=1, cam="melodia", pan=-.1)
     p.v("*", "piano", -7, "1 . [3 5 8] . 5 [3 5 8] .", rel=True, oit=0, pan=.3).v("*", "contrabaixo", -4, "1 - - 5 - 3 -", rel=True, oit=-1).v("B* A2", "cordas", -12, "[1 3 5] - - - - - -", rel=True, oit=0, pan=-.2)
     p.v("*", "vassourinha", -12, "x.gx.xg", pan=.15).v("*", "condução", -17, "x..x.x.", pan=.35); return p
+
+
+def ponteio(): # o Cinco sozinho no meio da rua: os graus dele (1 3 5 7 9) e, sem ele reparar, o tema dela. Toca por cima da música do lugar
+    p = Peca("ponteio", 158, 60, "nordestina", tempos=5, sala="rua", alvo=-17.5)
+    p.sec("A", "1 4 1 5 1 4 5 1"); p.forma("A")
+    p.v("*", "viola", 0, "1 . 3 . 5 . 7 . 9 . | 8 . 6 4 . . 6 - - . | 1 1 2 3 5 . 8 . 7 . | 5 . 9 7 . . 5 - - . | 1 . 3 . 5 . 8 . 10 . | 11 . 8 6 . . 4 - - . | 9 . 7 5 . 4 . 2 . 4 | 3 . 2 1 . . 1 - - .", oit=1, cam="melodia")
+    p.v("*", "viola", -7, "1 . [3 5 8]' 1 . [3 5 8]' 1 . [3 5 8]' .", rel=True, oit=0, cam="melodia", pan=.2).v("*", "mesa", -12, "x..o..x.o.", cam="melodia", pan=-.2); return p

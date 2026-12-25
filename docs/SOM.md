@@ -22,6 +22,9 @@ Ninguém que fez esta trilha tem ouvido. Ela foi escrita como partitura, tocada 
 
 E mais: a música volta do compasso onde parou, o caderno aberto a abafa, os efeitos que são notas caem no acorde da hora, a voz de cada número cai na escala da música, e cada lugar tem o seu eco e o seu ar de fundo.
 
+## O som das coisas (`jogo/som/fontes.gd`)
+Fogueira, fogão, goteira, poço, abajur, balanço, a Derivada, água e copa de árvore se ouvem de perto, do lado em que estão. Coisa nova que faz barulho: um laço `F_nome` em `ferramentas/musica/efeitos.py` e uma linha em `Fontes.COISAS`. O passo muda com o chão (`Som.CHAO` e `Som.PISO`).
+
 ## De quem é cada instrumento e cada tema
 Una: assobio, 1 1 2 3 5 8. Vó Nove: nove tempos, de três em três. Fiscal Oito: marcha de fagote. Basílio: trompa com pausas de estadista. Treze: tuba, treze tempos, e o último tropeça. Sete Vidas: canção de cabaré em sete. Cinco: viola. Treze: tuba. Menos Quatro (camada `quatro`): fagote. Desparelha anda em cinco tempos e sobe pelos ímpares. Parelha anda pelos pares, em espelho. O Crivo usa os primos 2 3 5 7. A cantiga do 91 tem sete notas em treze tempos. O dueto do Cinco com o Trinta e Cinco é cinco contra sete.
 

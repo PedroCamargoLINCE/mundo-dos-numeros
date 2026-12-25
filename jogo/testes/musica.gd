@@ -25,6 +25,14 @@ func _ir() -> void:
 	e(x.paradas.has("vila") and x.agora.nome == "vila", "a vila não voltou"); await espera(60)
 	e(x.mesas.size() == 1, "sobrou música tocando por baixo: %d" % x.mesas.size()); e(comp > 0.5, "compasso sem tamanho")
 	Som.musica("silencio", 0.05); await espera(10); e(x.agora == null and x.mesas.is_empty(), "o silêncio toca alguma coisa")
+	await espera(5)
+	# a fogueira se ouve de perto e some de longe
+	m.e.mapa = "acampamento"; m.montar(); pr.mudou_mapa(); await espera(5)
+	var fontes: Array = pr.palco.pilha.get_children().filter(func(q): return q is Fontes and not q.is_queued_for_deletion()); e(fontes.size() == 1, "o mapa não tem as suas fontes de som")
+	var fogo: Array = m.coisas.filter(func(c): return c.get("visual", "") == "fogueira")
+	pr.palco.eu.position = Palco.pe(fogo[0].x, fogo[0].y) + Vector2(40, 0); await espera(60)
+	e(fontes[0].tocam.has("fogueira") and fontes[0].tocam.fogueira.get_meta("agora") > 0.5, "a fogueira não estala de perto")
+	pr.palco.eu.position += Vector2(900, 0); await espera(90); e(fontes[0].tocam.fogueira.get_meta("agora") < 0.01, "a fogueira se ouve do outro lado do mapa")
 	# na luta, cada companheiro de pé toca o seu
 	await m.entrar_no_grupo("cinco")
 	m.batalhar(["oito"]); await espera(120)
