@@ -94,12 +94,15 @@ const COR_FACCAO := { "primos": "#8a2be2", "pares": "#1f9e6d", "impares": "#e855
 ## As facções de um valor, cada uma com a sua cor.
 static func faccoes(v, borda := 0) -> HBoxContainer:
 	var h := HBoxContainer.new(); h.add_theme_constant_override("separation", 6); h.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	for f in N.faccoes(v).filter(func(x): return x != "inteiros"):
-		var l := rotulo(N.NOME_FACCAO[f], 17, Color.WHITE, texto(750)); l.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-		var s := StyleBoxFlat.new(); s.bg_color = Color(COR_FACCAO.get(f, "#17246b")); s.set_corner_radius_all(9); s.content_margin_left = 9; s.content_margin_right = 9; s.content_margin_top = 0; s.content_margin_bottom = 1
-		if borda: s.border_color = TINTA; s.set_border_width_all(borda); s.content_margin_top = 2; s.content_margin_bottom = 3
-		l.add_theme_stylebox_override("normal", s); h.add_child(l)
+	for f in N.faccoes(v).filter(func(x): return x != "inteiros"): h.add_child(etiqueta_faccao(f, borda))
 	return h
+## Uma facção só, na cor dela. É a mesma etiqueta no painel, na fala, no caderno e no cartão de quando você muda.
+static func etiqueta_faccao(f: String, borda := 0, tam := 17) -> Label:
+	var l := rotulo(N.NOME_FACCAO[f], tam, Color.WHITE, texto(750)); l.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	var s := StyleBoxFlat.new(); s.bg_color = Color(COR_FACCAO.get(f, "#17246b")); s.set_corner_radius_all(int(tam * 0.55)); s.content_margin_left = tam * 0.55; s.content_margin_right = tam * 0.55; s.content_margin_top = 0; s.content_margin_bottom = 1
+	if borda: s.border_color = TINTA; s.set_border_width_all(borda); s.content_margin_top = 2; s.content_margin_bottom = 3
+	l.add_theme_stylebox_override("normal", s)
+	return l
 
 ## Barra de quanto: vida, experiência, o que vier. O texto vai por cima, no meio.
 class Barra extends Control:
@@ -114,5 +117,6 @@ class Barra extends Control:
 		draw_rect(r, Color.WHITE); draw_rect(Rect2(r.position, Vector2(r.size.x * cheio, r.size.y)), c); draw_rect(r, Color("#17246b"), false, 3.4)
 		if texto != "":
 			var f := Estilo.texto(800); var tam := int(clampf(size.y - 9, 15, 19))
-			draw_string_outline(f, Vector2(0, size.y / 2 + tam * 0.36), texto, HORIZONTAL_ALIGNMENT_CENTER, size.x, tam, 5, Color.WHITE)
+			var w := f.get_string_size(texto, HORIZONTAL_ALIGNMENT_LEFT, -1, tam).x + 14 # uma etiqueta branca atrás do número: contorno em letra pequena vira borrão em cima da cor
+			draw_rect(Rect2((size.x - w) / 2, 4.5, w, size.y - 9), Color.WHITE)
 			draw_string(f, Vector2(0, size.y / 2 + tam * 0.36), texto, HORIZONTAL_ALIGNMENT_CENTER, size.x, tam, Color("#17246b"))

@@ -44,7 +44,8 @@ O recuo diz o que está dentro do quê. `*palavra*` sai colorida. `{valor}` vira
 | `anda Nome dx dy` · `anda Nome some` · `olha Nome c/b/e/d` | mexe com quem está no mapa |
 | `anda eu dx dy` · `camera dx dy [segundos]` · `danca sim/nao` | leva você, desvia a câmera (0 0 volta), põe todo mundo para dançar |
 | `abre mapa:símbolo` | abre porta trancada ou portão |
-| `musica x` · `som x` · `espera 0.5` · `efeito tremor` | clima. Efeitos: tremor, soma, derivar; `conferir` atualiza quem aparece no mapa |
+| `musica x` (`musica lugar` volta para a do mapa) · `som x` · `espera 0.5` · `efeito tremor` | clima. Efeitos: tremor, soma, derivar; `conferir` atualiza quem aparece no mapa |
+| `quadro nome` · `quadro fim` | abre uma ilustração de tela cheia atrás da caixa de fala, e fecha. As falas seguintes passam por cima dela. Fecha sozinha no fim da cena, e antes de luta, viagem ou mesa. Os nomes estão em `arte/quadros.gd` (veja `docs/ARTE.md`) |
 | `corrida fuga` | a fuga em faixas (`nucleo/corrida.gd`); as ondas ficam em `Bichos.FUGA` |
 | `espelho` | põe o reflexo de volta onde começou |
 | `risca id` · `batente "no poste"` | risca alguém no batente na hora (mesmo sem nível sobrando) · faz a noite de medir, se houver risco para gastar (veja `docs/PROGRESSAO.md`) |
@@ -65,6 +66,7 @@ noite noiteParelha   com essa condição, usa a paleta `<regiao>_noite`
 clarao               nevasca: tudo branco, menos em volta de quem tem escuro=<raio> e de você com a lanternaEscura
 tapete 3 3 5 2 cor1  x y largura altura cor, em casas
 lotes 1 2 10 10      x y largura altura: a placa de cada lote vazio mostra o número dele
+clima tique          o lugar também briga: tique, vento, lampada, holofote ou fio (nucleo/clima.gd)
 refugio s:c          onde quem cai em luta volta
 patio 6 6 2 3 2+3    canto x y da casa 1 e a ordem das chamadas (veja O Pátio)
 grade
@@ -97,6 +99,15 @@ Um chão de 10×10 com números de 1 a 100. `patio x y chamadas…` diz onde fic
 | `bicho resto@2 resto@1 [manso=1] [raio=3]` | passeia e persegue; todos os nomes entram na mesma luta. `corre=1` acha o caminho até você e corre (perseguição) |
 
 Qualquer coisa aceita `se="condição"` e `chao=:`. Num mapa com `clarao`, `escuro=3` faz a coisa abrir uma sombra de três casas em volta dela, parada ou andando.
+
+### Emendas: mexer num mapa a partir de outro arquivo
+Uma frente que só quer pôr gente num mapa da história não precisa tocar na grade dele. Em qualquer arquivo de mapa, depois dos mapas, escreva blocos `em`:
+```
+em desparelha
++unzinho 25 26 npc Unzinho cena=ladoZerinho dir=e se=derivou   # coisa a mais: +nome x y tipo …
+k cena=ladoUnzinho                                              # troca um detalhe de quem já está lá
+```
+`+nome` vale só naquele mapa e a casa tem de estar vazia; não serve para `casa`, `reflexo` nem `chapa`. A troca aceita qualquer `chave=valor` (cena, `trancada`, `se`…). Para acrescentar conversa a alguém, troque a cena por uma que chama a original e continua: `cena original` na primeira linha, e o `fim` de dentro dela só encerra a de dentro. Os testes (`tj`) conferem mapa, símbolo, casa livre e alcance. O robô vai até uma coisa dessas pelo nome inteiro: `r.ir("+unzinho")`.
 
 ## O resto
 O que cada pessoa leva no bolso, para a mão esquerda, fica em `bolsos.gd`, e as regras em `docs/MECANICAS.md`. Gente e heróis em `gente.gd` (`chama` é o nome que aparece quando a mesma pessoa tem duas roupas), inimigos em `bichos.gd`, missões em `missoes.gd`, itens em `itens.gd`, memórias da Una em `memorias.gd`. Músicas em `ferramentas/musicas.py`; depois de mexer, `python3 ferramentas/som.py nome`.

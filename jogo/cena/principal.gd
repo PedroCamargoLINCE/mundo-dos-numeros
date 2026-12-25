@@ -12,6 +12,8 @@ var palco := Palco.new()
 var camada_luta := CanvasLayer.new()
 var tela := CanvasLayer.new()
 var frente := CanvasLayer.new()
+var camada_quadro := CanvasLayer.new() ## ilustrações de tela cheia: por cima do mapa e da luta, por baixo do painel, dos avisos e da fala
+var quadro_: Quadro
 var topo := CanvasLayer.new()
 var fala_ := Dialogo.new()
 var painel := Painel.new()
@@ -21,7 +23,7 @@ var luta: Luta
 var aberto: Control ## caderno, mesa ou loja na tela
 var titulo_: Titulo
 var placa := PlacaCrivo.new() ## no Pátio, o primo da vez
-var ajustes := { "musica": 0.6, "efeitos": 0.8, "texto": 1.0, "cheia": false, "esquiva": true, "una": 1, "corre": false, "vibra": true }
+var ajustes := { "musica": 0.6, "efeitos": 0.8, "texto": 1.0, "cheia": false, "esquiva": true, "una": 1, "corre": false, "vibra": true, "painel": false }
 var carreira: Carreira
 var pausa: Pausa
 
@@ -29,11 +31,12 @@ func _ready() -> void:
 	_teclas()
 	if Roteiro.cenas.is_empty(): Roteiro.carregar()
 	if Mapas.todos.is_empty(): Mapas.carregar()
+	_caber_na_tela()
 	_ler_ajustes()
 	Som.ligar(self)
 	add_child(palco); palco.mexer.connect(func(c): m.interagir(c))
-	camada_luta.layer = 5; tela.layer = 10; frente.layer = 20; topo.layer = 40
-	for c in [camada_luta, tela, frente, topo]: add_child(c)
+	camada_luta.layer = 5; camada_quadro.layer = 8; tela.layer = 10; frente.layer = 20; topo.layer = 40
+	for c in [camada_luta, camada_quadro, tela, frente, topo]: add_child(c)
 	tela.add_child(painel); painel.visible = false
 	tela.add_child(placa); placa.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP); placa.offset_left = -135; placa.legenda = "saia de cima dos múltiplos"
 	palco.chamou.connect(func(ks): if ks == null: placa.passa = 1.0
@@ -69,6 +72,7 @@ func _teclas() -> void:
 func mostrar_titulo() -> void:
 	m = null; palco.visible = false; palco.m = null; painel.visible = false
 	if titulo_ != null: titulo_.queue_free()
+	if quadro_ != null: quadro_.queue_free(); quadro_ = null
 	titulo_ = Titulo.new(); titulo_.casa = self; tela.add_child(titulo_)
 	Som.musica("titulo")
 	_iris(1700.0)
@@ -89,16 +93,31 @@ func jogar(qual: int, e: Estado = null) -> void:
 
 func salvar() -> void:
 	if m != null: m.e.salvar(vaga)
+## Em notebook de 1366x768 a janela de 1280x720 ficava com a barra de título para fora da tela, e o X não se alcançava.
+func _caber_na_tela() -> void:
+	if DisplayServer.get_name() == "headless": return
+	var tam := DisplayServer.window_get_size(); var moldura := DisplayServer.window_get_size_with_decorations() - tam
+	var q := caber(tam, moldura, DisplayServer.screen_get_usable_rect(DisplayServer.window_get_current_screen()))
+	if q.size == tam: return
+	var canto := DisplayServer.window_get_position() - DisplayServer.window_get_position_with_decorations()
+	DisplayServer.window_set_size(q.size); DisplayServer.window_set_position(q.position + canto)
+## Tamanho da janela, por dentro, e canto da moldura, por fora: o maior que cabe na área livre sem mudar a proporção, no meio dela.
+static func caber(tam: Vector2i, moldura: Vector2i, area: Rect2i) -> Rect2i:
+	var livre := area.size - moldura
+	if tam.x <= 0 or tam.y <= 0 or livre.x <= 0 or livre.y <= 0 or tam.x <= livre.x and tam.y <= livre.y: return Rect2i(area.position, tam)
+	var novo := Vector2i(Vector2(tam) * minf(float(livre.x) / tam.x, float(livre.y) / tam.y))
+	return Rect2i(area.position + (area.size - moldura - novo) / 2, novo)
+
 func _ler_ajustes() -> void:
 	var c := ConfigFile.new()
 	if c.load("user://ajustes.cfg") == OK: for k in ajustes: ajustes[k] = c.get_value("jogo", k, ajustes[k])
 	aplicar_ajustes(false)
 func aplicar_ajustes(gravar := true) -> void:
 	Som.volume_musica = ajustes.musica; Som.volume_efeitos = ajustes.efeitos; Som.ajustar()
-	fala_.velocidade = ajustes.texto; Controle.vibra = ajustes.vibra; palco.corre_sempre = ajustes.corre
-	if DisplayServer.get_name() != "headless":
-		var quer := DisplayServer.WINDOW_MODE_FULLSCREEN if ajustes.cheia else DisplayServer.WINDOW_MODE_WINDOWED
-		if DisplayServer.window_get_mode() != quer and (ajustes.cheia or DisplayServer.window_get_mode() == DisplayServer.WINDOW_MODE_FULLSCREEN): DisplayServer.window_set_mode(quer)
+	fala_.velocidade = ajustes.texto; Controle.vibra = ajustes.vibra; palco.corre_sempre = ajustes.corre; painel.sempre = ajustes.painel
+	if DisplayServer.get_name() != "headless": # a tela cheia comum deixa uma linha preta na borda no Windows
+		var quer := DisplayServer.WINDOW_MODE_EXCLUSIVE_FULLSCREEN if ajustes.cheia else DisplayServer.WINDOW_MODE_WINDOWED
+		if DisplayServer.window_get_mode() != quer and (ajustes.cheia or DisplayServer.window_get_mode() in [DisplayServer.WINDOW_MODE_FULLSCREEN, DisplayServer.WINDOW_MODE_EXCLUSIVE_FULLSCREEN]): DisplayServer.window_set_mode(quer)
 	if gravar:
 		var c := ConfigFile.new()
 		for k in ajustes: c.set_value("jogo", k, ajustes[k])
@@ -174,20 +193,32 @@ func escolha(q, t: String, ops: Array) -> int:
 	return await fala_.escolher(q, t, ops)
 ## Caiu: refaz a conta agora mesmo ou deixa que levem embora? vezes = quantas vezes já caiu nesta luta.
 func de_novo(vezes: int) -> bool: return false if robo else await Cartoes.refazer(self, vezes)
+## A casa que caiu sobe do buraco e se parte no primo que a voz chamou e no que sobrou.
+func _partir(n: int) -> void:
+	for k in m.patio.ks(): if n % k == 0:
+		var o := palco.eu.position + Vector2(0, -40)
+		for q in [[str(n), 0], [str(k), -1], [str(n / k), 1]]:
+			var l := Estilo.rotulo(q[0], 54 if q[1] == 0 else 46, Color.WHITE if q[1] != -1 else Estilo.CORAL, Estilo.titulo()); l.add_theme_constant_override("outline_size", 16); l.add_theme_color_override("font_outline_color", Estilo.TINTA)
+			l.z_index = 60; l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; palco.add_child(l); l.size = Vector2(120, 60); l.pivot_offset = l.size / 2; l.position = o - l.size / 2
+			var t := l.create_tween()
+			if q[1] == 0: l.scale = Vector2(0.2, 0.2); t.tween_property(l, "scale", Vector2.ONE, 0.18).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT); t.parallel().tween_property(l, "position:y", l.position.y - 34, 0.3); t.tween_property(l, "modulate:a", 0.0, 0.06)
+			else: l.modulate.a = 0; l.position.y -= 34; t.tween_interval(0.3); t.tween_property(l, "modulate:a", 1.0, 0.05); t.tween_property(l, "position:x", l.position.x + 46 * q[1], 0.3).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT); t.tween_interval(0.3); t.tween_property(l, "modulate:a", 0.0, 0.15)
+			t.tween_callback(l.queue_free)
+		return
 func mesa() -> void: await abrir(Balcao.mesa(self))
 func loja(c: Dictionary) -> void: await abrir(Balcao.loja(self, c))
 func mudou_mapa() -> void:
 	palco.montar(m); placa.ks = []
-	Som.musica(m.mapa().musica)
+	Som.musica(Som.do_lugar(m))
 	painel.lugar(m.mapa().nome)
 
 func batalha(b: Batalha, op: Dictionary) -> void:
 	var antes := Som.atual
 	Som.toque("encontro")
-	Som.musica(op.get("musica", "luta"), 0.25)
+	Som.musica(op.get("musica", Som.briga(m.mapa())), 0.25)
 	await _piscar()
 	placa.visible = false
-	luta = Luta.new(); luta.b = b; luta.op = op.merged({ "regiao": m.mapa().regiao, "dentro": m.mapa().dentro }); luta.p = palco.p; luta.casa = self
+	luta = Luta.new(); luta.b = b; luta.op = op.merged({ "regiao": m.mapa().regiao, "dentro": m.mapa().dentro, "clima": m.mapa().clima }); luta.p = palco.p; luta.casa = self
 	camada_luta.add_child(luta); palco.visible = false; painel.visible = false
 	if iris.material.get_shader_parameter("raio") < 1000.0: _iris(1700.0, 0.35) # vindo de uma queda, a tela estava fechada
 	await luta.acabou
@@ -244,7 +275,7 @@ func efeito(nome: String, d: Dictionary) -> void:
 			await get_tree().process_frame
 			await _iris(1700.0)
 		"espera": await espera(float(d.a[0]))
-		"musica": Som.musica(d.a[0])
+		"musica": Som.musica(Som.do_lugar(m) if d.a[0] == "lugar" else d.a[0])
 		"som": Som.toque(d.a[0])
 		"tremor":
 			Som.toque("tremor"); await tremer()
@@ -284,8 +315,18 @@ func efeito(nome: String, d: Dictionary) -> void:
 			for v in d.vestigios: g.append("vestígio de %s" % N.texto(v))
 			if d.subiu and m.v("mediu"): g.append("dá para riscar mais alto")
 			if d.get("esquivas", 0): g.append("estilo: %s" % ["meia-boca", "decente", "FODA", "PUTA QUE PARIU"][d.estilo])
-			aviso("Subiu para o nível %d" % d.nivel if d.subiu else "Fim da luta", Estilo.SOL if d.subiu else Estilo.PAPEL, ", ".join(g))
-			if d.subiu: Som.toque("nivel")
+			# a experiência enche à vista no próprio aviso; subir de nível ganha um aviso só dele, com o que mudou
+			var e: Estado = m.e; var antes: float = e.xp - d.xp
+			for k in d.subiu: antes += 8 + (e.nivel - 1 - k) * (e.nivel - 1 - k) * 4 # o que cada nível passado pedia (Estado.xp_para)
+			var pedia: float = 8 + (e.nivel - d.subiu) * (e.nivel - d.subiu) * 4
+			if d.subiu and m.v("mediu"): g.erase("dá para riscar mais alto")
+			aviso("Fim da luta", Estilo.PAPEL, ", ".join(g), [clampf(antes / pedia, 0, 1), e.xp / float(e.xp_para()), d.subiu])
+			if d.subiu:
+				var n := ["todos inteiros", "integridade +%d" % ((4 if e.bandeiras.has("deAntes") else 3) * d.subiu)]
+				var tinta_antes: int = 8 + (e.nivel - d.subiu) / 2
+				if e.tinta_max() > tinta_antes: n.append("tinta %d" % e.tinta_max())
+				if m.v("mediu"): n.append("dá para riscar mais alto")
+				aviso("Nível %d" % d.nivel, Estilo.SOL, ", ".join(n)); Som.toque("nivel")
 		"risco" when d.id == "": Som.toque("agulha"); aviso("Todo mundo cresceu", Estilo.PAPEL)
 		"risco": Som.toque("agulha"); aviso("%s: %s" % ["Você" if d.id == "voce" else Gente.HEROIS[d.id].nome, "um risco" if d.quantos == 1 else "%d riscos" % d.quantos], Estilo.PAPEL, "Integridade máxima: %d" % d.vida)
 		"dom": Som.toque("nivel"); aviso(d.nome, Estilo.SOL, d.sobre)
@@ -304,18 +345,23 @@ func efeito(nome: String, d: Dictionary) -> void:
 		"conferir": palco.conferir()
 		"espelho": if palco.vidro != null: palco.vidro.position = Palco.pe(m.reflexo.x, m.reflexo.y)
 		"buraco": # o chão sumiu debaixo de você
-			palco.parar(); Som.toque("caiu"); Controle.vibrar(0.3, 1.0, 0.35); var t := create_tween(); t.tween_property(palco.eu, "scale", Vector2(0.05, 0.05), 0.4).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN); t.parallel().tween_property(palco.eu, "rotation", 2.5, 0.4); await t.finished
+			palco.parar(); Som.toque("caiu"); Controle.vibrar(0.3, 1.0, 0.35); _partir(d.n); var t := create_tween(); t.tween_property(palco.eu, "scale", Vector2(0.05, 0.05), 0.4).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN); t.parallel().tween_property(palco.eu, "rotation", 2.5, 0.4); await t.finished
+			if m.patio.quedas <= 3: await espera(0.55)
 			placa.ks = []; await _iris(0.0, 0.22)
 		"volta": palco.eu.scale = Vector2.ONE; palco.eu.rotation = 0; palco.eu.position = Palco.pe(m.e.x, m.e.y); palco.eu.olhar = Vector2.ZERO; palco._espalhar(); palco.camera.position = palco.eu.position; palco.camera.reset_smoothing(); await _iris(1700.0, 0.25)
 		"derivar": await Cartoes.derivar(self)
+		"quadro":
+			if quadro_ != null: await quadro_.fechar(); quadro_ = null
+			if d.a[0] != "fim": quadro_ = Quadro.abrir(d.a[0], m); camada_quadro.add_child(quadro_); await espera(0.45)
 		"mao": await palco.mao.voar(palco.eu, palco.nos[m.coisas.find(d.coisa)], d.volta)
 		"maoVista": await palco.mao.flagrar(palco.nos[m.coisas.find(d.quem)])
 		_: push_warning("efeito sem tela: " + nome)
 
 var _fila_avisos: Array = []
 ## Avisos de canto: no máximo dois à vista. O resto espera a vez, e passa mais depressa quando há fila.
-func aviso(t: String, cor := Estilo.PAPEL, sub := "") -> void:
-	_fila_avisos.append([t, cor, sub]); _soltar_aviso()
+## barra = [de, para, voltas]: uma barra que enche de `de` a `para` (0 a 1) dentro do aviso, dando `voltas` voltas completas antes (a experiência do fim da luta).
+func aviso(t: String, cor := Estilo.PAPEL, sub := "", barra := []) -> void:
+	_fila_avisos.append([t, cor, sub, barra]); _soltar_aviso()
 func _soltar_aviso() -> void:
 	while avisos.get_child_count() < 2 and _fila_avisos.size():
 		var q: Array = _fila_avisos.pop_front(); var sub: String = q[2]
@@ -325,6 +371,11 @@ func _soltar_aviso() -> void:
 		v.add_child(Estilo.rotulo(q[0], 22, Estilo.TINTA, Estilo.texto(780)))
 		if sub != "":
 			var l := Estilo.rotulo(sub, 18, Estilo.TINTA_FRACA); l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; l.custom_minimum_size.x = 330; v.add_child(l)
+		if q[3].size():
+			var x := Estilo.Barra.new(); x.custom_minimum_size = Vector2(330, 16); x.cor = Estilo.SOL; x.perigo = 0.0; x.cheio = q[3][0]; v.add_child(x)
+			var tb := x.create_tween(); tb.tween_interval(0.45)
+			for k in q[3][2]: tb.tween_property(x, "cheio", 1.0, 0.35); tb.tween_callback(func(): x.cheio = 0.0)
+			tb.tween_property(x, "cheio", q[3][1], 0.55).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 		avisos.add_child(c)
 		c.modulate.a = 0
 		var tw := c.create_tween()

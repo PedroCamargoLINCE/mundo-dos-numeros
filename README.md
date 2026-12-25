@@ -5,7 +5,7 @@ Um RPG de fuga, briga e más companhias num mundo habitado por números, dividid
 Nasceu da ideia [REP-0025, Mundo fantástico dos números](https://github.com/PedroCamargoLINCE/maGbRAIN/blob/main/ideas/REP-0025-mundo-numeros/IDEA.md), de Pedro ([@PedroCamargoLINCE](https://github.com/PedroCamargoLINCE)), registrada no maGbRAIN. O jogo é construído em etapas com Claude Code.
 
 ## Jogar
-Gere o programa com `ferramentas/exportar.sh` (precisa da Godot 4.7.2 e dos modelos de exportação), ou peça o `.zip` pronto ao Pedro. Extraia e abra `O Crime de Somar.exe`. Não instala nada e não usa internet. O Windows pode avisar que não conhece o programa: clique em "Mais informações" e em "Executar assim mesmo".
+Baixe o `.zip` da versão mais nova em [Releases](https://github.com/PedroCamargoLINCE/mundo-dos-numeros/releases/latest). Extraia e abra `O Crime de Somar.exe`. Não instala nada e não usa internet. O Windows pode avisar que não conhece o programa: clique em "Mais informações" e em "Executar assim mesmo".
 
 Setas ou WASD andam, Z ou Enter confirma, X volta, C abre o caderno, Shift corre, F11 põe em tela cheia. Mouse e controle também funcionam.
 

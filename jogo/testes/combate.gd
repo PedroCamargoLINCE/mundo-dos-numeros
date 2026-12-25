@@ -2,7 +2,7 @@ class_name ConfereCombate
 ## Conferências do combate em tempo real e do que ele muda na conta. Chamado por rodar.gd.
 
 static func tudo(t) -> void:
-	_segundo(t); _testemunhas(t); _parente(t); _avesso(t); _una(t)
+	_clima(t); _miras(t); _segundo(t); _testemunhas(t); _pressa(t); _juntos(t); _parcela(t); _corpos(t); _moldura(t); _parente(t); _avesso(t); _una(t)
 
 static func _luta(ins: Array, op := {}) -> Batalha:
 	return Batalha.new([{ "id": "voce", "nome": "Você", "valor": "2", "vida": 30, "vida_max": 30 }], ins, { "sinais": ["+", "−"], "tinta": 9, "tinta_max": 9, "semente": 4 }.merged(op, true))
@@ -61,5 +61,116 @@ static func _testemunhas(t) -> void:
 	b.agir({ "heroi": "voce", "sinal": "−", "alvo": 1 })
 	t.ig([b.inimigo(2).intencao.t, b.inimigo(3).memoria.get("animo"), b.inimigo(4).memoria.has("viu")], ["fugir", "raiva", false], "o menor quer ir embora, o maior fica com raiva, resto não conhece ninguém")
 	b.passar(); t.ig([b.inimigo(2).saida, b.conta.fugiram, b.inimigo(3).vivo], ["fugiu", 1, true], "e ele vai mesmo")
-	b = _luta([fiscal.call("2"), fiscal.call("9")]); b.igualar(1); t.e(b.inimigo(2).perde_vez, "quem vê um igual perde a vez"); b.passar(); t.ig(b.herois[0].vida, 30)
+	b = _luta([fiscal.call("2"), fiscal.call("9")]); var forte := b.dano(b.inimigo(2)); b.igualar(1)
+	t.e(not b.inimigo(2).perde_vez and b.dano(b.inimigo(2)) <= ceili(forte / 2.0), "quem vê um igual bate sem convicção")
+	var n := {}
+	for animo in ["", "duvida"]:
+		n[animo] = 0; var g := Golpes.new([{ "uid": 1, "tipo": "resto", "valor": N.de(9), "animo": animo }], 5)
+		while not g.acabou(): var q := g.balas.size(); g.passo(1 / 60.0, Vector2.ZERO); n[animo] += maxi(0, g.balas.size() - q)
+	t.e(n.duvida > 0 and n.duvida < n[""] * 0.7, "e joga menos: %s" % n)
+	b = _luta([fiscal.call("3"), { "valor": "9", "tipo": "fiscalNove", "padrao": [{ "t": "fechar", "sinal": "+" }] }]); b.agir({ "heroi": "voce", "sinal": "−", "alvo": 1 })
+	t.e(not b.inimigo(1).perde_vez, "tirar dois não muda ninguém de lado")
+	b = _luta([fiscal.call("4"), { "valor": "9", "tipo": "fiscalNove", "padrao": [{ "t": "fechar", "sinal": "+" }] }]); b.herois[0].valor = N.de(1); b.agir({ "heroi": "voce", "sinal": "−", "alvo": 1 })
+	t.ig([b.inimigo(1).perde_vez, b.inimigo(2).intencao.t, b.inimigo(2).fechado], [true, "atacar", ""], "colega em crise, colega na frente")
+	b = _luta([fiscal.call("12", "duplaA").merged({ "regras": { "elo": "dupla" } }), fiscal.call("18", "duplaB").merged({ "regras": { "elo": "dupla" }, "padrao": [{ "t": "fechar", "sinal": "÷" }] })]); b.herois[0].valor = N.de(1)
+	var ev: Array = b.agir({ "heroi": "voce", "sinal": "−", "alvo": 1 }).eventos; t.e(not ev.any(func(x): return x.t == "viu") and b.vivos().all(func(i): return i.perde_vez), "quem é ligado entra em crise junto, não cobre")
 	for x in Testemunhas.BANDO.values(): t.e(Testemunhas.FALAS.has(x), x)
+
+static func _pressa(t) -> void:
+	t.teste("quem chega batendo")
+	var junto := func(ins: Array) -> Batalha: var q := _luta([]); return Batalha.new([q.herois[0], q.herois[0].merged({ "id": "cinco" }, true)], ins, { "sinais": ["+", "−"], "semente": 4 })
+	var b: Batalha = junto.call([{ "valor": "6", "tipo": "juros", "pressa": "já", "padrao": [{ "t": "operar", "sinal": "×", "com": "2" }] }, { "valor": "9" }])
+	t.ig([b.largar(), b.atacantes().map(func(a): return a.uid)], [true, [1]], "só quem tem pressa")
+	b.chegada({ 1: 0 }); t.ig([_vidas(b), b.inimigo(1).intencao.t, b.rodada, b.largar()], [60, "operar", 1, false], "desviou, e a luta segue como estava combinada")
+	b = junto.call([{ "valor": "6", "pressa": "já" }]); b.largar(); var d := b.dano(b.inimigo(1)); b.chegada(); t.ig(_vidas(b), 60 - d); t.e(d < b.dano(b.inimigo(1)), "bate mais fraco do que na vez dele")
+	t.e(not junto.call([{ "valor": "9" }]).largar(), "sem pressa ninguém larga na frente"); t.e(not _luta([{ "valor": "6", "pressa": "já" }]).largar(), "nem contra quem está sozinho")
+
+static func _corpos(t) -> void:
+	t.teste("cada um desvia do seu jeito")
+	for id in Gente.HEROIS: t.e(id in ["voce", "una"] or Corpo.FALA.has(id), "falta o jeito de " + id)
+	var novo := func(id: String) -> Golpes:
+		var g := Golpes.new([{ "uid": 1, "tipo": "resto", "valor": N.de(1) }], 5, { "corpo": id }); g.fontes.clear(); g.gota = null
+		g.balas.append({ "p": g.eu + Vector2(60, 0), "v": Vector2.ZERO, "r": 8.0, "forma": "bola", "uid": 1, "dura": 99.0 }); g.balas.append({ "p": g.eu + Vector2(-60, 0), "v": Vector2.ZERO, "r": 8.0, "caixa": Vector2(8, 60), "forma": "barra", "uid": 1, "dura": 99.0 }); return g
+	var g: Golpes = novo.call("cinco"); for k in 100: g.passo(1 / 60.0, Vector2.ZERO)
+	t.ig(g.balas.size(), 2, "antes do cinco, nada"); for k in 40: g.passo(1 / 60.0, Vector2.ZERO)
+	t.ig(g.balas.size(), 1, "no cinco, o que é leve some; parede, não")
+	g = novo.call("treze"); g.passo(1 / 60.0, Vector2.ZERO, true); t.e(g.balas[0].v.x > 200 and g.balas[1].v == Vector2.ZERO, "a vassoura manda longe")
+	g = novo.call("meia"); t.e(g.raio() < Golpes.RAIO, "metade do lugar")
+	g = novo.call("menosQuatro"); g.passo(1 / 60.0, Vector2.ZERO, true); t.e(g.pulo > Golpes.PULO, "atravessa por mais tempo")
+
+static func _moldura(t) -> void:
+	t.teste("a caixa também é do chefe")
+	for q in [["onze", "11", "corredor", ""], ["carcereiro", "120", "cela", "chaveiros"], ["carcereiro", "30", "cela", "chaveiros"], ["madrinha", "97", "laco", "agulhas"], ["madrinha", "73", "laco", "agulhas"]]:
+		var ganhou := 0; var saiu := false
+		for s in 10:
+			var a := { "uid": 1, "tipo": q[0], "valor": N.de(q[1]) }; if q[3] != "": a.jeito = q[3]
+			var g := Golpes.new([a], s + 1, { "moldura": q[2] }); var r := [Vector2.ZERO, false]; var n := 0
+			while not g.acabou() and n < 900:
+				n += 1; if n % 7 == 0: r = preload("res://testes/esquiva.gd").pensar(g, true)
+				g.passo(1 / 60.0, r[0], r[1]); if not g.campo.has_point(g.eu): saiu = true
+			if g.ileso(): ganhou += 1
+		t.e(ganhou >= 3, "dá para sair ileso: %s, %d de 10" % [q, ganhou]); t.e(not saiu, "ninguém pisa fora: %s" % q[2])
+
+static func _parcela(t) -> void:
+	t.teste("parcela paga")
+	var b := _luta([{ "valor": "50", "tipo": "juros", "regras": { "amortiza": true } }]); var d := b.dano(b.inimigo(1)); b.passar()
+	t.ig([N.chave(b.inimigo(1).valor), b.herois[0].vida], [str(50 - d), 30 - d], "o que ele tira de você sai da dívida")
+	b = _luta([{ "valor": "50", "regras": { "amortiza": true } }]); b.passar({ 1: 0 }); t.ig(N.chave(b.inimigo(1).valor), "50", "quem desvia não paga")
+
+static func _juntos(t) -> void:
+	t.teste("dois que fazem uma conta")
+	var b := _luta([{ "valor": "12", "tipo": "duplaA" }, { "valor": "18", "tipo": "duplaB" }, { "valor": "7", "tipo": "resto" }])
+	t.ig(b.dupla(), [], "na primeira vez cada um bate sozinho"); b.passar(); t.ig(b.dupla().map(func(i): return i.uid), [1, 2], "depois, os dois da Régua")
+	for x in Testemunhas.BANDO.values(): t.e(Testemunhas.JUNTOS.has(x), x)
+	var at := func(x: int, y: int) -> Array: return [{ "uid": 1, "tipo": "duplaA", "valor": N.de(x) }, { "uid": 2, "tipo": "duplaB", "valor": N.de(y) }]
+	for q in [[12, 18], [29, 31], [-12, -30], [100, 3]]:
+		var ganhou := 0
+		for s in 8:
+			var g := Golpes.new(at.call(q[0], q[1]), s + 1, { "juntos": [1, 2, q[0], q[1], null] }); var r := [Vector2.ZERO, false]; var n := 0
+			while not g.acabou() and n < 900: n += 1; if n % 7 == 0: r = preload("res://testes/esquiva.gd").pensar(g, true); g.passo(1 / 60.0, r[0], r[1])
+			if g.ileso(): ganhou += 1
+		t.e(ganhou >= 3, "dá para sair ileso de %s: %d de 8" % [q, ganhou])
+	var g := Golpes.new(at.call(12, 18), 3, { "juntos": [1, 2, 12, 18, N.de(6)] }); var visto := false
+	while not g.acabou(): g.passo(1 / 60.0, Vector2.ZERO); if g.parente != null and g.parente.texto == "6" or g.pegos.size(): visto = true
+	t.e(visto, "18 − 12 é você: não machuca, dá para guardar")
+	g = Golpes.new(at.call(5, 5), 3, { "juntos": [1, 2, 5, 5, null] }); var sumiu := false; g.balas.append({ "p": Vector2(20, 20), "v": Vector2.ZERO, "r": 5.0, "forma": "bola", "dura": 99.0, "uid": 1 })
+	while not g.acabou(): for ev in g.passo(1 / 60.0, Vector2.ZERO): if ev[0] == "conta" and g.duo.sinal == "−": sumiu = g.balas.is_empty()
+	t.e(sumiu, "5 − 5: some tudo")
+
+static func _vidas(b: Batalha) -> int: return b.herois.reduce(func(s, h): return s + h.vida, 0)
+
+static func _miras(t) -> void:
+	t.teste("cada um no seu tempo")
+	for id in Gente.HEROIS: t.e(id == "voce" or Miras.tem(id) and Miras.GRITOS.has(id), "falta a mira de " + id)
+	for id in Miras.FALA:
+		for certo in [true, false]:
+			var m := Miras.criar(id, 0.5); var n := 0
+			while not m.acabou() and n < 400:
+				n += 1; var agora: float = m.t + 1 / 60.0
+				var bate: bool = certo and m.alvos.any(func(a): return agora >= a + (0.2 if id == "una" else 0.0) and agora - 1 / 60.0 < a + (0.2 if id == "una" else 0.0))
+				if id == "treze": m.passo(1 / 60.0, certo and n == 20, certo and n >= 20 and agora < m.alvos[0])
+				else: m.passo(1 / 60.0, bate, bate)
+			t.ig([m.acabou(), m.cheio()], [true, certo], id); m.free()
+	var b := _luta([{ "valor": "9" }]); b.tinta = 3; t.ig([b.meia_mosca(), b.tinta, b.meia_mosca(), b.tinta], [false, 3, true, 4], "meio com meio dá um")
+
+static func _clima(t) -> void:
+	t.teste("o lugar também briga")
+	for id in Mapas.todos: var c: String = Mapas.todos[id].clima; t.e(c == "" or Clima.TODOS.has(c), "%s: clima %s não existe" % [id, c])
+	var soma := 0.0
+	for i in 5600: soma += Clima.passo("tique", i * 0.001)
+	t.e(absf(soma / 5600 - 1) < 0.02, "na média os golpes andam igual")
+	var g := Golpes.new([{ "uid": 1, "tipo": "resto", "valor": N.de(1) }], 5, { "clima": "vento" }); var x := []
+	for q in 240: g.passo(1 / 60.0, Vector2.ZERO); x.append(g.eu.x)
+	t.e(x.max() > Golpes.TAM.x / 2 + 40, "a rajada empurra"); t.e(Clima.escuro("lampada", 2.0) == 1.0 and Clima.escuro("lampada", 3.0) == 0.0, "a luz volta")
+	var anda := {}
+	for clima in ["", "fio"]: # do mesmo lugar, em cima do fio, por um quarto de segundo
+		var q := Golpes.new([{ "uid": 1, "tipo": "resto", "valor": N.de(1) }], 5, { "clima": clima }); q.eu = Vector2(170, 118); for k in 15: q.passo(1 / 60.0, Vector2.UP); anda[clima] = 118 - q.eu.y
+	t.e(anda.fio < anda[""] * 0.9, "o fio prende o pé: %s" % anda)
+	t.e(Clima.na_luz("holofote", Vector2(Clima.facho(2.0), 100), 2.0) and not Clima.na_luz("holofote", Vector2(Clima.facho(2.0) + 100, 100), 2.0), "dentro e fora do facho")
+	for c in ["holofote", "fio"]: for tipo in ["capanga@17", "gemeo@59", "testador@23", "falsoPrimo@91"]:
+		var ganhou := 0
+		for s in 8:
+			var q := Golpes.new([{ "uid": 1, "tipo": tipo.get_slice("@", 0), "valor": N.de(tipo.get_slice("@", 1)) }], s + 1, { "clima": c }); var r := [Vector2.ZERO, false]; var n := 0
+			while not q.acabou() and n < 900: n += 1; if n % 7 == 0: r = preload("res://testes/esquiva.gd").pensar(q, true); q.passo(1 / 60.0, r[0], r[1])
+			if q.ileso(): ganhou += 1
+		t.e(ganhou >= 3, "%s com %s: ileso %d de 8" % [tipo, c, ganhou])

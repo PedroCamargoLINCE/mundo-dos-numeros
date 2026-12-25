@@ -21,6 +21,7 @@ var desvio := Vector2.ZERO ## quanto a câmera olha para fora de você, nas cena
 var danca := false
 var balao := Balao.new()
 var clarao := ClaraoNo.new() ## a nevasca: tudo branco, menos as sombras
+var vida := Vida.new() ## o que se mexe sozinho: vento, fumaça, passarinho, o ar da região (cena/vida.gd)
 var mao := MaoNo.new() ## a mão esquerda: o selo ao lado do balão e a mão que vai e volta
 var eu: Pessoa
 var vidro: Pessoa ## o reflexo que anda do outro lado do espelho
@@ -33,6 +34,7 @@ var travado := false
 var corre_sempre := false
 var poeira := Poeira.new()
 var ensino := Ensino.new()
+var pegadas := Pegadas.new()
 var rastro_ := Rastro.new() ## o medo de quem está sendo perseguido
 var zoom_base := 1.0
 var na_mao = null ## com o que Z mexe agora
@@ -50,7 +52,8 @@ signal pisou
 signal mexer(c)
 
 func _ready() -> void:
-	add_child(chao); add_child(pedras); pedras.z_index = -1; add_child(pilha); add_child(camera); add_child(balao); add_child(mao); mao.z_index = 51; add_child(clarao); clarao.z_index = 40; add_child(ensino); add_child(rastro_); rastro_.palco = self; ensino.palco = self; ensino.z_index = 51; add_child(poeira); poeira.z_index = -1
+	add_child(chao); add_child(pedras); pedras.z_index = -1; add_child(pilha); add_child(camera); add_child(balao); add_child(mao); mao.z_index = 51; add_child(clarao); clarao.z_index = 40; add_child(ensino); add_child(rastro_); rastro_.palco = self; ensino.palco = self; ensino.z_index = 51; add_child(poeira); poeira.z_index = -1; add_child(pegadas); pegadas.z_index = -1; pegadas.palco = self
+	add_child(vida); vida.z_index = 30
 	pilha.y_sort_enabled = true
 	camera.position_smoothing_enabled = true; camera.position_smoothing_speed = 7.0
 	balao.z_index = 50; chao.z_index = -2 # tapetes de saída e chapas ficam em -1, entre o chão e os pés
@@ -68,7 +71,7 @@ func montar(mundo: Mundo) -> void:
 		match m.chao(Vector2i(x, y)):
 			"^":
 				var v := chao.acaso(x, y, 97)
-				_sprite(Arte.arvore(v, p.arvores[(v / 4) % p.arvores.size()], p.tinta), Vector2(-46, -104), pe(x, y) + Vector2(v % 13 - 6, v % 9 - 5))
+				_sprite(Arte.arvore(v, p.arvores[(v / 4) % p.arvores.size()], p.tinta), Vector2(-46, -104), pe(x, y) + Vector2(v % 13 - 6, v % 9 - 5)).set_meta("arvore", true)
 			"%": _obj("pedra", pe(x, y))
 			"$": if m.chao(Vector2i(x, y - 1)) != "$": _obj("vidroTopo", pe(x, y))
 			"@": _obj("armario", pe(x, y) + Vector2(0, 4))
@@ -82,7 +85,7 @@ func montar(mundo: Mundo) -> void:
 	atras = []; rastro = []; vidro = null
 	if m.reflexo != null:
 		vidro = Pessoa.criar(Gente.HEROIS.una, p); vidro.position = pe(m.reflexo.x, m.reflexo.y); vidro.modulate = Color(0.86, 0.96, 1.0, 0.92); pilha.add_child(vidro)
-	grupo(); _espalhar()
+	grupo(); _espalhar(); pilha.add_child(Fontes.new(self))
 	virar(m.e.dir)
 	var tam := Vector2(g[0].length(), g.size()) * T
 	# lugar pequeno aparece de perto, para não sobrar tela vazia em volta
@@ -94,6 +97,7 @@ func montar(mundo: Mundo) -> void:
 	camera.position = eu.position; camera.reset_smoothing(); camera.make_current()
 	clarao.preparar(self)
 	conferir()
+	vida.preparar(self)
 
 func de_noite() -> bool: return m.mapa().noite != "" and Roteiro.vale(m.mapa().noite, m)
 
@@ -324,7 +328,7 @@ func _andar(d: float) -> void:
 	if eu.position == antes: _v = Vector2.ZERO
 	if eu.position == antes and rota.is_empty() and v != Vector2.ZERO: _empurrar()
 	_passo += eu.position.distance_to(antes)
-	if _passo > 46: _passo = 0; Som.passo(m.mapa().dentro); if _v.length() > VEL * 1.3: poeira.solta(eu.position, _v.normalized(), 2)
+	if _passo > 46: _passo = 0; Som.passo(m.chao(m.aqui()), m.mapa().regiao); if _v.length() > VEL * 1.3: poeira.solta(eu.position, _v.normalized(), 2)
 	if eu.position != antes:
 		if rastro.is_empty() or rastro[0].distance_to(eu.position) > 6: rastro.push_front(eu.position)
 		if rastro.size() > 60: rastro.resize(60)
@@ -435,6 +439,7 @@ func _dica() -> void:
 	if c == null or c.tipo in ["bicho", "porta"] or (c.tipo == "portao" and m.portao_aberto(c)): balao.visible = false; return
 	balao.visible = true
 	balao.position = pe(c.x, c.y) + Vector2(0, -92 if c.tipo in ["npc", "loja", "portao"] else -76)
+	if m.e.y < c.y: balao.position = pe(c.x, c.y) + Vector2(-48, -38) # você está na casa de cima: o balão iria tapar a sua cara, então fica do lado (a mão esquerda fica do outro)
 	balao.tipo = "fala" if c.tipo in ["npc", "loja"] else "olho"
 	balao.tinta = Color(p.tinta)
 

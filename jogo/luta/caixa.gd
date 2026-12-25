@@ -18,6 +18,7 @@ var _tecla: Tecla
 var _abraco: Pessoa
 var _apertou := false
 var _veu := 0.0 ## escurece em volta quando o tempo para
+var _luz := Vector2.ZERO
 var _pessoa: Pessoa
 var _vidro: Pessoa ## o seu reflexo, quando a caixa tem espelho
 var _abre := 0.0
@@ -33,6 +34,7 @@ func _ready() -> void:
 	_pessoa = Pessoa.criar(quem, p, 58); _pessoa.sombra = false; add_child(_pessoa); _pessoa.z_index = 1
 	if g.espelhada: _vidro = Pessoa.criar(no_vidro if not no_vidro.is_empty() else quem, p, 58); _vidro.sombra = false; add_child(_vidro); _vidro.z_index = 1
 	dela = TempoDela.new(g, ensina and not robo, 0 if robo else ajuda)
+	dela.vidro = g.espelhada and not robo and casa != null and not casa.m.v("sabeVidro"); _luz = g.eu
 	if ajuda and not una_cara.is_empty(): _abraco = Pessoa.criar(una_cara, p, 58); _abraco.sombra = false; _abraco.modulate = Color(0.75, 0.9, 1.0, 0.0); add_child(_abraco)
 	dentro.c = self; add_child(dentro)
 	if g.fontes.all(func(f): return f.avesso): # quem está abaixo de zero vira a caixa junto
@@ -47,7 +49,7 @@ func _process(d: float) -> void:
 		if not robo:
 			mexe = Input.get_vector("esquerda", "direita", "cima", "baixo", 0.25)
 			pula = _apertou or Input.is_action_just_pressed("confirmar") or Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT)
-			solta = Input.is_action_just_pressed("voltar")
+			solta = Input.is_action_just_pressed("voltar") or Input.is_mouse_button_pressed(MOUSE_BUTTON_MIDDLE)
 			if mexe == Vector2.ZERO and Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT): mexe = ((get_local_mouse_position() - g.eu) / 14.0).limit_length(1)
 		elif piloto.is_valid():
 			_reage += d
@@ -62,7 +64,10 @@ func _process(d: float) -> void:
 			match ev[0]:
 				"acerto": Som.toque("dano"); Controle.vibrar(0.4, 0.9, 0.22); _tranco(); _sacode(); _estoura(g.eu, Estilo.CORAL, 14)
 				"gota": Som.toque("pega"); _estoura(g.eu, Color("#2456c9"), 10)
+				"conta": Som.toque("carimbo", 0.8 if g.duo.sinal == "+" else 1.3); _sacode(); _estoura(ev[1], Color(p.cor2), 16)
 				"pulo": Som.toque("lanca")
+				"varreu": Som.toque("passa", 1.3); dentro.bateu(Corpo.VASSOURA)
+				"palma": Som.toque("nota", 1.5, 0.8); dentro.bateu(Corpo.PALMA)
 				"igual": Som.toque("igualou"); dentro.guardou(); _estoura(g.eu, Estilo.SOL, 18)
 				"solta": Som.toque("rasga", 1.5, 0.6)
 				"junta": Som.toque("soma1", 1.4, 0.6)
@@ -79,17 +84,21 @@ func _process(d: float) -> void:
 ## Quando o tempo para, a tecla que o solta aparece em cima de você; quando é a Una quem segura, ela aparece atrás.
 func _mostrar_tempo(d: float) -> void:
 	_veu = move_toward(_veu, 1.0 if dela.pede != "" else 0.6 if dela.segurando > 0 else 0.0, d * 7)
-	if dela.pede != "" and _tecla == null: _tecla = Tecla.criar(dela.pede); _tecla.lado = dela.saida if dela.pede == "andar" else Vector2.ZERO; add_child(_tecla); Som.toque("avisa", 0.7, 0.6)
+	if dela.pede != "" and _tecla == null:
+		_tecla = Tecla.criar(dela.pede); _tecla.botao = MOUSE_BUTTON_LEFT if dela.pede == "andar" else MOUSE_BUTTON_RIGHT
+		_tecla.lado = dela.saida if dela.pede == "andar" else Vector2.ZERO; add_child(_tecla); Som.toque("avisa", 0.7, 0.6)
 	if dela.pede == "" and _tecla != null: _tecla.some = true; _tecla = null
+	if dela.pede != "": _luz = dela.onde
+	elif _veu <= 0 or dela.segurando > 0: _luz = g.eu
 	if _tecla != null: _tecla.position = Vector2(clampf(g.eu.x, 60, size.x - 60), g.eu.y - (74 if dela.pede == "andar" else 58) if g.eu.y > 110 else g.eu.y + 66)
 	if _abraco != null:
 		_abraco.modulate.a = move_toward(_abraco.modulate.a, 0.85 if dela.segurando > 0 else 0.0, d * 9)
 		_abraco.position = g.eu + Vector2(-32 if g.olhar.x >= 0 else 32, 25); _abraco.olhar = g.olhar
-## Tudo escurece menos uma roda em volta de você.
+## Tudo escurece menos uma roda em volta de quem vai apanhar.
 func _escurecer() -> void:
 	for i in 40:
 		var a := Vector2.from_angle(TAU * i / 40); var b := Vector2.from_angle(TAU * (i + 1) / 40)
-		var q := PackedVector2Array([g.eu + a * 62, g.eu + b * 62, g.eu + b * 900, g.eu + a * 900])
+		var q := PackedVector2Array([_luz + a * 62, _luz + b * 62, _luz + b * 900, _luz + a * 900])
 		for r in Geometry2D.intersect_polygons(q, PackedVector2Array([Vector2.ZERO, Vector2(size.x, 0), size, Vector2(0, size.y)])): draw_colored_polygon(r, Color(Estilo.TINTA, 0.42 * _veu))
 
 func _fechar() -> void:
@@ -114,6 +123,7 @@ func _draw() -> void:
 	for y in range(30, int(size.y), 32): draw_line(Vector2(0, y), Vector2(size.x, y), Color("#dfe6f7"), 2)
 	if g.espelhada: draw_rect(Rect2(size.x / 2, 0, size.x / 2, size.y), Color("#bfe9fb", 0.45)); draw_line(Vector2(size.x / 2, 0), Vector2(size.x / 2, size.y), ink, 5); draw_line(Vector2(size.x / 2, 0), Vector2(size.x / 2, size.y), Color.WHITE, 2)
 	if not g.tabela.is_empty(): _tabela(ink)
+	if g.moldura != "": _moldura(ink)
 	for l in g.linhas: _linha(l, ink)
 	for a in g.aneis:
 		draw_arc(a.p, a.r, a.buraco + a.abre, a.buraco + TAU - a.abre, 48, ink, 15, true); draw_arc(a.p, a.r, a.buraco + a.abre, a.buraco + TAU - a.abre, 48, Color(p.cor2), 7, true)
@@ -127,6 +137,20 @@ func _draw() -> void:
 	# quanto falta
 	draw_rect(Rect2(0, size.y - 5, size.x * clampf(1 - g.tempo / (g.dura + g.espera), 0, 1), 5), Color(p.cor1))
 	if dela.pede != "" and una != 1 and not una_cara.is_empty(): _escrito("Sai daí!" if dela.pede == "andar" else "Não tem buraco? Vai POR DENTRO!", Vector2(size.x / 2, -24), 26, Color.WHITE)
+
+## O que sobrou da caixa: em volta, papel dobrado que não dá para pisar.
+func _moldura(ink: Color) -> void:
+	var c := g.campo; var escuro := ink.lightened(0.2)
+	var fora := [Rect2(0, 0, c.position.x, size.y), Rect2(c.end.x, 0, size.x - c.end.x, size.y), Rect2(c.position.x, 0, c.size.x, c.position.y), Rect2(c.position.x, c.end.y, c.size.x, size.y - c.end.y)]
+	for r in fora: draw_rect(r, escuro)
+	if g.moldura == "cela": for r in fora.slice(0, 2): for x in range(22, int(size.x), 34): if r.has_point(Vector2(x, 1)) and r.has_point(Vector2(x + 8, 1)): draw_rect(Rect2(x, 0, 8, size.y), ink)
+	draw_rect(c, ink, false, 8)
+	if g.moldura == "laco": # o fio dela, dando a volta
+		var fio := PackedVector2Array(); var cantos := [c.position, Vector2(c.end.x, c.position.y), c.end, Vector2(c.position.x, c.end.y)]
+		for k in 4:
+			var a: Vector2 = cantos[k]; var b: Vector2 = cantos[(k + 1) % 4]; var n := (b - a).normalized().orthogonal(); var q := int(a.distance_to(b) / 9)
+			for x in q: fio.append(a.lerp(b, x / float(q)) + n * 3.5 * sin(x * 1.6 + g.tempo * 5))
+		fio.append(fio[0]); draw_polyline(fio, ink, 9, true); draw_polyline(fio, Color("#ffd3e4"), 4.5, true)
 
 func _escrito(t: String, o: Vector2, tam: int, cor: Color, borda := 10) -> void:
 	var f: Font = Estilo.titulo(); var w := f.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, tam).x
@@ -171,6 +195,7 @@ func _bala(b: Dictionary, ink: Color) -> void:
 			for i in 17: q.append(b.p + Vector2.from_angle(a + ab + 0.12 + (TAU - 2 * ab - 0.24) * i / 16.0) * (r - 4.5))
 			draw_colored_polygon(q, Color.WHITE); draw_circle(b.p + Vector2.from_angle(a - 1.35) * r * 0.45, 2.6, ink, true, -1, true)
 		"texto": _escrito(b.texto, b.p, 34, Color(p.cor1), 12)
+		"conta": _escrito(b.texto, b.p, int(b.r * (2.3 if b.texto.length() < 3 else 1.75) * (1 + 0.35 * maxf(0, 1 - b.idade / 0.15))), Color(p.cor1) if b.r > 15 else Estilo.CORAL, 13)
 		"gancho":
 			draw_set_transform(b.p, b.v.angle() - PI / 2, Vector2(b.lado, 1))
 			draw_line(Vector2(0, -30), Vector2(0, 2), ink, 9, true); draw_arc(Vector2(-9, 2), 9, 0, PI, 12, ink, 9, true); draw_line(Vector2(0, -30), Vector2(0, 2), Color("#c9d2e6"), 4, true); draw_arc(Vector2(-9, 2), 9, 0, PI, 12, Color("#c9d2e6"), 4, true)

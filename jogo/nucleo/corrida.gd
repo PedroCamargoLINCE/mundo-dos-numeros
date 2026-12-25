@@ -42,7 +42,7 @@ var _livre := 1
 func _init(quem: Array, semente := 0, t := "fuga") -> void:
 	ondas = quem; tema = t
 	if semente: dado.seed = semente
-	else: dado.randomize()
+	else: dado.seed = randi()
 
 func passo(d: float, mexe: Vector2) -> Array:
 	var ev := []

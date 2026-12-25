@@ -28,6 +28,10 @@ func _ir() -> void:
 	var a := OS.get_cmdline_user_args(); var caso: String = a[0] if a.size() else "titulo"
 	match caso:
 		"titulo": await foto("titulo")
+		"quadro": # quadro <nome> [valor] [segundos]: uma ilustração de tela cheia, com uma fala por cima
+			await jogar(estado("vila", "8:b", { "valor": a[2] if a.size() > 2 else "2", "bandeiras": { "acordou": 1 } }))
+			pr.m.rodar(func(): await pr.m.comando("quadro", [a[1]], {}); await pr.m.narrar("Uma linha de narração, para ver a ilustração com a caixa de fala por cima."))
+			await seg(float(a[3]) if a.size() > 3 else 1.6); await foto("quadro_" + a[1])
 		"mapa":
 			await jogar(estado(a[1], a[2], { "vigilancia": 30, "missoes": { "una": "procurar" }, "ordem_missoes": ["una"], "bandeiras": { "acordou": 1, "falouVo": 1, "somou": 1 if a.size() > 3 else 0, "caderno": 1 } }))
 			await seg(0.8); await foto("mapa_" + a[1])
@@ -71,9 +75,11 @@ func _ir() -> void:
 			if como != "igual": bs.conheceIgual = 1
 			if como not in ["muda", "igual"]: bs.unaVoz = 1
 			if como not in ["aula", "muda", "igual"]: bs.sabeSoltar = 1
-			await jogar(estado("vila", "8:b", { "valor": "2", "sinais": ["+", "−"], "pode_igualar": true, "grupo": ["voce"], "bandeiras": bs }))
-			pr.m.batalhar({ "aula": ["grude@14", "grude@21"], "igual": ["oito"], "una": ["umUm@17"], "muda": ["umUm@17"], "avesso": ["juros@-12"] }.get(como, Array(como.split(","))), {}); await seg(1.2)
-			for i in pr.luta.b.inimigos: i.intencao = { "t": "atacar", "alvo": "voce" }; i.memoria.golpes = 1 if "segundo" in a else 0
+			await jogar(estado("vila", "8:b", { "valor": "2", "sinais": ["+", "−"], "pode_igualar": true, "grupo": ["voce"] + Array(a).filter(func(x): return Corpo.FALA.has(x)), "bandeiras": bs }))
+			for x in a: if x.begins_with("clima="): Mapas.todos.vila.clima = x.trim_prefix("clima="); como += "_" + Mapas.todos.vila.clima; bs["clima_" + Mapas.todos.vila.clima] = 1
+			pr.m.batalhar({ "aula": ["grude@14", "grude@21"], "igual": ["oito"], "una": ["umUm@17"], "muda": ["umUm@17"], "avesso": ["juros@-12"] }.get(como, Array(como.get_slice("_", 0).split(","))), {}); await seg(1.2)
+			for i in pr.luta.b.inimigos: i.intencao = { "t": "atacar", "alvo": pr.m.e.grupo[-1] }; i.memoria.golpes = 1 if "segundo" in a else 0
+			for x in a: if x.begins_with("moldura="): pr.luta.b.inimigos[0].intencao.merge({ "moldura": x.trim_prefix("moldura="), "jeito": "chaveiros" if a[1].begins_with("carcereiro") else Golpes.JEITO[a[1].get_slice("@", 0)] }, true)
 			var cx: Caixa = null
 			for q in 900:
 				if pr.luta.modo == "acao": pr.luta.escolheu.emit({ "t": "passar" })
@@ -86,6 +92,13 @@ func _ir() -> void:
 				while is_instance_valid(cx) and not (cx.g.tempo >= float(s) if s.is_valid_float() else { "triz": cx.dentro._triz >= 1, "grito": cx.dentro._t < 0.3, "solto": cx.g.abertura > 80 }[s]): await process_frame
 				await foto("x_%s_%s" % [como.replace("@", ""), s])
 				if como == "aula" and is_instance_valid(cx) and cx.g.por_um_triz(): cx.g.passo(0.01, Vector2.ZERO, false, true)
+		"miras": # miras <heroi> <tempos>: o jeito de cada um acertar
+			var h: String = a[1]
+			await jogar(estado("vila", "8:b", { "valor": "2", "sinais": ["+", "−"], "pode_igualar": true, "grupo": ["voce"] + ([] if h == "una" else [h]), "bandeiras": { "acordou": 1, "somou": 1, "mira_" + h: 1 } })); pr.m.batalhar(["oito@28"], {}); await seg(1.6)
+			var mi := Miras.criar(h, 0.4); mi.muda = "muda" in a; mi.position = pr.luta.inim[1].position + Vector2(0, -90); pr.luta.arena.add_child(mi)
+			for s in a[2].split(","):
+				while mi.t < float(s): mi.passo(0.02, false, true); if h == "treze": mi.segurando = 0.1
+				await foto("m_%s_%s" % [h, s])
 		"fuga": # fuga <estado.json>: os becos, com fiscais no rastro
 			var es := Estado.de_dados(JSON.parse_string(FileAccess.get_file_as_string(a[1])).estado); es.mapa = "fundos"; es.missoes.una = "torre"; es.bandeiras.entrouFundos = 1
 			Mundo.new(null, es).por("b:c"); await jogar(es); await foto("fuga0")
@@ -109,22 +122,47 @@ func _ir() -> void:
 			await jogar(estado("casaVo", "9:b", { "bandeiras": { "acordou": 1 } })); pr.palco.eu.position += Vector2(0, 0); pr.m.e.dir = "c"
 			tecla("confirmar"); await seg(1.6); await foto("fala")
 			pr.fala_.escolher(pr.m.quem("Seu Sete"), "Você, que tem perna boa, não quer procurar no *pomar* para mim?", ["Procuro, sim", "Agora não"]); await seg(2.4); await foto("escolha")
+		"efeitos": # efeitos [segundos depois do começo]: cada efeito de golpe (luta/efeitos.gd) em cima de um inimigo, uma foto por efeito
+			await jogar(estado("vila", "8:b", { "valor": "2", "sinais": ["+", "−"], "grupo": ["voce"], "bandeiras": { "acordou": 1, "somou": 1 } }))
+			pr.m.batalhar(["grude@14", "grude@21"], {}); await seg(1.4)
+			var ls: Array = pr.luta.inim.values(); var eu_: Lugar = pr.luta.her.values()[0]; var tp := Color(pr.luta.p.tinta)
+			for s in ["+", "−", "×", "÷", "√", "="]:
+				Efeitos.golpe(pr.luta.arena, ls[0], s, Color(eu_.gente.cor), tp); Efeitos.dano(pr.luta.arena, eu_, tp)
+				if ls.size() > 1 and s in ["+", "×", "√"]: Efeitos.cresceu(pr.luta.arena, ls[1], Color(ls[1].gente.cor), tp)
+				elif ls.size() > 1: Efeitos.zerou(pr.luta.arena, ls[1], tp)
+				await seg(float(a[1]) if a.size() > 1 else 0.22); await foto("efeito_" + str(["+", "−", "×", "÷", "√", "="].find(s))); await seg(0.8)
 		"luta":
 			var e := estado("vila", "8:b", { "valor": "2", "sinais": ["+", "−", "×", "÷"], "pode_igualar": true, "pode_conluio": true, "grupo": ["voce", "cinco"], "vestigios": { "3": 2, "1": 1 }, "itens": { "pao": 2 } })
 			await jogar(e); pr.m.batalhar(["oito", "resto@3"], { "tutorial": "igual" }); await seg(2.2); await foto("luta1")
 			pr.luta.linha_sinal.get_child(1).grab_focus(); await seg(0.5); await foto("luta2")
 			pr.luta.escolheu.emit({ "t": "operar", "sinal": "−" }); await seg(0.3); pr.luta.escolheu.emit({ "t": "alvo", "uid": 1 }); await seg(0.55); await foto("luta3"); await seg(0.5); await foto("luta4"); await seg(1.2)
 			await foto("luta5")
+		"mao": # mao [frente]: a mão esquerda no mapa. Pelas costas, o selo ao lado do balão; de frente, o olho de quem está vendo
+			var fr := a.size() > 1
+			await jogar(estado("vila", "8:b" if fr else "8:c", { "virgulas": 12, "bandeiras": { "acordou": 1, "caderno": 1, "maoSolta": 1 } })); pr.m.e.dir = "c" if fr else "b"; await seg(1.0); await foto("mao_frente" if fr else "mao_costas")
+		"gelo": # gelo [clarao] [lanterna]: a sala de testes do gelo, limpa, na nevasca e na nevasca com a lanterna escura
+			Mapas.ler(TesteGelo.SALA.replace("regiao vila", "regiao abaixo").replace("#b.----s#", "#..----s#").replace("#i.----.#", "#i.----b#"), "teste")
+			if "clarao" in a: Mapas.todos.teste_gelo.clarao = true
+			var e := estado("teste_gelo", "i", { "virgulas": 12, "bandeiras": { "acordou": 1 } })
+			await jogar(e); pr.m.coisa("b").pausa = 99.0; if "clarao" in a: pr.m.coisa("b").escuro = "2"
+			if "lanterna" in a: pr.m.e.itens.lanternaEscura = 1
+			await seg(1.6); await foto("gelo" + ("_clarao" if "clarao" in a else "") + ("_lanterna" if "lanterna" in a else ""))
+		"premio": # premio [subiu]: o aviso do fim da luta, com a experiência enchendo; com `subiu`, o aviso do nível novo junto
+			var e := estado("vila", "8:b", { "virgulas": 12, "nivel": 3, "xp": 20, "bandeiras": { "acordou": 1, "mediu": 1 } }); await jogar(e)
+			var sub := 1 if a.size() > 1 else 0; var ganho := 30 if sub else 14
+			sub = pr.m.e.ganhar_xp(ganho); pr.efeito("premio", { "xp": ganho, "virgulas": 6, "vestigios": [N.de(3)], "esquivas": 2, "estilo": 2, "subiu": sub, "nivel": pr.m.e.nivel })
+			await seg(0.4); await foto("premio0"); await seg(1.4); await foto("premio1")
 		"painel": # o painel do mapa: quieto ao chegar, inteiro depois de parar, e um aviso de ganho
 			await jogar(estado("vila", "8:b", { "vigilancia": 30, "virgulas": 12, "missoes": { "una": "procurar" }, "ordem_missoes": ["una"], "bandeiras": { "acordou": 1 } }))
+			if a.size() > 1: pr.ajustes.painel = true; pr.aplicar_ajustes(false) # painel sempre: o ajuste de quem quer tudo à vista
 			await seg(11.0); await foto("painel_quieto"); pr.painel._parado = 9.0; await seg(0.6); await foto("painel_inteiro")
 			pr.m.e.virgulas += 5; pr.aviso("+5 vírgulas", Estilo.SOL); pr.aviso("Vestígio de 3", Estilo.FOCO); pr.aviso("Pão na chapa", Estilo.PAPEL, "Recupera 12 de integridade."); await seg(0.8); await foto("painel_ganho")
-		"caixa": # caixa [bicho@v,bicho@v] [grupo]: a vez deles, com a caixa de esquiva aberta
+		"vezdeles": # vezdeles [bicho@v,bicho@v] [grupo]: a vez deles, com a caixa de esquiva aberta
 			await jogar(estado("vila", "8:b", { "valor": "3", "sinais": ["+", "−"], "grupo": Array(a[2].split(",")) if a.size() > 2 else ["voce", "cinco"], "bandeiras": { "acordou": 1, "somou": 1 } }))
 			pr.m.batalhar(Array((a[1] if a.size() > 1 else "oito,resto@5").split(",")), {}); await seg(1.2)
 			for h in pr.luta.b.herois: h.agiu = true
 			for i in pr.luta.b.inimigos: i.perde_vez = false; if i.intencao.t != "atacar": i.intencao = { "t": "atacar", "alvo": "voce" }
-			pr.luta.escolheu.emit({ "t": "passar" }); await seg(1.75); await foto("caixa0"); await seg(0.95); await foto("caixa1"); await seg(6.0); await foto("caixa2")
+			pr.luta.escolheu.emit({ "t": "passar" }); await seg(1.75); await foto("vez0"); await seg(0.95); await foto("vez1"); await seg(6.0); await foto("vez2")
 		"narra": # o narrador, a voz de dentro e uma escolha de quatro
 			await jogar(estado("vila", "8:b", { "valor": "2", "bandeiras": { "acordou": 1, "somou": 1 } }))
 			pr.fala_.dizer(null, "A ponte só abre para pares. Você nunca tinha reparado, porque nunca tinha precisado."); await seg(2.6); await foto("narra"); pr.fala_.confirmou.emit(); await seg(0.3)
@@ -147,8 +185,9 @@ func _ir() -> void:
 			Cartoes.memoria(pr, "recado"); await seg(0.9); await foto("memoria"); await tecla("confirmar"); await seg(0.3)
 			Cartoes.soma(pr); await seg(3.2); await foto("soma1"); await seg(3.9); await foto("soma2")
 		"menus":
-			var e := estado("vila", "8:b", { "valor": "2", "sinais": ["+", "−"], "pode_igualar": true, "grupo": ["voce", "cinco"], "vestigios": { "3": 2, "1": 1, "8": 1 }, "itens": { "pao": 2, "caderno": 1 }, "virgulas": 34, "codice": { "resto": 3, "oito": 1 }, "memorias": ["altura", "recado", "pomar"], "valores": ["1", "2"], "missoes": { "una": "sinais", "fila": "feita", "cartazes": "feita", "meia": "par", "quarenta": "achar" }, "ordem_missoes": ["una", "fila", "cartazes", "meia", "quarenta"], "nivel": 3, "xp": 17 })
+			var e := estado("vila", "8:b", { "valor": "2", "sinais": ["+", "−"], "pode_igualar": true, "grupo": ["voce", "cinco"], "vestigios": { "3": 2, "1": 1, "8": 1 }, "itens": { "pao": 2, "caderno": 1 }, "virgulas": 34, "codice": { "resto": 3, "oito": 1 }, "memorias": ["altura", "recado", "pomar"], "valores": ["1", "2"], "missoes": { "una": "sinais", "fila": "feita", "cartazes": "feita", "meia": "par", "quarenta": "achar" }, "ordem_missoes": ["una", "fila", "cartazes", "meia", "quarenta"], "nivel": int(a[1]) if a.size() > 1 else 3, "xp": 17 }) # menus [nível]: com nível 9 a tinta vai a 12, o pior caso do alto do Grupo
 			e.vida.cinco = 6
+			if a.size() > 1: e.sinais = ["+", "−", "×", "÷"]
 			await jogar(e); pr.abrir_caderno(); await seg(0.5); await foto("cad0")
 			for i in [1, 2, 3, 4, 5]: pr.aberto.botoes[i].grab_focus(); await seg(0.3); await foto("cad%d" % i)
 			pr.aberto.fechou.emit(); await seg(0.2); pr.mesa(); await seg(0.5); await foto("mesa"); pr.aberto.fechou.emit(); await seg(0.2)

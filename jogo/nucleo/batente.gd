@@ -10,11 +10,13 @@ const DONS := {
 	"cinco": ["Violeiro de estrada", "Depois de cada vitória, a viola dele devolve um pouco de integridade ao grupo."],
 	"meia": ["Hora extra", "Cada vitória rende mais vírgulas."],
 	"treze": ["Gato de estimação", "O azar dos outros ficou mais frequente."],
+	"menosQuatro": ["Vista grossa", "Dívida de até seis ele também não viu: dá baixa e manda para casa."],
 }
 static var em_fila := false
 const CANTA := 0.1 ## quanto da integridade a viola devolve
 const COBRA := 0.2 ## quanto a Meia cobra a mais
 const AZAR := 0.07 ## quanto o gato soma ao azar
+const VISTA := 2 ## quanto a mais o Menos Quatro deixa passar
 
 ## Depois de dormir. Sozinho, um risco por noite e só na primeira vez; com mais gente, cada um escolhe a sua hora.
 static func noite(m: Mundo, onde := "") -> void:

@@ -26,6 +26,7 @@ func escolha(q, t: String, ops: Array) -> int:
 	return r
 func batalha(b: Batalha, _op: Dictionary) -> void:
 	var n := 0; b.apego = 60.0
+	if b.largar(): b.chegada()
 	while b.fim == "":
 		n += 1
 		if n > 500:
@@ -136,7 +137,8 @@ func ir(ids: String) -> void:
 		if id == "~": esperar_patio(); continue
 		if id.ends_with("!"): await mao(id[0]); continue
 		if id.contains("["): pedidos = Array(id.get_slice("[", 1).trim_suffix("]").split(","))
-		for i in (int(id.substr(2)) if id.length() > 2 and id[1] == "*" else 1): await ate(id[0])
+		if id.begins_with("+"): await ate(id.get_slice("[", 0)) # coisa posta por um bloco “em mapa”: o nome inteiro
+		else: for i in (int(id.substr(2)) if id.length() > 2 and id[1] == "*" else 1): await ate(id[0])
 		if pedidos.size(): falhas.append("em %s, %s não abriu mesa nem loja" % [m.e.mapa, id]); pedidos = []
 
 func _lado(d: Vector2i) -> String:

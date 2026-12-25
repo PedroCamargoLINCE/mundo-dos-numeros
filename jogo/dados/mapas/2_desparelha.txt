@@ -375,7 +375,7 @@ X mesa cena=mesaPorao
 mapa assembleia
 nome Assembleia dos Ímpares
 regiao desparelha
-musica taverna
+musica comicio
 dentro
 tapete 6 1 7 2 cor3
 entrar entrarAssembleia
@@ -492,6 +492,7 @@ mapa porao1
 nome Debaixo de Desparelha
 regiao porao
 musica porao
+clima lampada
 dentro
 abrigo
 base _
@@ -587,6 +588,7 @@ mapa torre1
 nome Torre das Treze Horas
 regiao torre
 musica torre
+clima tique
 dentro
 abrigo
 entrar entrarTorre
@@ -617,6 +619,7 @@ mapa torre2
 nome Torre, entre os ponteiros
 regiao torre
 musica torre
+clima tique
 dentro
 base _
 grade
@@ -648,6 +651,7 @@ mapa torre3
 nome Atrás do mostrador
 regiao torre
 musica torre
+clima tique
 dentro
 tapete 5 1 7 3 cor1
 abrigo

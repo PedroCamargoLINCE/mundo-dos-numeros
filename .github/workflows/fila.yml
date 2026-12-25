@@ -1,0 +1,76 @@
+# Fila da main: ponha a etiqueta "fila" no pull request e pronto (chama-a-fila.yml dispara isto aqui).
+# Ela junta todos os que estão esperando, confere o conjunto uma vez e envia para a main.
+# Se o conjunto falha, tenta um por um, e quem falha sozinho sai da fila com o motivo num comentário.
+# Só etiqueta quem pode escrever no repositório. Os passos que têm permissão de escrita nunca rodam código dos pull requests.
+name: Fila
+run-name: Fila da main
+on:
+  workflow_dispatch:
+    inputs:
+      quantos: { description: "Quantos levar de uma vez (0 = todos)", default: "0" }
+permissions: {}
+concurrency:
+  group: fila
+  cancel-in-progress: false
+jobs:
+  montar:
+    name: Montar o conjunto
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions: { contents: read, issues: write, pull-requests: write }
+    env: { GH_TOKEN: "${{ github.token }}" }
+    outputs:
+      base: ${{ steps.m.outputs.base }}
+      lista: ${{ steps.m.outputs.lista }}
+      quantos: ${{ steps.m.outputs.quantos }}
+      arvore: ${{ steps.m.outputs.arvore }}
+    steps:
+      - uses: actions/checkout@v5
+        with: { ref: main, fetch-depth: 0, filter: "blob:limit=1m" }
+      - id: m
+        env: { MAX: "${{ inputs.quantos }}" }
+        run: cp .github/fila.sh "$RUNNER_TEMP/"; "$RUNNER_TEMP/fila.sh" montar "$MAX"
+  testes:
+    name: Conferir
+    needs: montar
+    if: needs.montar.outputs.quantos != '0'
+    permissions: { contents: read }
+    uses: ./.github/workflows/testes.yml
+    with:
+      base: ${{ needs.montar.outputs.base }}
+      lista: ${{ needs.montar.outputs.lista }}
+  entregar:
+    name: Enviar para a main
+    needs: [montar, testes]
+    if: always() && needs.montar.result == 'success' && needs.montar.outputs.quantos != '0' && needs.testes.result != 'cancelled'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions: { contents: write, issues: write, pull-requests: write, actions: write }
+    env:
+      GH_TOKEN: ${{ github.token }}
+      BASE: ${{ needs.montar.outputs.base }}
+      LISTA: ${{ needs.montar.outputs.lista }}
+      QUANTOS: ${{ needs.montar.outputs.quantos }}
+      ARVORE: ${{ needs.montar.outputs.arvore }}
+      TESTES: ${{ needs.testes.result }}
+    steps:
+      - uses: actions/checkout@v5
+        with: { ref: main, fetch-depth: 0, filter: "blob:limit=1m" }
+      - run: |
+          cp .github/fila.sh "$RUNNER_TEMP/"; F="$RUNNER_TEMP/fila.sh"
+          de_novo() { gh workflow run fila.yml --ref main -f quantos="$1"; }
+          if [ "$TESTES" != success ]; then
+            if [ "$QUANTOS" -gt 1 ]; then echo "O conjunto falhou. Agora um por vez."; de_novo 1; exit 0; fi
+            "$F" tira "${LISTA%%:*}" "Os testes falharam com a main de agora: https://github.com/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID. Conserte, envie e ponha a etiqueta \`fila\` de novo."
+            de_novo 0; exit 0
+          fi
+          T=$("$F" juntar "$BASE" "$LISTA" | tail -1)
+          [ "$T" = "$ARVORE" ] || { echo "::error::A junção saiu diferente da que foi conferida"; exit 1; }
+          if ! git push origin HEAD:refs/heads/main; then
+            [ "$(git ls-remote origin refs/heads/main | cut -f1)" != "$BASE" ] || { echo "::error::O GitHub recusou o envio, e a main não andou"; exit 1; }
+            echo "A main andou por fora da fila. De novo."; de_novo 0; exit 0
+          fi
+          echo "Entraram: $LISTA"
+          V=$(grep -oP 'config/version="\K[^"]+' jogo/project.godot)
+          gh release view "v$V" > /dev/null 2>&1 || gh workflow run main.yml --ref main
+          sleep 5; [ "$(gh api "repos/$GITHUB_REPOSITORY/issues?labels=fila&state=open" --jq '[.[] | select(.pull_request)] | length')" = 0 ] || de_novo 0

@@ -15,11 +15,12 @@ func _init() -> void: _tudo.call_deferred()
 
 func _tudo() -> void:
 	Roteiro.carregar(); Mapas.carregar()
-	arquivos(); numeros(); batalha(); pares(); primos(); negativos(); levantar(); roteiros(); mapas(); salvar()
+	arquivos(); janela(); numeros(); batalha(); pares(); primos(); negativos(); levantar(); roteiros(); mapas(); salvar()
 	ConfereCombate.tudo(self)
-	await batente(); await fiado(); await vestir(); manias()
+	await batente(); await fiado(); await vestir(); await colcha(); await duplas(); manias()
 	await TesteMao.conferir(self)
 	TesteGelo.conferir(self)
+	rumo()
 	if not "regras" in OS.get_cmdline_user_args(): await historia()
 	for x in erros: printerr("FALHOU  ", x)
 	print("%d conferências certas, %d erradas" % [ok, erros.size()])
@@ -35,6 +36,27 @@ func arquivos(pasta := "res://") -> void:
 		var linhas := FileAccess.get_file_as_string(x).split("\n")
 		for i in linhas.size(): if linhas[i].begins_with("<<<<<<< ") or linhas[i].begins_with(">>>>>>> ") or linhas[i] == "=======": e(false, "%s:%d: sobrou marca de conflito" % [x, i + 1])
 		if f.get_extension() == "gd": var s = load(x); e(s is GDScript and s.can_instantiate(), "%s não compila" % x)
+
+## Quem se perde vê para onde ir: todo passo da história tem um alvo que existe e dá para alcançar.
+func rumo() -> void:
+	teste("rumo")
+	for k in Missoes.TODAS.una.passos: e(Rumo.PARA.has(k) or k in Rumo.SEM, "o passo “%s” não tem rumo em nucleo/rumo.gd" % k)
+	var de := "vila"
+	for k in Rumo.PARA:
+		var a: Array = Rumo.PARA[k]
+		if not Mapas.todos.has(a[0]): e(false, "%s: não há mapa %s" % [k, a[0]]); continue
+		e(Mapas.todos[a[0]].coisas.has(a[1]), "%s: não há %s em %s" % [k, a[1], a[0]])
+		e(de == a[0] or Rumo.proximo(de, a[0]) != "", "%s: não há portas de %s até %s" % [k, de, a[0]]); de = a[0]
+	var m := Mundo.new(Robo.new()); m.e.mapa = "vila"; m.e.missoes = { "una": "procurar" }; m.e.bandeiras.acordou = 1; m.por("a:b"); m.montar()
+	var c := Rumo.caminho(m); e(c.size() > 3, "da vila há caminho até o pomar (%d casas)" % c.size())
+
+func janela() -> void:
+	teste("janela")
+	var barra := Vector2i(16, 39)
+	ig(Principal.caber(Vector2i(1280, 720), barra, Rect2i(0, 0, 1920, 1040)).size, Vector2i(1280, 720), "sobra tela, não mexe")
+	for area in [Rect2i(0, 0, 1366, 720), Rect2i(0, 48, 1366, 720), Rect2i(60, 0, 1220, 1024), Rect2i(-1280, 0, 1280, 680)]:
+		var q := Principal.caber(Vector2i(1280, 720), barra, area); var fora := Rect2i(q.position, q.size + barra)
+		e(area.encloses(fora), "janela %s sai da área %s" % [fora, area]); e(absf(float(q.size.x) / q.size.y - 16.0 / 9) < 0.01, "proporção %s" % q.size)
 
 func c(a, s, b, exata := false) -> String:
 	var r := N.operar(a, s, b, exata)
@@ -228,8 +250,9 @@ func _cena(bloco: Array, nome: String) -> void:
 			"memoria": e(Memorias.TODAS.has(x.a[0]), "%s: memória %s" % [x.n, x.a])
 			"entra", "sai": e(Gente.HEROIS.has(x.a[0]), "%s: herói %s" % [x.n, x.a])
 			"luta": for i in x.a: e(Bichos.TODOS.has(i.get_slice("@", 0)), "%s: bicho %s" % [x.n, i])
-			"musica": e(x.a[0] == "silencio" or ResourceLoader.exists("res://som/m_%s.ogg" % x.a[0]), "%s: música %s" % [x.n, x.a])
+			"musica": e(Maestro.existe(x.a[0]), "%s: música %s" % [x.n, x.a])
 			"som": e(ResourceLoader.exists("res://som/e_%s.wav" % x.a[0]), "%s: som %s" % [x.n, x.a])
+			"quadro": e(x.a[0] == "fim" or Quadros.TODOS.has(x.a[0]), "%s: quadro %s não está em arte/quadros.gd" % [x.n, x.a])
 			"vai": e(Mapas.todos.has(x.a[0]), "%s: mapa %s" % [x.n, x.a]); _pouso(x.a[0], x.a[1], x.n)
 ## Quem chega num mapa tem de cair num lugar onde dá para pisar.
 func _pouso(mapa: String, marca: String, n) -> void:
@@ -246,15 +269,14 @@ func mapas() -> void:
 	for id in Mapas.todos:
 		var m: Dictionary = Mapas.todos[id]
 		e(m.nome != "" and m.regiao != "" and m.musica != "", "%s sem nome, região ou música" % id)
-		e(ResourceLoader.exists("res://som/m_%s.ogg" % m.musica), "%s: música %s" % [id, m.musica])
+		e(Maestro.existe(m.musica), "%s: música %s" % [id, m.musica])
 		if m.entrar != "": e(Roteiro.cenas.has(m.entrar), "%s: cena %s" % [id, m.entrar])
 		var tudo := "".join(m.grade)
 		var larg: int = m.grade[0].length()
 		for l in m.grade.size(): e(m.grade[l].length() == larg, "%s: linha %d da grade tem %d e a primeira %d" % [id, l + 1, m.grade[l].length(), larg])
 		for s in tudo: if s.is_valid_int() or s.to_upper() != s.to_lower(): e(m.coisas.has(s), "%s: símbolo %s sem definição" % [id, s])
-		for s in m.coisas:
-			var x: Dictionary = m.coisas[s]
-			e(tudo.contains(s), "%s não aparece na grade" % x.linha)
+		for s in m.coisas: e(tudo.contains(s), "%s não aparece na grade" % m.coisas[s].linha)
+		for x in m.coisas.values() + m.extras:
 			for k in ["cena", "trancada", "fiado"]: if x.has(k): e(Roteiro.cenas.has(x[k]), "%s: cena %s não existe" % [x.linha, x[k]])
 			if x.tipo == "porta": e(Mapas.todos.has(x.para[0]) and "".join(Mapas.todos[x.para[0]].grade).contains(x.para[1][0]), "%s: leva a %s" % [x.linha, x.para]); _pouso(x.para[0], x.para[1], x.linha)
 			if x.tipo == "bicho": for i in x.luta: e(Bichos.TODOS.has(i.get_slice("@", 0)), "%s: bicho %s" % [x.linha, i])
@@ -320,6 +342,8 @@ func manias() -> void:
 	b = nova.call({}, [h("voce", 2).merged({ "vida": 10 }, true)], [2, 9]); b.igualar(1); ig([b.heroi("voce").vida, b.tinta], [15, 6], "olho no olho")
 	b = nova.call({}, [h("voce", 2)], [2, 9]); b.agir({ "heroi": "voce", "sinal": "−", "alvo": 1 }); ig([b.tinta, b.manias], [5, ["mao"]], "mão pesada")
 	b = nova.call({ "habitos": { "escudo": 3 }, "semente": 2 }, [h("treze", 13).merged({ "guarda": true }, true), h("a", 2).merged({ "vida": 3 }, true)], [20]); b.inimigo(1).intencao = { "t": "atacar", "alvo": "treze", "guarda": "a" }; b.passar(); ig([b.manias, b.heroi("treze").vida], [["escudo"], 30 - ceili(Batalha.dano_de(20) * 2 / 3.0)], "costas largas")
+	b = nova.call({ "habitos": { "baixa": 5 }, "tinta_max": 9 }, [h("menosQuatro", "-4").merged({ "vocacao": "baixa" }, true)], [3, 6, 40]); var t0 := b.tinta; b._fechar_rodada([]); ig([b.manias, b.vivos().size(), b.tinta - t0], [["baixa"], 2, 1], "carimbo próprio")
+	b.baixa = Batalha.BAIXA + Batente.VISTA; b._fechar_rodada([]); ig([b.vivos().size(), b.tinta - t0], [1, 2], "vista grossa chega a seis")
 	for id in Manias.TODAS: for f in Manias.TODAS[id].falas: e((f[0] == "una" or Gente.HEROIS.has(f[0])) and f[1].length() < 90, "fala da mania " + id)
 
 ## Fiado: a primeira vez é uma conversa, a dívida tem teto, cresce ao dormir e se paga sozinha com o que se ganha.
@@ -354,7 +378,7 @@ func vestir() -> void:
 	a.virgulas = 999; e(not m.comprar({ "nome": "A" }, "gorro") and m.comprar({ "nome": "A" }, "guardaChuva"), "de cada adereço só existe um")
 	for id in Itens.TODOS:
 		if not Vestir.e_adereco(id): continue
-		var q: Dictionary = Vestir.de(id); e(q.lugar in ["cabeca", "rosto", "pescoco", "corpo", "mao"] and q.size() == 3, "adereço " + id); e(q.veste == "espelhados" or Arte.veste(q.veste, "#000").size() == 2, "falta o desenho de " + q.veste)
+		var q: Dictionary = Vestir.de(id); e(q.lugar in ["cabeca", "rosto", "pescoco", "corpo", "mao", "costas"] and q.size() == 3, "adereço " + id); e(q.veste in ["espelhados", "colcha"] or Arte.veste(q.veste, "#000").size() == 2, "falta o desenho de " + q.veste)
 	for q in Gente.HEROIS: if q != "una": e(Roteiro.cenas.has("vestir_" + q), "falta a fala de " + q)
 	var hs := [h("a", 2).merged({ "gratis": true, "vida": 5, "firme": true }, true), h("b", 3).merged({ "abafa": true, "vida": 20 }, true)]
 	var b := luta(hs, [40], { "tinta": 3 }); b.agir({ "heroi": "a", "sinal": "−", "alvo": 1 }); ig(b.tinta, 3, "a primeira conta sai de graça"); e(b.custo(b.heroi("a"), "−") > 0, "a segunda não")
@@ -363,20 +387,47 @@ func vestir() -> void:
 	for s in 200: miras[luta([h("a", 2).merged({ "disfarce": true }, true), h("b", 3)], [9], { "semente": s }).inimigo(1).intencao.alvo] += 1
 	e(miras.a > 20 and miras.a < 80, "miram menos em quem usa os óculos: %s" % miras)
 
+## A colcha: quem foi embora inteiro manda um retalho, uma vez por tipo de gente.
+func colcha() -> void:
+	teste("colcha")
+	var a := Estado.new(); a.bandeiras = { "somou": 1 }; a.grupo = ["voce", "cinco"]; a.nivel = 4; var r := Robo.new(1, a); var m := r.m
+	var b := luta([h("voce", 9)], [9, 9, 9]); var tipos := ["fiscalTres", "resto", "dado"]
+	for i in 3: b.inimigos[i].tipo = tipos[i]
+	b.igualar(1); b.inimigos[1].vivo = false; b.inimigos[1].saida = "igualado"; b.inimigos[2].vivo = false; b.inimigos[2].saida = "zerado"
+	Colcha.anotar(a, b); Colcha.anotar(a, b); ig(a.poupados, ["fiscalTres"], "uma vez por tipo, sem resto e sem zerado")
+	await Colcha.noite(m); ig([a.retalhos, a.itens.has("colcha")], [1, false]); await Colcha.noite(m); ig(a.retalhos, 1, "sem gente nova, sem pano")
+	a.poupados.append_array(["dado", "relogio", "grude"]); r.respostas = { "Com quem fica": 1 }; await Colcha.noite(m); ig([a.retalhos, a.vestidos.get("colcha")], [3, "cinco"], "no terceiro vira colcha")
+	var antes := a.vida_max("cinco"); await Colcha.noite(m); ig([a.retalhos, a.vida_max("cinco") - antes], [4, Colcha.VIDA], "cresce com gente nova"); e(Vestir.heroi(a, "cinco").veste.contains("colcha4"), "e aparece no desenho")
+	for c in Roteiro.cenas: if c.begins_with("retalho_"): e(Bichos.TODOS.has(c.trim_prefix("retalho_")), "retalho de quem não existe: " + c)
+
+## Duplas: a terceira vez dá conversa, uma por noite, e a primeira conta da dupla em cada luta não paga o conluio.
+func duplas() -> void:
+	teste("duplas")
+	var a := Estado.new(); a.bandeiras = { "somou": 1 }; a.grupo = ["voce", "cinco", "meia"]; var r := Robo.new(1, a)
+	var conta := { "heroi": "meia", "parceiro": "cinco", "interno": "+", "sinal": "−", "alvo": 1 }; var hs := func() -> Array: return [h("voce", 2), h("cinco", 5), h("meia", 3)]
+	var b := luta(hs.call(), [90], { "habitos": { "dupla:cinco_meia": 2 } }); var cheio: int = b.prever(conta).custo; var x := b.agir(conta)
+	ig(b.habitos["dupla:cinco_meia"], 3, "conta igual, não importa quem puxou"); e(x.eventos.all(func(v): return v.t != "dupla"), "sem nome ainda")
+	a.habitos = b.habitos; a.habitos["dupla:cinco_treze"] = 9; await Duplas.noite(r.m); ig(Duplas.de(a), ["cinco_meia"], "quem não está no grupo espera"); await Duplas.noite(r.m); ig(Duplas.de(a).size(), 1)
+	b = luta(hs.call(), [90], { "duplas": Duplas.de(a) }); ig(cheio - b.prever(conta).custo, b.custo(b.heroi("meia"), "+"), "a estreia sai sem o conluio"); ig(b.agir(conta).eventos[0].nome, "Cinco & Meia")
+	for q in b.herois: q.agiu = false
+	b.tinta = 9; ig(b.prever(conta).custo, cheio, "só a primeira")
+	for p in Duplas.NOMES: e(Roteiro.cenas.has("dupla_" + p) and Array(p.split("_")).all(func(id): return Gente.HEROIS.has(id)), "dupla sem conversa: " + p)
+
 func salvar() -> void:
 	teste("salvar")
 	var a := Estado.new(); a.guardar_vestigio(3, 2); a.missoes = { "una": "ponte" }; a.descanso = { "mapa": "vila", "x": 3 }; a.nivel = 4
 	var b := Estado.de_dados(JSON.parse_string(JSON.stringify(a.para_dados())))
 	ig(b.para_dados(), a.para_dados()); e(b.nivel is int and b.descanso.x is int, "inteiros voltam inteiros"); e(Estado.de_dados({ "a": 1 }) == null, "lixo recusado")
-	for x in ["", ".antes", ".novo"]: if FileAccess.file_exists(Estado.caminho(9) + x): DirAccess.remove_absolute(Estado.caminho(9) + x)
-	ig(Estado.ler(9), {}, "vaga vazia"); a.virgulas = 10; e(a.salvar(9), "grava"); a.virgulas = 20; e(a.salvar(9), "grava por cima"); ig(Estado.carregar(9).virgulas, 20, "lê a última")
-	var inteiro := FileAccess.get_file_as_string(Estado.caminho(9))
+	var vaga := 1000 + OS.get_process_id() # uma por processo: várias partidas rodam ao mesmo tempo
+	for x in ["", ".antes", ".novo"]: if FileAccess.file_exists(Estado.caminho(vaga) + x): DirAccess.remove_absolute(Estado.caminho(vaga) + x)
+	ig(Estado.ler(vaga), {}, "vaga vazia"); a.virgulas = 10; e(a.salvar(vaga), "grava"); a.virgulas = 20; e(a.salvar(vaga), "grava por cima"); ig(Estado.carregar(vaga).virgulas, 20, "lê a última")
+	var inteiro := FileAccess.get_file_as_string(Estado.caminho(vaga))
 	for resto in [inteiro.left(inteiro.length() / 2), "", "null", "{}"]:
-		var f := FileAccess.open(Estado.caminho(9), FileAccess.WRITE); f.store_string(resto); f.close()
-		var volta := Estado.carregar(9); e(volta != null and volta.virgulas == 10, "arquivo cortado (%d letras): volta à gravação anterior" % resto.length())
-	a.virgulas = 30; e(a.salvar(9), "grava por cima do estragado"); ig(Estado.carregar(9).virgulas, 30)
-	DirAccess.remove_absolute(Estado.caminho(9)); ig(Estado.carregar(9).virgulas, 10, "a cópia boa não foi trocada pela estragada")
-	for x in ["", ".antes", ".novo"]: if FileAccess.file_exists(Estado.caminho(9) + x): DirAccess.remove_absolute(Estado.caminho(9) + x)
+		var f := FileAccess.open(Estado.caminho(vaga), FileAccess.WRITE); f.store_string(resto); f.close()
+		var volta := Estado.carregar(vaga); e(volta != null and volta.virgulas == 10, "arquivo cortado (%d letras): volta à gravação anterior" % resto.length())
+	a.virgulas = 30; e(a.salvar(vaga), "grava por cima do estragado"); ig(Estado.carregar(vaga).virgulas, 30)
+	DirAccess.remove_absolute(Estado.caminho(vaga)); ig(Estado.carregar(vaga).virgulas, 10, "a cópia boa não foi trocada pela estragada")
+	for x in ["", ".antes", ".novo"]: if FileAccess.file_exists(Estado.caminho(vaga) + x): DirAccess.remove_absolute(Estado.caminho(vaga) + x)
 	a.mapa = "fimPrologo"; a.bandeiras.venceuOito = 1; a.descanso = { "mapa": "fimPrologo" }
 	var m := Mundo.new(Robo.new(), a); m.acertar(); m.montar()
 	ig([a.mapa, a.descanso.mapa], ["estrada", "estrada"], "jogo salvo na 0.1.0 continua na estrada"); e(m.livre(m.aqui()), "e num lugar livre")

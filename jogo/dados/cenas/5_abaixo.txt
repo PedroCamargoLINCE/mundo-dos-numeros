@@ -673,6 +673,7 @@ cena menosCemLeilao
   Menos Cem: Ah, que cabeça a minha. Hoje tem *leilão*. Não se fala de endereço em dia de leilão, dá azar.
   Menos Cem: Venham. Vocês sentam comigo. Depois do último lote eu conto tudo.
   marca leilaoAberto
+  missao una lotes
   abre casaPenhor:L
   efeito conferir
 

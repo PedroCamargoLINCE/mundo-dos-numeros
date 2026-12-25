@@ -44,6 +44,7 @@ const TODAS := {
 		"casaCem": "No Vermelho, quem sabe onde mora todo mundo é a dona da Casa de Penhores e Leilões.",
 		"cobrancas": "A Menos Cem diz onde mora o Menos em troca de três cobranças: o sorveteiro, a viúva e o Vinte e Sete, que sumiu na nevasca.",
 		"leilao": "As três cobranças estão feitas. Volte à Casa de Penhores, que hoje tem leilão.",
+		"lotes": "Hoje tem leilão, e a Menos Cem só fala de endereço depois do último lote. O salão fica no fundo da Casa.",
 		"pensaoNoite": "Você deu um lance com tudo que tinha e mais um pouco. Agora pertence à Casa. Vá dormir na pensão.",
 		"avesso": "O Menos mora na Vila do Avesso, ao sul do Vermelho, embaixo do assoalho de uma casa que você conhece.",
 		"escolaAvesso": "As cartas estão na escola do avesso. Para ouvir a Una direito, esteja acima de zero.",
@@ -109,4 +110,9 @@ const TODAS := {
 	"quinteto": { "nome": "O quinto do Quinteto", "passos": {
 		"onze": "O Quinteto Sexy precisa de um onze por uma noite. Tem uma mesa no cassino, e uma goteira.",
 	}, "premio": { "virgulas": 55, "vestigio": "11", "xp": 36 } },
+	"carta": { "nome": "Carta para Um", "passos": { "levar": "Uma carta para “Um”, sem rua e sem remetente. Onze já leram, e nenhum era. Mostre a quem for Um pelo caminho." }, "premio": { "xp": 30 } },
+	"duzia": { "nome": "Meia dúzia", "passos": { "casa": "O Emprestado do portão de Desparelha comprou o primeiro vestígio para entrar numa casa com horta. Talvez lá ainda lembrem que número entrava pela porta.", "gole": "Na casa da horta ele era Sete, e toda manhã tomava um gole de um para continuar sendo. No portão, ele pede um golinho de qualquer coisa. Leve o gole certo.", "recado": "Ele lembrou. Pediu para avisar na casa da horta que o portão continua fechado para ele, agora pelo motivo certo." }, "premio": { "virgulas": 18, "xp": 16 } },
+	"bolo": { "nome": "Cheiro de bolo", "passos": { "ser": "Em Desparelha, numa casa com cheiro de bolo, o olho mágico só abre para a filha da dona. A filha é Dezenove." }, "premio": { "vestigio": "19", "xp": 14 } },
+	"amigos": { "nome": "Onze parcelas", "passos": { "descer": "Em Parelha, o Duzentos e Vinte põe a mesa para dois e janta sozinho. A amiga dele foi “viajar a dois”. Se você descobrir para onde, entregue o guardanapo.", "subir": "Ela respondeu no verso do guardanapo, em cinco parcelas. Ele mora na casa de placa FAMÍLIA, em Parelha." }, "premio": { "virgulas": 22, "xp": 22 } },
+	"cortina": { "nome": "A cortina amarela", "passos": { "janela": "No Crivo, o Cento e Sessenta e Seis voltou para a rua da mãe e não bate. Ela fica na janela do lote 83, como sempre ficou.", "cor": "Dona Oitenta e Três quer saber se ele lembra de quem foi a ideia da cortina amarela. Ela diz que não lembra." }, "premio": { "xp": 30 } },
 }

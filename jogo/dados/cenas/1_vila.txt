@@ -4,9 +4,11 @@ cena acordar
   se acordou
     fim
   marca acordou
+  quadro vilaManha
   > Na Vila da Unidade todo mundo sabe o seu lugar. É fácil: está escrito na sua cara.
   > Você é Um. Mora na primeira casa à direita do nada.
   > Hoje é dia de Contagem. Ontem foi véspera de Contagem, e a sua cabeça está cobrando com juros.
+  quadro fim
   > A cama da Una já está vazia.
   missao una falarVo
 
@@ -203,6 +205,7 @@ cena voNoveSoma
   Vó Nove: …
   Vó Nove: Esse lenço fui eu que tricotei.
   > A panela cai no chão. Ninguém olha para a panela.
+  musica vo
   Vó Nove: Senta. Senta antes que eu caia.
   eu: A gente somou, Vó. O fiscal chegou, ela me deu a mão, e depois só tinha eu. A Una morreu?
   Vó Nove: É o que eles ensinam. “Somou, sumiu.” Ouvi essa merda a vida inteira, de gente que nunca abriu um número para ver o que tem dentro.
@@ -225,6 +228,7 @@ cena voNoveSoma
   item pao 2
   missao una ponte
   Vó Nove: E vem cá. Me dá um abraço. Nos dois.
+  quadro abracoVo
   cena medirVo
   cena maoAbraco
 
@@ -306,9 +310,11 @@ cena mesaDaEscola
   marca somou
   sai una
   valor 2 base
+  quadro mesaSoma
   > Silêncio.
   > Do outro lado da mesa não tem ninguém.
   eu: Una?
+  quadro fim
   Fiscal Oito: Parados! Vocês d…
   Fiscal Oito: …
   Fiscal Oito: Quem é você?
@@ -331,6 +337,7 @@ cena mesaDaEscola
 cena oitoPonte
   se !oitoFalou
     marca oitoFalou
+    musica oito
     Fiscal Oito: Ah. O Dois da escola.
     Fiscal Oito: Fiquei pensando numa coisa. Entrei naquela sala atrás de um Um e de outro Um. E encontrei um Dois.
     eu: Coincidência.
@@ -345,6 +352,7 @@ cena oitoPonte
   > Ele tira o quepe, olha dentro do quepe, põe o quepe do lado errado.
   Fiscal Oito: Isso não vai constar do relatório.
   Fiscal Oito: Some da minha frente antes que eu me lembre de quem eu sou.
+  musica lugar
   missao una estrada
 
 cena placaEstrada

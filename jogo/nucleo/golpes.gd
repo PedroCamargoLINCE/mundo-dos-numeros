@@ -53,23 +53,31 @@ var pode_soltar := false ## você e a Una sabem se separar por um instante
 var solto := 0.0 ## quanto tempo ainda dá para ficar separado
 var folego := 0.0 ## quanto falta para poder de novo
 var abertura := 0.0 ## a que distância do meio cada metade está
+var clima := "" ## o lugar da luta mexendo na caixa (nucleo/clima.gd)
 var porta = null ## uma grade com dois furos em que só passa quem se separa: { uid, y, x, v, aula }
+var corpo := "" ## de quem é a vez de desviar (nucleo/corpo.gd)
+var moldura := "" ## o chefe manda até no papel: corredor, cela ou laco (_apertar)
+var campo := Rect2(Vector2.ZERO, TAM) ## o pedaço da caixa em que dá para pisar agora
+var duo = null ## dois que atacam juntos: os números deles se encontram no meio e fazem uma conta (_juntos)
 var dado := RandomNumberGenerator.new()
 
 ## atacantes: [{ uid, tipo, valor }]; op: parente = { uid, valor, persegue }, soltar = true, porta = "aula" ou "sim"
 func _init(atacantes: Array, semente := 0, op := {}) -> void:
 	if semente: dado.seed = semente
-	else: dado.randomize()
+	else: dado.seed = randi()
 	for a in atacantes:
 		var v := absf(N.real(a.valor))
 		var k := clampf(0.6 + sqrt(v) * 0.22, 0.7, 2.0) / pow(atacantes.size(), 0.55)
 		var j: String = a.get("jeito", SEGUNDO[a.tipo] if int(a.get("vez", 0)) % 2 and SEGUNDO.has(a.tipo) else JEITO.get(a.tipo, "chuva"))
 		fontes.append({ "uid": a.uid, "v": v, "k": k, "jeito": j, "t": espera + fontes.size() * 0.35, "i": 0, "texto": N.texto(a.valor), "novo": true, "tipo": a.get("tipo", ""), "avesso": N.negativo(a.valor) and not j in DIREITO, "partido": not N.inteiro(a.valor) })
 		if fontes[-1].partido: fontes[-1].k *= 1.3 # quem é pedaço joga pedaços: menores e mais depressa
+		fontes[-1].ritmo = { "duvida": 0.5, "raiva": 1.15 }.get(a.get("animo", ""), 1.0)
 		acertos[a.uid] = 0
 		if j == "cacos": espelhada = true
+	if op.get("curta", false): dura = 2.9
 	dura += 0.5 * (atacantes.size() - 1)
-	pode_soltar = op.get("soltar", false)
+	pode_soltar = op.get("soltar", false); clima = op.get("clima", ""); moldura = op.get("moldura", ""); corpo = op.get("corpo", "")
+	if op.has("juntos"): duo = { "a": _fonte(op.juntos[0]), "b": _fonte(op.juntos[1]), "va": N.de(op.juntos[2]), "vb": N.de(op.juntos[3]), "eu": op.juntos[4], "fase": "", "t": espera, "i": 0, "sinal": "", "p": TAM / 2 }
 	if op.has("porta"): porta = { "uid": atacantes[0].uid, "y": -22.0, "x": TAM.x / 2, "v": 150.0, "aula": op.porta == "aula", "em": 1.4 if op.porta == "aula" else dado.randf_range(1.6, 2.6) }
 	if op.has("parente"):
 		var q: Dictionary = op.parente; var lado := 1 if dado.randf() < 0.5 else -1
@@ -77,6 +85,7 @@ func _init(atacantes: Array, semente := 0, op := {}) -> void:
 			"p": Vector2(TAM.x / 2 - lado * (TAM.x / 2 + 20), dado.randf_range(56, TAM.y - 56)), "v": Vector2(lado * 235, 0) }
 		if parente.persegue: parente.p = Vector2(TAM.x / 2, -24)
 	gota = { "p": Vector2(dado.randf_range(50, TAM.x - 50), dado.randf_range(40, TAM.y - 40)), "em": dado.randf_range(1.2, 2.2), "vida": 2.6 }
+	if moldura != "": gota.p.x = TAM.x / 2 + (gota.p.x - TAM.x / 2) * 0.25
 
 func acabou() -> bool: return tempo >= dura + espera and not calma() and porta == null
 ## O pedaço que vem atrás de você cala todo o resto até encostar.
@@ -91,16 +100,23 @@ func passo(d: float, mexe: Vector2, pular := false, soltar := false) -> Array:
 	if por_um_triz(): d *= 0.05; mexe = Vector2.ZERO; pular = false
 	tempo += d
 	intocavel = maxf(0, intocavel - d); pulo = maxf(0, pulo - d); recarga = maxf(0, recarga - d)
-	if pular and recarga <= 0: pulo = PULO; recarga = 0.75; ev.append(["pulo"])
+	if pular and recarga <= 0:
+		pulo = Corpo.pulo(corpo); recarga = pulo + 0.55; ev.append(["pulo"])
+		if corpo == "treze" and Corpo.varrer(self): ev.append(["varreu"])
+	if corpo == "cinco" and Corpo.palma(self, tempo - d): ev.append(["palma"])
 	if mexe.length() > 1: mexe = mexe.normalized()
 	if mexe != Vector2.ZERO: olhar = mexe
-	eu = (eu + mexe * VEL * (2.3 if pulo > 0 else 1.0) * d).clamp(Vector2(RAIO + 4, RAIO + 4), TAM - Vector2(RAIO + 4, RAIO + 4))
+	_apertar(); eu = grampo(eu + mexe * VEL * (2.3 if pulo > 0 else Clima.pisa(clima, eu)) * Corpo.passo(corpo) * d)
 	_separar(d, soltar, ev)
 	if tempo < dura + espera - 0.5 and not calma():
-		for f in fontes: _atacar(f, d)
+		if duo != null: _juntos(d, ev)
+		for f in fontes: if duo == null or f != duo.a and f != duo.b: _atacar(f, d)
 	_impactos()
+	var inteiro := d; d *= Clima.passo(clima, tempo) * (1.0 if clima != "holofote" else 1.4 if Clima.na_luz(clima, eu, tempo) else 0.85); var sopra := Clima.rajada(clima, tempo) * inteiro
+	eu = grampo(eu + Vector2(sopra * 0.8, 0))
 	for b in balas:
 		b.idade = b.get("idade", 0.0) + d
+		if sopra != 0 and not b.has("caixa") and not b.has("pendulo"): b.p.x += sopra
 		if b.has("cai"): b.v.y += b.cai * d
 		if b.has("acel"): b.v += b.acel * d
 		if b.has("mira"): _mirar(b)
@@ -119,7 +135,7 @@ func passo(d: float, mexe: Vector2, pular := false, soltar := false) -> Array:
 	for l in linhas:
 		if l.avisa > 0: l.avisa -= d
 		else: l.ativa -= d
-		if l.has("gira") and l.avisa <= 0: l.ang += l.gira * d; l.b = l.a + Vector2.from_angle(l.ang) * 420
+		if l.has("gira") and l.avisa <= 0: l.ang += l.gira * inteiro; l.b = l.a + Vector2.from_angle(l.ang) * 420 # o ponteiro é dono do próprio passo
 	linhas = linhas.filter(func(l): return l.ativa > 0)
 	for c in casas:
 		if c.avisa > 0: c.avisa -= d
@@ -127,6 +143,7 @@ func passo(d: float, mexe: Vector2, pular := false, soltar := false) -> Array:
 	casas = casas.filter(func(c): return c.ativa > 0)
 	for a in aneis: a.r += a.v * d
 	aneis = aneis.filter(func(a): return a.r < 420)
+	d = inteiro
 	if intocavel <= 0 and pulo <= 0:
 		var u = _pancada()
 		if u != null:
@@ -143,7 +160,7 @@ func _vale(uid: int) -> bool: return acertos[uid] < MAX_ACERTOS
 func reflexo() -> Vector2: return Vector2(TAM.x - eu.x, eu.y)
 ## Onde você está: num lugar só, ou em dois, quando a Una se solta.
 func corpos() -> Array: return [eu] if abertura < 6 else [_dentro(eu - Vector2(abertura, 0)), _dentro(eu + Vector2(abertura, 0))]
-func raio() -> float: return RAIO if abertura < 6 else 5.0
+func raio() -> float: return Corpo.raio(corpo) if abertura < 6 else 5.0
 func _dentro(o: Vector2) -> Vector2: return o.clamp(Vector2(9, 9), TAM - Vector2(9, 9))
 func _separar(d: float, quer: bool, ev: Array) -> void:
 	folego = maxf(0, folego - d)
@@ -170,11 +187,53 @@ func _parente(d: float, ev: Array) -> void:
 	if corpos().any(func(o): return q.p.distance_to(o) < 27): pegos[q.uid] = q.valor; parente = null; ev.append(["igual", q.uid])
 	elif not q.persegue and (q.p.x < -40 or q.p.x > TAM.x + 40): parente = null
 
+func _fonte(uid: int) -> Dictionary: return fontes.filter(func(f): return f.uid == uid)[0]
+func grampo(o: Vector2) -> Vector2: return o.clamp(campo.position + Vector2(RAIO + 4, RAIO + 4), campo.end - Vector2(RAIO + 4, RAIO + 4))
+## A moldura fecha devagar e empurra quem estiver no caminho; encostar nela não machuca.
+## corredor: fila indiana, no meio · cela: um quadradinho que troca de lugar · laco: o fio aperta e passeia
+func _apertar() -> void:
+	if moldura == "": return
+	var t := tempo - espera - 0.2; var k := smoothstep(0.0, 0.9, t) * (1 - smoothstep(dura - 1.0, dura - 0.4, t)); var fim := Rect2(Vector2.ZERO, TAM)
+	match moldura:
+		"corredor": fim = Rect2(TAM.x / 2 - 130, 0, 260, TAM.y)
+		"cela": fim = Rect2(TAM.x / 2 - 125 + 165 * clampf(sin(t * 1.5) * 1.5, -1, 1), 18, 250, TAM.y - 36)
+		"laco": fim = Rect2(TAM.x / 2 - 190 + 90 * sin(t * 0.9), 22 + 14 * sin(t * 2.1), 380, TAM.y - 44)
+	campo = Rect2(fim.position * k, TAM + (fim.size - TAM) * k)
+## Dois do mesmo bando, um de cada lado. O sinal aparece no ponto do encontro, e você lê a conta antes de ela acontecer.
+## +: vira um número maior que vem atrás de você, e a batida abre uma onda com um vão. −: sobra um número pequeno e ligeiro.
+## Se não sobra nada, tudo o que estava na caixa some junto. Se o que sobra é você, não machuca: é um pedaço igual.
+func _juntos(d: float, ev: Array) -> void:
+	duo.t -= d
+	if duo.t > 0: return
+	match duo.fase:
+		"":
+			duo.i += 1; duo.sinal = "+" if duo.i % 2 else "−"; duo.fase = "avisa"; duo.t = 0.75
+			if duo.sinal == "−" and N.real(duo.vb) > N.real(duo.va): var x = duo.a; duo.a = duo.b; duo.b = x; x = duo.va; duo.va = duo.vb; duo.vb = x # o maior perde o menor
+			duo.p = Vector2(TAM.x / 2 + dado.randf_range(-110, 110), clampf(eu.y, 40, TAM.y - 40))
+			for k in 2: linhas.append({ "a": Vector2(0.0 if k == 0 else TAM.x, duo.p.y), "b": duo.p, "larg": 0.0, "avisa": 0.75, "ativa": 0.01, "uid": [duo.a, duo.b][k].uid, "forma": "mira" })
+		"avisa":
+			duo.fase = "voa"; duo.t = 0.6
+			for k in 2:
+				var de := Vector2(-30.0 if k == 0 else TAM.x + 30.0, duo.p.y); balas.append({ "p": de, "v": (duo.p - de) / 0.6, "r": 20.0, "forma": "conta", "texto": [duo.a, duo.b][k].texto, "dura": 0.6, "uid": [duo.a, duo.b][k].uid })
+		"voa":
+			duo.fase = ""; duo.t = 1.55; ev.append(["conta", duo.p])
+			var r := N.operar(duo.va, duo.sinal, duo.vb, true)
+			if not r.ok: return
+			var u: int = [duo.a, duo.b][duo.i % 2].uid
+			if N.zero(r.valor): balas.clear(); aneis.clear(); return
+			if parente == null and duo.eu != null and r.valor == duo.eu:
+				parente = { "uid": u, "valor": r.valor, "texto": N.texto(r.valor), "persegue": false, "em": tempo, "idade": 0.0, "p": duo.p, "v": Vector2(70 * (1 if duo.p.x < TAM.x / 2 else -1), 0) }; return
+			var vem: Vector2 = (eu - duo.p).normalized() if eu.distance_to(duo.p) > 1 else Vector2.UP
+			if duo.sinal == "+":
+				aneis.append({ "p": duo.p, "r": 24.0, "v": 190.0, "buraco": vem.angle() + dado.randf_range(-0.7, 0.7), "abre": 0.7, "uid": u })
+				balas.append({ "p": duo.p, "v": vem * 95, "r": 24.0, "forma": "conta", "texto": N.texto(r.valor), "dura": 1.9, "uid": u })
+			else: balas.append({ "p": duo.p, "v": vem.rotated(dado.randf_range(-0.5, 0.5)) * 265, "r": 12.0, "quica": true, "teto": true, "forma": "conta", "texto": N.texto(r.valor), "dura": 2.6, "uid": u })
+
 ## Quem está abaixo de zero ataca do avesso: o ataque é o mesmo, com o chão no teto.
 func _atacar(f: Dictionary, d: float) -> void:
 	var nb := balas.size(); var nl := linhas.size(); var na := aneis.size()
 	if f.avesso: eu.y = TAM.y - eu.y
-	call("_" + f.jeito, f, d)
+	call("_" + f.jeito, f, d * f.ritmo)
 	if f.avesso:
 		eu.y = TAM.y - eu.y
 		for b in balas.slice(nb):
@@ -218,7 +277,9 @@ func _pancada_em(eu: Vector2):
 
 func _quicar(b: Dictionary) -> void:
 	if b.p.x < b.r and b.v.x < 0 or b.p.x > TAM.x - b.r and b.v.x > 0: b.v.x *= -1; b.bateu = b.idade
-	if b.has("avesso"):
+	if b.has("teto"):
+		if b.p.y < b.r and b.v.y < 0 or b.p.y > TAM.y - b.r and b.v.y > 0: b.v.y *= -1; b.bateu = b.idade
+	elif b.has("avesso"):
 		if b.p.y < b.r and b.v.y < 0: b.v.y = minf(absf(b.v.y), 430.0) * 0.98; b.bateu = b.idade; b.face = dado.randi_range(1, 6)
 	elif b.p.y > TAM.y - b.r and b.v.y > 0: b.v.y = -minf(absf(b.v.y), 430.0) * 0.98; b.bateu = b.idade; b.face = dado.randi_range(1, 6)
 
