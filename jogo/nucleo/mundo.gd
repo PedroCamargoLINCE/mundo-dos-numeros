@@ -547,7 +547,7 @@ func batalhar(lista: Array, op := {}) -> String:
 	var b := Batalha.new(hs, ins, {
 		"sinais": e.sinais, "pode_igualar": e.pode_igualar, "pode_conluio": e.pode_conluio, "pode_una": v("somou") and "voce" in e.grupo, "tinta_max": e.tinta_max(), "ganho": e.ganho_tinta(), "inicio": e.passivo("inicio") + (1 if e.dom("voce") else 0), "azar": Batalha.AZAR + (Batente.AZAR if e.dom("treze") else 0.0),
 		"habitos": e.habitos, "manias": e.manias, "pode_mania": bool(v("somou")), "una_fala": bool(v("unaVoz")),
-		"vestigios": e.vestigios, "itens": e.itens, "semente": dado.randi(), "crivo": Array(str(op.crivo).split(" ", false)) if op.has("crivo") else [], "pode_fugir": op.get("fuga", "") != "nao" and not op.has("chefe"),
+		"vestigios": e.vestigios, "itens": e.itens, "semente": dado.randi(), "crivo": Array(str(op.crivo).split(" ", false)) if op.has("crivo") else [], "juros": int(op.get("juros", 0)), "pode_fugir": op.get("fuga", "") != "nao" and not op.has("chefe"),
 	})
 	ultima = b
 	await ui.batalha(b, op)
