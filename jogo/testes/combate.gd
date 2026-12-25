@@ -2,7 +2,7 @@ class_name ConfereCombate
 ## Conferências do combate em tempo real e do que ele muda na conta. Chamado por rodar.gd.
 
 static func tudo(t) -> void:
-	_clima(t); _miras(t); _segundo(t); _testemunhas(t); _boato(t); _empreitadas(t); _pressa(t); _juntos(t); _parcela(t); _corpos(t); _moldura(t); _parente(t); _avesso(t); _una(t)
+	_clima(t); _miras(t); _segundo(t); _testemunhas(t); _boato(t); _empreitadas(t); _pressa(t); _juntos(t); _parcela(t); _corpos(t); _caido(t); _moldura(t); _parente(t); _avesso(t); _una(t)
 
 static func _luta(ins: Array, op := {}) -> Batalha:
 	return Batalha.new([{ "id": "voce", "nome": "Você", "valor": "2", "vida": 30, "vida_max": 30 }], ins, { "sinais": ["+", "−"], "tinta": 9, "tinta_max": 9, "semente": 4 }.merged(op, true))
@@ -134,6 +134,18 @@ static func _corpos(t) -> void:
 	g = novo.call("treze"); g.passo(1 / 60.0, Vector2.ZERO, true); t.e(g.balas[0].v.x > 200 and g.balas[1].v == Vector2.ZERO, "a vassoura manda longe")
 	g = novo.call("meia"); t.e(g.raio() < Golpes.RAIO, "metade do lugar")
 	g = novo.call("menosQuatro"); g.passo(1 / 60.0, Vector2.ZERO, true); t.e(g.pulo > Golpes.PULO, "atravessa por mais tempo")
+
+static func _caido(t) -> void:
+	t.teste("quem caiu está ali do lado")
+	for id in Gente.HEROIS: t.e(Corpo.CHAO.has(id), id)
+	var g := Golpes.new([{ "uid": 1, "tipo": "resto", "valor": N.de(1) }], 5, { "caido": "cinco" }); g.fontes.clear(); g.eu = g.caido.p + Vector2(20, 0)
+	for k in 90: g.passo(1 / 60.0, Vector2.ZERO)
+	t.ig(g.ergueu, "", "não é de uma vez"); for k in 60: g.passo(1 / 60.0, Vector2.ZERO)
+	t.ig([g.ergueu, g.caido], ["cinco", null], "parado ao lado, levanta")
+	g = Golpes.new([{ "uid": 1, "tipo": "resto", "valor": N.de(1) }], 5, { "caido": "cinco" }); while not g.acabou(): g.passo(1 / 60.0, Vector2.ZERO)
+	t.ig(g.ergueu, "", "de longe, não")
+	var b := Batalha.new([{ "id": "voce", "nome": "Você", "valor": "2", "vida": 30, "vida_max": 30 }, { "id": "cinco", "nome": "Cinco", "valor": "5", "vida": 0, "vida_max": 30 }], [{ "valor": "9" }], { "sinais": ["+", "−"], "semente": 4 })
+	t.ig(b.no_chao(), "cinco"); b.erguer("cinco", "voce"); t.ig(b.heroi("cinco").vida, 8); b.heroi("cinco").vida = 0; t.ig(b.no_chao(), "", "uma vez por luta para cada um")
 
 static func _moldura(t) -> void:
 	t.teste("a caixa também é do chefe")

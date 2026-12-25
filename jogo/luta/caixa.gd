@@ -20,6 +20,8 @@ var _apertou := false
 var _veu := 0.0 ## escurece em volta quando o tempo para
 var _luz := Vector2.ZERO
 var _pessoa: Pessoa
+var _caido: Pessoa ## quem está no chão, esperando alguém parar ao lado
+var caido := {} ## a aparência dele
 var _vidro: Pessoa ## o seu reflexo, quando a caixa tem espelho
 var _abre := 0.0
 var _parando := false
@@ -32,6 +34,7 @@ var dentro := Dentro.new() ## o pedaço igual, a grade de dois furos, a voz da U
 func _ready() -> void:
 	custom_minimum_size = Golpes.TAM; size = Golpes.TAM; pivot_offset = size / 2; mouse_filter = MOUSE_FILTER_IGNORE
 	_pessoa = Pessoa.criar(quem, p, 58); _pessoa.sombra = false; add_child(_pessoa); _pessoa.z_index = 1
+	if g.caido != null: _caido = Pessoa.criar(caido, p, 58); _caido.sombra = false; _caido.humor = "dorme"; _caido.modulate.a = 0; add_child(_caido)
 	if g.espelhada: _vidro = Pessoa.criar(no_vidro if not no_vidro.is_empty() else quem, p, 58); _vidro.sombra = false; add_child(_vidro); _vidro.z_index = 1
 	dela = TempoDela.new(g, ensina and not robo, 0 if robo else ajuda)
 	dela.vidro = g.espelhada and not robo and casa != null and not casa.m.v("sabeVidro"); _luz = g.eu
@@ -66,6 +69,7 @@ func _process(d: float) -> void:
 			match ev[0]:
 				"acerto": Som.toque("dano"); Controle.vibrar(0.4, 0.9, 0.22); _tranco(); _sacode(); _estoura(g.eu, Estilo.CORAL, 14)
 				"gota": Som.toque("pega"); _estoura(g.eu, Color("#2456c9"), 10)
+				"ergueu": Som.toque("respira"); _estoura(_caido.position - Vector2(0, 27), Estilo.VERDE, 18)
 				"conta": Som.toque("carimbo", 0.8 if g.duo.sinal == "+" else 1.3); _sacode(); _estoura(ev[1], Color(p.cor2), 16)
 				"pulo": Som.toque("lanca")
 				"varreu": Som.toque("passa", 1.3); dentro.bateu(Corpo.VASSOURA)
@@ -81,6 +85,10 @@ func _process(d: float) -> void:
 	_pessoa.visible = g.abertura < 6
 	if _vidro != null:
 		_vidro.position = g.reflexo() + Vector2(0, 27); _vidro.olhar = g.olhar * Vector2(-1, 1); _vidro.andando = _pessoa.andando; _vidro.modulate.a = _pessoa.modulate.a * 0.8
+	if _caido != null:
+		var f: float = g.caido.folego if g.caido != null else 1.0 # não há barra: ele vai ficando de pé
+		var o: Vector2 = g.caido.p if g.caido != null else _caido.position - Vector2(0, 27)
+		_caido.position = o + Vector2(0, 27); _caido.rotation = lerpf(-PI / 2, 0.0, ease(f, 0.7)); _caido.modulate.a = clampf((g.tempo - 0.4) * 3, 0, 1); _caido.humor = "dorme" if f < 0.5 else ""
 	queue_redraw()
 
 ## Quando o tempo para, a tecla que o solta aparece em cima de você; quando é a Una quem segura, ela aparece atrás.

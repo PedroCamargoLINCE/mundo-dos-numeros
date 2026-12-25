@@ -9,6 +9,15 @@ const FALA := {
 	"treze": "Com licença. Desculpa. *Com licença.* Eu varro enquanto pulo.",
 	"menosQuatro": "Já passei por dentro de coisa pior.",
 }
+## O que cada um diz na primeira vez que cai e aparece deitado na caixa de outro.
+const CHAO := {
+	"voce": "Eu estou bem. Eu só estou *deitado*.",
+	"una": "Se você me deixar aqui eu te assombro. Por *dentro*.",
+	"cinco": "Me deixa. O chão me entende. …Não, volta. *Volta.*",
+	"meia": "Fica do meu lado um segundo. Eu desconto depois.",
+	"treze": "Não precisa parar por minha causa. Mas se der…",
+	"menosQuatro": "Daqui de baixo eu conheço tudo. Me puxa assim mesmo.",
+}
 const TEMPO := 0.42 ## um tempo do compasso do Cinco
 const PALMA := 92.0
 const VASSOURA := 88.0

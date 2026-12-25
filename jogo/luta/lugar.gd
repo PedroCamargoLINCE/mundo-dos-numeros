@@ -130,6 +130,9 @@ func avisar(t: String, cor: Color) -> void:
 	var l := Estilo.rotulo(t, 30, cor, Estilo.titulo()); l.add_theme_constant_override("outline_size", 14); l.add_theme_color_override("font_outline_color", Color.WHITE)
 	luta.arena.add_child(l); l.reset_size()
 	l.position = Vector2(clampf(position.x - l.size.x / 2, 16, luta.size.x - l.size.x - 16), position.y - alto_() - 20)
+	# um letreiro nunca passa por cima de outro: o novo sobe um degrau
+	for o in luta.arena.get_children(): if o != l and o.is_in_group("aviso") and Rect2(l.position, l.size).intersects(Rect2(o.position, o.size)): l.position.y = maxf(4.0, o.position.y - l.size.y + 8)
+	l.add_to_group("aviso")
 	var t2 := l.create_tween(); t2.tween_property(l, "position:y", l.position.y - 62, 0.9).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT); t2.tween_property(l, "modulate:a", 0.0, 0.3); t2.tween_callback(l.queue_free)
 
 func trocar(v: Vector3i) -> void:

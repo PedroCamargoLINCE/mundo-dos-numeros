@@ -80,6 +80,7 @@ func _ir() -> void:
 			pr.m.batalhar({ "aula": ["grude@14", "grude@21"], "igual": ["oito"], "una": ["umUm@17"], "muda": ["umUm@17"], "avesso": ["juros@-12"] }.get(como, Array(como.get_slice("_", 0).split(","))), {}); await seg(1.2)
 			for i in pr.luta.b.inimigos: i.intencao = { "t": "atacar", "alvo": pr.m.e.grupo[-1] }; i.memoria.golpes = 1 if "segundo" in a else 0
 			for x in a: if x.begins_with("moldura="): pr.luta.b.inimigos[0].intencao.merge({ "moldura": x.trim_prefix("moldura="), "jeito": "chaveiros" if a[1].begins_with("carcereiro") else Golpes.JEITO[a[1].get_slice("@", 0)] }, true)
+			for x in a: if x.begins_with("caiu="): pr.luta.b.heroi(x.trim_prefix("caiu=")).vida = 0
 			var cx: Caixa = null
 			for q in 900:
 				if pr.luta.modo == "acao": pr.luta.escolheu.emit({ "t": "passar" })
@@ -87,6 +88,7 @@ func _ir() -> void:
 				for f in pr.luta.get_children(): if f is Caixa: cx = f
 				if cx != null: break
 			if cx == null: print(">> a caixa não abriu"); quit(1); return
+			if cx.g.caido != null: cx.g.eu = cx.g.caido.p + Vector2(34, 0)
 			for s in a[2].split(","):
 				# em vez de um tempo: triz (a grade em cima de você), grito (a Una falando), solto (vocês separados)
 				while is_instance_valid(cx) and not (cx.g.tempo >= float(s) if s.is_valid_float() else { "triz": cx.dentro._triz >= 1, "grito": cx.dentro._t < 0.3, "solto": cx.g.abertura > 80 }[s]): await process_frame
