@@ -34,11 +34,9 @@ static func caixa(m: Mundo) -> void:
 ## Ao dormir. Devolve se chegou carta. Com a marca `semCorreio`, que é da história, nenhuma carta sai nem chega, e ninguém diz por quê.
 static func noite(m: Mundo) -> bool:
 	var e := m.e
-	if tem(e, "cafe"): e.bandeiras.cafe = 1
 	if not m.v("vale") or m.v("semCorreio"): return false
 	var r: Dictionary = TODAS[m.v("receitas")]
 	e.bandeiras.erase("vale"); e.bandeiras.receitas = m.v("receitas") + 1
-	if r.id == "cafe": e.bandeiras.cafe = 1
 	await Roteiro.rodar("receita_" + r.id, m)
 	await m.ui.efeito("dom", { "nome": r.nome, "sobre": r.sobre })
 	return true
