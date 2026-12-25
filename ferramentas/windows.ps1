@@ -1,5 +1,5 @@
 # Abre o programa exportado num Windows de verdade, como uma pessoa abriria: extrai o zip, espera o título, começa um jogo,
-# anda, fecha pelo X, abre de novo e continua. Fotografa cada passo em fotos/. Usado pelo GitHub (.github/workflows/testes.yml).
+# anda, fecha pelo X, abre de novo e continua. Leva uns dois minutos, e nesse tempo o teclado é dele. Fotografa cada passo em fotos/. Usado pelo GitHub (.github/workflows/testes.yml).
 #   pwsh ferramentas/windows.ps1 <pasta com o .zip>
 param([string]$Pasta = "exportado")
 $ErrorActionPreference = "Stop"
@@ -10,6 +10,9 @@ public static class W {
   [DllImport("user32.dll")] public static extern void keybd_event(byte vk, byte sc, uint f, UIntPtr x);
   [DllImport("user32.dll")] public static extern uint MapVirtualKey(uint c, uint t);
   [DllImport("user32.dll")] public static extern bool SetForegroundWindow(IntPtr h);
+  [DllImport("user32.dll")] public static extern IntPtr GetForegroundWindow();
+  [DllImport("user32.dll")] public static extern bool GetWindowRect(IntPtr h, out R r);
+  public struct R { public int E, C, D, B; }
   [DllImport("user32.dll")] public static extern bool SetProcessDPIAware();
   public static void Tecla(byte vk, int ms, bool ext) { byte s = (byte)MapVirtualKey(vk, 0); uint e = ext ? 1u : 0u; keybd_event(vk, s, e, UIntPtr.Zero); System.Threading.Thread.Sleep(ms); keybd_event(vk, s, e | 2u, UIntPtr.Zero); }
 }
@@ -29,20 +32,29 @@ $exe = Get-ChildItem programa -Recurse -Filter *.exe | Select-Object -First 1
 
 function Foto($nome) {
   $r = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
+  if (-not $env:CI) { # no computador de alguém, só a janela do jogo entra na foto, e só se ela estiver na frente
+    if ([W]::GetForegroundWindow() -ne $script:janela) { "foto $nome pulada: o jogo não está na frente"; return }
+    $w = New-Object W+R; [W]::GetWindowRect($script:janela, [ref]$w) | Out-Null
+    $r = [System.Drawing.Rectangle]::Intersect([System.Drawing.Rectangle]::FromLTRB($w.E, $w.C, $w.D, $w.B), [System.Windows.Forms.SystemInformation]::VirtualScreen)
+  }
   $b = New-Object System.Drawing.Bitmap $r.Width, $r.Height
   $g = [System.Drawing.Graphics]::FromImage($b); $g.CopyFromScreen($r.Location, [System.Drawing.Point]::Empty, $r.Size)
   $b.Save((Join-Path (Resolve-Path fotos) "$nome.png")); $cores = @{}
-  for ($i = 0; $i -lt 600; $i++) { $cores[$b.GetPixel((Get-Random -Maximum $r.Width), (Get-Random -Maximum $r.Height)).ToArgb()] = 1 }
+  for ($i = 0; $i -lt 600; $i++) { $cores[$b.GetPixel((Get-Random -Maximum $b.Width), (Get-Random -Maximum $b.Height)).ToArgb()] = 1 }
   $g.Dispose(); $b.Dispose(); "foto $nome, $($cores.Count) cores"
 }
-function Tecla($vk, $ms = 90, $ext = $false) { [W]::Tecla($vk, $ms, $ext); Start-Sleep -Milliseconds 350 }
+# Tecla nenhuma sai se o jogo não estiver na frente: ela cairia na janela que a pessoa está usando.
+function Tecla($vk, $ms = 90, $ext = $false) {
+  if ([W]::GetForegroundWindow() -ne $script:janela) { throw "o jogo saiu da frente; parei de apertar teclas" }
+  [W]::Tecla($vk, $ms, $ext); Start-Sleep -Milliseconds 350
+}
 function Abrir() {
   $p = Start-Process $exe.FullName -PassThru; $t = Get-Date
   while ($p.MainWindowHandle -eq 0 -and -not $p.HasExited -and ((Get-Date) - $t).TotalSeconds -lt 60) { Start-Sleep -Milliseconds 300; $p.Refresh() }
   if ($p.HasExited) { throw "o programa fechou sozinho ao abrir, código $($p.ExitCode)" }
   if ($p.MainWindowHandle -eq 0) { throw "a janela não apareceu em 60 segundos" }
   "janela em $([math]::Round(((Get-Date) - $t).TotalSeconds, 1)) s: $($p.MainWindowTitle)" | Out-Host
-  [W]::SetForegroundWindow($p.MainWindowHandle) | Out-Null; Start-Sleep 6
+  $script:janela = $p.MainWindowHandle; [W]::SetForegroundWindow($script:janela) | Out-Null; Start-Sleep 6
   return $p
 }
 function Vivo($p, $onde) { $p.Refresh(); if ($p.HasExited) { throw "o programa caiu em: $onde (código $($p.ExitCode))" }; if (-not $p.Responding) { $script:falhas += "não responde em: $onde" } }
@@ -70,6 +82,6 @@ $fs = Get-ChildItem fotos -Filter *.png | Sort-Object Name; $n = [math]::Ceiling
 $folha = New-Object System.Drawing.Bitmap 1600, (450 * [math]::Max(1, $n)); $g = [System.Drawing.Graphics]::FromImage($folha); $g.InterpolationMode = "HighQualityBicubic"
 for ($i = 0; $i -lt $fs.Count; $i++) { $im = [System.Drawing.Image]::FromFile($fs[$i].FullName); $g.DrawImage($im, ($i % 2) * 800, [math]::Floor($i / 2) * 450, 800, 450); $im.Dispose() }
 $g.Dispose(); $folha.Save((Join-Path (Resolve-Path fotos) "folha.jpg"), [System.Drawing.Imaging.ImageFormat]::Jpeg)
-"::group::folha.jpg em base64"; $b = [Convert]::ToBase64String([IO.File]::ReadAllBytes((Join-Path (Resolve-Path fotos) "folha.jpg"))); for ($i = 0; $i -lt $b.Length; $i += 4000) { "@@" + $b.Substring($i, [math]::Min(4000, $b.Length - $i)) }; "::endgroup::"
+if ($env:CI) { "::group::folha.jpg em base64"; $b = [Convert]::ToBase64String([IO.File]::ReadAllBytes((Join-Path (Resolve-Path fotos) "folha.jpg"))); for ($i = 0; $i -lt $b.Length; $i += 4000) { "@@" + $b.Substring($i, [math]::Min(4000, $b.Length - $i)) }; "::endgroup::" }
 if ($falhas) { $falhas | ForEach-Object { "::error::$_" }; exit 1 }
 "O programa abriu, jogou, salvou, fechou e continuou."
