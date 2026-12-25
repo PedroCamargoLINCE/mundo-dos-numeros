@@ -12,7 +12,7 @@ const CASA := 330.0 ## onde a cama corre quando ninguém mexe
 const RODAS := 5
 const BOAS := [["−", 3], ["−", 5], ["−", 8], ["−", 9], ["÷", 2], ["÷", 3]]
 const RUINS := [["+", 4], ["+", 7], ["×", 2]]
-const TIPOS := { "fuga": ["barril", "buraco", "barraca"], "queda": ["casaPatio", "cadeiraCai", "viga"], "lago": ["buracoGelo", "blocoGelo", "racha"] }
+const TIPOS := { "fuga": ["barril", "buraco", "barraca"], "queda": ["casaPatio", "cadeiraCai", "viga"], "lago": ["buracoGelo", "pedra", "caixote"] }
 const QUEDA := 34.0 ## segundos de queda; na metade passa-se do zero
 
 var y := 1.5 ## faixa, com meio-termo

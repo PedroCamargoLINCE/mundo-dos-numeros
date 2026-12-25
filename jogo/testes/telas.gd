@@ -109,6 +109,13 @@ func _ir() -> void:
 			await jogar(estado("vila", "8:b", { "grupo": ["voce", "cinco", "meia"], "valor": "8" })); pr.robo = true; pr.palco.p = Paletas.TODAS.parelha; pr.corrida(Corrida.new(Bichos.FUGA, 4))
 			await seg(5.0); await foto("corrida0")
 			for i in 5: await seg(float(a[1]) if a.size() > 1 else 3.0); await foto("corrida%d" % (i + 1))
+		"queda": # a queda do começo do ato 4: antes do zero, o zero e depois
+			await jogar(estado("patioVazio", "c:b", { "grupo": ["voce", "cinco", "meia", "treze"], "valor": "13" })); pr.robo = true; pr.corrida(Corrida.new([], 4, "queda"))
+			await seg(5.0); await foto("queda0"); await seg(7.0); await foto("queda1"); await seg(6.3); await foto("queda2"); await seg(2.0); await foto("queda3"); await seg(8.0); await foto("queda4")
+		"carrinho": # o carrinho de sorvete no lago que quebra, no fim do ato 4
+			await jogar(estado("vermelho", "M:b", { "grupo": ["voce", "cinco", "meia", "menosQuatro"], "valor": "-7" })); pr.robo = true; pr.corrida(Corrida.new(Bichos.LAGO, 4, "lago"))
+			await seg(5.0); await foto("carrinho0")
+			for i in 4: await seg(float(a[1]) if a.size() > 1 else 5.0); await foto("carrinho%d" % (i + 1))
 		"ajustes":
 			await jogar(estado("vila", "8:b", {})); pr.abrir_caderno(); await seg(0.6); pr.aberto._abrir(5); await seg(0.6); await foto("ajustes")
 		"longa": # a fala mais comprida do jogo tem de caber na caixa
