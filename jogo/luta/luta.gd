@@ -231,6 +231,8 @@ func _esquivar():
 	if not _dizem_juntos.is_empty():
 		var bando := Testemunhas.bando(_dizem_juntos); casa.m.e.bandeiras["juntos_" + bando] = 1
 		await inim[_dizem_juntos.uid].dizer(Testemunhas.JUNTOS[bando], robo); _dizem_juntos = {}
+	elif c.g.caido != null and not casa.m.v("chao_" + c.g.caido.id):
+		casa.m.e.bandeiras["chao_" + c.g.caido.id] = 1; await her[c.g.caido.id].dizer(Corpo.CHAO[c.g.caido.id], robo)
 	elif calado and Corpo.FALA.has(alvo.id) and not casa.m.v("corpo_" + alvo.id): # uma novidade de cada vez
 		casa.m.e.bandeiras["corpo_" + alvo.id] = 1; await her[alvo.id].dizer(Corpo.FALA[alvo.id], robo)
 	c.quem = Vestir.heroi(casa.m.e, alvo.id).merged({ "valor": alvo.valor }, true)
@@ -238,6 +240,7 @@ func _esquivar():
 	c.ensina = not casa.m.v("sabeDesviar"); c.casa = casa
 	c.ajuda = [0, mini(3, op.get("caiu", 0)), 3][casa.ajustes.una]
 	if "una" in casa.m.e.grupo or casa.m.v("somou") and not casa.m.v("unaCalada"): c.una_cara = Gente.HEROIS.una
+	if c.g.caido != null: c.caido = Vestir.heroi(casa.m.e, c.g.caido.id).merged({ "valor": b.heroi(c.g.caido.id).valor }, true)
 	add_child(c); c.position = Vector2((size.x - c.size.x) / 2, size.y - c.size.y - 34)
 	await c.fim
 	if c.dela.acabou(): casa.m.e.bandeiras["sabeDesviar"] = 1
@@ -245,6 +248,7 @@ func _esquivar():
 	if c.dela.aprendeu.has("vidro"): casa.m.e.bandeiras["sabeVidro"] = 1
 	c.queue_free(); mesa.visible = true; em_caixa = false; _arrumar()
 	pegos = c.g.pegos
+	if c.g.ergueu != "": await _animar(b.erguer(c.g.ergueu, alvo.id))
 	if pegos.size(): casa.m.e.bandeiras["conheceIgual"] = 1
 	if c.g.pegou_gota: b.pingo(); tinta.tem = b.tinta
 	return c.g.acertos
@@ -267,6 +271,7 @@ func _dentro_da_caixa(alvo: Dictionary, c: Caixa) -> Dictionary:
 	c.dentro.mente = bool(m.v("unaMente"))
 	q.soltar = c.una == 2 and bool(m.v("sabeSoltar"))
 	if q.moldura != "": return q # um aperto de cada vez
+	if b.no_chao() != "" and b.correndo.is_empty(): q.caido = b.no_chao(); return q
 	if c.una == 2 and not m.v("sabeSoltar"):
 		m.e.bandeiras["sabeSoltar"] = 1; q.soltar = true; q.porta = "aula"
 	elif q.soltar and b.dado.randf() < 0.5 and b.atacantes().any(func(a): return N.par(a.valor) and absi(a.valor.x) >= 10): q.porta = "sim"
