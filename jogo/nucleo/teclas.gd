@@ -36,7 +36,7 @@ static func trocar(acao: String, k: int) -> bool:
 
 ## A primeira tecla (ou botão) da ação; as fixas não contam, porque não são de ninguém. -1 se não há.
 static func principal(acao: String, controle := false) -> int:
-	for k in mapa[acao]: if do_controle(k) == controle and not k in [KEY_ESCAPE, KEY_TAB]: return k
+	for k in mapa[acao]: if do_controle(k) == controle and not k in [KEY_ESCAPE, KEY_TAB, JOY_BUTTON_START]: return k
 	return -1
 static func acao_de(k: int) -> String:
 	for a in mapa: if k in mapa[a]: return a

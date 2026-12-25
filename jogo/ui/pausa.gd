@@ -27,6 +27,7 @@ const RITMOS := ["devagar", "normal", "depressa"]
 const UNA := ["nunca", "quando eu cair", "sempre"]
 static func rotulo(casa: Principal, q: String) -> String:
 	match q:
+		"cheia": return "Tela cheia (F11): %s" % ("sim" if casa.ajustes.cheia else "não")
 		"esquiva": return "Desviar dos golpes: %s" % ("você, na mão" if casa.ajustes.esquiva else "automático")
 		"una": return "A Una segura o tempo: %s" % UNA[casa.ajustes.una]
 		"corre": return "Correr: %s" % ("sempre" if casa.ajustes.corre else "segurando a tecla")
@@ -34,7 +35,6 @@ static func rotulo(casa: Principal, q: String) -> String:
 		"painel": return "Painel do mapa: %s" % ("sempre à vista" if casa.ajustes.painel else "some sozinho")
 		"ritmo": return "Ritmo dos golpes: %s" % RITMOS[casa.ajustes.ritmo]
 		"treme": return "Tela treme e pisca: %s" % ("sim" if casa.ajustes.treme else "não")
-		"cheia": return "Tela cheia: %s (F11)" % ("sim" if casa.ajustes.cheia else "não")
 	return q
 static func girar(casa: Principal, q: String) -> void:
 	casa.ajustes[q] = (casa.ajustes[q] + 1) % 3 if q in ["una", "ritmo"] else not casa.ajustes[q]
