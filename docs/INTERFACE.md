@@ -11,6 +11,8 @@ Tudo abaixo é [Claude], para cumprir isso. Vale para todas as frentes. Quem cui
 4. **Uma coisa de cada vez pede atenção.** No máximo dois avisos de canto à vista. Um só letreiro grande. Se duas coisas mudam juntas, a menos importante espera.
 5. **Detalhe mora no caderno.** A tela de jogo responde "o que faço agora?". O caderno responde "o que eu tenho, quem eu sou, o que já aconteceu?". Número que não muda decisão nesta rodada não vai para a tela de jogo.
 
+Quem prefere tudo à vista liga "Painel do mapa: sempre à vista" nos Ajustes (`Painel.sempre`). O padrão continua quieto, e é para o padrão que se desenha.
+
 ## O que cada tela pode ter
 | Tela | Sempre | Aparece e some | Nunca |
 |---|---|---|---|
@@ -27,7 +29,7 @@ O painel do mapa volta inteiro quando o jogador fica três segundos parado, e ao
 2. **Recurso novo** (algo que sobe e desce): um selo em `Painel.selos`, igual ao das vírgulas, que aparece quando o valor muda. Use `Painel.selo(id, peças, le, pinta, fixo)` depois da cena que apresenta o recurso, e avise a frente de design para o desenho.
 3. **Ação nova na luta**: entra na fila de ações da direita (`Luta._mais`). Passou de quatro botões, o grupo vira gaveta, como o bolso. Operando novo entra em `linha_op`, que vira gaveta sozinha com mais de quatro opções.
 4. **Estado novo de inimigo**: muda a cor do selo de intenção (`dados.memoria.animo`: `raiva`, `medo`) e ele diz em voz alta na hora. Não ganha ícone próprio.
-5. **Ganhou, perdeu, aprendeu**: `Principal.aviso(titulo, cor, detalhe)`. Não crie outro sistema de aviso.
+5. **Ganhou, perdeu, aprendeu**: `Principal.aviso(titulo, cor, detalhe, barra)`. Não crie outro sistema de aviso. `barra = [de, para, voltas]` põe no aviso uma barra que enche à vista (é assim que a experiência aparece no fim da luta); subir de nível é um segundo aviso, amarelo, com o que mudou.
 6. **Momento grande** (sinal novo, mudança de valor, memória): um cartão de tela cheia em `ui/cartoes.gd`. Um por cena, no máximo.
 7. **Página nova no caderno**: escreva a função com `_tit`, `_txt` e `_linha`, e só a liste quando a marca da mecânica existir.
 

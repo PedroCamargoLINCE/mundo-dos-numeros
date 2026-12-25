@@ -220,7 +220,7 @@ func _ajustes() -> void:
 	var d := Estilo.botao("Desviar dos golpes: %s" % ("você, na mão" if casa.ajustes.esquiva else "automático"), 22); l1.add_child(d); d.pressed.connect(func(): casa.ajustes.esquiva = not casa.ajustes.esquiva; casa.aplicar_ajustes(); _abrir(5); _entrar())
 	var s := Estilo.botao("Salvar agora", 22); l2.add_child(s); s.pressed.connect(func(): casa.salvar(); s.text = "Salvo"; Som.toque("confirma"))
 	var t := Estilo.botao("Salvar e voltar ao começo", 22); l2.add_child(t); t.pressed.connect(func(): casa.salvar(); fechou.emit(); casa.mostrar_titulo())
-	for par in [["una", "corre"], ["vibra"]]:
+	for par in [["una", "corre"], ["vibra", "painel"]]:
 		var l := HBoxContainer.new(); l.add_theme_constant_override("separation", 14); corpo.add_child(l)
 		for q in par:
 			var b := Estilo.botao(Pausa.rotulo(casa, q), 22); l.add_child(b); b.pressed.connect(func(): Pausa.girar(casa, q); b.text = Pausa.rotulo(casa, q))

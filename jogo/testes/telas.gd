@@ -132,6 +132,7 @@ func _ir() -> void:
 			await seg(0.4); await foto("premio0"); await seg(1.4); await foto("premio1")
 		"painel": # o painel do mapa: quieto ao chegar, inteiro depois de parar, e um aviso de ganho
 			await jogar(estado("vila", "8:b", { "vigilancia": 30, "virgulas": 12, "missoes": { "una": "procurar" }, "ordem_missoes": ["una"], "bandeiras": { "acordou": 1 } }))
+			if a.size() > 1: pr.ajustes.painel = true; pr.aplicar_ajustes(false) # painel sempre: o ajuste de quem quer tudo à vista
 			await seg(11.0); await foto("painel_quieto"); pr.painel._parado = 9.0; await seg(0.6); await foto("painel_inteiro")
 			pr.m.e.virgulas += 5; pr.aviso("+5 vírgulas", Estilo.SOL); pr.aviso("Vestígio de 3", Estilo.FOCO); pr.aviso("Pão na chapa", Estilo.PAPEL, "Recupera 12 de integridade."); await seg(0.8); await foto("painel_ganho")
 		"vezdeles": # vezdeles [bicho@v,bicho@v] [grupo]: a vez deles, com a caixa de esquiva aberta

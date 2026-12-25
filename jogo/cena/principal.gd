@@ -21,7 +21,7 @@ var luta: Luta
 var aberto: Control ## caderno, mesa ou loja na tela
 var titulo_: Titulo
 var placa := PlacaCrivo.new() ## no Pátio, o primo da vez
-var ajustes := { "musica": 0.6, "efeitos": 0.8, "texto": 1.0, "cheia": false, "esquiva": true, "una": 1, "corre": false, "vibra": true }
+var ajustes := { "musica": 0.6, "efeitos": 0.8, "texto": 1.0, "cheia": false, "esquiva": true, "una": 1, "corre": false, "vibra": true, "painel": false }
 var carreira: Carreira
 var pausa: Pausa
 
@@ -95,7 +95,7 @@ func _ler_ajustes() -> void:
 	aplicar_ajustes(false)
 func aplicar_ajustes(gravar := true) -> void:
 	Som.volume_musica = ajustes.musica; Som.volume_efeitos = ajustes.efeitos; Som.ajustar()
-	fala_.velocidade = ajustes.texto; Controle.vibra = ajustes.vibra; palco.corre_sempre = ajustes.corre
+	fala_.velocidade = ajustes.texto; Controle.vibra = ajustes.vibra; palco.corre_sempre = ajustes.corre; painel.sempre = ajustes.painel
 	if DisplayServer.get_name() != "headless":
 		var quer := DisplayServer.WINDOW_MODE_FULLSCREEN if ajustes.cheia else DisplayServer.WINDOW_MODE_WINDOWED
 		if DisplayServer.window_get_mode() != quer and (ajustes.cheia or DisplayServer.window_get_mode() == DisplayServer.WINDOW_MODE_FULLSCREEN): DisplayServer.window_set_mode(quer)
