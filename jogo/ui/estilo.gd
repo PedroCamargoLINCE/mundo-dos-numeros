@@ -94,12 +94,15 @@ const COR_FACCAO := { "primos": "#8a2be2", "pares": "#1f9e6d", "impares": "#e855
 ## As facções de um valor, cada uma com a sua cor.
 static func faccoes(v, borda := 0) -> HBoxContainer:
 	var h := HBoxContainer.new(); h.add_theme_constant_override("separation", 6); h.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	for f in N.faccoes(v).filter(func(x): return x != "inteiros"):
-		var l := rotulo(N.NOME_FACCAO[f], 17, Color.WHITE, texto(750)); l.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-		var s := StyleBoxFlat.new(); s.bg_color = Color(COR_FACCAO.get(f, "#17246b")); s.set_corner_radius_all(9); s.content_margin_left = 9; s.content_margin_right = 9; s.content_margin_top = 0; s.content_margin_bottom = 1
-		if borda: s.border_color = TINTA; s.set_border_width_all(borda); s.content_margin_top = 2; s.content_margin_bottom = 3
-		l.add_theme_stylebox_override("normal", s); h.add_child(l)
+	for f in N.faccoes(v).filter(func(x): return x != "inteiros"): h.add_child(etiqueta_faccao(f, borda))
 	return h
+## Uma facção só, na cor dela. É a mesma etiqueta no painel, na fala, no caderno e no cartão de quando você muda.
+static func etiqueta_faccao(f: String, borda := 0, tam := 17) -> Label:
+	var l := rotulo(N.NOME_FACCAO[f], tam, Color.WHITE, texto(750)); l.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	var s := StyleBoxFlat.new(); s.bg_color = Color(COR_FACCAO.get(f, "#17246b")); s.set_corner_radius_all(int(tam * 0.55)); s.content_margin_left = tam * 0.55; s.content_margin_right = tam * 0.55; s.content_margin_top = 0; s.content_margin_bottom = 1
+	if borda: s.border_color = TINTA; s.set_border_width_all(borda); s.content_margin_top = 2; s.content_margin_bottom = 3
+	l.add_theme_stylebox_override("normal", s)
+	return l
 
 ## Barra de quanto: vida, experiência, o que vier. O texto vai por cima, no meio.
 class Barra extends Control:

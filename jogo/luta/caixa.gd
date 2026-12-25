@@ -68,6 +68,8 @@ func _process(d: float) -> void:
 				"gota": Som.toque("pega"); _estoura(g.eu, Color("#2456c9"), 10)
 				"conta": Som.toque("carimbo", 0.8 if g.duo.sinal == "+" else 1.3); _sacode(); _estoura(ev[1], Color(p.cor2), 16)
 				"pulo": Som.toque("lanca")
+				"varreu": Som.toque("passa", 1.3); dentro.bateu(Corpo.VASSOURA)
+				"palma": Som.toque("nota", 1.5, 0.8); dentro.bateu(Corpo.PALMA)
 				"igual": Som.toque("igualou"); dentro.guardou(); _estoura(g.eu, Estilo.SOL, 18)
 				"solta": Som.toque("rasga", 1.5, 0.6)
 				"junta": Som.toque("soma1", 1.4, 0.6)

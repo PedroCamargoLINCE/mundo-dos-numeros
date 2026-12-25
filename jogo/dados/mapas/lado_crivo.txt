@@ -11,3 +11,12 @@ d cena=ladoOitentaTres
 +c9 46 6 npc Novinha cena=novinha se=amanheceu
 +c81 6 38 npc "Oitenta e Um" cena=oitentaUm parado=1 dir=e se=amanheceu
 +cadeira81 5 38 objeto cadeira cena=cadeiraSol se=amanheceu
++recados 27 4 objeto correio cena=recados se=amanheceu
++varal6 31 5 objeto varalMeias cena=varalLote se="!amanheceu"
++poltrona12 11 9 objeto poltrona cena=poltronaLote se="!amanheceu"
++abajur22 11 14 objeto abajur cena=abajurLote se="!amanheceu" ligado="!amanheceu"
++caixote21 6 14 objeto caixote cena=caixoteLote se="!amanheceu"
++lousa32 11 17 objeto lousa cena=lousaLote
++sonambulo 20 4 npc "Sessenta e Sete" cena=sonambulo se="!amanheceu"
++c18 41 10 npc Dezoito cena=dezoitoLote se=amanheceu
++c38 41 18 npc "Trinta e Oito" cena=trintaOitoLote se=amanheceu
