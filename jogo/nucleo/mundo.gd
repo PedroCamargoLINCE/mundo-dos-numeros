@@ -72,6 +72,7 @@ func ativa(c: Dictionary) -> bool:
 	if c.sumiu: return false
 	if c.tipo == "bicho" and e.vencidos.has("%s:%s" % [e.mapa, c.id]): return false
 	if c.tipo == "item" and v("pegou:%s:%s" % [e.mapa, c.id]): return false
+	if c.has("jeito") and c.has("some") and Jeito.feito(self, c): return false # o que o Treze derrubou saiu do caminho
 	return Roteiro.vale(c.get("se", ""), self)
 
 var _indice = null ## casa → coisa, só enquanto se procura um caminho: perguntar coisa por coisa travava o clique em mapa cheio
@@ -211,6 +212,8 @@ func interagir(c = null) -> bool:
 		await encontrar(c); return true
 	if c.tipo == "porta":
 		await entrar_porta(c); return true
+	if c.has("jeito"): # fresta para a Meia, coisa bamba para o Treze (nucleo/jeito.gd)
+		await rodar(func(): await Jeito.usar(self, c)); return true
 	if c.tipo in ["npc", "loja"] and not c.has("parado"): c.dir = OPOSTA[e.dir]
 	await rodar(func():
 		match c.tipo:
@@ -291,7 +294,7 @@ func tique() -> void:
 		c.dir = lado
 		var p: Vector2i = Vector2i(c.x, c.y) + DIRS[lado]
 		if p == aqui():
-			if ouve: continue
+			if ouve or Jeito.azar(self, c): continue # ouvindo a viola, ou tropeçou no azar do Treze
 			await encontrar(c); return
 		var casa := absi(p.x - c.x0) + absi(p.y - c.y0)
 		if livre(p, true) and (ouve or casa <= int(c.get("raio", 5)) or casa < absi(c.x - c.x0) + absi(c.y - c.y0)):
@@ -495,6 +498,9 @@ func comando(c: String, a: Array, op: Dictionary) -> void:
 		"risca": e.bandeiras.mediu = 1; await Batente.riscar(self, a[0], false, true)
 		"batente": await Batente.noite(self, a[0] if a.size() else "")
 		"mesa": await ui.mesa()
+		"jeito": # jeito <id>: quem sabe mexe na coisa agora, no meio da cena
+			var n = coisa(a[0])
+			if n != null and n.has("jeito"): await Jeito.usar(self, n)
 		"viola": viola.comecar(self, Viola.lugar(self, true), float(a[0]) if a.size() else Viola.OUVE, int(a[1]) if a.size() > 1 else Viola.DURA) # viola [raio] [tiques]
 		"olha":
 			var n = coisa(a[0])

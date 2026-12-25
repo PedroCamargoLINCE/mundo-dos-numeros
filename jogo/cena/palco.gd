@@ -23,6 +23,7 @@ var balao := Balao.new()
 var clarao := ClaraoNo.new() ## a nevasca: tudo branco, menos as sombras
 var mao := MaoNo.new() ## a mão esquerda: o selo ao lado do balão e a mão que vai e volta
 var viola := ViolaNo.new() ## a viola do Cinco: ele parado tocando, os números que sobem, o selo do estalo
+var jeito := JeitoNo.new() ## a Meia na fresta, a pilha que cai perto do Treze, a ronda que tropeça
 var eu: Pessoa
 var vidro: Pessoa ## o reflexo que anda do outro lado do espelho
 var atras: Array[Pessoa] = []
@@ -51,7 +52,7 @@ signal pisou
 signal mexer(c)
 
 func _ready() -> void:
-	add_child(chao); add_child(pedras); pedras.z_index = -1; add_child(pilha); add_child(camera); add_child(balao); add_child(mao); mao.z_index = 51; add_child(viola); viola.z_index = 49; viola.palco = self; add_child(clarao); clarao.z_index = 40; add_child(ensino); add_child(rastro_); rastro_.palco = self; ensino.palco = self; ensino.z_index = 51; add_child(poeira); poeira.z_index = -1
+	add_child(chao); add_child(pedras); pedras.z_index = -1; add_child(pilha); add_child(camera); add_child(balao); add_child(mao); mao.z_index = 51; add_child(viola); viola.z_index = 49; viola.palco = self; add_child(jeito); jeito.palco = self; add_child(clarao); clarao.z_index = 40; add_child(ensino); add_child(rastro_); rastro_.palco = self; ensino.palco = self; ensino.z_index = 51; add_child(poeira); poeira.z_index = -1
 	pilha.y_sort_enabled = true
 	camera.position_smoothing_enabled = true; camera.position_smoothing_speed = 7.0
 	balao.z_index = 50; chao.z_index = -2 # tapetes de saída e chapas ficam em -1, entre o chão e os pés
@@ -273,7 +274,7 @@ func _bichos(d: float) -> void:
 		elif c.tipo != "bicho" and n.position.distance_to(eu.position) < 150 and MaoNo.de_frente(c, eu.position - n.position): n.olhar = (eu.position - n.position).normalized()
 		elif c.tipo == "bicho" and c.get("viu", false): n.olhar = (eu.position - n.position).normalized()
 		else: n.olhar = Vector2(Mundo.DIRS[c.dir])
-		if c.tipo == "bicho" and not m.ocupado and not travado and m.ativa(c) and c.pausa <= 0 and not c.has("ouve") and n.position.distance_to(eu.position) < 40: parar(); m.encontrar(c)
+		if c.tipo == "bicho" and not m.ocupado and not travado and m.ativa(c) and c.pausa <= 0 and not c.has("ouve") and n.position.distance_to(eu.position) < 40 and not (c.get("viu", false) and Jeito.azar(m, c)): parar(); m.encontrar(c)
 
 ## Um “!” quando o fiscal acha você e um “?” quando perde.
 func _exclama(n: Pessoa, viu: bool) -> void:
@@ -365,7 +366,7 @@ func _seguir(d: float) -> void:
 	for i in atras.size():
 		var k := (i + 1) * 9
 		var n := atras[i]
-		if viola.segura(n): continue # está tocando: fica onde o estalo pegou
+		if viola.segura(n) or n == jeito.solto: continue # está tocando, ou foi fazer o que só ele faz
 		var para: Vector2 = rastro[k] if rastro.size() > k else n.position
 		n.andando = n.position.distance_to(para) > 3
 		if n.andando: n.olhar = (para - n.position).normalized()

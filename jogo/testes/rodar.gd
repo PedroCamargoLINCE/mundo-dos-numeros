@@ -20,6 +20,7 @@ func _tudo() -> void:
 	await batente(); await fiado(); await vestir(); manias()
 	await TesteMao.conferir(self)
 	await TesteViola.conferir(self)
+	await TesteJeito.conferir(self)
 	TesteGelo.conferir(self)
 	if not "regras" in OS.get_cmdline_user_args(): await historia()
 	for x in erros: printerr("FALHOU  ", x)
@@ -421,6 +422,7 @@ func historia() -> void:
 		for f in r.falhas: e(false, f)
 		ig(r.m.e.mapa, "crivoEstrada", "saiu para o Crivo"); ig(r.m.e.grupo, ["voce", "cinco", "meia"], "grupo"); ig([r.m.e.itens.get("limiteBaixo"), r.m.e.itens.get("limiteCima")], [1, 1], "os dois limites"); ig(r.m.e.memorias.size(), 9, "memórias")
 		for q in ["alma", "porta", "naoachado"]: ig(r.m.e.missoes.get(q), "feita", "missão " + q)
+		ig([r.m.v("jeito:avulsos1:F"), r.m.v("jeito:avulsos1:E"), r.m.v("jeitos.meia")], [1, 1, 2], "a Meia: a fresta da chegada e a que você achou")
 		for l in r.lutas: e(l.fim == "vitoria", str(l))
 		teste("O Crivo, semente %d" % semente)
 		r.lutas = []

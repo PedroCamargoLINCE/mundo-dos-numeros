@@ -318,7 +318,7 @@ dentro
 entrar entrarCartorio
 base _
 grade
-!!!!!!!!!!!!!!!!!!!!!!!
+!!!F!!!!!!!!!!!!!!!!!!!
 !@@_@_u______u_@_@@@_@!
 !__________D__________!
 !______&&&&&&&&&______!
@@ -334,6 +334,7 @@ grade
 !_____________________!
 !!!!!!!!!!!s!!!!!!!!!!!
 coisas
+F objeto fresta jeito=meia chao=! virgulas=14 texto="Do outro lado ficam os fundos das gavetas do Doutor. São bem mais fundas do lado de lá. Numa delas, catorze vírgulas e um formulário de achados, em branco."
 s porta parelha c:b saida
 G portao =1000 cena=portaoCartorio
 D npc "Doutor Meia-Meia-Meia" cena=doutor dir=b
@@ -353,7 +354,7 @@ abrigo
 entrar entrarAvulsos
 base _
 grade
-!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+!!!F!!!!!!!!E!!!!!!!!!!!!!!!!!!!!!!!
 !__i________________!________n_____!
 !_____h_h_h_h_h_h___!_h____________!
 !___________________!___X________h_!
@@ -374,6 +375,8 @@ grade
 !___________________!______________!
 !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 coisas
+E objeto fresta jeito=meia chao=! vestigio=9 texto="Do outro lado passa o cano da goteira. A Meia volta molhada até a metade, que nela é quase tudo, com um vestígio de *9* que alguém escondeu no seco."
+F objeto fresta jeito=meia chao=! virgulas=12 texto="Ela volta com um saquinho de pano. Doze vírgulas e uma etiqueta do cartório: “retido na entrada”."
 i marca
 A portao m12 cena=portaoDozes
 B portao quadrado cena=portaoQuadrados

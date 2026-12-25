@@ -53,8 +53,24 @@ Como entra (as quatro batidas de `docs/FRENTES.md`):
 
 Nada fica fixo na tela. Marcas: `violaSolta`, `violas` (quantos estalos), `chapeu` (vírgulas ganhas tocando), `ouviu.Nome`. Jogo salvo de antes, com o Cinco no grupo, já vem com `violaSolta`.
 
+## O jeito de cada um (`nucleo/jeito.gd`, `cena/jeito_no.gd`)
+Cada um do grupo faz no mapa uma coisa que só ele faz. Tudo sai do Z de sempre, em cima de uma coisa do mapa com `jeito=`. Sem a pessoa no grupo o narrador só olha, e é assim que o mundo mostra a fresta e a pilha muito antes de alguém poder mexer nelas.
+
+- **A Meia passa por fresta** (`objeto fresta jeito=meia`, numa parede com face: `chao=!` na fileira de cima da sala). Sem ela: "Passa meia pessoa, se tanto." Com ela: entra, demora, volta com o que a fresta guarda. Vírgulas ela racha no meio ("taxa de fresta"; a ímpar que sobra é sua). Vestígio e item vêm inteiros, porque não dá para partir.
+- **Perto do Treze, o que está bambo cai** (`objeto pilhaBamba jeito=treze`, com `some=1` para sair do caminho). Sem ele: "Só cai com muito azar." Com ele: pede licença, cai, pede desculpa.
+- **O azar do Treze** não precisa de mapa: com ele no grupo, a primeira vez que cada ronda ia pegar você, o Bernardo (o gato preto) cruza na frente, ela tropeça e fica uns três segundos no chão. Uma vez por ronda, por visita ao mapa. Se é você que anda para cima dela, não vale.
+
+O que a coisa guarda vai escrito nela, como num item: `virgulas=`, `vestigio=`, `item=`, `texto=` (o que o narrador conta), `abre=<porta do mesmo mapa>`, `cena=`, e `antes=` para trocar a frase de quem ainda não tem a pessoa. Numa cena, `jeito <símbolo>` manda quem sabe mexer agora.
+
+Como entram:
+1. *O mundo mostra antes.* A fresta do cartório fica entre os armários, na sala em que a Meia está na fila: "passa meia pessoa". A pilha da Baixa fica ao lado de onde o Treze varre: "só cai com muito azar". O azar já estava na boca dele: "Todo mundo tropeça, e eu sempre estou perto."
+2. *Segura.* Chegando ao depósito dos avulsos, logo depois de entrar no grupo, a Meia vê a fresta sozinha, entra e volta com doze vírgulas. Entrega seis (`frestaEstreia`).
+3. *Sozinho.* Há outra fresta na mesma sala, e o balão de olhar aparece nela como em qualquer objeto.
+4. *Misturada.* `abre=` e `some=1` viram atalho e caminho: fica para os mapas dos atos 4 e 5.
+
+Marcas: `jeito:mapa:símbolo`, `jeitos.meia`, `jeitos.treze`, `viuJeito.meia`, `viuJeito.treze`, `azares`.
+
 ## Na fila
-- **A Meia em frestas** e **o Treze derrubando coisa**.
 - **Caixotes numerados**: empurrou um contra o outro, somou.
 - **Procurado pelo número**: o cartaz procura um valor, e você pode deixar de ser ele.
 - **Par ou ímpar** nos bares.

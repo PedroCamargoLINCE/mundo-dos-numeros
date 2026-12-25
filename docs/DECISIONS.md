@@ -53,3 +53,5 @@
 | 2026-12-25 | Bicho que ouve a viola não começa luta nem esbarrando, e o perigo volta quando a música acaba | Se o toque continuasse valendo, a música só servia em rua larga. Assim ela serve em qualquer lugar e o risco é o relógio |
 | 2026-12-25 | Cada pessoa paga a viola uma vez só no jogo (uma vírgula) | Recompensa por tocar em lugar novo sem virar máquina de dinheiro |
 | 2026-12-25 | A `main` só recebe pela fila: etiqueta `fila` no pull request | Com dez frentes e checagem de cinco minutos, uma atropelava a outra, e a `main` ficou sem lutas por uma junção à mão |
+| 2026-12-25 | Cada um do grupo tem um jeito no mapa: a Meia passa por fresta, perto do Treze o que está bambo cai, e a ronda tropeça uma vez no azar dele | Quem anda atrás de você passa a servir para alguma coisa fora da luta, e o mundo pode mostrar a porta antes da chave |
+| 2026-12-25 | A Meia fica com metade das vírgulas que busca | "Vale um meio, cobra inteiro": a regra é a piada dela, e ensina sozinha por que vestígio e item valem mais numa fresta |

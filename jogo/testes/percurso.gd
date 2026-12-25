@@ -51,7 +51,7 @@ static func parelha(r) -> void:
 	await r.ir("1 2 b n u G m D")
 
 static func avulsos(r) -> void:
-	await r.ir("1 2 3 4 b f k 0 6 M[base,*6] A W T e t N[*3] X n")
+	await r.ir("1 2 3 4 E b f k 0 6 M[base,*6] A W T e t N[*3] X n")
 	await r.ir("y Q W t M[*3] C D a c b f t u N[base,/2] E K")
 
 static func palacio(r) -> void:

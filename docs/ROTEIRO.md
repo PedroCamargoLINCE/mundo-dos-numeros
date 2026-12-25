@@ -48,6 +48,7 @@ O recuo diz o que está dentro do quê. `*palavra*` sai colorida. `{valor}` vira
 | `corrida fuga` | a fuga em faixas (`nucleo/corrida.gd`); as ondas ficam em `Bichos.FUGA` |
 | `espelho` | põe o reflexo de volta onde começou |
 | `viola [raio] [tiques]` | o Cinco toca na casa da sua frente (ou atrás, se a da frente estiver ocupada); quem está até `raio` casas vira para ouvir. A música segue depois da cena e acaba sozinha (`docs/MECANICAS.md`) |
+| `jeito símbolo` | quem sabe mexe agora na coisa do mapa que tem `jeito=` (a Meia na fresta, o Treze na pilha) |
 | `risca id` · `batente "no poste"` | risca alguém no batente na hora (mesmo sem nível sobrando) · faz a noite de medir, se houver risco para gastar (veja `docs/PROGRESSAO.md`) |
 | `vigia n` · `cura` · `mesa` · `salva` · `cena outra` · `fim` | o que o nome diz |
 
@@ -97,7 +98,7 @@ Um chão de 10×10 com números de 1 a 100. `patio x y chamadas…` diz onde fic
 | `gatilho cena=x` · `marca` | roda ao pisar · ponto de chegada |
 | `bicho resto@2 resto@1 [manso=1] [raio=3]` | passeia e persegue; todos os nomes entram na mesma luta. `corre=1` acha o caminho até você e corre (perseguição) |
 
-Qualquer coisa aceita `se="condição"` e `chao=:`. `toca=1` numa pessoa faz dela um músico de rua: sobem números dela, e quem está até oito casas já aparece virado para ouvir. Num mapa com `clarao`, `escuro=3` faz a coisa abrir uma sombra de três casas em volta dela, parada ou andando.
+Qualquer coisa aceita `se="condição"` e `chao=:`. `jeito=meia` ou `jeito=treze` faz da coisa algo em que só essa pessoa mexe (visuais `fresta` e `pilhaBamba`; o que ela guarda vai em `virgulas=`, `vestigio=`, `item=`, `texto=`, `abre=`, `cena=`; `some=1` tira do caminho; `antes=` troca a frase de quem ainda não tem a pessoa). `toca=1` numa pessoa faz dela um músico de rua: sobem números dela, e quem está até oito casas já aparece virado para ouvir. Num mapa com `clarao`, `escuro=3` faz a coisa abrir uma sombra de três casas em volta dela, parada ou andando.
 
 ## O resto
 O que cada pessoa leva no bolso, para a mão esquerda, fica em `bolsos.gd`, quem tem o que dizer depois de ouvir a viola do Cinco fica em `plateia.gd` (nome → cena), e as regras das duas em `docs/MECANICAS.md`. Gente e heróis em `gente.gd` (`chama` é o nome que aparece quando a mesma pessoa tem duas roupas), inimigos em `bichos.gd`, missões em `missoes.gd`, itens em `itens.gd`, memórias da Una em `memorias.gd`. Músicas em `ferramentas/musicas.py`; depois de mexer, `python3 ferramentas/som.py nome`.

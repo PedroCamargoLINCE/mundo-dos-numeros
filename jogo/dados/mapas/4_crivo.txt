@@ -34,12 +34,13 @@ grade
 ^^.........:/..:*......:....*..:../.:........^^^
 ^^^..q::::::::::::::::::8:::::::::::::::::l...^^
 ^^^.................PPP:PPP............"...,..^^
-^^.".*.....,.q....".t.PQP.g.K........,q.......^^
+^^.".*.....,.q..j.".t.PQP.g.K........,q.......^^
 ^^^,#...q........".Y..314.......q..,."........^^
 #######################G########################
 #######################:########################
 #######################S########################
 coisas
+j objeto pilhaBamba jeito=treze some=1 virgulas=13 antes="Uma pilha de caixotes, bem firme. Só cai com muito azar." texto="Os caixotes caem um de cada vez, com intervalo, como quem tem educação. No meio da madeira, treze vírgulas."
 N porta crivoEstrada S:c trilha chao=:
 S porta crivo N:b trilha chao=:
 G portao primo cena=portaoCrivo chao=: fechado="!passouPorteiro" solto=amanheceu
