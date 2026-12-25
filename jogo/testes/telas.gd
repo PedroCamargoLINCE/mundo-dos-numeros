@@ -80,6 +80,7 @@ func _ir() -> void:
 			pr.m.batalhar({ "aula": ["grude@14", "grude@21"], "igual": ["oito"], "una": ["umUm@17"], "muda": ["umUm@17"], "avesso": ["juros@-12"] }.get(como, Array(como.get_slice("_", 0).split(","))), {}); await seg(1.2)
 			for i in pr.luta.b.inimigos: i.intencao = { "t": "atacar", "alvo": pr.m.e.grupo[-1] }; i.memoria.golpes = 1 if "segundo" in a else 0
 			for x in a: if x.begins_with("moldura="): pr.luta.b.inimigos[0].intencao.merge({ "moldura": x.trim_prefix("moldura="), "jeito": "chaveiros" if a[1].begins_with("carcereiro") else Golpes.JEITO[a[1].get_slice("@", 0)] }, true)
+			for x in a: if x.begins_with("caiu="): pr.luta.b.heroi(x.trim_prefix("caiu=")).vida = 0
 			var cx: Caixa = null
 			for q in 900:
 				if pr.luta.modo == "acao": pr.luta.escolheu.emit({ "t": "passar" })
@@ -87,6 +88,7 @@ func _ir() -> void:
 				for f in pr.luta.get_children(): if f is Caixa: cx = f
 				if cx != null: break
 			if cx == null: print(">> a caixa não abriu"); quit(1); return
+			if cx.g.caido != null: cx.g.eu = cx.g.caido.p + Vector2(34, 0)
 			for s in a[2].split(","):
 				# em vez de um tempo: triz (a grade em cima de você), grito (a Una falando), solto (vocês separados)
 				while is_instance_valid(cx) and not (cx.g.tempo >= float(s) if s.is_valid_float() else { "triz": cx.dentro._triz >= 1, "grito": cx.dentro._t < 0.3, "solto": cx.g.abertura > 80 }[s]): await process_frame
@@ -122,6 +124,9 @@ func _ir() -> void:
 			await jogar(estado("casaVo", "9:b", { "bandeiras": { "acordou": 1 } })); pr.palco.eu.position += Vector2(0, 0); pr.m.e.dir = "c"
 			tecla("confirmar"); await seg(1.6); await foto("fala")
 			pr.fala_.escolher(pr.m.quem("Seu Sete"), "Você, que tem perna boa, não quer procurar no *pomar* para mim?", ["Procuro, sim", "Agora não"]); await seg(2.4); await foto("escolha")
+		"chefe": # chefe [segundos]: a tira de papel com o nome, no começo de uma luta de chefe
+			await jogar(estado("vila", "8:b", { "valor": "2", "sinais": ["+", "−"], "pode_igualar": true, "grupo": ["voce"], "bandeiras": { "acordou": 1, "somou": 1 } }))
+			pr.m.batalhar(["oito"], { "chefe": 1 }); await seg(float(a[1]) if a.size() > 1 else 1.4); await foto("chefe")
 		"efeitos": # efeitos [segundos depois do começo]: cada efeito de golpe (luta/efeitos.gd) em cima de um inimigo, uma foto por efeito
 			await jogar(estado("vila", "8:b", { "valor": "2", "sinais": ["+", "−"], "grupo": ["voce"], "bandeiras": { "acordou": 1, "somou": 1 } }))
 			pr.m.batalhar(["grude@14", "grude@21"], {}); await seg(1.4)
@@ -140,6 +145,21 @@ func _ir() -> void:
 		"mao": # mao [frente]: a mão esquerda no mapa. Pelas costas, o selo ao lado do balão; de frente, o olho de quem está vendo
 			var fr := a.size() > 1
 			await jogar(estado("vila", "8:b" if fr else "8:c", { "virgulas": 12, "bandeiras": { "acordou": 1, "caderno": 1, "maoSolta": 1 } })); pr.m.e.dir = "c" if fr else "b"; await seg(1.0); await foto("mao_frente" if fr else "mao_costas")
+		"acordar": # o primeiro quadro do jogo: você na cama, e o que a tela mostra antes de qualquer tecla
+			pr.jogar(3); await seg(3.0); await foto("acordar1")
+			for i in 12: if pr.m.ocupado: await tecla("confirmar"); await seg(0.5)
+			await seg(1.0); await foto("acordar2"); await tecla("baixo"); await seg(0.25); await foto("acordar3"); await seg(1.0); await foto("acordar4")
+		"viola": # viola [mapa]: o selo do estalo com ronda por perto, e o Cinco tocando com a plateia virada
+			await jogar(estado(a[1] if a.size() > 1 else "desparelha", "7:b", { "virgulas": 12, "valor": "2", "grupo": ["voce", "cinco"], "bandeiras": { "acordou": 1, "caderno": 1, "maoSolta": 1, "somou": 1, "cincoEntrou": 1, "violaSolta": 1 } }))
+			var bi: Array = pr.m.coisas.filter(func(c): return c.tipo == "bicho" and pr.m.ativa(c))
+			print(">> bichos ", bi.size())
+			if bi.size():
+				for d in [Vector2i(0, 4), Vector2i(4, 0), Vector2i(-4, 0), Vector2i(0, -4), Vector2i(0, 3), Vector2i(3, 0)]:
+					if pr.m.livre(Vector2i(bi[0].x, bi[0].y) + d, true): pr.m.e.x = bi[0].x + d.x; pr.m.e.y = bi[0].y + d.y; break
+			else:
+				var un = pr.m.coisa("Unzinho"); if un != null: pr.m.e.x = un.x; pr.m.e.y = un.y + 2
+			pr.m.montar(); pr.mudou_mapa(); await seg(1.2); await foto("viola_selo")
+			await pr.m.mao_esquerda(); await seg(1.6); await foto("viola_toca")
 		"gelo": # gelo [clarao] [lanterna]: a sala de testes do gelo, limpa, na nevasca e na nevasca com a lanterna escura
 			Mapas.ler(TesteGelo.SALA.replace("regiao vila", "regiao abaixo").replace("#b.----s#", "#..----s#").replace("#i.----.#", "#i.----b#"), "teste")
 			if "clarao" in a: Mapas.todos.teste_gelo.clarao = true
@@ -174,6 +194,7 @@ func _ir() -> void:
 			var e := estado("vila", "8:b", { "valor": "8", "nivel": 9, "sinais": ["+", "−", "×", "÷"], "pode_igualar": true, "pode_conluio": true, "grupo": ["voce", "cinco", "meia", "treze"], "vestigios": { "3": 2, "1": 1, "7": 1, "11": 3, "2": 1, "34": 1 }, "itens": { "pao": 2, "cafe": 1, "rapadura": 3, "boaIdeia": 1 }, "bandeiras": { "acordou": 1, "somou": 1 } })
 			await jogar(e); pr.m.batalhar(Array((a[1] if a.size() > 1 else "oito,resto@3,resto@12,resto@27").split(",")), {}); await seg(2.2); await foto("cheia1")
 			pr.luta.linha_sinal.get_child(1).grab_focus(); await seg(0.4); await foto("cheia2")
+			pr.luta.gaveta = "parceiro"; pr.luta._encher(); pr.luta._focar_aba("meia"); await seg(0.4); await foto("cheia_conluio"); pr.luta.gaveta = ""; pr.luta._encher(); await seg(0.2) # a gaveta do conluio aberta, com três colegas
 			pr.luta.escolheu.emit({ "t": "operar", "sinal": "−" }); await seg(0.4); await foto("cheia3")
 		"fundo": # fundo <mapa> <marca> <bicho,bicho…> [grupo]: a luta naquele lugar
 			await jogar(estado(a[1], a[2], { "valor": "8", "sinais": ["+", "−", "×", "÷"], "pode_igualar": true, "grupo": Array(a[4].split(",")) if a.size() > 4 else ["voce", "cinco", "meia"], "bandeiras": { "acordou": 1 } }))

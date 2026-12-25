@@ -48,6 +48,8 @@ var _frente := Vector2.ZERO ## a câmera olha um pouco para onde você vai
 var _quer := 0.0
 var _livre_ha := 0.0 ## há quanto tempo você está solto
 var _arrasta := -1.0 ## botão do mouse seguro desde o chão: você segue a mão
+var _forca := 0.0 ## há quanto tempo você empurra um caixote
+var _tocou := 0
 var escorrega = null ## no gelo: a casa onde o escorregão acaba. Até lá ninguém muda de ideia
 var _tique := 0.0
 var _passada := 0.0
@@ -161,6 +163,7 @@ func _coisa(i: int, c: Dictionary) -> void:
 		"porta": if c.has("trancada") and m.mapa().dentro and c.visual != "saida": n = _obj("vidraca", onde + Vector2(0, 8))
 		elif c.visual == "saida": n = Saida.new(); n.tinta = Color(p.tinta); n.cor = Color(p.cor1); n.position = Vector2(c.x, c.y) * T; pilha.add_child(n); n.z_index = -1
 	if n != null: nos[i] = n
+	if n != null and c.tipo == "objeto": _etiquetas(n, c)
 
 ## A poça de luz de um poste, de noite.
 class Luz extends Node2D:
@@ -231,6 +234,7 @@ func conferir() -> void:
 		if c.has("ligado"): n.texture = Arte.objeto(c.visual, p, { "acesa": Roteiro.vale(c.ligado, m) }).tex
 		if c.tipo == "porta" and n is Sprite2D: n.visible = not m.v("aberta:%s:%s" % [m.e.mapa, c.id])
 		if c.tipo == "portao": n.texture = Arte.objeto("portao", p, { "aberto": m.portao_aberto(c) }).tex
+		if c.has("procurado"): _procurado(n)
 	chao.queue_redraw()
 
 func _process(d: float) -> void:
@@ -280,6 +284,7 @@ func _bichos(d: float) -> void:
 		n.andando = dist > 2
 		n.position = n.position.move_toward(para, (330.0 if c.has("corre") else 170.0 if c.tipo == "bicho" else 130.0) * d)
 		if c.has("corre") and c.get("viu", false) != n.has_meta("viu"): _exclama(n, c.viu)
+		elif c.has("fiscal") and c.get("viu", false) != n.has_meta("viu"): _reconhece(n, c)
 		if n.andando: n.olhar = (para - n.position).normalized()
 		elif m.viola.tocando() and (m.viola.ouvindo(i) or c.has("ouve")): n.olhar = (pe(m.viola.onde.x, m.viola.onde.y) - n.position).normalized() # quem ouve a viola olha para ela, não para você
 		elif c.tipo != "bicho" and n.position.distance_to(eu.position) < 150 and MaoNo.de_frente(c, eu.position - n.position): n.olhar = (eu.position - n.position).normalized()
@@ -338,7 +343,7 @@ func _andar(d: float) -> void:
 	if eu.position == antes: _v = Vector2.ZERO
 	if eu.position == antes and rota.is_empty() and v != Vector2.ZERO: _empurrar()
 	_passo += eu.position.distance_to(antes)
-	if _passo > 46: _passo = 0; Som.passo(m.chao(m.aqui()), m.mapa().regiao); if _v.length() > VEL * 1.3: poeira.solta(eu.position, _v.normalized(), 2)
+	if _passo > 46: _passo = 0; Som.passo(m.chao(m.aqui()), m.mapa().regiao); Som.vidro(m.e); if _v.length() > VEL * 1.3: poeira.solta(eu.position, _v.normalized(), 2)
 	if eu.position != antes:
 		if rastro.is_empty() or rastro[0].distance_to(eu.position) > 6: rastro.push_front(eu.position)
 		if rastro.size() > 60: rastro.resize(60)
@@ -410,8 +415,60 @@ func _deslizar(v: Vector2, passo: float) -> void:
 	else: eu.position.x = move_toward(eu.position.x, alvo_.x, passo)
 ## Encostou numa porta que fica na parede: entra.
 func _empurrar() -> void:
+	var cx = Caixote.em(m, m.aqui() + Mundo.DIRS[m.e.dir])
+	if cx != null: # caixote: precisa fazer um pouco de força, e um empurrão de cada vez
+		var agora := Engine.get_process_frames()
+		_forca = _forca + get_process_delta_time() if agora - _tocou <= 2 else 0.0
+		_tocou = agora
+		if _forca > 0.14: _forca = -0.12; m.empurrar(cx)
+		return
 	var c = m.na_frente()
 	if c != null and c.tipo == "porta" and not m.livre(Vector2i(c.x, c.y)): parar(); m.entrar_porta(c)
+
+## Um caixote andou (e talvez tenha virado um só com outro): o desenho vai atrás.
+func caixote(r: Dictionary) -> void:
+	var i: int = m.coisas.find(r.coisa); var n: Node2D = nos.get(i)
+	if n == null: return
+	Som.toque("passo", 0.7, 0.8)
+	var t := create_tween(); t.tween_property(n, "position", pe(r.coisa.x, r.coisa.y), 0.07 + 0.05 * r.casas)
+	await t.finished
+	if r.juntou == null: return
+	n.visible = false
+	var o: Node2D = nos.get(m.coisas.find(r.juntou))
+	if o == null: return
+	_numero(o, r.juntou.caixote); Som.toque("sinal", 1.3, 0.6); poeira.solta(o.position, Vector2.UP, 6)
+	var p := create_tween(); p.tween_property(o, "scale", o.scale * Vector2(1.25, 0.8), 0.07); p.tween_property(o, "scale", o.scale, 0.2).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	await p.finished
+## Tudo de volta no lugar, com o número de antes.
+func caixotes() -> void:
+	for i in nos:
+		var c: Dictionary = m.coisas[i]
+		if c.has("caixote"): nos[i].position = pe(c.x, c.y); _numero(nos[i], c.caixote)
+	conferir()
+func _numero(n: Node2D, texto: String) -> void:
+	for f in n.get_children(): if f is Placa and f.texto != texto: f.texto = texto; f.queue_redraw()
+
+## O que as mecânicas escrevem em cima de um objeto: o número do caixote, o que a balança quer, quem a Régua procura.
+func _etiquetas(n: Node2D, c: Dictionary) -> void:
+	if c.has("procurado"): n.add_child(_placa("", Vector2(0, -36), 22, false)); _procurado(n)
+	if c.has("caixote"): n.add_child(_placa(c.caixote, Vector2(0, -19), 23)) # numa etiqueta colada na tábua
+	if c.has("balanca"): n.z_index = -1; n.add_child(_placa(Mundo.regra(c.balanca)[0].trim_prefix("só o ").trim_prefix("só "), Vector2(0, -5), 17, false))
+func _procurado(n: Node2D) -> void:
+	var texto := Procurado.no_cartaz(m)
+	for f in n.get_children(): if f is Placa and f.texto != texto: f.texto = texto; f.tam = 22 if texto.length() < 3 else 16 if texto.length() < 6 else 12; f.queue_redraw()
+## Procurado (nucleo/procurado.gd): o fiscal mostra o número que procura. “5!” quando é você, “5?” quando você virou outro.
+func procura(c: Dictionary, numero: String, achou: bool) -> void:
+	var n = nos.get(m.coisas.find(c))
+	if n == null: return
+	if achou: Som.toque("apito", 1.0, 0.6)
+	else: n.olhar = (eu.position - n.position).normalized()
+	var l := Estilo.rotulo(N.texto(numero) + ("!" if achou else "?"), 44, Estilo.CORAL if achou else Color.WHITE, Estilo.titulo())
+	l.add_theme_constant_override("outline_size", 18); l.add_theme_color_override("font_outline_color", Estilo.TINTA); l.position = Vector2(-22, -140); l.z_index = 20; n.add_child(l)
+	var t := create_tween(); t.tween_property(l, "position:y", -172.0, 0.18).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT); t.tween_interval(0.9); t.tween_property(l, "modulate:a", 0.0, 0.25); t.tween_callback(l.queue_free)
+func _reconhece(n: Pessoa, c: Dictionary) -> void:
+	if not c.get("viu", false): n.remove_meta("viu"); return
+	n.set_meta("viu", true)
+	if Procurado.sou(m): procura(c, N.chave(m.valor()), true)
 
 func _chegou() -> void:
 	var c = alvo; parar()
@@ -448,7 +505,7 @@ func _dica() -> void:
 	if _quer > 0:
 		_quer -= get_process_delta_time()
 		if c != null: _quer = 0.0; mexe_com(c); return
-	if c == null or c.tipo in ["bicho", "porta"] or (c.tipo == "portao" and m.portao_aberto(c)): balao.visible = false; return
+	if c == null or c.tipo in ["bicho", "porta"] or (c.tipo == "portao" and m.portao_aberto(c)) or c.has("caixote"): balao.visible = false; return
 	balao.visible = true
 	balao.position = pe(c.x, c.y) + Vector2(0, -92 if c.tipo in ["npc", "loja", "portao"] else -76)
 	if m.e.y < c.y: balao.position = pe(c.x, c.y) + Vector2(-48, -38) # você está na casa de cima: o balão iria tapar a sua cara, então fica do lado (a mão esquerda fica do outro)
