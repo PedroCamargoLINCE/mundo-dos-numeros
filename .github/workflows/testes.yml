@@ -32,6 +32,10 @@ jobs:
         run: if [ -f jogo/testes/musica.gd ]; then T=200 ferramentas/bin/ms; fi
       - name: Histórias de lado
         run: if [ -f jogo/testes/lados.gd ]; then T=300 ferramentas/bin/gd lados; fi
+      - name: Teclas de verdade, e memória em sessão longa
+        run: |
+          if [ -f jogo/testes/tato.gd ]; then T=200 ferramentas/bin/tato; fi
+          if [ -f jogo/testes/memoria.gd ]; then T=200 FPS=60 ferramentas/bin/gd memoria; fi
   tela:
     name: O robô joga pela tela (${{ matrix.parte }} de 2)
     strategy:
