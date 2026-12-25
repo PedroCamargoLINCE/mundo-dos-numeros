@@ -34,7 +34,7 @@ func _ready() -> void:
 	v.add_child(nome); v.add_child(faccao); faccao.add_theme_constant_override("separation", 6); v.add_theme_constant_override("separation", 2)
 	add_child(selos); selos.add_theme_constant_override("separation", 10); selos.mouse_filter = MOUSE_FILTER_IGNORE
 	selo("bolso", [Moeda.new(), dinheiro], func(m: Mundo): return m.e.virgulas, func(m: Mundo): dinheiro.text = Estilo.virgulas(m.e.virgulas); dinheiro.add_theme_color_override("font_color", Estilo.TINTA if m.e.virgulas >= 0 else Color("#c02a1c")))
-	selo("olho", [olho], func(m: Mundo): return m.e.vigilancia, func(m: Mundo): olho.nivel = m.e.vigilancia; _cartaz(m), func(m: Mundo): return m.e.vigilancia >= 50, 6.0) # perigo não se esconde
+	selo("olho", [olho], func(m: Mundo): return m.e.vigilancia * 8 + Procurado.lista(m).size() * 2 + int(Procurado.disfarce(m)), func(m: Mundo): olho.nivel = m.e.vigilancia; _cartaz(m), func(m: Mundo): return m.e.vigilancia >= 50, 6.0) # perigo não se esconde; o selo também volta quando o cartaz ganha número ou você deixa de ser um deles
 	add_child(caixa_obj); caixa_obj.mouse_filter = MOUSE_FILTER_IGNORE; caixa_obj.modulate.a = 0
 	caixa_obj.add_theme_stylebox_override("panel", Estilo.caixa(Estilo.AVISO, 10, 0, 3, 10))
 	objetivo.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; objetivo.custom_minimum_size.x = 400; caixa_obj.add_child(objetivo)
