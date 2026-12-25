@@ -34,7 +34,7 @@ func _ready() -> void:
 	v.add_child(nome); v.add_child(faccao); faccao.add_theme_constant_override("separation", 6); v.add_theme_constant_override("separation", 2)
 	add_child(selos); selos.add_theme_constant_override("separation", 10); selos.mouse_filter = MOUSE_FILTER_IGNORE
 	selo("bolso", [Moeda.new(), dinheiro], func(m: Mundo): return m.e.virgulas, func(m: Mundo): dinheiro.text = Estilo.virgulas(m.e.virgulas); dinheiro.add_theme_color_override("font_color", Estilo.TINTA if m.e.virgulas >= 0 else Color("#c02a1c")))
-	selo("olho", [olho], func(m: Mundo): return m.e.vigilancia, func(m: Mundo): olho.nivel = m.e.vigilancia, func(m: Mundo): return m.e.vigilancia >= 50, 6.0) # perigo não se esconde
+	selo("olho", [olho], func(m: Mundo): return m.e.vigilancia, func(m: Mundo): olho.nivel = m.e.vigilancia; _cartaz(m), func(m: Mundo): return m.e.vigilancia >= 50, 6.0) # perigo não se esconde
 	add_child(caixa_obj); caixa_obj.mouse_filter = MOUSE_FILTER_IGNORE; caixa_obj.modulate.a = 0
 	caixa_obj.add_theme_stylebox_override("panel", Estilo.caixa(Estilo.AVISO, 10, 0, 3, 10))
 	objetivo.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; objetivo.custom_minimum_size.x = 400; caixa_obj.add_child(objetivo)
@@ -58,6 +58,9 @@ func selo(id: String, pecas: Array, le: Callable, pinta: Callable, fixo := Calla
 	for x in pecas: h.add_child(x)
 	selos.add_child(c)
 	_selos[id] = { "caixa": c, "le": le, "pinta": pinta, "fixo": fixo, "fica": fica, "falta": 0.0, "antes": null }
+
+## O que a Régua procura (nucleo/procurado.gd), para o olho mostrar.
+func _cartaz(m: Mundo) -> void: olho.procura = Procurado.no_cartaz(m).replace(" ", ", "); olho.fechado = Procurado.disfarce(m)
 
 ## Traz o painel inteiro de volta por uns segundos (ao fechar o caderno, ao sair de uma loja).
 func lembrar(s := 4.0) -> void:
@@ -114,16 +117,34 @@ class Moeda extends Control:
 		draw_circle(c + Vector2(0.5, -1.5), 3.1, Estilo.TINTA, true, -1, true)
 		draw_colored_polygon(PackedVector2Array([c + Vector2(3.4, -1), c + Vector2(-2.2, 6.4), c + Vector2(-0.6, 0.4)]), Estilo.TINTA)
 
-## O olho da Régua: abre conforme a vigilância.
+## O olho da Régua: abre conforme a vigilância. Quando há número no cartaz, ele vem numa etiqueta ao lado;
+## se você não é nenhum deles, o olho fecha e a etiqueta perde a cor: ela procura outro.
 class Olho extends Control:
 	var nivel := 0: set = _n
+	var procura := "": set = _p ## os números do cartaz, como "5 12"; vazio quando a Régua não procura ninguém
+	var fechado := false: set = _f ## você não é nenhum deles
 	func _init() -> void: custom_minimum_size = Vector2(108, 26); mouse_filter = MOUSE_FILTER_IGNORE
 	func _n(v: int) -> void: if v != nivel: nivel = v; queue_redraw()
+	func _p(v: String) -> void:
+		if v == procura: return
+		procura = v; custom_minimum_size.x = 108 if v == "" else 108 + 22 + _larg(); queue_redraw()
+	func _f(v: bool) -> void: if v != fechado: fechado = v; queue_redraw()
+	func _larg() -> float: return Estilo.titulo().get_string_size(procura, HORIZONTAL_ALIGNMENT_LEFT, -1, 15).x
 	func _draw() -> void:
 		var a := nivel / 100.0; var c := Vector2(16, 14); var ink := Estilo.TINTA
 		var ab := 2.0 + a * 9.0
 		var pts := PackedVector2Array()
 		for i in 25: var k := i / 24.0 * TAU; pts.append(c + Vector2(cos(k) * 15, sin(k) * ab))
-		draw_colored_polygon(pts, Color.WHITE); draw_polyline(pts, ink, 3, true)
-		draw_circle(c, minf(6, ab), Estilo.CORAL if nivel >= 50 else ink, true, -1, true)
-		draw_rect(Rect2(38, 9, 68, 11), Color.WHITE); draw_rect(Rect2(38, 9, 68 * a, 11), Estilo.CORAL if nivel >= 50 else Estilo.SOL); draw_rect(Rect2(38, 9, 68, 11), ink, false, 3)
+		if fechado: # pálpebra descida e três cílios: está de olho fechado para você
+			var arco := PackedVector2Array()
+			for i in 13: var k := i / 12.0 * PI; arco.append(c + Vector2(-cos(k) * 15, sin(k) * 6 - 2))
+			draw_polyline(arco, ink, 3, true)
+			for x in [-8.0, 0.0, 8.0]: draw_line(c + Vector2(x, 5 - absf(x) * 0.2), c + Vector2(x * 1.25, 10 - absf(x) * 0.2), ink, 2.5, true)
+		else:
+			draw_colored_polygon(pts, Color.WHITE); draw_polyline(pts, ink, 3, true)
+			draw_circle(c, minf(6, ab), Estilo.CORAL if nivel >= 50 else ink, true, -1, true)
+		draw_rect(Rect2(38, 9, 68, 11), Color.WHITE); draw_rect(Rect2(38, 9, 68 * a, 11), Estilo.CORAL if nivel >= 50 and not fechado else Estilo.SOL); draw_rect(Rect2(38, 9, 68, 11), ink, false, 3)
+		if procura == "": return
+		var r := Rect2(116, 2, _larg() + 14, 24)
+		draw_style_box(Estilo.caixa(Color.WHITE if fechado else Estilo.CORAL, 6, 0, 3, 0), r)
+		draw_string(Estilo.titulo(), r.position + Vector2(7, 18), procura, HORIZONTAL_ALIGNMENT_LEFT, -1, 15, ink if fechado else Color.WHITE)
