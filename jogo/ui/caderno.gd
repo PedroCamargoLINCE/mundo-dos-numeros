@@ -25,7 +25,7 @@ func _paginas() -> Array: return [
 func _ready() -> void:
 	set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	paginas = _paginas()
-	var f := ColorRect.new(); f.color = Color(Color(casa.palco.p.tinta), 0.72); f.set_anchors_and_offsets_preset(PRESET_FULL_RECT); add_child(f)
+	var f := ColorRect.new(); f.color = Color(Color(casa.palco.p.tinta), 0.9); f.set_anchors_and_offsets_preset(PRESET_FULL_RECT); add_child(f)
 	var folha := Folha.new(); add_child(folha); folha.set_anchors_and_offsets_preset(PRESET_CENTER); folha.offset_left = -560; folha.offset_right = 560; folha.offset_top = -315; folha.offset_bottom = 315
 	var ab := VBoxContainer.new(); ab.add_theme_constant_override("separation", 10); folha.add_child(ab); ab.position = Vector2(56, 44); ab.custom_minimum_size.x = 190
 	var fim := []
