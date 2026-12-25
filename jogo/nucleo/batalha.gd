@@ -35,7 +35,7 @@ static func dano_de(v, forca := 1.0) -> int:
 func _init(hs: Array, ins: Array, op := {}) -> void:
 	if op.has("semente"): dado.seed = op.semente
 	else: dado.randomize()
-	for k in ["sinais", "pode_igualar", "pode_conluio", "pode_fugir", "pode_una", "tinta_max", "ganho", "crivo"]:
+	for k in ["sinais", "pode_igualar", "pode_conluio", "pode_fugir", "pode_una", "tinta_max", "ganho", "crivo", "azar"]:
 		if op.has(k): set(k, op[k])
 	tinta = op.get("tinta", mini(tinta_max, ganho + 2 + op.get("inicio", 0)))
 	vestigios = op.get("vestigios", {}).duplicate()
@@ -326,6 +326,7 @@ func _riscar(i: Dictionary, k: int, ev: Array) -> void:
 
 # ---------- o azar do Treze ----------
 const AZAR := 0.13
+var azar := AZAR ## o gato do Treze pode aumentar
 const AZARES := ["Um gato preto atravessou a luta.", "Passou debaixo de uma escada que não estava ali.", "Caiu um piano. Errou por um palmo. Ele parou para pensar na vida.", "Pisou no próprio cadarço. Está de chinelo.",
 	"Quebrou um espelho. Ninguém trouxe espelho.", "A mãe ligou. Ele disse que não tem mãe. Ela ouviu.", "O sapato esquerdo desistiu.", "Espirrou. Treze vezes.", "Achou uma moeda no chão. Era o olho de alguém.", "Um pombo. Só isso. Um pombo."]
 ## Com o Treze de pé, qualquer um pode perder a vez por puro azar. Chamar antes da vez dos inimigos.
@@ -335,7 +336,7 @@ func sortear() -> Array:
 	var ev := []
 	if not de_pe().any(func(h): return h.vocacao == "azar"): return ev
 	for i in vivos():
-		if i.perde_vez or i.regras.get("sem_azar", false) or dado.randf() >= AZAR: continue
+		if i.perde_vez or i.regras.get("sem_azar", false) or dado.randf() >= azar: continue
 		i.perde_vez = true; i.memoria.azar = "deu azar: perde a vez"
 		ev.append({ "t": "azar", "uid": i.uid, "texto": AZARES[dado.randi() % AZARES.size()] })
 	return ev
