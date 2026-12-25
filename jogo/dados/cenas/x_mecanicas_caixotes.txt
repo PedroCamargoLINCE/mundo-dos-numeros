@@ -1,0 +1,39 @@
+# Caixotes de empurrar (nucleo/caixote.gd). Desenho em docs/MECANICAS.md.
+# Ninguém explica: a placa proíbe, e a proibição é a instrução.
+
+# A tampa no assoalho da carroça do Vinte.
+cena fundoVinte
+  se !viuMesa
+    > Uma tampa no assoalho. Em cima da mesa tem coisa mais urgente.
+    fim
+  se !desceuFundo
+    marca desceuFundo
+    > Uma tampa no assoalho. A carroça do Vinte tem dois fundos, como a bolsa dele.
+  escolha : Embaixo da tampa tem uma escada curta.
+    - Descer.
+      vai fundoFalso s:c
+    - Deixar a tampa quieta.
+      > Você deixa.
+
+# A primeira vez que um caixote encosta em outro, em qualquer lugar do jogo.
+cena caixoteSoma
+  > Os dois caixotes viraram um. Do lado, onde estava pintado um número, agora está pintado outro, maior. A tinta ainda está fresca.
+  se unaVoz
+    Una: Até caixote. E a gente achando que o crime era nosso.
+
+cena gradeFundo
+  > Uma porta de grade, sem fechadura nem maçaneta. No chão, perto dela, a balança.
+
+cena balancaTres
+  > A balança afunda um dedo. A grade do fundo corre para dentro da parede.
+
+cena balancaDez
+  > A balança afunda um dedo. A outra grade corre.
+  se unaVoz
+    Una: Dois, três e cinco. Ele não deixou um quatro aí para confundir. O Vinte é ladrão, mas não é cruel.
+
+cena arrumaFundo
+  > Uma vassoura, com um papel pregado: “bagunçou, arruma”. Você arruma. Os caixotes voltam para o lugar, cada um com o número que tinha.
+
+cena livroVinte
+  > O livro-caixa do Vinte. A coluna “me devem” ocupa o livro inteiro. A coluna “devo” tem uma linha só: “a todo mundo, um pouco”.

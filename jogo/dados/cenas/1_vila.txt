@@ -347,11 +347,13 @@ cena oitoPonte
     Fiscal Oito: De novo você. O regulamento permite que eu também tente de novo.
   luta oito chefe=1 musica=chefe tutorial=igual
   marca venceuOito
+  quadro ponteOito
   Fiscal Oito: O que… o que foi isso? Por um instante eu olhei para você e era *eu*.
   Fiscal Oito: Eu tinha uma irmã. Não. *Você* é que tinha.
   > Ele tira o quepe, olha dentro do quepe, põe o quepe do lado errado.
   Fiscal Oito: Isso não vai constar do relatório.
   Fiscal Oito: Some da minha frente antes que eu me lembre de quem eu sou.
+  quadro fim
   musica lugar
   missao una estrada
 

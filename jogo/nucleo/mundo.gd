@@ -105,6 +105,7 @@ func livre(p: Vector2i, bicho := false) -> bool:
 	if patio != null and patio.lista.is_empty() and Patio.derruba(patio.numero(p), Patio.TODOS): return false # o que caiu na última noite não voltou
 	var c = coisa_em(p)
 	if bicho and chao(p) == Gelo.CHAO: return false # bicho não entra no gelo
+	if Caixote.em(self, p) != null: return false # nem em cima de balança se passa por um caixote
 	if c == null: return true
 	if c.tipo in ["chapa", "marca", "reflexo"]: return true
 	if bicho: return false
@@ -218,6 +219,10 @@ func interagir(c = null) -> bool:
 		await encontrar(c); return true
 	if c.tipo == "porta":
 		await entrar_porta(c); return true
+	if c.has("caixote") or c.has("balanca") or c.has("arruma"): # caixotes de empurrar (nucleo/caixote.gd)
+		await rodar(func(): await Caixote.olhar(self, c)); return true
+	if c.has("procurado"): # o cartaz com o número que a Régua procura (nucleo/procurado.gd)
+		await rodar(func(): await Procurado.ler(self)); return true
 	if c.has("jeito"): # fresta para a Meia, coisa bamba para o Treze (nucleo/jeito.gd)
 		await rodar(func(): await Jeito.usar(self, c)); return true
 	if c.tipo in ["npc", "loja"] and not c.has("parado"): c.dir = OPOSTA[e.dir]
@@ -238,6 +243,9 @@ func interagir(c = null) -> bool:
 			_: if c.has("cena"): await Roteiro.rodar(c.cena, self)
 	)
 	return true
+
+## Encostou num caixote e continuou andando: empurra (nucleo/caixote.gd).
+func empurrar(c: Dictionary) -> bool: return await Caixote.empurrao(self, c)
 
 ## A mão esquerda (nucleo/mao.gd): o que ela faria com o que está encostado em você, e fazer.
 func ao_lado():
@@ -265,7 +273,7 @@ func ir(id: String, marca: String) -> void:
 	await ui.efeito("entrar", { "calma": mapa().entrar != "" or e.vigilancia >= 50 and not mapa().dentro }) # sem cena na chegada, a mão volta antes de a tela abrir toda
 	if mapa().abrigo: marcar_descanso()
 	if mapa().entrar != "": await Roteiro.rodar(mapa().entrar, self)
-	elif e.vigilancia >= 80 and not mapa().dentro and Roteiro.cenas.has("blitz"): await Roteiro.rodar("blitz", self)
+	elif Procurado.blitz(self) and not mapa().dentro and Roteiro.cenas.has("blitz"): await Roteiro.rodar("blitz", self)
 	ui.salvar()
 
 func encontrar(c: Dictionary) -> void:
@@ -283,13 +291,18 @@ func encontrar(c: Dictionary) -> void:
 ## De tempos em tempos os bichos passeiam e, se virem você, perseguem.
 func tique() -> void:
 	if ocupado: return
+	if Procurado.conferir(self) and not v("visto.procuradoEstreia") and not mapa().dentro and Roteiro.cenas.has("procuradoEstreia"): await rodar(func(): await Roteiro.rodar("procuradoEstreia", self)); return
 	await viola.passar(self)
 	for c in coisas:
 		if c.tipo != "bicho" or c.has("corre") or not ativa(c): continue
 		if c.pausa > 0:
 			c.pausa -= 1; continue
 		var d := aqui() - Vector2i(c.x, c.y)
-		var bravo := 0 if c.has("manso") else 4 + (3 if e.vigilancia >= 50 and c.has("fiscal") else 0)
+		var bravo := Procurado.alcance(self, c) # fiscal vê de longe quem está no cartaz, e não vê quem virou outro número (nucleo/procurado.gd)
+		if Procurado.duvida(self, c, absi(d.x) + absi(d.y)): 
+			await ui.efeito("duvida", { "coisa": c, "numero": Procurado.lista(self)[-1] })
+			if not v("visto.procuradoPassou") and Roteiro.cenas.has("procuradoPassou"): await rodar(func(): await Roteiro.rodar("procuradoPassou", self)); return
+			continue
 		var lado := viola.isca(self, c)
 		var ouve := lado != ""
 		c.viu = not ouve and absi(d.x) + absi(d.y) <= bravo
@@ -456,6 +469,7 @@ func narrar(texto: String) -> void: await ui.fala(null, texto)
 func preencher(t: String) -> String:
 	if not t.contains("{"): return t
 	t = t.replace("{valor}", N.nome(e.valor))
+	t = t.replace("{procurado}", Procurado.nomes(self))
 	for m in RegEx.create_from_string("\\{([^}]+)\\}").search_all(t): t = t.replace(m.get_string(), str(v(m.get_string(1))))
 	return t
 
@@ -577,7 +591,7 @@ func pingar(c: Dictionary) -> void:
 func preco(c: Dictionary, base: int) -> int:
 	var p := base
 	if c.has("dobro") and Roteiro.vale(c.dobro, self): p *= 2
-	return Receitas.preco(e, p + (p / 2 if e.vigilancia >= 60 else 0))
+	return Receitas.preco(e, p + (p / 2 if Procurado.caro(self) else 0))
 ## O que se vende: id de item ou "v7" para um vestígio de 7. Devolve { nome, sobre, preco, tem }.
 func mercadoria(c: Dictionary, id: String) -> Dictionary:
 	if Itens.TODOS.has(id):
@@ -597,18 +611,23 @@ func comprar(c: Dictionary, id: String) -> bool:
 	else: e.guardar_vestigio(id.substr(1))
 	return true
 
+## "capanga@17": a ficha de dados/bichos.gd com aquele valor, já anotada no caderno.
+func _bicho(i: String) -> Dictionary:
+	var t: String = i.get_slice("@", 0)
+	var d: Dictionary = Bichos.TODOS[t].duplicate(true)
+	d.tipo = t
+	if i.contains("@"): d.valor = i.get_slice("@", 1)
+	if Bichos.LOGICA.has(t): d.merge(Bichos.LOGICA[t], true)
+	e.codice[t] = e.codice.get(t, 0) + 1
+	return d
+
 ## lista: ["resto@2", "oito", …]; op: fuga=nao, chefe=1, musica=…, tutorial=…, perder=pode
 func batalhar(lista: Array, op := {}) -> String:
 	viola.parar(self) # o Cinco larga a viola para lutar
-	var ins := []
-	for i in lista:
-		var t: String = i.get_slice("@", 0)
-		var d: Dictionary = Bichos.TODOS[t].duplicate(true)
-		d.tipo = t
-		if i.contains("@"): d.valor = i.get_slice("@", 1)
-		if Bichos.LOGICA.has(t): d.merge(Bichos.LOGICA[t], true)
-		ins.append(d)
-		e.codice[t] = e.codice.get(t, 0) + 1
+	var ins := lista.map(func(i): return _bicho(i))
+	if op.has("empreitada"):
+		op = op.merged({ "empreitada": Empreitadas.TODAS[op.empreitada].duplicate(true) }, true)
+		if op.empreitada.has("reforco"): op.empreitada.reforco = op.empreitada.reforco.map(func(i): return _bicho(i))
 	var hs := []
 	for id in e.grupo:
 		var g: Dictionary = Gente.HEROIS[id]
@@ -616,6 +635,7 @@ func batalhar(lista: Array, op := {}) -> String:
 	var b: Batalha; var caiu := "caiu:" + ",".join(lista)
 	while true:
 		b = _nova_batalha(hs, ins, op); b.fartura = Receitas.cura(e, 100) / 100.0
+		if not op.has("chefe") and not op.has("tutorial") and not op.has("empreitada"): Boato.levar(e, b)
 		ultima = b
 		await ui.batalha(b, op.merged({ "caiu": v(caiu) }))
 		if b.fim == "vitoria": e.bandeiras.erase(caiu)
@@ -629,10 +649,12 @@ func batalhar(lista: Array, op := {}) -> String:
 	e.habitos = b.habitos; e.manias = b.manias; e.bandeiras.erase("cafe")
 	if b.fim == "vitoria": Colcha.anotar(e, b)
 	if b.fim == "vitoria":
+		if b.empreitada.has("marca"): e.bandeiras[b.empreitada.marca] = b.conta.get("levou", 0)
 		if b.conta.has("abriu"): e.bandeiras.abriu91 = 1
 		if b.conta.fugiram: e.bandeiras.fugiram = e.bandeiras.get("fugiram", 0) + b.conta.fugiram # gente que vocês deixaram ir
-		e.zerados += b.conta.zerados; e.igualados += b.conta.igualados
+		Boato.anotar(e, b); e.zerados += b.conta.zerados; e.igualados += b.conta.igualados
 		e.vigiar(b.conta.operacoes / 2 + 4 * b.conta.zerados - 5 * b.conta.igualados)
+		Procurado.viram(self, b.inimigos.any(func(i): return str(i.nome).begins_with("Fiscal")))
 		b.conta.estilo = b.estilo()
 		b.conta.virgulas += int(b.conta.virgulas * [0.0, 0.1, 0.25, 0.5][b.conta.estilo])
 		if e.dom("meia"): b.conta.virgulas += ceili(b.conta.virgulas * Batente.COBRA)
@@ -651,6 +673,7 @@ func _nova_batalha(hs: Array, ins: Array, op: Dictionary) -> Batalha:
 		"sinais": e.sinais, "pode_igualar": e.pode_igualar, "pode_conluio": e.pode_conluio, "pode_una": v("somou") and "voce" in e.grupo, "tinta_max": e.tinta_max(), "ganho": e.ganho_tinta(), "inicio": (99 if v("cafe") else 0) + e.passivo("inicio") + (1 if e.dom("voce") else 0), "azar": Batalha.AZAR + (Batente.AZAR if e.dom("treze") else 0.0), "baixa": Batalha.BAIXA + (Batente.VISTA if e.dom("menosQuatro") else 0),
 		"duplas": Duplas.de(e), "habitos": e.habitos, "manias": e.manias, "pode_mania": bool(v("somou")), "una_fala": v("unaVoz") and not v("unaCalada") and not v("unaMente"),
 		"vestigios": e.vestigios, "itens": e.itens, "semente": dado.randi(), "crivo": Array(str(op.crivo).split(" ", false)) if op.has("crivo") else [], "juros": int(op.get("juros", 0)), "pode_fugir": op.get("fuga", "") != "nao" and not op.has("chefe"),
+		"empreitada": op.get("empreitada", {}),
 	})
 
 func _positivos(d: Dictionary) -> Dictionary:

@@ -299,7 +299,7 @@ func efeito(nome: String, d: Dictionary) -> void:
 				if d.premio.has("vestigio"): g.append("vestígio de %s" % d.premio.vestigio)
 				aviso("Missão feita: %s" % x.nome, Color("#a8e6b8"), ", ".join(g))
 			else:
-				Som.toque("nota" if not d.nova else "missao"); aviso(("Nova missão: %s" if d.nova else "%s") % x.nome, Estilo.PAPEL, x.passos[d.passo])
+				Som.toque("nota" if not d.nova else "missao"); aviso(("Nova missão: %s" if d.nova else "%s") % x.nome, Estilo.PAPEL, "" if x.passos[d.passo] == m.objetivo() else x.passos[d.passo]) # o passo que já aparece no canto de baixo não se repete no aviso
 		"vestigio": Som.toque("vestigio"); aviso("Vestígio de %s%s" % [N.texto(d.valor), " ×%d" % d.quantos if d.quantos > 1 else ""], Color("#bfe9fb"))
 		"item": Som.toque("pega"); aviso("%s%s" % [Itens.TODOS[d.id].nome, " ×%d" % d.quantos if d.quantos > 1 else ""], Estilo.PAPEL, Itens.TODOS[d.id].sobre.replace("*", ""))
 		"vestiu": Som.toque("grupo"); palco.grupo()
@@ -340,6 +340,10 @@ func efeito(nome: String, d: Dictionary) -> void:
 			var t := create_tween(); palco.eu.andando = true; t.tween_property(palco.eu, "position", Palco.pe(m.e.x, m.e.y), 0.35); await t.finished; palco.eu.andando = false
 		"conferir": palco.conferir()
 		"jeito": await palco.jeito.fazer(d.coisa, d.quem)
+		"caixote": await palco.caixote(d)
+		"duvida": palco.procura(d.coisa, d.numero, false); await espera(0.7)
+		"balanca": Som.toque("porta"); palco.conferir()
+		"arruma": Som.toque("pagina"); palco.caixotes()
 		"azar": palco.jeito.tombo(d.coisa)
 		"espelho": if palco.vidro != null: palco.vidro.position = Palco.pe(m.reflexo.x, m.reflexo.y)
 		"buraco": # o chão sumiu debaixo de você
