@@ -155,6 +155,7 @@ cena donaBolo
       - Dona Noventa e Cinco: Endireita o lenço. Lenço? Desde quando você usa lenço?
     fim
   Dona Noventa e Cinco: Dezenove! Nove dias! Entra, tira o sapato, que o bolo ainda está morno.
+  quadro boloFuba
   > Ela não enxerga rosto faz tempo. Enxerga o número, e o número é o da filha.
   escolha : Ela já está cortando.
     - Sentar e comer

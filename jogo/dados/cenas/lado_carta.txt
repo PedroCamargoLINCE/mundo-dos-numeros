@@ -2,11 +2,13 @@
 # Ninguém, em fala nenhuma, diz de quem é a carta nem para quem. Vó Nove e Fiscal Oito não leem.
 
 cena cartaTexto
+  quadro cartaUm
   > “Um,”
   > “eu não fui embora. Continuo no lugar em que você me deixou.”
   > “Pode voltar do tamanho que estiver. A porta é a mesma, e eu não mudei nada de lugar.”
   > “Não precisa trazer nada.”
   > Não tem assinatura. No pé da folha, onde ela ficaria, só a marca redonda de um copo.
+  quadro fim
 
 # ---------- vila ----------
 cena ladoCorreio
