@@ -55,3 +55,4 @@
 | 2026-12-25 | Mesa de conta se faz segurando a tecla por um segundo; soltar antes desiste | Mudar quem você é não pode ser um clique distraído |
 | 2026-12-25 | Na caixa com espelho, a primeira pancada que ia pegar só o reflexo para o tempo (`sabeVidro`) | Apanhar pelo outro lado da tela parecia defeito |
 | 2026-12-25 | Nas três primeiras quedas de cada noite do Pátio, a casa que caiu se parte no primo chamado e no que sobra | Quem cai vê o motivo sem ninguém dizer |
+| 2026-12-25 | As dicas de tecla mostram o que a pessoa usa: a última tecla que ela apertou para aquilo, WASD, mouse ou controle (`Controle.nome`, `Tecla`) | Quem joga com Espaço ou só com o mouse lia "Z" e ia procurar. Dispensa uma tela de configurar teclas |

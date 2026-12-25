@@ -4,7 +4,7 @@ extends SceneTree
 var pr: Principal
 var erros := 0
 var certas := 0
-const PARTES := ["andar", "conversa", "aula", "mira", "pausar", "refazer", "rastro", "cama", "sinais", "conluio", "mesa", "vidro", "patio"]
+const PARTES := ["andar", "conversa", "aula", "mira", "pausar", "refazer", "rastro", "cama", "sinais", "conluio", "mesa", "vidro", "patio", "dicas"]
 func _init() -> void: _ir.call_deferred()
 func e(cond: bool, t: String) -> void:
 	if cond: certas += 1
@@ -189,3 +189,14 @@ func patio() -> void:
 	e(m.patio.quedas == 1, "o chão cai"); await q(34); await foto("patio"); n = 0
 	while m.ocupado and n < 300: n += 1; await q(1); if n > 120: await toca("confirmar")
 	e(not m.ocupado, "e você volta logo")
+
+## As dicas falam a língua da mão: a tecla que a pessoa usa, as letras, o mouse ou o controle.
+func dicas() -> void:
+	Controle.esquecer(); e(Controle.nome("confirmar") == "Z" and Controle.nome("voltar") == "X", "sem saber, mostra Z e X")
+	for k in [KEY_SPACE, KEY_D]: var ev := InputEventKey.new(); ev.physical_keycode = k; ev.pressed = true; Controle.ouvir(ev)
+	e(Controle.nome("confirmar") == "Espaço" and Controle.letras, "quem usa WASD e Espaço vê WASD e Espaço")
+	var fundo := ColorRect.new(); fundo.color = Color("#bfe9fb"); fundo.size = Vector2(1280, 720); pr.frente.add_child(fundo); var x := 150.0
+	for a in ["andar", "confirmar", "voltar"]: fundo.add_child(Tecla.criar(a, Vector2(x, 120))); x += 160
+	await q(50); await foto("dicas1"); var mo := InputEventMouseButton.new(); mo.button_index = MOUSE_BUTTON_LEFT; mo.pressed = true; Controle.ouvir(mo); e(Controle.no_mouse, "quem clica vê o mouse"); await q(8); await foto("dicas2")
+	var j := InputEventJoypadButton.new(); j.pressed = true; Controle.ouvir(j); e(Controle.nome("confirmar") == "A" and not Controle.no_mouse, "quem pega o controle vê os botões"); await q(8); await foto("dicas3")
+	Controle.esquecer(); fundo.queue_free(); await q(2)

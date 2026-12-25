@@ -49,7 +49,7 @@ func _process(d: float) -> void:
 		if not robo:
 			mexe = Input.get_vector("esquerda", "direita", "cima", "baixo", 0.25)
 			pula = _apertou or Input.is_action_just_pressed("confirmar") or Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT)
-			solta = Input.is_action_just_pressed("voltar")
+			solta = Input.is_action_just_pressed("voltar") or Input.is_mouse_button_pressed(MOUSE_BUTTON_MIDDLE)
 			if mexe == Vector2.ZERO and Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT): mexe = ((get_local_mouse_position() - g.eu) / 14.0).limit_length(1)
 		elif piloto.is_valid():
 			_reage += d
@@ -81,7 +81,9 @@ func _process(d: float) -> void:
 ## Quando o tempo para, a tecla que o solta aparece em cima de você; quando é a Una quem segura, ela aparece atrás.
 func _mostrar_tempo(d: float) -> void:
 	_veu = move_toward(_veu, 1.0 if dela.pede != "" else 0.6 if dela.segurando > 0 else 0.0, d * 7)
-	if dela.pede != "" and _tecla == null: _tecla = Tecla.criar(dela.pede); _tecla.lado = dela.saida if dela.pede == "andar" else Vector2.ZERO; add_child(_tecla); Som.toque("avisa", 0.7, 0.6)
+	if dela.pede != "" and _tecla == null:
+		_tecla = Tecla.criar(dela.pede); _tecla.botao = MOUSE_BUTTON_LEFT if dela.pede == "andar" else MOUSE_BUTTON_RIGHT
+		_tecla.lado = dela.saida if dela.pede == "andar" else Vector2.ZERO; add_child(_tecla); Som.toque("avisa", 0.7, 0.6)
 	if dela.pede == "" and _tecla != null: _tecla.some = true; _tecla = null
 	if dela.pede != "": _luz = dela.onde
 	elif _veu <= 0 or dela.segurando > 0: _luz = g.eu
