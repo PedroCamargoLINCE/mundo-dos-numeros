@@ -28,6 +28,10 @@ static func musica(nome: String, tempo := 0.8) -> void:
 			_musica.stream = s; _musica.volume_db = db(volume_musica); _musica.play())
 static func db(v: float) -> float: return linear_to_db(maxf(v * v, 0.0001))
 static func ajustar() -> void: if _musica != null: _musica.volume_db = db(volume_musica)
+## A música do lugar baixa (q < 1) para deixar outra coisa tocar por cima, e volta (q = 1).
+static func abafar(q: float) -> void:
+	if no == null or _musica == null or not _musica.playing: return
+	no.create_tween().tween_property(_musica, "volume_db", db(volume_musica * q), 0.4)
 
 static func toque(nome: String, tom := 1.0, vol := 1.0) -> void:
 	if no == null or volume_efeitos <= 0: return

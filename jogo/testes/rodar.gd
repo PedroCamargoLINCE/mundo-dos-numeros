@@ -19,6 +19,7 @@ func _tudo() -> void:
 	ConfereCombate.tudo(self)
 	await batente()
 	await TesteMao.conferir(self)
+	await TesteViola.conferir(self)
 	TesteGelo.conferir(self)
 	if not "regras" in OS.get_cmdline_user_args(): await historia()
 	for x in erros: printerr("FALHOU  ", x)
@@ -332,6 +333,7 @@ func historia() -> void:
 		for f in r.falhas: e(false, f)
 		ig(r.m.e.mapa, "estradaPares", "saiu pelo sul"); e(bool(r.m.v("derivou")) and "cinco" in r.m.e.grupo, "ato completo"); ig(r.m.e.memorias.size(), 6, "memórias")
 		for q in ["quarenta", "meia", "racha"]: ig(r.m.e.missoes.get(q), "feita", "missão " + q)
+		ig([r.m.v("violaSolta"), r.m.v("visto.violaEstreia")], [1, 1], "a viola do Cinco: estreou na praça")
 		for l in r.lutas: e(l.fim == "vitoria", str(l))
 		teste("Parelha, semente %d" % semente)
 		r.lutas = []

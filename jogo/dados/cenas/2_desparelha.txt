@@ -501,6 +501,7 @@ cena cincoEntra
   podeconluio
   Cinco: Chama *conluio*. A minha avó chama de “formação de quadrilha”.
   marca cincoEntrou
+  cena violaEstreia
 
 # ---------- porão ----------
 cena portaoPorao1

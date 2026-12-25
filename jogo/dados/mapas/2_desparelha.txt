@@ -219,7 +219,7 @@ h porta desparelha h:b trancada=casaHorta
 I casa 6x5 cor2 torta=10
 j porta desparelha j:b trancada=casaDezenove
 O objeto estatuaResto cena=estatua chao=;
-5 npc Cinco cena=cincoPraca se="!tem.cinco" chao=;
+5 npc Cinco cena=cincoPraca se="!tem.cinco" chao=; toca=1
 k npc Unzinho cena=criancas chao=; se="!derivou"
 l npc Trezinho cena=criancas chao=; se="!derivou"
 w npc Setinha cena=criancas chao=; se="!derivou"

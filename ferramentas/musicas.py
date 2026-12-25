@@ -486,6 +486,13 @@ def dueto(): # o pai conta cinco, o filho conta sete. De trinta e cinco em trint
     return m
 
 
+def ponteio(): # o Cinco sozinho no meio da rua: os graus dele (1 3 5 7 9) e, sem ele reparar, o tema dela. Toca por cima da música do lugar
+    m = Musica(158, 60, "mixolidia", "1 4 1 5", tempos=5, eco=(0.3, 0.12), alvo=0.11)
+    m.voz("viola", 0.8, "1 . 3 . 5 . 7 . 9 . | 8 . 6 4 . . 6 - - . | 1 1 2 3 5 . 8 . 7 . | 5 . 9 7 . . 5 - - .", oitava=1, curto=0.9)
+    m.voz("viola", 0.45, "1 . [3 5] 1 . [3 5] 1 . [3 5] .", rel=True, pan=0.2, curto=0.6).voz("mesa", 0.3, "x..o..x.o.", pan=-0.2)
+    return m
+
+
 TODAS = {f.__name__: f for f in (titulo, casa, vila, pomar, escola, perigo, luta, chefe, estrada, desparelha, taverna, porao, somados, torre, onze, valsa, fuga,
                                  parelha, motel, cartorio, avulsos, palacio, carcereiro, prefeito, corrida, fogueira,
-                                 baixa, crivo, arquivo, cassino, cela, patio, ninar, familia, noventaum, torre97, madrinha, quinteto, amanhecer, dueto)}
+                                 baixa, crivo, arquivo, cassino, cela, patio, ninar, familia, noventaum, torre97, madrinha, quinteto, amanhecer, dueto, ponteio)}
