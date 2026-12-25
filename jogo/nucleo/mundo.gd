@@ -71,7 +71,9 @@ func ativa(c: Dictionary) -> bool:
 	if c.tipo == "item" and v("pegou:%s:%s" % [e.mapa, c.id]): return false
 	return Roteiro.vale(c.get("se", ""), self)
 
+var _indice = null ## casa → coisa, só enquanto se procura um caminho: perguntar coisa por coisa travava o clique em mapa cheio
 func coisa_em(p: Vector2i):
+	if _indice != null: return _indice.get(p)
 	for c in coisas:
 		if c.x == p.x and c.y == p.y and c.tipo != "casa" and ativa(c): return c
 	return null
@@ -320,6 +322,11 @@ func _campo(ate: int) -> Dictionary:
 ## Caminho mais curto até p, casa por casa. Se não dá para pisar lá, para ao lado. Devolve null se não há.
 ## No gelo (nucleo/gelo.gd) um passo leva junto o escorregão inteiro, e só se para onde o gelo deixa.
 func caminho(p: Vector2i):
+	var i := {}
+	for c in coisas: if c.tipo != "casa" and not i.has(Vector2i(c.x, c.y)) and ativa(c): i[Vector2i(c.x, c.y)] = c
+	_indice = i; var r = _caminho(p); _indice = null
+	return r
+func _caminho(p: Vector2i):
 	var alvo = coisa_em(p)
 	var pisa: bool = livre(p) and (alvo == null or alvo.tipo != "bicho")
 	var porta: bool = alvo != null and alvo.tipo == "porta"
